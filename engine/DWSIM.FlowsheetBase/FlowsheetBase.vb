@@ -440,6 +440,12 @@ Imports DWSIM.ExtensionMethods
 
         RegisterSnapshot(SnapshotType.ObjectAddedOrRemoved)
 
+        'one deletion is one undo step: the disconnections below would each register a snapshot of their own, and a
+        'single Undo would then restore the flowsheet halfway through the deletion
+        _snapshotSuspendCount += 1
+
+        Try
+
         If Not gobj Is Nothing Then
 
             Dim namesel As String = gobj.Name
@@ -551,6 +557,10 @@ Imports DWSIM.ExtensionMethods
             End If
 
         End If
+
+        Finally
+            _snapshotSuspendCount -= 1
+        End Try
 
     End Sub
 
@@ -5292,9 +5302,12 @@ Label_00CC:
 
 #Region "    Snapshots"
 
+    'above zero while an operation that registered its own snapshot runs the steps that would register more
+    Private _snapshotSuspendCount As Integer = 0
+
     Public Sub RegisterSnapshot(stype As SnapshotType, Optional obj As ISimulationObject = Nothing) Implements IFlowsheet.RegisterSnapshot
 
-        If Options.EnabledUndoRedo Then
+        If Options.EnabledUndoRedo AndAlso _snapshotSuspendCount = 0 Then
 
             Dim sdata = GetSnapshot(stype, obj)
             UndoStack.Push(New Tuple(Of SnapshotType, XDocument)(stype, sdata))
@@ -5608,7 +5621,10 @@ Label_00CC:
 
                     'graphic objects
 
+                    'the surface draws its own list, so it is rebuilt together with the dictionary: otherwise a restored
+                    'object isn't drawn and the connectors of the replaced objects stay on the canvas as orphan lines
                     GraphicObjects.Clear()
+                    FlowsheetSurface.DrawingObjects.Clear()
 
                     For Each xel As XElement In data
                         Try
@@ -5660,6 +5676,7 @@ Label_00CC:
                                 End If
                                 obj.Flowsheet = Me
                                 GraphicObjects.Add(obj.Name, obj)
+                                FlowsheetSurface.DrawingObjects.Add(obj)
                             End If
                         Catch ex As Exception
                             excs.Add(New Exception("Error Loading Flowsheet Graphic Objects", ex))
@@ -6129,19 +6146,23 @@ Label_00CC:
         If Options.EnabledUndoRedo AndAlso UndoStack.Count > 0 Then
             Dim xdata = UndoStack.Pop()
             Options.EnabledUndoRedo = False
-            Dim current As XDocument = Nothing
-            If xdata.Item1 = SnapshotType.ObjectData Then
-                Dim objID = GetSnapshotObjectID(xdata.Item2)
-                current = GetSnapshot(SnapshotType.ObjectData, SimulationObjects(objID))
-            Else
-                current = GetSnapshot(xdata.Item1)
-            End If
-            If xdata.Item1 = SnapshotType.ObjectAddedOrRemoved Or xdata.Item1 = SnapshotType.All Then CloseOpenEditForms()
-            RestoreSnapshot(xdata.Item2, xdata.Item1)
-            UpdateInterface()
-            UpdateOpenEditForms()
-            Options.EnabledUndoRedo = True
-            RedoStack.Push(New Tuple(Of SnapshotType, XDocument)(xdata.Item1, current))
+            'an exception in the restore must not leave Undo/Redo switched off for the rest of the session
+            Try
+                Dim current As XDocument = Nothing
+                If xdata.Item1 = SnapshotType.ObjectData Then
+                    Dim objID = GetSnapshotObjectID(xdata.Item2)
+                    current = GetSnapshot(SnapshotType.ObjectData, SimulationObjects(objID))
+                Else
+                    current = GetSnapshot(xdata.Item1)
+                End If
+                If xdata.Item1 = SnapshotType.ObjectAddedOrRemoved Or xdata.Item1 = SnapshotType.All Then CloseOpenEditForms()
+                RestoreSnapshot(xdata.Item2, xdata.Item1)
+                UpdateInterface()
+                UpdateOpenEditForms()
+                RedoStack.Push(New Tuple(Of SnapshotType, XDocument)(xdata.Item1, current))
+            Finally
+                Options.EnabledUndoRedo = True
+            End Try
         End If
 
     End Sub
@@ -6151,19 +6172,22 @@ Label_00CC:
         If Options.EnabledUndoRedo AndAlso RedoStack.Count > 0 Then
             Dim xdata = RedoStack.Pop()
             Options.EnabledUndoRedo = False
-            Dim current As XDocument = Nothing
-            If xdata.Item1 = SnapshotType.ObjectData Then
-                Dim objID = GetSnapshotObjectID(xdata.Item2)
-                current = GetSnapshot(SnapshotType.ObjectData, SimulationObjects(objID))
-            Else
-                current = GetSnapshot(xdata.Item1)
-            End If
-            If xdata.Item1 = SnapshotType.ObjectAddedOrRemoved Or xdata.Item1 = SnapshotType.All Then CloseOpenEditForms()
-            RestoreSnapshot(xdata.Item2, xdata.Item1)
-            UpdateInterface()
-            UpdateOpenEditForms()
-            Options.EnabledUndoRedo = True
-            UndoStack.Push(New Tuple(Of SnapshotType, XDocument)(xdata.Item1, current))
+            Try
+                Dim current As XDocument = Nothing
+                If xdata.Item1 = SnapshotType.ObjectData Then
+                    Dim objID = GetSnapshotObjectID(xdata.Item2)
+                    current = GetSnapshot(SnapshotType.ObjectData, SimulationObjects(objID))
+                Else
+                    current = GetSnapshot(xdata.Item1)
+                End If
+                If xdata.Item1 = SnapshotType.ObjectAddedOrRemoved Or xdata.Item1 = SnapshotType.All Then CloseOpenEditForms()
+                RestoreSnapshot(xdata.Item2, xdata.Item1)
+                UpdateInterface()
+                UpdateOpenEditForms()
+                UndoStack.Push(New Tuple(Of SnapshotType, XDocument)(xdata.Item1, current))
+            Finally
+                Options.EnabledUndoRedo = True
+            End Try
         End If
 
     End Sub
