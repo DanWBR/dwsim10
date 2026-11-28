@@ -134,5 +134,43 @@ namespace DWSIM.FluentAPI.Tests
             }
             finally { DWSIM.GlobalSettings.Settings.FieldOperationHandler = before; }
         }
+
+        [Test]
+        public void AReadingGoesToTheJournalBesideWhatTheDialShowed()
+        {
+            var fs = Plant();
+            string s1 = Id(fs, "1"), ti1 = Id(fs, "TI-1");
+            FieldOperations.Save(fs.Inner, new FieldItems
+            {
+                Gauges = { new FieldGauge { Id = "TI-9", Tag = "TI-9", Object = s1, Property = "PROP_MS_0", Units = "F", Min = 0, Max = 200, Divisions = 8, At = s1 } }
+            });
+            var link = new FlowsheetLink(fs.Inner);
+            var taken = new List<string>();
+            var before = DWSIM.GlobalSettings.Settings.FieldOperationHandler;
+            DWSIM.GlobalSettings.Settings.FieldOperationHandler = (f, json) => { taken.Add(json); return true; };
+            try
+            {
+                var answer = link.Handle(new JObject { ["type"] = SceneProtocol.FieldRead, ["gauge"] = ti1, ["value"] = 27, ["who"] = "Ana" });
+                Assert.That(answer == null || (string)answer["type"] != SceneProtocol.Error, Is.True, (string)answer?["message"]);
+                var cmd = JObject.Parse(taken.Single());
+                Assert.That((string)cmd["kind"], Is.EqualTo(FieldOperations.Reading));
+                Assert.That((string)cmd["target"], Is.EqualTo(ti1));
+                Assert.That((double)cmd["value"], Is.EqualTo(27));
+                Assert.That((double)cmd["actual"], Is.EqualTo(300 - 273.15).Within(1e-6), "what the dial showed, in its units");
+                Assert.That((string)cmd["who"], Is.EqualTo("Ana"));
+                Assert.That((string)cmd["text"], Does.StartWith("TI-1 read 27 C (field; the dial showed 26.85"));
+
+                link.Handle(new JObject { ["type"] = SceneProtocol.FieldRead, ["gauge"] = "TI-9", ["value"] = 80.5, ["who"] = "Ana" });
+                cmd = JObject.Parse(taken.Last());
+                Assert.That((double)cmd["actual"], Is.EqualTo((300 - 273.15) * 1.8 + 32).Within(1e-6));
+                Assert.That((int)cmd["divisions"], Is.EqualTo(8));
+                Assert.That((string)cmd["units"], Is.EqualTo("F"));
+
+                Assert.That((string)link.Handle(new JObject { ["type"] = SceneProtocol.FieldRead, ["gauge"] = "PI-77", ["value"] = 1 })["message"], Does.Contain("no gauge"));
+                Assert.That((string)link.Handle(new JObject { ["type"] = SceneProtocol.FieldRead, ["gauge"] = ti1, ["value"] = "lots" })["message"], Does.Contain("not a number"));
+                Assert.That(taken.Count, Is.EqualTo(2));
+            }
+            finally { DWSIM.GlobalSettings.Settings.FieldOperationHandler = before; }
+        }
     }
 }

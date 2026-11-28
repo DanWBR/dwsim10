@@ -1007,7 +1007,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                     return answer;
                 }
                 // the station's name goes into the journal, whatever the message says
-                if (type == SceneProtocol.FieldOperate) message["who"] = StationName;
+                if (type == SceneProtocol.FieldOperate || type == SceneProtocol.FieldRead) message["who"] = StationName;
             }
             if (type == SceneProtocol.PropImport || type == SceneProtocol.PropEdit || type == SceneProtocol.PropRemove)
             {
@@ -1076,6 +1076,13 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                         readings["field"] = FieldOperations.Readings(fs);
                         Send(readings);
                         return null;
+                    }
+                case SceneProtocol.FieldRead:
+                    {
+                        double value;
+                        if (!Finite(m["value"], out value)) return Error("the reading is not a number", type);
+                        var problem = FieldOperations.Report(fs, (string)m["gauge"], value, (string)m["who"]);
+                        return problem != null ? Error(problem, type) : null;
                     }
                 case SceneProtocol.SiteRemove: return SiteRemove(m);
                 case SceneProtocol.SiteAdopt: return SiteAdopt(m);
@@ -1815,7 +1822,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         /// <summary>What a field station may send: field operations, selection, the scene again and pictures.</summary>
         static readonly HashSet<string> FieldAllowed = new HashSet<string>
         {
-            SceneProtocol.FieldOperate, SceneProtocol.Select, SceneProtocol.SceneFull, SceneProtocol.CaptureResult, SceneProtocol.Flyby
+            SceneProtocol.FieldOperate, SceneProtocol.FieldRead, SceneProtocol.Select, SceneProtocol.SceneFull, SceneProtocol.CaptureResult, SceneProtocol.Flyby
         };
 
         /// <summary>Two secrets compared in a time that does not depend on where they differ.</summary>

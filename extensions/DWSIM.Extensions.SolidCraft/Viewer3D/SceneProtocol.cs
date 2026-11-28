@@ -112,6 +112,13 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         public const string FieldReadings = "field.readings";
 
         /// <summary>
+        /// {gauge, value, who}: the field operator wrote down what a dial shows, in the units of the
+        /// dial. With an operator training session on the flowsheet it goes to the session's journal,
+        /// next to what the dial showed; otherwise DWSIM only checks it.
+        /// </summary>
+        public const string FieldRead = "field.read";
+
+        /// <summary>
         /// {port, password}: the 3D window of this computer starts the field station, a second link
         /// that listens on the network for the 3D window of the field operator (role "field"); DWSIM
         /// answers <see cref="StationStatus"/>, and sends it again when the station connects or goes.

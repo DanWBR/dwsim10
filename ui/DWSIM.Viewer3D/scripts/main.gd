@@ -102,6 +102,8 @@ var field_station: Node
 var field_connect: PanelContainer
 ## The readings of the field from DWSIM: valves, bypass, fieldValves and gauges.
 var field_readings := {}
+## What the scene says of the field: valves, fieldValves and gauges, with their scales.
+var field_info := {}
 ## The field operator walking the plant (field_mode.gd).
 var field_mode: Node3D
 ## The panel of the layout editor (select, connect, delete), hidden in a field station.
@@ -715,6 +717,7 @@ func _load_scene(scene: Dictionary) -> void:
 	_set_lines(scene.get("lines", []))
 	_set_rack(scene.get("rack", null))
 	plant_model.set_info(scene.get("model"))
+	field_info = scene.get("field") if scene.get("field") is Dictionary else {}
 	warnings = scene.get("warnings", [])
 	terrain.rebuild_all()
 	_after_change()

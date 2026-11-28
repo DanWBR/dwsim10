@@ -27,6 +27,8 @@ func _ready() -> void:
 		_run_props()
 	elif item_id == "walk":
 		_run_walk()
+	elif item_id == "field":
+		_run_field()
 	elif item_id.begins_with("edit:"):
 		_run_edit(item_id.substr(5))
 	elif item_id.begins_with("review:"):
@@ -676,6 +678,119 @@ func _run_walk() -> void:
 		"camera_reach": cam_reach, "fence_start": side0, "fence_end": side1,
 		"ran": Vector2(p3.x - p2.x, p3.z - p2.z).length(), "left": not fm.active,
 		"camera_back": main.get_viewport().get_camera_3d() == main.rig.camera}))
+	f.close()
+	get_tree().quit()
+
+
+## The valves and dials self-test ("--selftest-item=field", on a scene with a field valve XV-T and
+## a field dial PI-T): E on the valve, W held 3 s, E lets go; E on the dial, the value typed and
+## Enter. What it found goes to selftest_field.json, with pictures.
+func _run_field() -> void:
+	OS.low_processor_usage_mode = false
+	for i in 600:
+		if not main.entries.is_empty():
+			break
+		await _wait(0.1)
+	await _wait(1.5)
+	main.field_readings = {"gauges": {"PI-T": 6.3}}
+	_key(KEY_F2)
+	await _wait(1.0)
+	var fm = main.field_mode
+	var ops = fm.ops
+	var kinds := {}
+	var by_id := {}
+	for t in ops.targets:
+		kinds[str(t["kind"])] = int(kinds.get(str(t["kind"]), 0)) + 1
+		by_id[str(t["id"]) + ":" + str(t["kind"])] = t
+	var result := {"targets": ops.targets.size(), "kinds": kinds}
+	# a picture of the bypass beside a control valve
+	for t in ops.targets:
+		if str(t["kind"]) == "bypass":
+			var bp: Vector3 = t["pos"]
+			fm.body.global_position = Vector3(bp.x - 2.5, SiteObjects.ground_at(bp.x - 2.5, bp.z), bp.z + 1.0)
+			fm.yaw = atan2(-(bp.x - fm.body.global_position.x), -(bp.z - fm.body.global_position.z))
+			await _wait(0.6)
+			result["bypass_at"] = [bp.x, bp.y, bp.z]
+			await _grab("field_0_bypass")
+	# a manual valve of the flowsheet, turned a little
+	for t in ops.targets:
+		if str(t["kind"]) == "valve":
+			var mp: Vector3 = t["pos"]
+			fm.body.global_position = Vector3(mp.x - 1.0, SiteObjects.ground_at(mp.x - 1.0, mp.z), mp.z + 0.5)
+			await _wait(0.4)
+			result["near_manual"] = str(ops.near.get("id", "")) == str(t["id"])
+			_key(KEY_E)
+			_key_hold(KEY_W, true)
+			await _wait(1.5)
+			_key_hold(KEY_W, false)
+			await _wait(0.3)
+			await _grab("field_0_manual")
+			_key(KEY_E)
+			await _wait(0.2)
+			result["manual_sent"] = ops.sent.duplicate()
+			ops.sent.clear()
+			break
+	# the field valve
+	var xv: Dictionary = by_id.get("XV-T:field", {})
+	if not xv.is_empty():
+		var p: Vector3 = xv["pos"]
+		fm.body.global_position = Vector3(p.x - 1.2, SiteObjects.ground_at(p.x - 1.2, p.z), p.z)
+		await _wait(0.4)
+		result["near_valve"] = str(ops.near.get("id", ""))
+		_key(KEY_E)
+		await _wait(0.2)
+		result["turning"] = not ops.turning.is_empty()
+		_key_hold(KEY_W, true)
+		await _wait(3.0)
+		_key_hold(KEY_W, false)
+		await _wait(0.4)
+		result["opening"] = ops.opening
+		result["stroke"] = xv["stroke"]
+		result["did_not_walk"] = Vector2(fm.position_now().x - (p.x - 1.2), fm.position_now().z - p.z).length() < 0.05
+		await _grab("field_1_valve")
+		_key(KEY_E)
+		await _wait(0.2)
+		result["let_go"] = ops.turning.is_empty()
+		result["sent_valve"] = ops.sent.duplicate()
+		result["wheel_turn"] = (xv["wheel"] as Node3D).rotation.y
+	# the dial
+	var pi: Dictionary = by_id.get("PI-T:gauge", {})
+	if not pi.is_empty():
+		var p: Vector3 = pi["pos"]
+		fm.body.global_position = Vector3(p.x - 1.0, SiteObjects.ground_at(p.x - 1.0, p.z), p.z + 0.6)
+		await _wait(0.4)
+		result["near_dial"] = str(ops.near.get("id", ""))
+		_key(KEY_E)
+		await _wait(1.5)
+		result["reading"] = not ops.reading.is_empty()
+		result["camera_to_dial"] = fm.cam.global_position.distance_to(p)
+		var needle: Node3D = pi["needle"]
+		result["needle_deg"] = rad_to_deg(needle.rotation.z)
+		result["needle_expected_deg"] = 135.0 - 270.0 * 0.63
+		await _grab("field_2_dial")
+		for ch in "6.3":
+			for pressed in [true, false]:
+				var e := InputEventKey.new()
+				e.unicode = ch.unicode_at(0)
+				e.keycode = KEY_PERIOD if ch == "." else (KEY_0 + int(ch)) as Key
+				e.pressed = pressed
+				Input.parse_input_event(e)
+			await _wait(0.05)
+		_key(KEY_ENTER)
+		await _wait(0.3)
+		result["closed"] = ops.reading.is_empty()
+		result["round_log"] = ops.round_log.duplicate()
+		result["sent_last"] = ops.sent.back() if not ops.sent.is_empty() else {}
+		_key(KEY_E)
+		await _wait(0.6)
+		await _grab("field_3_log")
+		_key(KEY_ESCAPE)
+		await _wait(0.2)
+	_key(KEY_ESCAPE)
+	await _wait(0.3)
+	result["left"] = not fm.active
+	var f := FileAccess.open(out_dir.path_join("selftest_field.json"), FileAccess.WRITE)
+	f.store_string(JSON.stringify(result, "  "))
 	f.close()
 	get_tree().quit()
 

@@ -6,6 +6,8 @@
 ## starts in this mode; the window of DWSIM's computer enters it with F2.
 extends Node3D
 
+const _FieldOps = preload("res://scripts/field_ops.gd")
+
 const WALK := 1.4
 const RUN := 3.6
 const TURN := 0.005
@@ -16,6 +18,8 @@ const OVERHEAD := 2.1
 const MOVE_KEYS := [KEY_W, KEY_A, KEY_S, KEY_D, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_SHIFT]
 
 var main: Node
+## The valves and dials the operator turns and reads (field_ops.gd).
+var ops: Node3D
 var active := false
 var body: CharacterBody3D
 var person: Node3D
@@ -51,17 +55,21 @@ func _ready() -> void:
 	_colliders = Node3D.new()
 	_colliders.name = "field_colliders"
 	add_child(_colliders)
+	ops = _FieldOps.new(main, self)
+	ops.name = "field_ops"
+	add_child(ops)
 
 
 func build_hint(parent: Node) -> void:
 	_hint = Label.new()
-	_hint.text = "Field operator: W A S D or arrows walk, Shift runs, right mouse button turns the view, wheel zooms, Esc leaves."
+	_hint.text = "Field operator: W A S D or arrows walk, Shift runs, E turns a valve or reads a dial, right mouse button turns the view, wheel zooms, Esc leaves."
 	_hint.add_theme_font_size_override("font_size", 13)
 	_hint.add_theme_color_override("font_color", Color(1, 1, 1))
 	_hint.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 	_hint.add_theme_constant_override("outline_size", 4)
 	_hint.visible = false
 	parent.add_child(_hint)
+	ops.build_ui(parent)
 
 
 func enter() -> void:
@@ -69,6 +77,7 @@ func enter() -> void:
 		return
 	active = true
 	build_colliders()
+	ops.rebuild()
 	if body == null:
 		_make_body()
 		_place_at_door()
@@ -81,6 +90,7 @@ func enter() -> void:
 func leave() -> void:
 	if not active:
 		return
+	ops.leave()
 	active = false
 	_held.clear()
 	_looking = false
@@ -293,13 +303,20 @@ func handle(event: InputEvent) -> bool:
 	if event is InputEventKey:
 		var k := event as InputEventKey
 		if k.keycode == KEY_ESCAPE and k.pressed:
-			leave()
+			if ops.busy():
+				ops.cancel()
+			else:
+				leave()
+			return true
+		if k.keycode == KEY_E:
+			if k.pressed and not k.echo:
+				ops.use()
 			return true
 		if k.keycode in MOVE_KEYS:
 			_held[k.keycode] = k.pressed
 			return true
-		# the keys the mode keeps for itself (E to operate comes with the valves)
-		return k.keycode == KEY_E or k.keycode == KEY_Q
+		# the keys the mode keeps for itself
+		return k.keycode == KEY_Q
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		match mb.button_index:
@@ -338,13 +355,16 @@ func _physics_process(delta: float) -> void:
 	var f := (1.0 if _down([KEY_W, KEY_UP]) else 0.0) - (1.0 if _down([KEY_S, KEY_DOWN]) else 0.0)
 	var s := (1.0 if _down([KEY_D, KEY_RIGHT]) else 0.0) - (1.0 if _down([KEY_A, KEY_LEFT]) else 0.0)
 	var move := forward * f + right * s
+	if ops.busy():
+		# the hands are on a valve or the eyes on a dial: the keys turn the valve, the feet stay
+		move = Vector3.ZERO
 	var running := _down([KEY_SHIFT])
 	if move.length() > 0.01:
 		move = move.normalized() * (RUN if running else WALK)
 		if person != null:
 			person.rotation.y = atan2(move.x, move.z)
 		_play("walk", 1.9 if running else 1.0)
-	else:
+	elif not ops.busy():
 		_play("idle")
 	body.velocity = move
 	body.move_and_slide()
@@ -363,6 +383,11 @@ func _process(_delta: float) -> void:
 ## The camera behind the operator's head, turned and tilted, at its distance.
 func _follow() -> void:
 	if body == null:
+		return
+	if ops != null and ops.inspect(cam):
+		if person != null:
+			# in front of a dial the operator would stand in the way of the camera
+			person.visible = ops.reading.is_empty()
 		return
 	var head := body.global_position + Vector3(0, 1.6, 0)
 	var back := Vector3(sin(yaw), 0.0, cos(yaw)) * cos(pitch) + Vector3(0, -sin(pitch), 0)

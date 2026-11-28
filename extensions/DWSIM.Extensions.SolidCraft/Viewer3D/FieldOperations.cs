@@ -94,7 +94,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
     public static class FieldOperations
     {
         public const string Key = "Plant3DField";
-        public const string Valve = "valve", Bypass = "bypass", Field = "field";
+        public const string Valve = "valve", Bypass = "bypass", Field = "field", Reading = "read";
         /// <summary>The dynamic property of a control valve that holds the opening of its hand bypass, % (as the Operator Training extension has it).</summary>
         public const string BypassOpening = "Bypass Opening";
 
@@ -205,6 +205,70 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 Save(fs, items);
             }
             return null;
+        }
+
+        /// <summary>
+        /// The field operator wrote down what a dial shows (in the units of the dial): the training
+        /// session puts it in its journal with what the dial really showed, for the instructor and the
+        /// exercise to judge. Returns what is wrong, or null when it is done.
+        /// </summary>
+        public static string Report(IFlowsheet fs, string id, double value, string who)
+        {
+            if (double.IsNaN(value) || double.IsInfinity(value)) return "a reading must be a number";
+            who = string.IsNullOrWhiteSpace(who) ? "field" : who.Trim();
+            string tag, units;
+            double min, max;
+            int divisions;
+            if (!Gauge(fs, id, out tag, out units, out min, out max, out divisions)) return "there is no gauge '" + id + "'";
+            var shown = GaugeValue(fs, id);
+            var text = tag + " read " + Num(value) + (string.IsNullOrEmpty(units) ? "" : " " + units) + " (field"
+                + (double.IsNaN(shown) ? ")" : "; the dial showed " + Num(shown) + ")");
+            var cmd = new JObject
+            {
+                ["kind"] = Reading, ["target"] = id, ["value"] = value, ["units"] = units, ["min"] = min, ["max"] = max,
+                ["divisions"] = divisions, ["who"] = who, ["text"] = text
+            };
+            if (!double.IsNaN(shown)) cmd["actual"] = shown;
+            var handler = DWSIM.GlobalSettings.Settings.FieldOperationHandler;
+            if (handler != null)
+            {
+                try { handler(fs, cmd.ToString(Formatting.None)); }
+                catch (Exception ex) { return "the training session did not take the reading: " + ex.Message; }
+            }
+            return null;
+        }
+
+        static string Num(double v) => v.ToString("0.###", CultureInfo.InvariantCulture);
+
+        /// <summary>A gauge of the flowsheet (an indicator) or of the field, with the tag, units and scale of its dial.</summary>
+        static bool Gauge(IFlowsheet fs, string id, out string tag, out string units, out double min, out double max, out int divisions)
+        {
+            tag = units = null;
+            min = 0; max = 100; divisions = 10;
+            ISimulationObject obj;
+            if (id != null && fs.SimulationObjects.TryGetValue(id, out obj) && obj is IIndicator g)
+            {
+                tag = TagOf(obj);
+                units = g.SelectedPropertyUnits;
+                min = g.MinimumValue;
+                max = g.MaximumValue;
+                return true;
+            }
+            var fg = Load(fs).Gauges.FirstOrDefault(x => x.Id == id);
+            if (fg == null) return false;
+            tag = fg.Tag ?? fg.Id;
+            units = fg.Units;
+            min = fg.Min;
+            max = fg.Max;
+            divisions = fg.Divisions;
+            return true;
+        }
+
+        /// <summary>What a gauge shows now, in the units of its dial (NaN when it does not read).</summary>
+        public static double GaugeValue(IFlowsheet fs, string id)
+        {
+            var v = Readings(fs)["gauges"]?[id];
+            return v == null ? double.NaN : (double)v;
         }
 
         /// <summary>Writes a property of an object, SI: one of its properties, a public member, or a dynamic property.</summary>
