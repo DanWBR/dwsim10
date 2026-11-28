@@ -166,10 +166,16 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.Fluent
             return scene == null ? new JObject() : (JObject)scene.DeepClone();
         }
 
-        /// <summary>Writes the scene to a file the window draws on its own (<c>DWSIM3D --dwsim-scene=file</c>).</summary>
+        /// <summary>
+        /// Writes the scene to a file the window draws on its own (<c>DWSIM3D --dwsim-scene=file</c>),
+        /// with the objects marked by <see cref="Highlight"/>.
+        /// </summary>
         public Plant3D SaveScene(string path)
         {
-            File.WriteAllText(path, Scene().ToString(Formatting.Indented));
+            var scene = Scene();
+            var mark = Link.CurrentHighlight;
+            if (mark != null) scene["highlight"] = new JObject { ["ids"] = mark["ids"], ["color"] = mark["color"] };
+            File.WriteAllText(path, scene.ToString(Formatting.Indented));
             return this;
         }
 
@@ -386,6 +392,23 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.Fluent
                 Link.Send(m);
             }
             return this;
+        }
+
+        /// <summary>
+        /// Marks objects, by tag, in a colour of their own ("#rrggbb") in the window, now or when it
+        /// opens, until the next call; with no tags the mark is cleared.
+        /// </summary>
+        public Plant3D Highlight(string color, params string[] tags)
+        {
+            Link.Highlight((tags ?? new string[0]).Select(IdOf), color);
+            return this;
+        }
+
+        /// <summary>The ids of the objects the window marks now (see <see cref="Highlight"/>).</summary>
+        public List<string> Highlighted()
+        {
+            var m = Link.CurrentHighlight;
+            return m == null ? new List<string>() : (m["ids"] as JArray ?? new JArray()).Select(t => (string)t).ToList();
         }
 
         /// <summary>

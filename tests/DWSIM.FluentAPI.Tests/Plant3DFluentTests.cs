@@ -98,6 +98,36 @@ namespace DWSIM.FluentAPI.Tests
         }
 
         [Test]
+        public void AMarkInAColourOfItsOwnStaysForTheWindow()
+        {
+            var fs = Plant();
+            var p = fs.Plant3D();
+            var v1 = fs.Inner.GetFlowsheetSimulationObject("V-1").Name;
+            Assert.That(p.Highlighted(), Is.Empty);
+            p.Highlight("#1971c2", "V-1", "1");
+            Assert.That(p.Highlighted(), Is.EquivalentTo(new[] { v1, fs.Inner.GetFlowsheetSimulationObject("1").Name }));
+            Assert.That((string)p.Link.CurrentHighlight["color"], Is.EqualTo("#1971c2"));
+
+            // a link made later for the same flowsheet (a window opened afterwards) has the mark too
+            var later = new FlowsheetLink(fs.Inner);
+            Assert.That(later.CurrentHighlight["ids"].Select(t => (string)t), Does.Contain(v1));
+
+            // the scene saved for pictures carries the mark
+            var file = Path.Combine(Path.GetTempPath(), "dwsim_mark_" + Guid.NewGuid().ToString("N") + ".json");
+            try
+            {
+                p.SaveScene(file);
+                var saved = JObject.Parse(File.ReadAllText(file));
+                Assert.That((string)saved["highlight"]["color"], Is.EqualTo("#1971c2"));
+            }
+            finally { File.Delete(file); }
+
+            p.Highlight(null);
+            Assert.That(p.Highlighted(), Is.Empty, "no tags clear the mark");
+            Assert.That(later.CurrentHighlight, Is.Null);
+        }
+
+        [Test]
         public void TheSiteTheTerrainAndTheBudget()
         {
             var fs = Plant();

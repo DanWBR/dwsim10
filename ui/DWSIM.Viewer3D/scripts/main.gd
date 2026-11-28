@@ -140,6 +140,9 @@ var _toast_time := 0.0
 
 var _highlight: StandardMaterial3D
 var _hover_mat: StandardMaterial3D
+## The objects DWSIM marks in a colour of their own (a HAZOP node), and that colour's overlay.
+var highlighted := {}
+var _highlight_mat: StandardMaterial3D
 var _hover_id := ""
 var _hover_box: MeshInstance3D
 var _hover_tip: Label
@@ -491,11 +494,15 @@ func _on_message(m: Dictionary) -> void:
 			_update_title()
 		"scene.full":
 			_load_scene(m.get("scene", {}))
+			_retint_highlight()
 			if _field_on_scene:
 				_field_on_scene = false
 				field_mode.call_deferred("enter")
 		"scene.delta":
 			_apply_delta(m)
+			_retint_highlight()
+		"highlight":
+			_set_highlight(m.get("ids", []), str(m.get("color", "#e8590c")))
 		"select":
 			_set_selection(m.get("ids", []), false)
 		"flyby.plan":
@@ -1079,9 +1086,34 @@ func _overlay_for(id: String, selected_on: bool) -> Material:
 		return _highlight
 	if id == _hover_id:
 		return _hover_mat
+	if highlighted.has(id):
+		return _highlight_mat
 	if errors.has(id):
 		return _error_mat
 	return null
+
+
+## Marks a set of objects in a colour of their own until the next highlight message (one with no
+## ids clears it). Selection, hover and alarms still show over it.
+func _set_highlight(ids: Array, color: String) -> void:
+	var before := highlighted.keys()
+	highlighted.clear()
+	for id in ids:
+		highlighted[str(id)] = true
+	if _highlight_mat == null:
+		_highlight_mat = StandardMaterial3D.new()
+		_highlight_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_highlight_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	var c := Color.from_string(color, Color(0.91, 0.35, 0.05))
+	c.a = 0.45
+	_highlight_mat.albedo_color = c
+	for id in before + highlighted.keys():
+		_tint(str(id), selected.has(str(id)))
+
+
+func _retint_highlight() -> void:
+	for id in highlighted.keys():
+		_tint(str(id), selected.has(str(id)))
 
 
 # --- hover: what is under the mouse, its limits and its size ----------------------------------
@@ -1802,6 +1834,10 @@ func _run_offline() -> void:
 		return
 	var scene: Dictionary = parsed.get("scene", parsed) if parsed.get("type", "") == "scene.full" else parsed
 	_load_scene(scene)
+	# the objects DWSIM marks (a HAZOP node), saved with the scene for the pictures
+	var mark = scene.get("highlight")
+	if mark is Dictionary:
+		_set_highlight(mark.get("ids", []), str(mark.get("color", "#e8590c")))
 	if plant_model.loading:
 		await plant_model.loaded
 	for arg in OS.get_cmdline_user_args():

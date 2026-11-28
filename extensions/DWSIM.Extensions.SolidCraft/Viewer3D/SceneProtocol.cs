@@ -269,6 +269,12 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         /// <summary>{ids}: the selection, both ways.</summary>
         public const string Select = "select";
 
+        /// <summary>
+        /// {ids, color "#rrggbb"}: marks objects in a colour of their own (a HAZOP node, for
+        /// example) until the next highlight; no ids clears the mark.
+        /// </summary>
+        public const string Highlight = "highlight";
+
         /// <summary>{view, width, height}: asks the window for a picture of a view.</summary>
         public const string Capture = "capture";
 

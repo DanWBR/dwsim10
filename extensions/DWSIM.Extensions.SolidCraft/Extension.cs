@@ -372,7 +372,7 @@ namespace DWSIM.Extensions.SolidCraft
             return kept;
         }
 
-        internal static string ModelName(IFlowsheet fs)
+        public static string ModelName(IFlowsheet fs)
         {
             var file = fs.FlowsheetOptions?.FilePath;
             return string.IsNullOrWhiteSpace(file) ? "Flowsheet" : Path.GetFileNameWithoutExtension(file);
@@ -532,11 +532,11 @@ namespace DWSIM.Extensions.SolidCraft
         public void Run() => CadToolCommand.Start(Flowsheet, CadTool.ProcessFlowDiagram);
 
         /// <summary>The folder of the drawings: next to the simulation, or in the temporary folder when it has not been saved.</summary>
-        internal static string DrawingsFolder(IFlowsheet fs)
+        public static string DrawingsFolder(IFlowsheet fs)
             => Path.Combine(Path.GetDirectoryName(PlantModelExtender.OutputFolder(fs)), PlantModelExtender.ModelName(fs) + " - drawings");
 
         /// <summary>Draws and saves the diagram; returns the result. Public for tests and scripts.</summary>
-        public static ProcessFlowDiagram.Result Export(IFlowsheet fs, string cadcraftFolder, bool openInApp, string outputFolder = null, bool pid = false, string outputBase = null)
+        public static ProcessFlowDiagram.Result Export(IFlowsheet fs, string cadcraftFolder, bool openInApp, string outputFolder = null, bool pid = false, string outputBase = null, ProcessFlowDiagram.Highlight highlight = null)
         {
             var what = pid ? "P&ID" : "Process flow diagram";
             var name = PlantModelExtender.ModelName(fs);
@@ -556,7 +556,7 @@ namespace DWSIM.Extensions.SolidCraft
                 Date = DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
                 PreparedBy = fs.FlowsheetOptions?.SimulationAuthor ?? ""
             };
-            var result = ProcessFlowDiagram.Export(fs, cadcraftFolder, outputBase ?? Path.Combine(outputFolder, name + (pid ? " - PID" : " - PFD")), options.Style, title, pid);
+            var result = ProcessFlowDiagram.Export(fs, cadcraftFolder, outputBase ?? Path.Combine(outputFolder, name + (pid ? " - PID" : " - PFD")), options.Style, title, pid, highlight);
 
             foreach (var f in result.Failed.Take(5))
                 fs.ShowMessage(what + ": left out " + f, IFlowsheet.MessageType.Warning);

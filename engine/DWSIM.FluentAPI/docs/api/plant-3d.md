@@ -116,6 +116,8 @@ When an Operator Training session runs on the flowsheet, the operations go to it
 |---|---|
 | `Open(compatibilityRenderer, mute)` | Opens the DWSIM 3D window and waits until it is connected; `IsOpen` tells. |
 | `Select(tags...)` | Selects objects in the flowsheet and in the window. |
+| `Highlight(color, tags...)` | Marks objects in a colour of their own ("#rrggbb"), now or when the window opens, and in the pictures; with no tags the mark is cleared. |
+| `Highlighted()` | The ids of the objects the mark covers. |
 | `Capture(view, width, height)`, `CaptureTo(path, ...)` | A picture of the open window, PNG. |
 | `Close()` | Closes the window. |
 | `RecordFlyby(folder, fps, secondsPerUnit)` | Records a flyby video (MP4 when ffmpeg is found) and returns its file. |
