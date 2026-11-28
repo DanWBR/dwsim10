@@ -147,7 +147,7 @@ Namespace PropertyPackages.Auxiliary.FlashAlgorithms
                 Dim hres = PerformHeuristicsTest(Vz, T, P, PP)
 
                 'chech possible phases to decide on suitable flash algorithm
-                If PP.ForcedSolids.Count > 0 Then
+                If PP.EffectiveForcedSolids(Vz).Count > 0 Then
                     Flashtype = "SVLLE"
                     IObj?.Paragraphs.Add("Heuristics Result: Solid + Liquid Phase Split")
                 ElseIf hres.SolidPhase Then
@@ -339,7 +339,7 @@ Namespace PropertyPackages.Auxiliary.FlashAlgorithms
                 Dim hres = PerformHeuristicsTest(Vz, Tref, P, PP)
 
                 'chech possible phases to decide on suitable flash algorithm
-                If PP.ForcedSolids.Count > 0 Then
+                If PP.EffectiveForcedSolids(Vz).Count > 0 Then
                     Flashtype = "SVLLE"
                     IObj?.Paragraphs.Add("Heuristics Result: Solid + Liquid Phase Split")
                 ElseIf hres.SolidPhase Then
@@ -516,7 +516,7 @@ Namespace PropertyPackages.Auxiliary.FlashAlgorithms
                 Dim hres = PerformHeuristicsTest(Vz, Tref, P, PP)
 
                 'chech possible phases to decide on suitable flash algorithm
-                If hres.SolidPhase Or PP.ForcedSolids.Count > 0 Then
+                If hres.SolidPhase Or PP.EffectiveForcedSolids(Vz).Count > 0 Then
                     If hres.LiquidPhaseSplit Then
                         Flashtype = "SVLLE"
                         IObj?.Paragraphs.Add("Heuristics Result: Solid + Liquid Phase Split")
@@ -619,7 +619,7 @@ Namespace PropertyPackages.Auxiliary.FlashAlgorithms
                 Dim hres = PerformHeuristicsTest(Vz, Tref, P, PP)
 
                 'chech possible phases to decide on suitable flash algorithm
-                If hres.SolidPhase Or PP.ForcedSolids.Count > 0 Then
+                If hres.SolidPhase Or PP.EffectiveForcedSolids(Vz).Count > 0 Then
                     If hres.LiquidPhaseSplit Then
                         Flashtype = "SVLLE"
                         IObj?.Paragraphs.Add("Heuristics Result: Solid + Liquid Phase Split")
@@ -829,7 +829,7 @@ Namespace PropertyPackages.Auxiliary.FlashAlgorithms
                 Dim hres = PerformHeuristicsTest(Vz, T, Pref, PP)
 
                 'chech possible phases to decide on suitable flash algorithm
-                If hres.SolidPhase Or PP.ForcedSolids.Count > 0 Then
+                If hres.SolidPhase Or PP.EffectiveForcedSolids(Vz).Count > 0 Then
                     If hres.LiquidPhaseSplit Then
                         Flashtype = "SVLLE"
                         IObj?.Paragraphs.Add("Heuristics Result: Solid + Liquid Phase Split")
@@ -908,7 +908,7 @@ Namespace PropertyPackages.Auxiliary.FlashAlgorithms
             Dim Vprops = PP.DW_GetConstantProperties()
 
             For i = 0 To n
-                If Vtf(i) > T Or Vprops(i).IsSolid Or PP.ForcedSolids.Contains(Vn(i)) Then
+                If Vtf(i) > T Or Vprops(i).IsSolid Or PP.EffectiveForcedSolids(Vz).Contains(Vn(i)) Then
                     Vsolid(i) = True
                     Ki(i) = 0.0
                 End If
@@ -954,7 +954,7 @@ Namespace PropertyPackages.Auxiliary.FlashAlgorithms
             Vn = PP.RET_VNAMES()
 
             For i = 0 To n
-                If Vtf(i) > T Or Vprops(i).IsSolid Or PP.ForcedSolids.Contains(Vn(i)) Then
+                If Vtf(i) > T Or Vprops(i).IsSolid Or PP.EffectiveForcedSolids(Vz).Contains(Vn(i)) Then
                     Vsolid(i) = True
                     Ki(i) = 0.0
                 End If
@@ -1016,7 +1016,7 @@ Namespace PropertyPackages.Auxiliary.FlashAlgorithms
             Vn = PP.RET_VNAMES()
 
             For i = 0 To n
-                If Vtf(i) > T Or Vprops(i).IsSolid Or PP.ForcedSolids.Contains(Vn(i)) Then
+                If Vtf(i) > T Or Vprops(i).IsSolid Or PP.EffectiveForcedSolids(Vz).Contains(Vn(i)) Then
                     Vsolid(i) = True
                     Ki(i) = 0.0
                 End If

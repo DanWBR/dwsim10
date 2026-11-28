@@ -91,13 +91,13 @@ Namespace PropertyPackages.Auxiliary.FlashAlgorithms
             'the fluid part of the feed: the whole feed, or the feed without the forced solids
             Dim Vfluid As Double() = Vz
 
-            If PP.ForcedSolids.Count > 0 Then
+            If PP.EffectiveForcedSolids(Vz).Count > 0 Then
 
                 'we have forced solids
 
                 Dim Vzns As Double() = Vz.Clone
                 Vs = PP.RET_NullVector
-                For Each item In PP.ForcedSolids
+                For Each item In PP.EffectiveForcedSolids(Vz)
                     Dim index = names.ToList.IndexOf(item)
                     Vs(index) = Vz(index)
                     Vzns(index) = 0.0
@@ -135,7 +135,7 @@ Namespace PropertyPackages.Auxiliary.FlashAlgorithms
 
                 IObj?.SetCurrent
 
-                Dim nonsolids = Vz.Count - PP.ForcedSolids.Count
+                Dim nonsolids = Vz.Count - PP.EffectiveForcedSolids(Vz).Count
 
                 If nonsolids > 1 Then
 
@@ -197,7 +197,7 @@ Namespace PropertyPackages.Auxiliary.FlashAlgorithms
                     End If
                 End If
 
-                If L2 = 0.0 AndAlso PP.ForcedSolids.Count = 0 AndAlso PP.RET_VTF.SumY > 0.0 Then
+                If L2 = 0.0 AndAlso PP.EffectiveForcedSolids(Vz).Count = 0 AndAlso PP.RET_VTF.SumY > 0.0 Then
 
                     ' One liquid only. Precipitating the solids changes the liquid, and with it how much of it
                     ' vaporises: the solid-liquid-vapour flash alternates the two steps until both hold. A single
@@ -211,7 +211,7 @@ Namespace PropertyPackages.Auxiliary.FlashAlgorithms
                     S = result(7)
                     Vs = result(8)
 
-                ElseIf L2 = 0.0 AndAlso PP.ForcedSolids.Count > 0 AndAlso S < 1.0 AndAlso PP.RET_VTF.SumY > 0.0 Then
+                ElseIf L2 = 0.0 AndAlso PP.EffectiveForcedSolids(Vz).Count > 0 AndAlso S < 1.0 AndAlso PP.RET_VTF.SumY > 0.0 Then
                     ' One liquid next to forced solids. What crystallizes from that liquid changes it, and with it how much
                     ' of it vaporises, so the fluid part goes through the solid-liquid-vapour flash that alternates the two
                     ' steps (as above), and the forced solids are added back. A single pass left the liquid above its
@@ -254,7 +254,7 @@ Namespace PropertyPackages.Auxiliary.FlashAlgorithms
 
                 If L2 > 0.0 Then
 
-                    If PP.RET_VTF.SumY > 0.0 OrElse PP.ForcedSolids.Count > 0 Then
+                    If PP.RET_VTF.SumY > 0.0 OrElse PP.EffectiveForcedSolids(Vz).Count > 0 Then
 
                         result = nl3.Flash_SL(Vx2, P, T, PP)
 
@@ -341,7 +341,7 @@ Namespace PropertyPackages.Auxiliary.FlashAlgorithms
 
         Public Overrides Function Flash_PV(Vz() As Double, P As Double, V As Double, Tref As Double, PP As PropertyPackage, Optional ReuseKI As Boolean = False, Optional PrevKi() As Double = Nothing) As Object
 
-            If PP.ForcedSolids.Count > 0 Then
+            If PP.EffectiveForcedSolids(Vz).Count > 0 Then
 
                 'we have forced solids
 
@@ -351,7 +351,7 @@ Namespace PropertyPackages.Auxiliary.FlashAlgorithms
                 Dim Vs = PP.RET_NullVector
                 Dim Vzns As Double() = Vz.Clone
                 Dim S As Double = 0.0
-                For Each item In PP.ForcedSolids
+                For Each item In PP.EffectiveForcedSolids(Vz)
                     Dim index = names.ToList.IndexOf(item)
                     Vs(index) = Vz(index)
                     Vzns(index) = 0.0

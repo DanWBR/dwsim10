@@ -499,7 +499,7 @@ out:        Return New Object() {L, V, Vx, Vy, ecount, 0.0#, PP.RET_NullVector, 
             Hf = PP.RET_VHF 'Enthalpy of fusion
             Tc = PP.RET_VTC 'Critical Temperature
 
-            If Tf.Sum = 0.0 AndAlso PP.ForcedSolids.Count = 0 Then
+            If Tf.Sum = 0.0 AndAlso PP.EffectiveForcedSolids(Vz).Count = 0 Then
                 'impossible to calculate solids. return liquid solution only.
                 L = 1
                 L_old = L
@@ -635,7 +635,7 @@ out:        Return New Object() {L, V, Vx, Vy, ecount, 0.0#, PP.RET_NullVector, 
                     'paracetamol looked saturated, and the whole mixture, ethanol included, was returned as a solid.
                     If MaxAct(i) >= 1.0 AndAlso Not constprop.IsSalt Then MaxX(i) = Math.Max(MaxX(i), 1.0)
                     'If compound is in forced solids list, put it in solid phase
-                    If PP.ForcedSolids.Contains(Vn(i)) Then MaxX(i) = 0.0
+                    If PP.EffectiveForcedSolids(Vz).Contains(Vn(i)) Then MaxX(i) = 0.0
                 Next
 
                 IObj?.Paragraphs.Add(String.Format("Activity coefficients: {0}", ActCoeff.ToMathArrayString))

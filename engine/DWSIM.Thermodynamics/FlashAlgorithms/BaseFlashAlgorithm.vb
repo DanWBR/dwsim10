@@ -2058,7 +2058,7 @@ will converge to this solution.")
             Dim FlashType As String = FlashSettings(ForceEquilibriumCalculationType)
             Dim HandleSolids As Boolean = FlashSettings(HandleSolidsInDefaultEqCalcMode)
 
-            If FlashType = "Default" And hres.SolidPhase And Not HandleSolids And pp.ForcedSolids.Count = 0 Then
+            If FlashType = "Default" And hres.SolidPhase And Not HandleSolids And pp.EffectiveForcedSolids(Vz).Count = 0 Then
                 'pp.Flowsheet.ShowMessage(String.Format(pp.Flowsheet.GetTranslatedString("FoundSolidsWarning") + " (P = {0:N2} Pa, T = {1:N2} K)", P, T), Interfaces.IFlowsheet.MessageType.Warning)
                 hres.SolidPhase = False
                 hres.SolidFraction = 0.0

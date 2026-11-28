@@ -1064,7 +1064,7 @@ out:        WriteDebugInfo("PT Flash [NL]: Converged in " & ecount & " iteration
                 trigger = hres.SolidPhase
             End If
 
-            If PP.ForcedSolids.Count > 0 Then trigger = False
+            If PP.EffectiveForcedSolids(Vz).Count > 0 Then trigger = False
 
             If Me.FlashSettings(Interfaces.Enums.FlashSetting.NL_FastMode) = False Or
                 PP.AUX_IS_SINGLECOMP(Phase.Mixture) Or trigger Then
@@ -1183,7 +1183,7 @@ out:        WriteDebugInfo("PT Flash [NL]: Converged in " & ecount & " iteration
                 trigger = hres.SolidPhase
             End If
 
-            If PP.ForcedSolids.Count > 0 Then trigger = False
+            If PP.EffectiveForcedSolids(Vz).Count > 0 Then trigger = False
 
             If Me.FlashSettings(Interfaces.Enums.FlashSetting.NL_FastMode) = False Or
                 PP.AUX_IS_SINGLECOMP(Phase.Mixture) Or trigger Then
@@ -1735,7 +1735,7 @@ out:        WriteDebugInfo("PT Flash [NL]: Converged in " & ecount & " iteration
                 'partial vaporization.
                 Dim tmp As Object
                 Dim hres = PerformHeuristicsTest(Vz, T, P, PP)
-                Dim totalsolids = PP.ForcedSolids.Count
+                Dim totalsolids = PP.EffectiveForcedSolids(Vz).Count
                 For Each cp In PP.DW_GetConstantProperties()
                     totalsolids += Convert.ToInt32(cp.IsSolid)
                 Next
@@ -4475,7 +4475,7 @@ out:        WriteDebugInfo("PT Flash [NL]: Converged in " & ecount & " iteration
                 Dim tmp As Object() = Me.Flash_PV(Vz, P, X, 0.0#, PP, ReuseKi, Ki)
                 T = tmp(4)
                 Dim hres = PerformHeuristicsTest(Vz, T, P, PP)
-                Dim totalsolids = PP.ForcedSolids.Count
+                Dim totalsolids = PP.EffectiveForcedSolids(Vz).Count
                 Dim cprops = PP.DW_GetConstantProperties()
                 For i = 0 To cprops.Count - 1
                     totalsolids += Convert.ToInt32(cprops(i).IsSolid)
@@ -4592,7 +4592,7 @@ out:        WriteDebugInfo("PT Flash [NL]: Converged in " & ecount & " iteration
                 Dim tmp = Me.Flash_PV(Vz, P, X, 0.0#, PP, ReuseKi, Ki)
                 T = tmp(4)
                 Dim hres = PerformHeuristicsTest(Vz, T, P, PP)
-                If hres.SolidPhase And Not PP.ForcedSolids.Count > 0 Then
+                If hres.SolidPhase And Not PP.EffectiveForcedSolids(Vz).Count > 0 Then
                     tmp = New NestedLoopsSLE().Flash_PV(Vz, P, X, T, PP, ReuseKi, Ki)
                 End If
                 L1 = tmp(0)

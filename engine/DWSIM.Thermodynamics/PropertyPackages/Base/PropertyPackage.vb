@@ -547,6 +547,28 @@ Namespace PropertyPackages
         'forced solids list
         Public Property ForcedSolids As New List(Of String)
 
+        ''' <summary>
+        ''' The compounds that the flash keeps in the solid phase for the feed Vz: the forced solids of the package and
+        ''' every compound marked as always solid (IsSolid), such as the mineral additional compounds, that the feed holds.
+        ''' </summary>
+        ''' <remarks>
+        ''' Without the IsSolid compounds, a mixture of minerals and gases went through the vapour-liquid flash, which put
+        ''' the minerals in the liquid phase with the wrong enthalpy; only the single-compound flash read IsSolid. An IsSolid
+        ''' compound that the feed doesn't hold doesn't count, so a stream without solids keeps its vapour-liquid flash.
+        ''' </remarks>
+        Public Function EffectiveForcedSolids(Vz As Double()) As List(Of String)
+            Dim props = DW_GetConstantProperties()
+            If props Is Nothing OrElse Vz Is Nothing OrElse Not props.Any(Function(c) c.IsSolid) Then Return ForcedSolids
+            Dim list As List(Of String) = Nothing
+            For i = 0 To Math.Min(props.Count, Vz.Length) - 1
+                If props(i).IsSolid AndAlso Vz(i) > 0.0 AndAlso Not ForcedSolids.Contains(props(i).Name) Then
+                    If list Is Nothing Then list = New List(Of String)(ForcedSolids)
+                    list.Add(props(i).Name)
+                End If
+            Next
+            Return If(list, ForcedSolids)
+        End Function
+
         'immiscible liquids list
         Public Property ImmiscibleLiquids As New List(Of String)
 
