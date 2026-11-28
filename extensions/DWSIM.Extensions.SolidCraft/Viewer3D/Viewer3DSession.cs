@@ -50,6 +50,10 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
 
         /// <summary>Opens the 3D window of a flowsheet, or says it is open already. Returns null when it could not start.</summary>
         public static Viewer3DSession Open(IFlowsheet fs, object flowsheetGui = null, bool compatibilityRenderer = false)
+            => Open(fs, flowsheetGui, compatibilityRenderer, "");
+
+        /// <summary>Opens the 3D window with options of its own (after "--", such as "--mute" or "--time=20").</summary>
+        public static Viewer3DSession Open(IFlowsheet fs, object flowsheetGui, bool compatibilityRenderer, string windowOptions)
         {
             if (fs == null) return null;
             lock (sessionsLock)
@@ -70,7 +74,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 session.Link.Log += text => Report(fs, text, IFlowsheet.MessageType.Warning);
                 session.Link.EditHandler = id => EditorHost.Open(fs, flowsheetGui, id);
                 session.Link.Start();
-                session.Window = ViewerLauncher.Start(session.Link, compatibilityRenderer);
+                session.Window = ViewerLauncher.Start(session.Link, compatibilityRenderer, null, "", windowOptions ?? "");
                 session.Window.EnableRaisingEvents = true;
                 session.Window.Exited += (s, e) => session.Close();
             }

@@ -64,6 +64,7 @@ nav:
       - Flowsheet: api/flowsheet.md
       - Drawing: api/drawing.md
       - CAD Imports: api/cad-imports.md
+      - 3D Plant (DWSIM 3D): api/plant-3d.md
       - Quantities & Units: api/quantities.md
       - Property Packages: api/property-packages.md
       - Streams: api/streams.md
