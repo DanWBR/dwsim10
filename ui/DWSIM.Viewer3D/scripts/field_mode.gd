@@ -195,16 +195,45 @@ func build_colliders() -> void:
 			box = AABB(Vector3(c.x - 0.3, box.position.y, c.z - 0.3), Vector3(0.6, box.size.y, 0.6))
 		if box.size.x < 0.15 and box.size.z < 0.15:
 			continue
-		var sb := StaticBody3D.new()
-		var cs := CollisionShape3D.new()
-		var shape := BoxShape3D.new()
-		shape.size = Vector3(maxf(box.size.x, 0.1), maxf(box.size.y, 2.0), maxf(box.size.z, 0.1))
-		cs.shape = shape
-		sb.add_child(cs)
-		_colliders.add_child(sb)
-		sb.global_position = Vector3(box.get_center().x, box.position.y + shape.size.y / 2.0, box.get_center().z)
+		_box_collider(box)
 		obstacles[id] = box
+	_model_solids()
 	_built_for = _signature()
+
+
+func _box_collider(box: AABB) -> void:
+	var sb := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(maxf(box.size.x, 0.1), maxf(box.size.y, 2.0), maxf(box.size.z, 0.1))
+	cs.shape = shape
+	sb.add_child(cs)
+	_colliders.add_child(sb)
+	sb.global_position = Vector3(box.get_center().x, box.position.y + shape.size.y / 2.0, box.get_center().z)
+
+
+## The equipment of the plant model that no item of the scene stands for (DWSIM sends its boxes,
+## mm, Z up), while the model shows.
+func _model_solids() -> void:
+	var pm = main.plant_model
+	if pm == null or not pm.has_model() or not pm.show_model:
+		return
+	var solids = pm.info.get("solids", [])
+	if not (solids is Array):
+		return
+	var n := 0
+	for s in solids:
+		if not (s is Array) or s.size() != 6:
+			continue
+		var a: Vector3 = SceneBuilder.vec([s[0], s[1], s[2]])
+		var b: Vector3 = SceneBuilder.vec([s[3], s[4], s[5]])
+		var box := AABB(a, Vector3.ZERO).expand(b)
+		var ground := SiteObjects.ground_at(box.get_center().x, box.get_center().z)
+		if box.position.y > ground + OVERHEAD or (box.size.x < 0.15 and box.size.z < 0.15):
+			continue
+		_box_collider(box)
+		obstacles["model:%d" % n] = box
+		n += 1
 
 
 ## A fence, a wall or a hedge stops someone along each of its segments; a road or a path does not.
@@ -252,7 +281,9 @@ static func _bounds(node: Node3D) -> AABB:
 
 
 func _signature() -> String:
-	return "%d:%d" % [main.entries.size(), main.scenes_loaded]
+	var pm = main.plant_model
+	var model := "" if pm == null else "%s:%s:%s:%s" % [pm.glb, pm.has_model(), pm.show_model, pm.show_equipment]
+	return "%d:%d:%s" % [main.entries.size(), main.scenes_loaded, model]
 
 
 ## The window's input while the mode is on: walking, looking and leaving.
