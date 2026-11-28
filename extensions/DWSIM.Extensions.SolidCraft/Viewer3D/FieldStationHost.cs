@@ -48,6 +48,8 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         /// <summary>Starts the station of a flowsheet (stopping the one it had); throws when the port is taken.</summary>
         public static FlowsheetLink Start(IFlowsheet fs, int port, string password)
         {
+            // an operator training session asks whether someone is in the field, to run in real time
+            DWSIM.GlobalSettings.Settings.FieldStationActive = f => f is IFlowsheet flowsheet && Get(flowsheet)?.IsConnected == true;
             Stop(fs);
             var link = new FlowsheetLink(fs, password, FlowsheetLink.RoleField, port);
             link.Connected += (s, e) => Raise(fs);

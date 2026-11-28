@@ -129,6 +129,13 @@ Public Class Settings
     ''' </summary>
     Public Shared Property FieldOperationHandler As Func(Of Object, String, Boolean)
 
+    ''' <summary>
+    ''' Set by the 3D window extension: whether a field operator is connected to the field station of a
+    ''' flowsheet. An operator training session then runs its clock in real time, since walking and turning
+    ''' a valve take the time they take.
+    ''' </summary>
+    Public Shared Property FieldStationActive As Func(Of Object, Boolean)
+
     Public Shared DefaultEditFormLocation As Integer = 8
 
     Public Shared SolverBreakOnException As Boolean = False

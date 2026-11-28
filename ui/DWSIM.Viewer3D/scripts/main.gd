@@ -13,6 +13,7 @@ const _PlantModel = preload("res://scripts/plant_model.gd")
 const _FieldFiles = preload("res://scripts/field_files.gd")
 const _FieldStation = preload("res://scripts/field_station.gd")
 const _FieldConnect = preload("res://scripts/field_connect.gd")
+const _FieldMode = preload("res://scripts/field_mode.gd")
 const _ModelReview = preload("res://scripts/model_review.gd")
 
 ## The width of the panels at the sides; the Rounds panel at the bottom is wider.
@@ -42,6 +43,7 @@ const SHORTCUTS := [
 	["A", "Animation on / off"],
 	["V", "Values on the plant"],
 	["B", "Flyby of the plant (Esc stops)"],
+	["F2", "Walk the plant (field operator)"],
 	["O", "The site around the plant"],
 	["U", "Build bar of the site"],
 	["K", "Rounds and maintenance log"],
@@ -100,6 +102,11 @@ var field_station: Node
 var field_connect: PanelContainer
 ## The readings of the field from DWSIM: valves, bypass, fieldValves and gauges.
 var field_readings := {}
+## The field operator walking the plant (field_mode.gd).
+var field_mode: Node3D
+## The panel of the layout editor (select, connect, delete), hidden in a field station.
+var edit_panel: PanelContainer
+var _field_on_scene := false
 ## The review of the plant model's groups (model_review.gd).
 var model_review: Node3D
 var _model_fitted := ""
@@ -160,7 +167,7 @@ func _ready() -> void:
 	_build_hud()
 	editor = LayoutEditor.new(self)
 	add_child(editor)
-	var edit_panel := editor.build_panel(_panel_style())
+	edit_panel = editor.build_panel(_panel_style())
 	_glass(edit_panel)
 	hud.add_child(edit_panel)
 	flyby = Flyby.new(self)
@@ -221,6 +228,10 @@ func _ready() -> void:
 	hud.add_child(site_builder.budget_panel)
 	rig = CameraRig.new()
 	add_child(rig)
+	field_mode = _FieldMode.new(self)
+	field_mode.name = "field_mode"
+	world.add_child(field_mode)
+	field_mode.build_hint(hud)
 	link = DwsimLink.new()
 	add_child(link)
 	link.message_received.connect(_on_message)
@@ -463,12 +474,24 @@ func _on_message(m: Dictionary) -> void:
 			field_station.set_role(link.role)
 			if field_connect != null and link.is_field():
 				field_connect.visible = false
+			if link.is_field():
+				# the field operator walks; building and editing are the board's
+				if tools != null and tools.palette_panel != null:
+					tools.palette_panel.visible = false
+				if edit_panel != null:
+					edit_panel.visible = false
+				# the keys of the layout editor do not apply here (F1 still shows the card)
+				card.visible = false
+				_field_on_scene = true
 			scene_name = str(m.get("name", ""))
 			tools.set_palette(m.get("palette", []))
 			site_builder.set_catalog(m.get("site", []))
 			_update_title()
 		"scene.full":
 			_load_scene(m.get("scene", {}))
+			if _field_on_scene:
+				_field_on_scene = false
+				field_mode.call_deferred("enter")
 		"scene.delta":
 			_apply_delta(m)
 		"select":
@@ -1154,6 +1177,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_B and not event.ctrl_pressed:
 		_ask_flyby()
 		return
+	if field_mode != null and field_mode.handle(event):
+		return
 	if event is InputEventMouseMotion:
 		_mouse = (event as InputEventMouseMotion).position
 		_mouse_dirty = true
@@ -1242,6 +1267,11 @@ func _unhandled_input(event: InputEvent) -> void:
 				KEY_R: rack_root.visible = not rack_root.visible
 				KEY_G: grid.visible = not grid.visible
 				KEY_F1: card.visible = not card.visible
+				KEY_F2:
+					if field_mode.active:
+						field_mode.leave()
+					else:
+						field_mode.enter()
 				KEY_ESCAPE: _set_selection([], true)
 				KEY_EQUAL, KEY_KP_ADD: rig.zoom_at(0.8, _viewport_size() / 2.0, _viewport_size())
 				KEY_MINUS, KEY_KP_SUBTRACT: rig.zoom_at(1.25, _viewport_size() / 2.0, _viewport_size())

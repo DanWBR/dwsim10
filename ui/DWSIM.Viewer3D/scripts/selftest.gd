@@ -25,6 +25,8 @@ func _ready() -> void:
 		_run_site()
 	elif item_id == "props":
 		_run_props()
+	elif item_id == "walk":
+		_run_walk()
 	elif item_id.begins_with("edit:"):
 		_run_edit(item_id.substr(5))
 	elif item_id.begins_with("review:"):
@@ -581,6 +583,118 @@ func _free_spots(sb: SiteBuilder, kind: String, count: int) -> Array:
 			if found.size() >= count:
 				return found
 	return found
+
+
+## The field operator self-test ("--selftest-item=walk"): F2 enters the mode; W held 3 s walks;
+## turned to the nearest equipment, W held 10 s stops at its side; turned back, Shift and W run;
+## Esc leaves. What it found goes to selftest_walk.json, with pictures of the view.
+func _run_walk() -> void:
+	OS.low_processor_usage_mode = false
+	for i in 600:
+		if not main.entries.is_empty():
+			break
+		await _wait(0.1)
+	await _wait(1.5)
+	_key(KEY_F2)
+	await _wait(0.5)
+	var fm = main.field_mode
+	var entered: bool = fm.active
+	await _wait(0.2)
+	var cam_reach: float = (fm.cam.global_position - (fm.position_now() + Vector3(0, 1.6, 0))).length()
+	await _grab("walk_0_start")
+	var p0: Vector3 = fm.position_now()
+	var yaw0: float = fm.yaw
+	_key_hold(KEY_W, true)
+	await _wait(3.0)
+	_key_hold(KEY_W, false)
+	await _wait(0.3)
+	var p1: Vector3 = fm.position_now()
+	await _grab("walk_1_walked")
+
+	# the nearest equipment in the operator's way
+	var target := ""
+	var best := INF
+	for id in fm.obstacles.keys():
+		var b: AABB = fm.obstacles[id]
+		var d := Vector2(b.get_center().x - p1.x, b.get_center().z - p1.z).length()
+		if d < best:
+			best = d
+			target = id
+	var box: AABB = fm.obstacles.get(target, AABB())
+	var c := box.get_center()
+	fm.yaw = atan2(-(c.x - p1.x), -(c.z - p1.z))
+	_key_hold(KEY_W, true)
+	await _wait(10.0)
+	_key_hold(KEY_W, false)
+	await _wait(0.3)
+	var p2: Vector3 = fm.position_now()
+	await _grab("walk_2_blocked")
+	# how far the operator stands from the box (0 inside it)
+	var dx := maxf(0.0, maxf(box.position.x - p2.x, p2.x - box.end.x))
+	var dz := maxf(0.0, maxf(box.position.z - p2.z, p2.z - box.end.z))
+	var gap := Vector2(dx, dz).length()
+
+	# back the way it came, where the way is clear
+	fm.yaw = yaw0 + PI
+	_key_hold(KEY_SHIFT, true)
+	_key_hold(KEY_W, true)
+	await _wait(2.0)
+	_key_hold(KEY_W, false)
+	_key_hold(KEY_SHIFT, false)
+	await _wait(0.3)
+	var p3: Vector3 = fm.position_now()
+
+	# the nearest fence: the operator runs at it and stays on this side
+	var wall: Node3D = null
+	var wall_d := INF
+	for c2 in fm._colliders.get_children():
+		if c2.has_meta("wall"):
+			var d2 := Vector2(c2.global_position.x - p3.x, c2.global_position.z - p3.z).length()
+			if d2 < wall_d:
+				wall_d = d2
+				wall = c2
+	var side0 := 0.0
+	var side1 := 0.0
+	if wall != null:
+		var n: Vector3 = wall.global_transform.basis.z
+		side0 = (p3 - wall.global_position).dot(n)
+		var w := wall.global_position
+		fm.yaw = atan2(-(w.x - p3.x), -(w.z - p3.z))
+		_key_hold(KEY_SHIFT, true)
+		_key_hold(KEY_W, true)
+		await _wait(minf(wall_d / 3.6 + 3.0, 40.0))
+		_key_hold(KEY_W, false)
+		_key_hold(KEY_SHIFT, false)
+		await _wait(0.3)
+		side1 = (fm.position_now() - wall.global_position).dot(n)
+		await _grab("walk_3_fence")
+	_key(KEY_ESCAPE)
+	await _wait(0.3)
+	var f := FileAccess.open(out_dir.path_join("selftest_walk.json"), FileAccess.WRITE)
+	f.store_string(JSON.stringify({"entered": entered, "walked": Vector2(p1.x - p0.x, p1.z - p0.z).length(),
+		"target": target, "start_to_target": best, "gap": gap, "obstacles": fm.obstacles.size(), "walls": fm.walls,
+		"camera_reach": cam_reach, "fence_start": side0, "fence_end": side1,
+		"ran": Vector2(p3.x - p2.x, p3.z - p2.z).length(), "left": not fm.active,
+		"camera_back": main.get_viewport().get_camera_3d() == main.rig.camera}))
+	f.close()
+	get_tree().quit()
+
+
+## A key held down (pressed) or let go, as the keyboard would send it.
+func _key_hold(code: Key, pressed: bool) -> void:
+	var e := InputEventKey.new()
+	e.keycode = code
+	e.physical_keycode = code
+	e.pressed = pressed
+	Input.parse_input_event(e)
+
+
+## A picture of what the window shows now, whatever the camera.
+func _grab(name: String) -> void:
+	await RenderingServer.frame_post_draw
+	var img := main.get_viewport().get_texture().get_image()
+	if img != null:
+		img.save_png(out_dir.path_join("selftest_" + name + ".png"))
 
 
 func _port(id: String, kind: String) -> Node3D:

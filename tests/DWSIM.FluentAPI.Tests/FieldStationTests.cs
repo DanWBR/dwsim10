@@ -130,6 +130,7 @@ namespace DWSIM.FluentAPI.Tests
                     var seen = sent.ToList().Last(m => (string)m["type"] == SceneProtocol.StationStatus);
                     Assert.That((bool)seen["connected"], Is.True, "the window of this computer hears that the station came");
                     Assert.That((string)seen["name"], Is.EqualTo("Ana"));
+                    Assert.That(DWSIM.GlobalSettings.Settings.FieldStationActive(fs.Inner), Is.True, "an operator training session hears that someone is in the field");
 
                     // the operation goes into the journal with the station's name, whatever the message says
                     DWSIM.GlobalSettings.Settings.FieldOperationHandler = (f, json) => { taken.Add(json); return true; };
@@ -172,6 +173,9 @@ namespace DWSIM.FluentAPI.Tests
                     Assert.That(bytes, Is.EqualTo(File.ReadAllBytes(glb)), "the file arrives whole");
                 }
 
+                var gone = Stopwatch.StartNew();
+                while (gone.Elapsed.TotalSeconds < 5 && DWSIM.GlobalSettings.Settings.FieldStationActive(fs.Inner)) System.Threading.Thread.Sleep(50);
+                Assert.That(DWSIM.GlobalSettings.Settings.FieldStationActive(fs.Inner), Is.False, "the field is empty once the window leaves");
                 status = local.Handle(new JObject { ["type"] = SceneProtocol.StationStop });
                 Assert.That((bool)status["running"], Is.False);
                 Assert.Throws<SocketException>(() => new TcpClient().Connect(IPAddress.Loopback, port), "the port is closed");
