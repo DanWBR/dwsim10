@@ -1,0 +1,138 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using DWSIM.Automation.FluentAPI;
+using DWSIM.Extensions.SolidCraft.Viewer3D;
+using Valve = DWSIM.UnitOperations.UnitOperations.Valve;
+using Newtonsoft.Json.Linq;
+using NUnit.Framework;
+
+namespace DWSIM.FluentAPI.Tests
+{
+    /// <summary>The field operator of the 3D window: valves turned by hand and local indicators read on dials.</summary>
+    [TestFixture]
+    public class FieldOperationsTests
+    {
+        /// <summary>
+        /// A manual valve V-1 on stream 1, a control valve FV-2 that FIC-2 moves on stream 3, and an
+        /// analog indicator TI-1 that reads the temperature of stream 1 in C.
+        /// </summary>
+        static Flowsheet Plant()
+        {
+            var fs = Flowsheet.Create("field").WithCompound("Water").WithPropertyPackage(PropertyPackages.SteamTables);
+            var s1 = fs.AddMaterialStream("1").At(300.Kelvin(), 500000.0.Pascal()).WithMassFlow(1.KgPerSecond());
+            var s2 = fs.AddMaterialStream("2");
+            var s3 = fs.AddMaterialStream("3").At(300.Kelvin(), 500000.0.Pascal()).WithMassFlow(1.KgPerSecond());
+            var s4 = fs.AddMaterialStream("4");
+            fs.AddValve("V-1").ConnectFeed(s1, 0).ConnectProduct(s2, 0).WithOpeningPercent(100);
+            fs.AddValve("FV-2").ConnectFeed(s3, 0).ConnectProduct(s4, 0).WithOpeningPercent(50);
+            fs.AddPIDController("FIC-2").Controls("4", "PROP_MS_2", "kg/s").Manipulates("FV-2", "PROP_VA_5", "").WithSetPoint(1.0);
+            fs.AddIndicator("TI-1").Reads("1", "PROP_MS_0", "C").WithRange(0.0, 100.0);
+            return fs;
+        }
+
+        static string Id(Flowsheet fs, string tag) => fs.Inner.GetFlowsheetSimulationObject(tag).Name;
+
+        static JObject Operate(FlowsheetLink link, string id, string kind, double target, string who = null)
+        {
+            var m = new JObject { ["type"] = SceneProtocol.FieldOperate, ["id"] = id, ["kind"] = kind, ["target"] = target };
+            if (who != null) m["who"] = who;
+            return link.Handle(m);
+        }
+
+        [Test]
+        public void TheFieldOperatorTurnsManualValvesAndBypassesWithoutASession()
+        {
+            var fs = Plant();
+            var link = new FlowsheetLink(fs.Inner);
+            var sent = new List<JObject>();
+            link.MessageSent += m => { lock (sent) sent.Add(m); };
+            string v1 = Id(fs, "V-1"), fv2 = Id(fs, "FV-2");
+
+            var answer = Operate(link, v1, FieldOperations.Valve, 35);
+            Assert.That((string)answer["type"], Is.Not.EqualTo(SceneProtocol.Error), (string)answer["message"]);
+            var valve = (Valve)fs.Inner.SimulationObjects[v1];
+            Assert.That(valve.OpeningPct, Is.EqualTo(35).Within(1e-9));
+            Assert.That(Convert.ToDouble(valve.GetDynamicProperty("Opening Setpoint")), Is.EqualTo(35).Within(1e-9), "the actuator goes there in dynamic mode");
+            var readings = sent.Last(m => (string)m["type"] == SceneProtocol.FieldReadings);
+            Assert.That((double)readings["field"]["valves"][v1], Is.EqualTo(35).Within(1e-9), "the window sees the new opening at once");
+
+            var refused = Operate(link, fv2, FieldOperations.Valve, 80);
+            Assert.That((string)refused["type"], Is.EqualTo(SceneProtocol.Error));
+            Assert.That((string)refused["message"], Does.Contain("controller").And.Contain("bypass"));
+            Assert.That(((Valve)fs.Inner.SimulationObjects[fv2]).OpeningPct, Is.EqualTo(50).Within(1e-9), "the control valve stays where its controller put it");
+
+            Assert.That((string)Operate(link, fv2, FieldOperations.Bypass, 20)["type"], Is.Not.EqualTo(SceneProtocol.Error));
+            Assert.That(Convert.ToDouble(fs.Inner.SimulationObjects[fv2].GetDynamicProperty(FieldOperations.BypassOpening)), Is.EqualTo(20).Within(1e-9));
+            Assert.That((string)Operate(link, v1, FieldOperations.Bypass, 20)["type"], Is.EqualTo(SceneProtocol.Error), "a manual valve has no bypass");
+            Assert.That((string)Operate(link, v1, FieldOperations.Valve, 130)["type"], Is.EqualTo(SceneProtocol.Error));
+            Assert.That((string)Operate(link, "nothing", FieldOperations.Valve, 10)["type"], Is.EqualTo(SceneProtocol.Error));
+
+            var r = FieldOperations.Readings(fs.Inner);
+            Assert.That((double)r["bypass"][fv2], Is.EqualTo(20).Within(1e-9));
+        }
+
+        [Test]
+        public void FieldValvesActOnTheProcessAndGaugesReadOnTheirDials()
+        {
+            var fs = Plant();
+            string v1 = Id(fs, "V-1"), s1 = Id(fs, "1"), ti1 = Id(fs, "TI-1");
+            // a block valve only in the field, which here throttles V-1, and a local thermometer on stream 1 in F
+            FieldOperations.Save(fs.Inner, new FieldItems
+            {
+                Valves = { new FieldValve { Id = "XV-9", Tag = "XV-9", At = v1, Size = 100, Opening = 100, Effects = { new FieldEffect { Object = v1, Property = "OpeningPct", Closed = 0, Open = 100 } } } },
+                Gauges = { new FieldGauge { Id = "TI-9", Tag = "TI-9", Object = s1, Property = "PROP_MS_0", Units = "F", Min = 0, Max = 200, Divisions = 10, At = s1 } }
+            });
+            var link = new FlowsheetLink(fs.Inner);
+            var answer = Operate(link, "XV-9", FieldOperations.Field, 40, "Field 1");
+            Assert.That((string)answer["type"], Is.Not.EqualTo(SceneProtocol.Error), (string)answer["message"]);
+            Assert.That(((Valve)fs.Inner.SimulationObjects[v1]).OpeningPct, Is.EqualTo(40).Within(1e-9), "40 % of the way from closed to open");
+            Assert.That(FieldOperations.Load(fs.Inner).Valves[0].Opening, Is.EqualTo(40), "the flowsheet keeps where the field valve stands");
+
+            var r = FieldOperations.Readings(fs.Inner);
+            Assert.That((double)r["gauges"][ti1], Is.EqualTo(300 - 273.15).Within(1e-6), "the analog indicator in C, computed without the drawing");
+            Assert.That((double)r["gauges"]["TI-9"], Is.EqualTo((300 - 273.15) * 1.8 + 32).Within(1e-6), "the field thermometer in F");
+            Assert.That((double)r["fieldValves"]["XV-9"], Is.EqualTo(40));
+
+            link.Sync();
+            var field = (JObject)link.Scene["field"];
+            Assert.That(field["valves"].Select(v => (string)v["id"] + ":" + (string)v["kind"]), Is.EquivalentTo(new[] { v1 + ":manual", Id(fs, "FV-2") + ":control" }));
+            Assert.That(field["fieldValves"].Single()["size"].Value<double>(), Is.EqualTo(100));
+            var gauges = field["gauges"].ToDictionary(g => (string)g["id"]);
+            Assert.That((string)gauges[ti1]["kind"], Is.EqualTo("analog"));
+            Assert.That((string)gauges[ti1]["at"], Is.EqualTo(s1));
+            Assert.That((string)gauges["TI-9"]["units"], Is.EqualTo("F"));
+
+            FieldOperations.Save(fs.Inner, new FieldItems { Valves = { new FieldValve { Id = "XV-10", Effects = { new FieldEffect { Object = "gone", Property = "OpeningPct" } } } } });
+            Assert.That((string)Operate(link, "XV-10", FieldOperations.Field, 10)["message"], Does.Contain("gone"));
+        }
+
+        [Test]
+        public void ATrainingSessionTakesTheOperationForItsJournal()
+        {
+            var fs = Plant();
+            var link = new FlowsheetLink(fs.Inner);
+            string v1 = Id(fs, "V-1");
+            var taken = new List<string>();
+            var before = DWSIM.GlobalSettings.Settings.FieldOperationHandler;
+            DWSIM.GlobalSettings.Settings.FieldOperationHandler = (f, json) => { taken.Add(json); return true; };
+            try
+            {
+                Assert.That((string)Operate(link, v1, FieldOperations.Valve, 60, "Field 2")["type"], Is.Not.EqualTo(SceneProtocol.Error));
+                Assert.That(((Valve)fs.Inner.SimulationObjects[v1]).OpeningPct, Is.EqualTo(100).Within(1e-9), "the session moves the valve on its own step");
+                var cmd = JObject.Parse(taken.Single());
+                Assert.That((string)cmd["kind"], Is.EqualTo("valve"));
+                Assert.That((string)cmd["target"], Is.EqualTo(v1));
+                Assert.That((double)cmd["value"], Is.EqualTo(60));
+                Assert.That((string)cmd["who"], Is.EqualTo("Field 2"));
+                Assert.That((string)cmd["text"], Is.EqualTo("V-1 opening -> 60 % (field)"));
+
+                // a flowsheet without a session is left to DWSIM
+                DWSIM.GlobalSettings.Settings.FieldOperationHandler = (f, json) => false;
+                Operate(link, v1, FieldOperations.Valve, 25);
+                Assert.That(((Valve)fs.Inner.SimulationObjects[v1]).OpeningPct, Is.EqualTo(25).Within(1e-9));
+            }
+            finally { DWSIM.GlobalSettings.Settings.FieldOperationHandler = before; }
+        }
+    }
+}

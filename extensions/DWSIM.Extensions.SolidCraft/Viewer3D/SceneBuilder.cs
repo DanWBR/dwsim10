@@ -133,6 +133,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 var terrain = SiteLayout.LoadTerrain(fs);
                 scene["terrain"] = terrain == null ? null : JObject.FromObject(terrain);
                 scene["model"] = PlantModelInfo(fs);
+                scene["field"] = FieldOperations.SceneInfo(fs);
             }
             if (model.Rack != null)
                 scene["rack"] = new JObject
@@ -276,6 +277,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             message["lines"] = lines;
             message["alarms"] = new JArray(Alarms(fs));
             message["errors"] = new JArray(fs.SimulationObjects.Values.Where(o => !string.IsNullOrEmpty(o.ErrorMessage)).Select(o => o.Name));
+            message["field"] = FieldOperations.Readings(fs);
             return message;
         }
 

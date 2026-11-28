@@ -1003,6 +1003,18 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 case SceneProtocol.Edit: return Edit(m);
                 case SceneProtocol.Flyby: return FlybyPlan();
                 case SceneProtocol.SiteAdd: return SiteAdd(m);
+                case SceneProtocol.FieldOperate:
+                    {
+                        double target;
+                        if (!Finite(m["target"], out target)) return Error("the opening is not a number", type);
+                        var problem = FieldOperations.Operate(fs, (string)m["id"], (string)m["kind"] ?? FieldOperations.Valve, target, (string)m["who"]);
+                        if (problem != null) return Error(problem, type);
+                        // the window sees the new opening at once, without waiting for the next values
+                        var readings = SceneProtocol.Message(SceneProtocol.FieldReadings);
+                        readings["field"] = FieldOperations.Readings(fs);
+                        Send(readings);
+                        return null;
+                    }
                 case SceneProtocol.SiteRemove: return SiteRemove(m);
                 case SceneProtocol.SiteAdopt: return SiteAdopt(m);
                 case SceneProtocol.Terrain: return SetTerrain(m);

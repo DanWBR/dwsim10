@@ -1,0 +1,345 @@
+//    Copyright 2026 Daniel Wagner O. de Medeiros
+//
+//    This file is part of DWSIM.
+//
+//    DWSIM is free software: you can redistribute it and/or modify
+//    it under the terms of the GNU General Public License as published by
+//    the Free Software Foundation, either version 3 of the License, or
+//    (at your option) any later version.
+//
+//    DWSIM is distributed in the hope that it will be useful,
+//    but WITHOUT ANY WARRANTY; without even the implied warranty of
+//    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+//    GNU General Public License for more details.
+//
+//    You should have received a copy of the GNU General Public License
+//    along with DWSIM.  If not, see <http://www.gnu.org/licenses/>.
+
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using DWSIM.Interfaces;
+using DWSIM.Interfaces.Enums;
+using ObjectType = DWSIM.Interfaces.Enums.GraphicObjects.ObjectType;
+using DWSIM.SharedClasses.SystemsOfUnits;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+
+namespace DWSIM.Extensions.SolidCraft.Viewer3D
+{
+    /// <summary>What a valve that exists only in the field does to the process at one end of its travel.</summary>
+    public class FieldEffect
+    {
+        /// <summary>The flowsheet object and the property (or dynamic property) the valve moves.</summary>
+        [JsonProperty("object")] public string Object;
+        [JsonProperty("property")] public string Property;
+        /// <summary>The value with the valve closed and fully open, SI; in between it goes in a straight line with the opening.</summary>
+        [JsonProperty("closed")] public double Closed;
+        [JsonProperty("open")] public double Open;
+    }
+
+    /// <summary>
+    /// A valve the flowsheet does not have (a block valve, a drain, a vent): the field operator turns
+    /// it, and its effects write the properties of the objects it acts on.
+    /// </summary>
+    public class FieldValve
+    {
+        [JsonProperty("id")] public string Id;
+        [JsonProperty("tag")] public string Tag;
+        /// <summary>The flowsheet object it stands by (a stream, a vessel), where the window puts it when it does not have a place.</summary>
+        [JsonProperty("at", NullValueHandling = NullValueHandling.Ignore)] public string At;
+        /// <summary>Its place in the plant, mm (x, y, z), or null.</summary>
+        [JsonProperty("place", NullValueHandling = NullValueHandling.Ignore)] public double[] Place;
+        /// <summary>The nominal size, mm: a larger valve takes longer to turn.</summary>
+        [JsonProperty("size")] public double Size = 50;
+        /// <summary>How far it is open, %.</summary>
+        [JsonProperty("opening")] public double Opening;
+        [JsonProperty("effects")] public List<FieldEffect> Effects = new List<FieldEffect>();
+    }
+
+    /// <summary>A local indicator that exists only in the field: it reads a property of a flowsheet object on a dial.</summary>
+    public class FieldGauge
+    {
+        [JsonProperty("id")] public string Id;
+        [JsonProperty("tag")] public string Tag;
+        [JsonProperty("object")] public string Object;
+        [JsonProperty("property")] public string Property;
+        /// <summary>The units of the dial, and its range.</summary>
+        [JsonProperty("units")] public string Units;
+        [JsonProperty("min")] public double Min;
+        [JsonProperty("max")] public double Max = 100;
+        /// <summary>The major divisions of the scale.</summary>
+        [JsonProperty("divisions")] public int Divisions = 10;
+        [JsonProperty("at", NullValueHandling = NullValueHandling.Ignore)] public string At;
+        [JsonProperty("place", NullValueHandling = NullValueHandling.Ignore)] public double[] Place;
+    }
+
+    /// <summary>The valves and indicators of a flowsheet that exist only in the field.</summary>
+    public class FieldItems
+    {
+        [JsonProperty("v")] public int Version = 1;
+        [JsonProperty("valves")] public List<FieldValve> Valves = new List<FieldValve>();
+        [JsonProperty("gauges")] public List<FieldGauge> Gauges = new List<FieldGauge>();
+    }
+
+    /// <summary>
+    /// What the field operator of the 3D window does and sees: turns the valves the flowsheet has
+    /// without a controller, the hand bypass of a control valve, and the valves that exist only in the
+    /// field; reads the local indicators of the flowsheet (analog and level gauges) and those that
+    /// exist only in the field. When an operator training session runs on the flowsheet, an operation
+    /// goes to it through GlobalSettings.Settings.FieldOperationHandler, so that it lands
+    /// in its journal; otherwise DWSIM writes it into the flowsheet itself.
+    /// </summary>
+    public static class FieldOperations
+    {
+        public const string Key = "Plant3DField";
+        public const string Valve = "valve", Bypass = "bypass", Field = "field";
+        /// <summary>The dynamic property of a control valve that holds the opening of its hand bypass, % (as the Operator Training extension has it).</summary>
+        public const string BypassOpening = "Bypass Opening";
+
+        static IDictionary<string, object> Props(IFlowsheet fs) => fs?.ExtraProperties as IDictionary<string, object>;
+
+        /// <summary>The field items of the flowsheet; an empty set when it has none or its text does not read.</summary>
+        public static FieldItems Load(IFlowsheet fs)
+        {
+            var props = Props(fs);
+            object value;
+            if (props == null || !props.TryGetValue(Key, out value) || value == null) return new FieldItems();
+            try
+            {
+                var f = JsonConvert.DeserializeObject<FieldItems>(value.ToString()) ?? new FieldItems();
+                if (f.Valves == null) f.Valves = new List<FieldValve>();
+                if (f.Gauges == null) f.Gauges = new List<FieldGauge>();
+                f.Valves.RemoveAll(v => v?.Id == null);
+                f.Gauges.RemoveAll(g => g?.Id == null);
+                foreach (var v in f.Valves) if (v.Effects == null) v.Effects = new List<FieldEffect>();
+                return f;
+            }
+            catch (Exception) { return new FieldItems(); }
+        }
+
+        /// <summary>Keeps the field items, or takes the key away when there are none.</summary>
+        public static void Save(IFlowsheet fs, FieldItems items)
+        {
+            var props = Props(fs);
+            if (props == null) return;
+            if (items == null || items.Valves.Count == 0 && items.Gauges.Count == 0) props.Remove(Key);
+            else props[Key] = JsonConvert.SerializeObject(items);
+        }
+
+        static string TagOf(ISimulationObject o) => o?.GraphicObject?.Tag ?? o?.Name;
+
+        static string Fmt(double v) => Math.Round(v, 1).ToString("0.#", CultureInfo.InvariantCulture);
+
+        static bool IsValve(ISimulationObject o) => o?.GraphicObject != null && o.GraphicObject.ObjectType == ObjectType.Valve;
+
+        /// <summary>
+        /// Turns a valve in the field to an opening, %: a valve of the flowsheet without a controller
+        /// ("valve"), the hand bypass of a control valve ("bypass"), or a valve that exists only in
+        /// the field ("field", by its id). Returns what is wrong, or null when it is done.
+        /// </summary>
+        public static string Operate(IFlowsheet fs, string id, string kind, double opening, string who)
+        {
+            if (double.IsNaN(opening) || opening < 0 || opening > 100) return "an opening must lie between 0 and 100 %";
+            who = string.IsNullOrWhiteSpace(who) ? "field" : who.Trim();
+            var cmd = new JObject { ["kind"] = kind, ["target"] = id, ["value"] = opening, ["who"] = who };
+            var writes = new List<FieldEffect>();
+            FieldItems items = null;
+            FieldValve fv = null;
+            switch (kind)
+            {
+                case Valve:
+                case Bypass:
+                    {
+                        ISimulationObject obj;
+                        if (id == null || !fs.SimulationObjects.TryGetValue(id, out obj) || !IsValve(obj)) return "there is no valve '" + id + "'";
+                        var controlled = Instruments.ControlledValves(fs).ContainsKey(id);
+                        if (kind == Valve && controlled) return TagOf(obj) + " is moved by its controller; in the field, open its bypass";
+                        if (kind == Bypass && !controlled) return TagOf(obj) + " does not have a controller, so it does not have a bypass; turn the valve itself";
+                        cmd["text"] = kind == Valve ? TagOf(obj) + " opening -> " + Fmt(opening) + " % (field)" : TagOf(obj) + " bypass (field) -> " + Fmt(opening) + " %";
+                        break;
+                    }
+                case Field:
+                    {
+                        items = Load(fs);
+                        fv = items.Valves.FirstOrDefault(v => v.Id == id);
+                        if (fv == null) return "there is no field valve '" + id + "'";
+                        foreach (var e in fv.Effects)
+                        {
+                            if (e?.Object == null || !fs.SimulationObjects.ContainsKey(e.Object)) return "the field valve " + (fv.Tag ?? fv.Id) + " acts on '" + e?.Object + "', which the flowsheet does not have";
+                            writes.Add(new FieldEffect { Object = e.Object, Property = e.Property, Closed = e.Closed + (e.Open - e.Closed) * opening / 100.0 });
+                        }
+                        cmd["writes"] = new JArray(writes.Select(w => new JObject { ["object"] = w.Object, ["property"] = w.Property, ["value"] = w.Closed }));
+                        cmd["text"] = (fv.Tag ?? fv.Id) + " opening -> " + Fmt(opening) + " % (field)";
+                        break;
+                    }
+                default:
+                    return "unknown field operation '" + kind + "'";
+            }
+
+            var handler = DWSIM.GlobalSettings.Settings.FieldOperationHandler;
+            var taken = false;
+            if (handler != null)
+            {
+                try { taken = handler(fs, cmd.ToString(Formatting.None)); }
+                catch (Exception ex) { return "the training session did not take the operation: " + ex.Message; }
+            }
+            if (!taken)
+            {
+                if (kind == Field) foreach (var w in writes) Write(fs.SimulationObjects[w.Object], w.Property, w.Closed);
+                else
+                {
+                    var obj = fs.SimulationObjects[id];
+                    if (kind == Valve)
+                    {
+                        Write(obj, "OpeningPct", opening);
+                        SetDynamic(obj, "Opening Setpoint", opening);
+                    }
+                    else SetDynamic(obj, BypassOpening, opening);
+                }
+            }
+            if (fv != null)
+            {
+                fv.Opening = opening;
+                Save(fs, items);
+            }
+            return null;
+        }
+
+        /// <summary>Writes a property of an object, SI: one of its properties, a public member, or a dynamic property.</summary>
+        public static void Write(ISimulationObject obj, string property, double value)
+        {
+            if (obj.GetProperties(PropertyType.ALL).Contains(property))
+            {
+                obj.SetPropertyValue(property, value);
+                return;
+            }
+            var member = obj.GetType().GetProperty(property);
+            if (member != null && member.CanWrite && member.PropertyType == typeof(double))
+            {
+                member.SetValue(obj, value);
+                return;
+            }
+            SetDynamic(obj, property, value);
+        }
+
+        /// <summary>Sets a dynamic property, adding it when the object does not have it yet.</summary>
+        static void SetDynamic(ISimulationObject obj, string property, double value) => obj.AddDynamicProperty(property, value);
+
+        static double Number(object o)
+        {
+            try { return o == null ? double.NaN : Convert.ToDouble(o, CultureInfo.InvariantCulture); }
+            catch (Exception) { return double.NaN; }
+        }
+
+        /// <summary>A property of an object as a number, SI: one of its properties, or a dynamic property.</summary>
+        public static double Read(ISimulationObject obj, string property)
+        {
+            if (obj == null || property == null) return double.NaN;
+            try
+            {
+                if (obj.GetProperties(PropertyType.ALL).Contains(property)) return Number(obj.GetPropertyValue(property));
+            }
+            catch (Exception) { }
+            try { return Number(obj.GetDynamicProperty(property)); }
+            catch (Exception) { return double.NaN; }
+        }
+
+        /// <summary>
+        /// What the window needs to draw the field: the valves of the flowsheet (manual, or a control
+        /// valve with its bypass), the valves and indicators that exist only in the field, and the
+        /// local indicators of the flowsheet (analog, level and digital), with their scales.
+        /// </summary>
+        public static JObject SceneInfo(IFlowsheet fs)
+        {
+            var controlled = Instruments.ControlledValves(fs);
+            var valves = new JArray();
+            var gauges = new JArray();
+            foreach (var obj in fs.SimulationObjects.Values)
+            {
+                if (IsValve(obj))
+                    valves.Add(new JObject { ["id"] = obj.Name, ["tag"] = TagOf(obj), ["kind"] = controlled.ContainsKey(obj.Name) ? "control" : "manual" });
+                else if (obj is IIndicator g && obj.GraphicObject != null && !string.IsNullOrEmpty(g.SelectedObjectID))
+                {
+                    var t = obj.GraphicObject.ObjectType;
+                    var kind = t == ObjectType.LevelGauge ? "level" : t == ObjectType.DigitalGauge ? "digital" : "analog";
+                    gauges.Add(new JObject
+                    {
+                        ["id"] = obj.Name, ["tag"] = TagOf(obj), ["kind"] = kind, ["at"] = g.SelectedObjectID,
+                        ["units"] = g.SelectedPropertyUnits, ["min"] = g.MinimumValue, ["max"] = g.MaximumValue, ["divisions"] = 10
+                    });
+                }
+            }
+            var items = Load(fs);
+            foreach (var fg in items.Gauges)
+            {
+                var o = new JObject
+                {
+                    ["id"] = fg.Id, ["tag"] = fg.Tag ?? fg.Id, ["kind"] = "field", ["at"] = fg.At ?? fg.Object,
+                    ["units"] = fg.Units, ["min"] = fg.Min, ["max"] = fg.Max, ["divisions"] = fg.Divisions
+                };
+                if (fg.Place != null) o["place"] = new JArray(fg.Place);
+                gauges.Add(o);
+            }
+            var fieldValves = new JArray(items.Valves.Select(v =>
+            {
+                var o = new JObject { ["id"] = v.Id, ["tag"] = v.Tag ?? v.Id, ["at"] = v.At, ["size"] = v.Size, ["opening"] = v.Opening };
+                if (v.Place != null) o["place"] = new JArray(v.Place);
+                return o;
+            }));
+            return new JObject { ["valves"] = valves, ["fieldValves"] = fieldValves, ["gauges"] = gauges };
+        }
+
+        /// <summary>
+        /// The readings of the field, as numbers: each valve's opening (and a control valve's bypass),
+        /// each field valve's opening, and each indicator's value in the units of its dial, computed
+        /// here (the drawing of the flowsheet is what sets a gauge's current value otherwise).
+        /// </summary>
+        public static JObject Readings(IFlowsheet fs)
+        {
+            var valves = new JObject();
+            var bypass = new JObject();
+            var gauges = new JObject();
+            var controlled = Instruments.ControlledValves(fs);
+            foreach (var obj in fs.SimulationObjects.Values)
+            {
+                try
+                {
+                    if (IsValve(obj))
+                    {
+                        valves[obj.Name] = Math.Round(Number(obj.GetType().GetProperty("OpeningPct")?.GetValue(obj)), 2);
+                        if (controlled.ContainsKey(obj.Name))
+                        {
+                            var b = Number(obj.GetDynamicProperty(BypassOpening));
+                            bypass[obj.Name] = double.IsNaN(b) ? 0.0 : Math.Round(b, 2);
+                        }
+                    }
+                    else if (obj is IIndicator g && !string.IsNullOrEmpty(g.SelectedObjectID))
+                    {
+                        ISimulationObject target;
+                        if (!fs.SimulationObjects.TryGetValue(g.SelectedObjectID, out target)) continue;
+                        var si = Read(target, g.SelectedProperty);
+                        if (!double.IsNaN(si)) gauges[obj.Name] = Converter.ConvertFromSI(g.SelectedPropertyUnits, si);
+                    }
+                }
+                catch (Exception) { }
+            }
+            var items = Load(fs);
+            foreach (var fg in items.Gauges)
+            {
+                ISimulationObject target;
+                if (fg.Object == null || !fs.SimulationObjects.TryGetValue(fg.Object, out target)) continue;
+                try
+                {
+                    var si = Read(target, fg.Property);
+                    if (!double.IsNaN(si)) gauges[fg.Id] = string.IsNullOrEmpty(fg.Units) ? si : Converter.ConvertFromSI(fg.Units, si);
+                }
+                catch (Exception) { }
+            }
+            var fieldValves = new JObject();
+            foreach (var v in items.Valves) fieldValves[v.Id] = v.Opening;
+            return new JObject { ["valves"] = valves, ["bypass"] = bypass, ["fieldValves"] = fieldValves, ["gauges"] = gauges };
+        }
+    }
+}

@@ -96,6 +96,21 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         /// </summary>
         public const string PropImport = "prop.import";
 
+        /// <summary>
+        /// {id, kind, target, who}: the field operator turns a valve to an opening, %: a valve of the
+        /// flowsheet without a controller (kind "valve"), the hand bypass of a control valve ("bypass")
+        /// or a valve that exists only in the field ("field"). With an operator training session on
+        /// the flowsheet it goes to the session's journal; otherwise DWSIM writes it itself. It is not
+        /// a step of the window's undo.
+        /// </summary>
+        public const string FieldOperate = "field.operate";
+
+        /// <summary>
+        /// {field: {valves, bypass, fieldValves, gauges}}: the readings of the field (DWSIM to the
+        /// window) right after a field operation; the "values" message carries them too.
+        /// </summary>
+        public const string FieldReadings = "field.readings";
+
         /// <summary>{kind, name, cat, cost, height}: changes a prop of the library (the fields given).</summary>
         public const string PropEdit = "prop.edit";
 
