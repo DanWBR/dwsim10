@@ -131,6 +131,10 @@ namespace DWSIM.FluentAPI.Tests
                     Assert.That((bool)seen["connected"], Is.True, "the window of this computer hears that the station came");
                     Assert.That((string)seen["name"], Is.EqualTo("Ana"));
                     Assert.That(DWSIM.GlobalSettings.Settings.FieldStationActive(fs.Inner), Is.True, "an operator training session hears that someone is in the field");
+                    DWSIM.GlobalSettings.Settings.FieldRadioToField(fs.Inner, "Open the bypass of FV-2", "Board");
+                    var heard = field.Until(SceneProtocol.FieldRadio);
+                    Assert.That((string)heard["text"], Is.EqualTo("Open the bypass of FV-2"), "the board speaks to the field");
+                    Assert.That((string)heard["who"], Is.EqualTo("Board"));
 
                     // the operation goes into the journal with the station's name, whatever the message says
                     DWSIM.GlobalSettings.Settings.FieldOperationHandler = (f, json) => { taken.Add(json); return true; };

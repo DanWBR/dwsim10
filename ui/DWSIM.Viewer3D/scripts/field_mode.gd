@@ -7,6 +7,7 @@
 extends Node3D
 
 const _FieldOps = preload("res://scripts/field_ops.gd")
+const _FieldRadio = preload("res://scripts/field_radio.gd")
 
 const WALK := 1.4
 const RUN := 3.6
@@ -20,6 +21,12 @@ const MOVE_KEYS := [KEY_W, KEY_A, KEY_S, KEY_D, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_
 var main: Node
 ## The valves and dials the operator turns and reads (field_ops.gd).
 var ops: Node3D
+## The radio to the board (field_radio.gd).
+var radio: Node
+## How many times the window told DWSIM where the operator stands (for the self-test).
+var positions_sent := 0
+var _last_sent_at := Vector3.INF
+var _position_clock := 0.0
 var active := false
 var body: CharacterBody3D
 var person: Node3D
@@ -58,11 +65,14 @@ func _ready() -> void:
 	ops = _FieldOps.new(main, self)
 	ops.name = "field_ops"
 	add_child(ops)
+	radio = _FieldRadio.new(main)
+	radio.name = "field_radio"
+	add_child(radio)
 
 
 func build_hint(parent: Node) -> void:
 	_hint = Label.new()
-	_hint.text = "Field operator: W A S D or arrows walk, Shift runs, E turns a valve or reads a dial, right mouse button turns the view, wheel zooms, Esc leaves."
+	_hint.text = "W A S D walk, Shift runs, E: valve or dial, T: radio, right mouse looks, wheel zooms, Esc leaves"
 	_hint.add_theme_font_size_override("font_size", 13)
 	_hint.add_theme_color_override("font_color", Color(1, 1, 1))
 	_hint.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
@@ -70,6 +80,7 @@ func build_hint(parent: Node) -> void:
 	_hint.visible = false
 	parent.add_child(_hint)
 	ops.build_ui(parent)
+	radio.build_ui(parent)
 
 
 func enter() -> void:
@@ -91,6 +102,7 @@ func leave() -> void:
 	if not active:
 		return
 	ops.leave()
+	radio.close()
 	active = false
 	_held.clear()
 	_looking = false
@@ -312,6 +324,10 @@ func handle(event: InputEvent) -> bool:
 			if k.pressed and not k.echo:
 				ops.use()
 			return true
+		if k.keycode == KEY_T:
+			if k.pressed and not k.echo and not ops.busy() and not radio.is_open():
+				radio.open()
+			return true
 		if k.keycode in MOVE_KEYS:
 			_held[k.keycode] = k.pressed
 			return true
@@ -355,8 +371,8 @@ func _physics_process(delta: float) -> void:
 	var f := (1.0 if _down([KEY_W, KEY_UP]) else 0.0) - (1.0 if _down([KEY_S, KEY_DOWN]) else 0.0)
 	var s := (1.0 if _down([KEY_D, KEY_RIGHT]) else 0.0) - (1.0 if _down([KEY_A, KEY_LEFT]) else 0.0)
 	var move := forward * f + right * s
-	if ops.busy():
-		# the hands are on a valve or the eyes on a dial: the keys turn the valve, the feet stay
+	if ops.busy() or radio.is_open():
+		# the hands are on a valve, the eyes on a dial or the radio: the feet stay
 		move = Vector3.ZERO
 	var running := _down([KEY_SHIFT])
 	if move.length() > 0.01:
@@ -372,6 +388,23 @@ func _physics_process(delta: float) -> void:
 	p.y = SiteObjects.ground_at(p.x, p.z)
 	body.global_position = p
 	_follow()
+	_tell_position(delta)
+
+
+## Tells DWSIM where the operator stands, once a second when the operator has moved half a metre
+## (mm, DWSIM's frame: x east, y north, z up).
+func _tell_position(delta: float) -> void:
+	_position_clock -= delta
+	if _position_clock > 0.0:
+		return
+	_position_clock = 1.0
+	var p := body.global_position
+	if _last_sent_at != Vector3.INF and p.distance_to(_last_sent_at) < 0.5:
+		return
+	_last_sent_at = p
+	positions_sent += 1
+	if main.link != null:
+		main.link.send({"type": "field.position", "x": roundf(p.x * 1000.0), "y": roundf(-p.z * 1000.0), "z": roundf(p.y * 1000.0)})
 
 
 func _process(_delta: float) -> void:

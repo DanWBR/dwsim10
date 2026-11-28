@@ -786,6 +786,27 @@ func _run_field() -> void:
 		await _grab("field_3_log")
 		_key(KEY_ESCAPE)
 		await _wait(0.2)
+	# the radio: T, a typed message and Enter; then the board answers
+	_key(KEY_T)
+	await _wait(0.3)
+	result["radio_open"] = fm.radio.is_open()
+	for ch in "Need a hand":
+		for pressed in [true, false]:
+			var e := InputEventKey.new()
+			e.unicode = ch.unicode_at(0)
+			e.keycode = KEY_SPACE if ch == " " else OS.find_keycode_from_string(ch.to_upper())
+			e.pressed = pressed
+			Input.parse_input_event(e)
+		await _wait(0.03)
+	_key(KEY_ENTER)
+	await _wait(0.3)
+	result["radio_closed"] = not fm.radio.is_open()
+	result["radio_sent"] = fm.radio.sent.duplicate()
+	main._on_message({"type": "field.radio", "text": "Open the bypass of FV-2", "who": "Board"})
+	await _wait(0.5)
+	result["radio_messages"] = fm.radio.messages.size()
+	result["positions_sent"] = fm.positions_sent
+	await _grab("field_4_radio")
 	_key(KEY_ESCAPE)
 	await _wait(0.3)
 	result["left"] = not fm.active

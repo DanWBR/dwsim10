@@ -172,5 +172,41 @@ namespace DWSIM.FluentAPI.Tests
             }
             finally { DWSIM.GlobalSettings.Settings.FieldOperationHandler = before; }
         }
+
+        [Test]
+        public void RadioAndPositionGoToTheSession()
+        {
+            var fs = Plant();
+            string v1 = Id(fs, "V-1");
+            FieldOperations.Save(fs.Inner, new FieldItems { Valves = { new FieldValve { Id = "XV-9", Tag = "XV-9", Place = new[] { 500000.0, 500000.0, 0 } } } });
+            var link = new FlowsheetLink(fs.Inner);
+            link.Sync();
+            var o = (JArray)link.Scene["items"].OfType<JObject>().Single(i => (string)i["id"] == v1)["o"];
+            var taken = new List<string>();
+            var before = DWSIM.GlobalSettings.Settings.FieldOperationHandler;
+            DWSIM.GlobalSettings.Settings.FieldOperationHandler = (f, json) => { taken.Add(json); return true; };
+            try
+            {
+                link.Handle(new JObject { ["type"] = SceneProtocol.FieldRadio, ["text"] = "  On my way.  ", ["who"] = "Ana" });
+                var radio = JObject.Parse(taken.Single());
+                Assert.That((string)radio["kind"], Is.EqualTo(FieldOperations.Talk));
+                Assert.That((string)radio["text"], Is.EqualTo("On my way."));
+                Assert.That((string)radio["who"], Is.EqualTo("Ana"));
+                Assert.That((string)link.Handle(new JObject { ["type"] = SceneProtocol.FieldRadio, ["text"] = " " })["message"], Does.Contain("text"));
+
+                // 3 m east of the valve
+                link.Handle(new JObject { ["type"] = SceneProtocol.FieldPosition, ["x"] = (double)o[0] + 3000, ["y"] = (double)o[1], ["z"] = 0, ["who"] = "Ana" });
+                var where = JObject.Parse(taken.Last());
+                Assert.That((string)where["kind"], Is.EqualTo(FieldOperations.Where));
+                Assert.That((double)where["near"][v1], Is.EqualTo(3).Within(0.01));
+                Assert.That(where["near"]["XV-9"], Is.Null, "the field valve stands far away");
+                Assert.That(((JObject)where["near"]).Properties().All(p => !p.Name.StartsWith("site:")), Is.True);
+
+                // the tag of the valve goes with an operation
+                link.Handle(new JObject { ["type"] = SceneProtocol.FieldOperate, ["id"] = v1, ["kind"] = FieldOperations.Valve, ["target"] = 30, ["who"] = "Ana" });
+                Assert.That((string)JObject.Parse(taken.Last())["tag"], Is.EqualTo("V-1"));
+            }
+            finally { DWSIM.GlobalSettings.Settings.FieldOperationHandler = before; }
+        }
     }
 }

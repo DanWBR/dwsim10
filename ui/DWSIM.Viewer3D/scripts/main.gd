@@ -527,6 +527,9 @@ func _on_message(m: Dictionary) -> void:
 			field_station.on_status(m)
 		"field.readings":
 			field_readings = m.get("field", {})
+		"field.radio":
+			if field_mode != null:
+				field_mode.radio.receive(m)
 		"model.status":
 			plant_model.on_status(m)
 		"site.catalog":

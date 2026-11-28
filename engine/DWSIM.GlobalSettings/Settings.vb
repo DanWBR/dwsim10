@@ -136,6 +136,13 @@ Public Class Settings
     ''' </summary>
     Public Shared Property FieldStationActive As Func(Of Object, Boolean)
 
+    ''' <summary>
+    ''' Set by the 3D window extension: sends a radio message (flowsheet, text, who says it) from the board
+    ''' to the field operator connected to the field station of a flowsheet. The Operator Training
+    ''' extension calls it when the board operator or the instructor speaks on the radio.
+    ''' </summary>
+    Public Shared Property FieldRadioToField As Action(Of Object, String, String)
+
     Public Shared DefaultEditFormLocation As Integer = 8
 
     Public Shared SolverBreakOnException As Boolean = False

@@ -94,7 +94,9 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
     public static class FieldOperations
     {
         public const string Key = "Plant3DField";
-        public const string Valve = "valve", Bypass = "bypass", Field = "field", Reading = "read";
+        public const string Valve = "valve", Bypass = "bypass", Field = "field", Reading = "read", Talk = "radio", Where = "position";
+        /// <summary>How far around the field operator the objects are listed with their distance, m.</summary>
+        public const double NearRange = 60;
         /// <summary>The dynamic property of a control valve that holds the opening of its hand bypass, % (as the Operator Training extension has it).</summary>
         public const string BypassOpening = "Bypass Opening";
 
@@ -144,6 +146,8 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             if (double.IsNaN(opening) || opening < 0 || opening > 100) return "an opening must lie between 0 and 100 %";
             who = string.IsNullOrWhiteSpace(who) ? "field" : who.Trim();
             var cmd = new JObject { ["kind"] = kind, ["target"] = id, ["value"] = opening, ["who"] = who };
+            ISimulationObject named;
+            if (id != null && fs.SimulationObjects.TryGetValue(id, out named)) cmd["tag"] = TagOf(named);
             var writes = new List<FieldEffect>();
             FieldItems items = null;
             FieldValve fv = null;
@@ -172,6 +176,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                         }
                         cmd["writes"] = new JArray(writes.Select(w => new JObject { ["object"] = w.Object, ["property"] = w.Property, ["value"] = w.Closed }));
                         cmd["text"] = (fv.Tag ?? fv.Id) + " opening -> " + Fmt(opening) + " % (field)";
+                        cmd["tag"] = fv.Tag ?? fv.Id;
                         break;
                     }
                 default:
@@ -225,7 +230,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 + (double.IsNaN(shown) ? ")" : "; the dial showed " + Num(shown) + ")");
             var cmd = new JObject
             {
-                ["kind"] = Reading, ["target"] = id, ["value"] = value, ["units"] = units, ["min"] = min, ["max"] = max,
+                ["kind"] = Reading, ["target"] = id, ["tag"] = tag, ["value"] = value, ["units"] = units, ["min"] = min, ["max"] = max,
                 ["divisions"] = divisions, ["who"] = who, ["text"] = text
             };
             if (!double.IsNaN(shown)) cmd["actual"] = shown;
@@ -236,6 +241,58 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 catch (Exception ex) { return "the training session did not take the reading: " + ex.Message; }
             }
             return null;
+        }
+
+        /// <summary>A radio message of the field operator to the board, for the training session's journal.</summary>
+        public static string Radio(IFlowsheet fs, string text, string who)
+        {
+            text = (text ?? "").Trim();
+            if (text.Length == 0) return "a radio message needs some text";
+            if (text.Length > 500) text = text.Substring(0, 500);
+            who = string.IsNullOrWhiteSpace(who) ? "field" : who.Trim();
+            var cmd = new JObject { ["kind"] = Talk, ["text"] = text, ["who"] = who };
+            var handler = DWSIM.GlobalSettings.Settings.FieldOperationHandler;
+            if (handler == null) return null;
+            try { handler(fs, cmd.ToString(Formatting.None)); }
+            catch (Exception ex) { return "the training session did not take the message: " + ex.Message; }
+            return null;
+        }
+
+        /// <summary>
+        /// Where the field operator stands (mm, DWSIM's frame), with the objects of the scene and the
+        /// field items within <see cref="NearRange"/> by their horizontal distance, m: the training
+        /// session judges an arrival at a place by it.
+        /// </summary>
+        public static void Position(IFlowsheet fs, double x, double y, double z, string who, JArray items)
+        {
+            var handler = DWSIM.GlobalSettings.Settings.FieldOperationHandler;
+            if (handler == null) return;
+            var near = new JObject();
+            Action<string, double, double> consider = (id, ox, oy) =>
+            {
+                if (string.IsNullOrEmpty(id)) return;
+                var d = Math.Sqrt((ox - x) * (ox - x) + (oy - y) * (oy - y)) / 1000.0;
+                if (d > NearRange) return;
+                var known = near[id];
+                if (known == null || (double)known > d) near[id] = Math.Round(d, 2);
+            };
+            foreach (var it in (items ?? new JArray()).OfType<JObject>())
+            {
+                var id = (string)it["id"];
+                var o = it["o"] as JArray;
+                if (id == null || id.StartsWith("site:", StringComparison.Ordinal) || o == null || o.Count < 2) continue;
+                consider(id, (double)o[0], (double)o[1]);
+            }
+            var field = Load(fs);
+            foreach (var v in field.Valves.Where(v => v.Place != null && v.Place.Length >= 2)) consider(v.Id, v.Place[0], v.Place[1]);
+            foreach (var g in field.Gauges.Where(g => g.Place != null && g.Place.Length >= 2)) consider(g.Id, g.Place[0], g.Place[1]);
+            var cmd = new JObject
+            {
+                ["kind"] = Where, ["x"] = Math.Round(x), ["y"] = Math.Round(y), ["z"] = Math.Round(z),
+                ["who"] = string.IsNullOrWhiteSpace(who) ? "field" : who.Trim(), ["near"] = near
+            };
+            try { handler(fs, cmd.ToString(Formatting.None)); }
+            catch (Exception) { }
         }
 
         static string Num(double v) => v.ToString("0.###", CultureInfo.InvariantCulture);
