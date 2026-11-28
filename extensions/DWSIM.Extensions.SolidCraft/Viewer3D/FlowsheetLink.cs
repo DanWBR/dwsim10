@@ -83,7 +83,34 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             Token = NewToken();
             // a flowsheet saved before the summary existed gets one for the TEA and the LCA
             SiteLayout.UpdateSummary(fs);
+            FieldStationHost.Changed += OnStationChanged;
         }
+
+        /// <summary>
+        /// A link for a window on another computer: it listens on every network address of this
+        /// computer at a set port, and the window must say hello with the password. A field station
+        /// (role "field") only turns valves in the field, selects and looks; nothing it sends edits the
+        /// flowsheet.
+        /// </summary>
+        public FlowsheetLink(IFlowsheet flowsheet, string password, string role, int port) : this(flowsheet)
+        {
+            Token = password ?? throw new ArgumentNullException(nameof(password));
+            Role = role ?? RoleWindow;
+            ListenAddress = IPAddress.Any;
+            ListenPort = port;
+        }
+
+        public const string RoleWindow = "window", RoleField = "field";
+
+        /// <summary>"window" for the 3D window of this computer, "field" for a field station on the network.</summary>
+        public string Role { get; } = RoleWindow;
+
+        /// <summary>The name the field station gave when it said hello, or null.</summary>
+        public string StationName { get; private set; }
+
+        /// <summary>Where the link listens (this computer only, unless it is a station) and on which port (0: any free one).</summary>
+        public IPAddress ListenAddress { get; } = IPAddress.Loopback;
+        public int ListenPort { get; }
 
         public IFlowsheet Flowsheet => fs;
 
@@ -108,7 +135,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         public void Start()
         {
             if (running) return;
-            listener = new TcpListener(IPAddress.Loopback, 0);
+            listener = new TcpListener(ListenAddress, ListenPort);
             listener.Start();
             Port = ((IPEndPoint)listener.LocalEndpoint).Port;
             running = true;
@@ -120,6 +147,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
 
         public void Stop()
         {
+            FieldStationHost.Changed -= OnStationChanged;
             if (!running) return;
             running = false;
             try { Send(SceneProtocol.Message(SceneProtocol.Bye)); } catch (Exception) { }
@@ -167,9 +195,11 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
 
                 c.ReceiveTimeout = 10000;
                 var hello = SceneProtocol.Decode(reader.ReadLine());
-                if (hello == null || SceneProtocol.TypeOf(hello) != SceneProtocol.Hello || (string)hello["token"] != Token)
+                if (hello == null || SceneProtocol.TypeOf(hello) != SceneProtocol.Hello || !SameSecret((string)hello["token"], Token))
                 {
-                    Write(w, Error("the window did not say hello with the right token", SceneProtocol.Hello));
+                    // a guess at the password of a station waits a second, so guessing is slow
+                    if (Role != RoleWindow) Thread.Sleep(1000);
+                    Write(w, Error(Role == RoleWindow ? "the window did not say hello with the right token" : "the password is not right", SceneProtocol.Hello));
                     c.Close();
                     return;
                 }
@@ -186,8 +216,15 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                     client = c;
                     writer = w;
                 }
+                if (Role != RoleWindow)
+                {
+                    var given = ((string)hello["name"] ?? "").Trim();
+                    StationName = given.Length == 0 ? "Field" : given.Length > 40 ? given.Substring(0, 40) : given;
+                }
                 var welcome = SceneProtocol.Message(SceneProtocol.Welcome);
                 welcome["version"] = SceneProtocol.Version;
+                welcome["role"] = Role;
+                if (StationName != null) welcome["station"] = StationName;
                 welcome["name"] = PlantModelExtender.ModelName(fs);
                 welcome["palette"] = PaletteWithExtensions();
                 SiteLayout.Site loaded = null;
@@ -829,6 +866,8 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         /// </summary>
         void CheckModelFile()
         {
+            // the window of this computer looks after the model file; a field station only draws
+            if (Role != RoleWindow) return;
             JObject info;
             lock (gate) info = scene?["model"] as JObject;
             if (info == null || (bool?)info["found"] != true) return;
@@ -946,6 +985,29 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             {
                 Captured(message);
                 return null;
+            }
+            if (type == SceneProtocol.FileInfo || type == SceneProtocol.FileGet)
+            {
+                answer = ServeFile(type, message);
+                if (answer != null) Send(answer);
+                return answer;
+            }
+            if (type == SceneProtocol.StationStart || type == SceneProtocol.StationStop || type == SceneProtocol.StationStatus)
+            {
+                answer = Role == RoleWindow ? Station(type, message) : Error("a field station cannot start another one", type);
+                Send(answer);
+                return answer;
+            }
+            if (Role == RoleField)
+            {
+                if (!FieldAllowed.Contains(type))
+                {
+                    answer = Error("a field station turns valves in the field, selects and looks; it cannot " + type, type);
+                    Send(answer);
+                    return answer;
+                }
+                // the station's name goes into the journal, whatever the message says
+                if (type == SceneProtocol.FieldOperate) message["who"] = StationName;
             }
             if (type == SceneProtocol.PropImport || type == SceneProtocol.PropEdit || type == SceneProtocol.PropRemove)
             {
@@ -1749,6 +1811,117 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         }
 
         static string Shorten(string s) => s.Length > 80 ? s.Substring(0, 80) + "..." : s;
+
+        /// <summary>What a field station may send: field operations, selection, the scene again and pictures.</summary>
+        static readonly HashSet<string> FieldAllowed = new HashSet<string>
+        {
+            SceneProtocol.FieldOperate, SceneProtocol.Select, SceneProtocol.SceneFull, SceneProtocol.CaptureResult, SceneProtocol.Flyby
+        };
+
+        /// <summary>Two secrets compared in a time that does not depend on where they differ.</summary>
+        static bool SameSecret(string a, string b)
+        {
+            if (a == null || b == null) return false;
+            var x = Encoding.UTF8.GetBytes(a);
+            var y = Encoding.UTF8.GetBytes(b);
+            var diff = x.Length ^ y.Length;
+            for (var i = 0; i < Math.Max(x.Length, y.Length); i++)
+                diff |= (i < x.Length ? x[i] : 0) ^ (i < y.Length ? y[i] : 0);
+            return diff == 0;
+        }
+
+        /// <summary>The size of a part of a file, bytes, before base 64.</summary>
+        public const int FilePartBytes = 512 * 1024;
+
+        /// <summary>
+        /// The files a window may ask for: those the scene and the catalog name (the plant model's
+        /// view and islands, the models of the props in the library), and no other.
+        /// </summary>
+        bool MayServe(string path)
+        {
+            if (string.IsNullOrEmpty(path)) return false;
+            Func<string, string> norm = p => p == null ? null : Path.GetFullPath(p.Replace('/', Path.DirectorySeparatorChar)).ToLowerInvariant();
+            string wanted;
+            try { wanted = norm(path); }
+            catch (Exception) { return false; }
+            var allowed = new List<string>();
+            JObject info;
+            lock (gate) info = scene?["model"] as JObject;
+            if (info != null)
+            {
+                if (info["glb"]?.Type == JTokenType.String) allowed.Add((string)info["glb"]);
+                if (info["islands"]?.Type == JTokenType.String) allowed.Add((string)info["islands"]);
+            }
+            allowed.AddRange(PropLibrary.All().Select(PropLibrary.GlbPath));
+            return allowed.Any(a => { try { return norm(a) == wanted; } catch (Exception) { return false; } });
+        }
+
+        /// <summary>A file the scene names, for a window on another computer: its size and hash, or its parts.</summary>
+        JObject ServeFile(string type, JObject m)
+        {
+            var path = (string)m["path"];
+            if (!MayServe(path) || !File.Exists(path))
+            {
+                var no = Error("DWSIM does not give the file '" + path + "'", type);
+                no["path"] = path;
+                return no;
+            }
+            if (type == SceneProtocol.FileInfo)
+            {
+                var info = SceneProtocol.Message(SceneProtocol.FileInfo);
+                info["path"] = path;
+                info["size"] = new FileInfo(path).Length;
+                info["sha"] = ModelImport.ModelImporter.Hash(path);
+                return info;
+            }
+            Task.Run(() =>
+            {
+                try
+                {
+                    var bytes = File.ReadAllBytes(path);
+                    var n = Math.Max(1, (bytes.Length + FilePartBytes - 1) / FilePartBytes);
+                    for (var i = 0; i < n && running; i++)
+                    {
+                        var part = SceneProtocol.Message(SceneProtocol.FilePart);
+                        part["path"] = path;
+                        part["i"] = i;
+                        part["n"] = n;
+                        var len = Math.Min(FilePartBytes, bytes.Length - i * FilePartBytes);
+                        part["data"] = Convert.ToBase64String(bytes, i * FilePartBytes, Math.Max(0, len));
+                        Send(part);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    var no = Error("the file '" + path + "' could not be sent: " + ex.Message, SceneProtocol.FileGet);
+                    no["path"] = path;
+                    Send(no);
+                }
+            });
+            return null;
+        }
+
+        /// <summary>The field station: started, stopped or asked about by the window of this computer.</summary>
+        JObject Station(string type, JObject m)
+        {
+            if (type == SceneProtocol.StationStart)
+            {
+                double port;
+                var password = ((string)m["password"] ?? "").Trim();
+                if (!Finite(m["port"] ?? FieldStationHost.DefaultPort, out port) || port < 1024 || port > 65535 || port != Math.Floor(port))
+                    return Error("a port must be a whole number from 1024 to 65535", type);
+                if (password.Length < 4) return Error("the password of the station must have at least 4 characters", type);
+                try { FieldStationHost.Start(fs, (int)port, password); }
+                catch (Exception ex) { return Error("the field station could not start: " + ex.Message, type); }
+            }
+            else if (type == SceneProtocol.StationStop) FieldStationHost.Stop(fs);
+            return FieldStationHost.Status(fs);
+        }
+
+        void OnStationChanged(IFlowsheet changed)
+        {
+            if (changed == fs && Role == RoleWindow) Send(FieldStationHost.Status(fs));
+        }
 
         static string NewToken()
         {

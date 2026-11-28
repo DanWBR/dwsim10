@@ -111,6 +111,31 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         /// </summary>
         public const string FieldReadings = "field.readings";
 
+        /// <summary>
+        /// {port, password}: the 3D window of this computer starts the field station, a second link
+        /// that listens on the network for the 3D window of the field operator (role "field"); DWSIM
+        /// answers <see cref="StationStatus"/>, and sends it again when the station connects or goes.
+        /// </summary>
+        public const string StationStart = "station.start";
+
+        /// <summary>Stops the field station.</summary>
+        public const string StationStop = "station.stop";
+
+        /// <summary>
+        /// {running, port, addresses, connected, name}: the state of the field station (asked with no
+        /// fields, or sent by DWSIM); "addresses" are this computer's network addresses to type in the field.
+        /// </summary>
+        public const string StationStatus = "station.status";
+
+        /// <summary>{path}: the window on another computer asks for a file the scene names (the plant model, a prop); DWSIM answers {path, size, sha}.</summary>
+        public const string FileInfo = "file.info";
+
+        /// <summary>{path}: sends the file in parts (<see cref="FilePart"/>).</summary>
+        public const string FileGet = "file.get";
+
+        /// <summary>{path, i, n, data}: part i of n of a file, in base 64 (DWSIM to the window).</summary>
+        public const string FilePart = "file.part";
+
         /// <summary>{kind, name, cat, cost, height}: changes a prop of the library (the fields given).</summary>
         public const string PropEdit = "prop.edit";
 

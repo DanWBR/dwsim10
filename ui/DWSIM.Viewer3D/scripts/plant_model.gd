@@ -60,15 +60,17 @@ func set_info(i) -> void:
 
 func _start(path: String) -> void:
 	loading = true
-	_thread = Thread.new()
-	_thread.start(_read.bind(path))
+	# a field station reads a copy fetched from DWSIM's computer
+	main.local_file(path, func(local: String):
+		_thread = Thread.new()
+		_thread.start(_read.bind(path, local)))
 
 
-func _read(path: String) -> void:
+func _read(path: String, local: String) -> void:
 	var doc := GLTFDocument.new()
 	var state := GLTFState.new()
 	var node: Node = null
-	if doc.append_from_file(path, state) == OK:
+	if local != "" and doc.append_from_file(local, state) == OK:
 		node = doc.generate_scene(state)
 	call_deferred("_done", path, node)
 

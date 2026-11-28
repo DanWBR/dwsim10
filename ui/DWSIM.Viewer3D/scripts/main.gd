@@ -10,6 +10,9 @@ extends Node3D
 
 const _ModelConvert = preload("res://scripts/model_convert.gd")
 const _PlantModel = preload("res://scripts/plant_model.gd")
+const _FieldFiles = preload("res://scripts/field_files.gd")
+const _FieldStation = preload("res://scripts/field_station.gd")
+const _FieldConnect = preload("res://scripts/field_connect.gd")
 const _ModelReview = preload("res://scripts/model_review.gd")
 
 ## The width of the panels at the sides; the Rounds panel at the bottom is wider.
@@ -89,6 +92,14 @@ var world_env: Environment
 var world: Node3D
 ## The 3D model of the plant DWSIM imported, drawn under the equipment (plant_model.gd).
 var plant_model: Node3D
+## The files a field station fetches from DWSIM's computer (field_files.gd).
+var files: Node
+## The row of the environment panel that starts the field station (field_station.gd).
+var field_station: Node
+## The connect panel of a field station (field_connect.gd), or null.
+var field_connect: PanelContainer
+## The readings of the field from DWSIM: valves, bypass, fieldValves and gauges.
+var field_readings := {}
 ## The review of the plant model's groups (model_review.gd).
 var model_review: Node3D
 var _model_fitted := ""
@@ -176,6 +187,10 @@ func _ready() -> void:
 	_glass(env_panel)
 	env_panel.name = "environment_panel"
 	plant_model.add_rows(env_panel.get_child(0) as GridContainer, self)
+	field_station = _FieldStation.new()
+	field_station.name = "field_station"
+	add_child(field_station)
+	field_station.add_rows(env_panel.get_child(0) as GridContainer, self)
 	hud.add_child(env_panel)
 	var review_panel: PanelContainer = model_review.build_panel(_panel_style())
 	_glass(review_panel, 0.0)
@@ -210,6 +225,18 @@ func _ready() -> void:
 	add_child(link)
 	link.message_received.connect(_on_message)
 	link.state_changed.connect(_on_state)
+	files = _FieldFiles.new()
+	files.main = self
+	files.name = "field_files"
+	add_child(files)
+	SiteObjects.resolve = _resolve_prop
+	# a field station: the panel to connect to DWSIM's computer, when the command line does not do it
+	if OS.get_cmdline_user_args().has("--field") or link.port > 0 and link.token == "" or link.host != "127.0.0.1" and link.token == "":
+		field_connect = _FieldConnect.new()
+		field_connect.build(self, _panel_style())
+		hud.add_child(field_connect)
+		field_connect.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+		field_connect.visible = true
 	_highlight = StandardMaterial3D.new()
 	_highlight.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_highlight.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -432,6 +459,10 @@ func _bounds() -> AABB:
 func _on_message(m: Dictionary) -> void:
 	match str(m.get("type", "")):
 		"welcome":
+			link.role = str(m.get("role", "window"))
+			field_station.set_role(link.role)
+			if field_connect != null and link.is_field():
+				field_connect.visible = false
 			scene_name = str(m.get("name", ""))
 			tools.set_palette(m.get("palette", []))
 			site_builder.set_catalog(m.get("site", []))
@@ -446,6 +477,8 @@ func _on_message(m: Dictionary) -> void:
 			_start_flyby(m.get("ids", []))
 		"values":
 			_apply_values(m)
+			if m.has("field"):
+				field_readings = m["field"]
 		"capture":
 			_capture_for_link(m)
 		"added":
@@ -453,7 +486,22 @@ func _on_message(m: Dictionary) -> void:
 			if str(m.get("for", "")) != "site.add":
 				_pending_select = str(m.get("id", ""))
 		"error":
+			var about := str(m.get("for", ""))
+			if about == "file.info" or about == "file.get":
+				files.on_error(m)
+				return
+			if about == "hello" and field_connect != null:
+				field_connect.fail(str(m.get("message", "")))
+				return
 			_show_toast("DWSIM: " + str(m.get("message", "")))
+		"file.info":
+			files.on_info(m)
+		"file.part":
+			files.on_part(m)
+		"station.status":
+			field_station.on_status(m)
+		"field.readings":
+			field_readings = m.get("field", {})
 		"model.status":
 			plant_model.on_status(m)
 		"site.catalog":
@@ -478,9 +526,34 @@ func _on_message(m: Dictionary) -> void:
 
 func _on_state(state: String) -> void:
 	_update_title()
+	if field_connect != null and (state == "closed" or state == "failed"):
+		# a field station stays open and asks again
+		field_connect.fail("The connection to DWSIM closed. Check the computer, the port and the password, and that the field station runs there.")
+		return
 	if state == "closed":
 		# DWSIM went away: nothing left to show
 		get_tree().quit()
+
+
+## Calls done with the path of a file the scene names, as this computer can open it: the path
+## itself in the window of DWSIM's computer, a copy fetched over the network in a field station.
+func local_file(path: String, done: Callable) -> void:
+	if link != null and link.is_field() and path != "":
+		files.fetch(path, done)
+	else:
+		done.call(path)
+
+
+## The model of a prop for SiteObjects: its copy here, or "" while it comes (the props are drawn
+## again when it is here).
+func _resolve_prop(path: String) -> String:
+	if link == null or not link.is_field() or path == "":
+		return path
+	var have: String = files.cached(path)
+	if have != "":
+		return have
+	files.fetch(path, func(_local): _rebuild_user_props())
+	return ""
 
 
 var _declutter_clock := 0.0
@@ -1532,6 +1605,8 @@ func _update_title() -> void:
 	if title_label == null:
 		return
 	title_label.text = scene_name if scene_name != "" else "DWSIM 3D"
+	if link != null and link.is_field():
+		title_label.text = "Field station: %s  (%s)" % [link.station_name, title_label.text]
 	var n_items := 0
 	var n_lines := 0
 	for e in entries.values():

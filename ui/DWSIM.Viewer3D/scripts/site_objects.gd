@@ -175,6 +175,8 @@ static var _mats := {}
 static var _catalog := {}
 ## The models of the user's props, loaded once per file and copied for each object.
 static var _user_models := {}
+## Turns the path of a prop's model into one this computer can open ("" while it is not here yet); set by main.gd.
+static var resolve: Callable
 
 
 ## The catalog the window got from DWSIM: kind -> entry (name, cat, shape, w, d, h, cost, unit).
@@ -1177,6 +1179,8 @@ static func _user(parent: Node3D, kind: String) -> void:
 	var e := entry(kind)
 	var size := Vector3(maxf(float(e.get("w", 1.0)), 0.1), maxf(float(e.get("h", 1.0)), 0.1), maxf(float(e.get("d", 1.0)), 0.1))
 	var path := str(e.get("glb", ""))
+	if path != "" and resolve.is_valid():
+		path = resolve.call(path)
 	var model: Node3D = null
 	if path != "" and not bool(e.get("missing", false)):
 		if not _user_models.has(path):
