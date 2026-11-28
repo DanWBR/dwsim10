@@ -70,6 +70,10 @@ Version 10.4.0
 - [NEW] Urea Reactor, Urea Stripper and Prill Tower (Plus): stirred tanks in series with the kinetics of carbamate dehydration and biuret, counter-current stripping stages heated by steam, and prilling of urea or ammonium nitrate melts with air
 - [NEW] Phosphoric Acid Digester, Phosphogypsum Filter and AN Neutralizer (Plus): attack of phosphate rock to the dihydrate or the hemihydrate with the fluorine split and a vacuum flash cooler option, counter-current washing of the gypsum cake, and neutralisation of ammonia with nitric acid with the steam, its nitrogen losses and the margin to crystallization
 - [NEW] Urea CO2 stripping plant and phosphoric acid dihydrate plant in the Case Library, tutorial A18 on an ammonium nitrate plant and a User Guide part on the fertilizer tools
+- [NEW] Chlor-alkali compounds in the additional compounds folder: hypochlorous acid, sodium hypochlorite, sodium bisulfite and magnesium hydroxide (brucite)
+- [NEW] Chlor-Alkali (NaCl-NaOH-H2O) property package (Plus): brine and caustic soda with the Pitzer model of Lach (2015) for the water activity and the salt solubility, enthalpies from the NBS dilution enthalpies and measured specific heats, halite precipitation and chlorine by Henry's law
+- [NEW] Membrane Electrolyzer (Plus): the cell room of a membrane chlor-alkali plant with the current efficiency, the water transport, the oxygen and chlorate from the hydroxide that crosses back, a k-factor or a detailed cell voltage, the energy per t of chlorine and the heat balance
+- [NEW] Membrane chlor-alkali plant in the Case Library, tutorial A19 on a chlor-alkali cell room and a User Guide part on the chlor-alkali tools
 - [NEW] Export 3D Plant Model: a general arrangement drawing (plan and two elevations, item tags, title block) is drawn in SolidCraft and saved as PDF
 - [NEW] Export 3D Plant Model: optional glTF model of the plant (.glb)
 - [CHG] Update check at startup: reads the latest published release of the running edition on GitHub (open edition or Patreon Edition), skips release candidates and shows its list of changes; opens the release page when download and install is off
@@ -83,6 +87,8 @@ Version 10.4.0
 - [CHG] Update 3D Plant Model Data: a line whose size the current flow changes keeps its drawn size, with the new size in its data and a message
 - [CHG] 3D plant model: the pipe rack uses standard steel sections (SHS columns, PFC beams), listed with their mass in the material take-off
 - [CHG] Drawings: the title block logo can be a PNG, JPEG or BMP picture
+- [CHG] Chlorine: critical pressure 79.914 bar (IUPAC) and acentric factor 0.090, so Peng-Robinson gives its vapour pressure within 0.9 % from 240 to 380 K
+- [CHG] Evaporator Train: a Boiling point option takes the bubble point of the property package instead of the black liquor boiling point rise
 - [FIX] SRK and the Peng-Robinson family: a fugacity coefficient that overflowed came back as infinity and failed the flash or the Gibbs reactor
 - [FIX] PT flash: a two-phase split that didn't add up to the feed was returned with a mass balance error; it is now solved again with three phases
 - [FIX] Conversion reactor: parallel reactions that asked for more of a compound than the feed had gave it a negative outlet flow
