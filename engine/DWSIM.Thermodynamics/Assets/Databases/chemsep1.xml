@@ -2028,7 +2028,7 @@
 <StructureFormula name="Structure"  value="Cl2" />
 <Family name="Family"  value="74" />
 <CriticalTemperature name="Critical temperature"  units="K"  value="417" />
-<CriticalPressure name="Critical pressure"  units="Pa"  value="7700000" />
+<CriticalPressure name="Critical pressure"  units="Pa"  value="7991400" />
 <CriticalVolume name="Critical volume"  units="m3/kmol"  value="0.124" />
 <CriticalCompressibility name="Critical compressibility factor"  units="_"  value="0.275" />
 <NormalBoilingPointTemperature name="Normal boiling point"  units="K"  value="239.12" />
@@ -2037,7 +2037,7 @@
 <TriplePointPressure name="Triple point pressure"  units="Pa"  value="1366.04" />
 <MolecularWeight name="Molecular weight"  units="kg/kmol"  value="70.906" />
 <LiquidVolumeAtNormalBoilingPoint name="Liquid molar volume at normal boiling point"  units="m3/kmol"  value="0.04536" />
-<AcentricityFactor name="Acentric factor"  units="_"  value="0.073" />
+<AcentricityFactor name="Acentric factor"  units="_"  value="0.090" />
 <RadiusOfGyration name="Radius of gyration"  units="m"  value="6.7E-11" />
 <SolubilityParameter name="Solubility parameter"  units="J0.5/m1.5"  value="17360" />
 <DipoleMoment name="Dipole moment"  units="Coulomb.m"  value="0" />
