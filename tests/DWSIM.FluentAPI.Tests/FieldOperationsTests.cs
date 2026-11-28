@@ -208,5 +208,45 @@ namespace DWSIM.FluentAPI.Tests
             }
             finally { DWSIM.GlobalSettings.Settings.FieldOperationHandler = before; }
         }
+
+        [Test]
+        public void ProtectiveEquipmentHotSurfacesAndAreas()
+        {
+            var fs = Plant();
+            string v1 = Id(fs, "V-1"), s1 = Id(fs, "1"), fv2 = Id(fs, "FV-2");
+            ((DWSIM.Interfaces.IMaterialStream)fs.Inner.SimulationObjects[s1]).SetTemperature(380);
+            FieldOperations.Save(fs.Inner, new FieldItems { Areas = { new FieldArea { Id = "A1", Name = "H2S at V-1", Kind = "h2s", At = v1, Radius = 5 } } });
+            var link = new FlowsheetLink(fs.Inner);
+            link.Sync();
+            Assert.That((string)link.Scene["field"]["areas"].Single()["ppe"].Single(), Is.EqualTo("h2s"), "an H2S area asks for a detector");
+            var sent = new List<JObject>();
+            link.MessageSent += m => { lock (sent) sent.Add(m); };
+            var taken = new List<string>();
+            var before = DWSIM.GlobalSettings.Settings.FieldOperationHandler;
+            DWSIM.GlobalSettings.Settings.FieldOperationHandler = (f, json) => { taken.Add(json); return true; };
+            try
+            {
+                link.Handle(new JObject { ["type"] = SceneProtocol.FieldPpe, ["items"] = new JArray("helmet", "Glasses", "vest", "vest"), ["who"] = "Ana" });
+                var ppe = JObject.Parse(taken.Last());
+                Assert.That(ppe["items"].Select(t => (string)t), Is.EqualTo(new[] { "helmet", "glasses", "vest" }));
+
+                Assert.That(FieldOperations.SurfaceTemperature(fs.Inner, v1), Is.EqualTo(380 - 273.15).Within(0.01), "the valve is as hot as its hottest stream");
+                link.Handle(new JObject { ["type"] = SceneProtocol.FieldTouch, ["id"] = v1, ["who"] = "Ana" });
+                var touch = JObject.Parse(taken.Last());
+                Assert.That((string)touch["kind"], Is.EqualTo(FieldOperations.Bump));
+                Assert.That((double)touch["temperature"], Is.EqualTo(106.9).Within(0.1));
+                Assert.That((string)sent.Last(m => (string)m["type"] == SceneProtocol.FieldSafety)["text"], Does.Contain("V-1 is hot"));
+                var warnings = sent.Count(m => (string)m["type"] == SceneProtocol.FieldSafety);
+                link.Handle(new JObject { ["type"] = SceneProtocol.FieldTouch, ["id"] = fv2, ["who"] = "Ana" });
+                Assert.That(sent.Count(m => (string)m["type"] == SceneProtocol.FieldSafety), Is.EqualTo(warnings), "a cold valve does not warn");
+
+                var o = (JArray)link.Scene["items"].OfType<JObject>().Single(i => (string)i["id"] == v1)["o"];
+                link.Handle(new JObject { ["type"] = SceneProtocol.FieldPosition, ["x"] = (double)o[0] + 2000, ["y"] = (double)o[1], ["who"] = "Ana" });
+                Assert.That((string)JObject.Parse(taken.Last())["areas"].Single()["id"], Is.EqualTo("A1"));
+                link.Handle(new JObject { ["type"] = SceneProtocol.FieldPosition, ["x"] = (double)o[0] + 9000, ["y"] = (double)o[1], ["who"] = "Ana" });
+                Assert.That(JObject.Parse(taken.Last())["areas"].Count(), Is.EqualTo(0));
+            }
+            finally { DWSIM.GlobalSettings.Settings.FieldOperationHandler = before; }
+        }
     }
 }

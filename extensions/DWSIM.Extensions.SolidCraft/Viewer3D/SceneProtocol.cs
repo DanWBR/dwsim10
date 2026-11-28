@@ -130,6 +130,18 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         /// </summary>
         public const string FieldPosition = "field.position";
 
+        /// <summary>{items, who}: the protective equipment the field operator takes from the control room (helmet, glasses, vest, gloves, h2s, ears).</summary>
+        public const string FieldPpe = "field.ppe";
+
+        /// <summary>
+        /// {id, who}: the field operator bumped into a piece of equipment. DWSIM answers with a
+        /// field.safety message when its surface is hot, and the training session judges the gloves.
+        /// </summary>
+        public const string FieldTouch = "field.touch";
+
+        /// <summary>{text, level}: a safety warning for the field operator (DWSIM to the window).</summary>
+        public const string FieldSafety = "field.safety";
+
         /// <summary>
         /// {port, password}: the 3D window of this computer starts the field station, a second link
         /// that listens on the network for the 3D window of the field operator (role "field"); DWSIM

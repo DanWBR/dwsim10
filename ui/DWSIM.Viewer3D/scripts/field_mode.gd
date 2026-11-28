@@ -8,6 +8,9 @@ extends Node3D
 
 const _FieldOps = preload("res://scripts/field_ops.gd")
 const _FieldRadio = preload("res://scripts/field_radio.gd")
+const _FieldPpe = preload("res://scripts/field_ppe.gd")
+## A bump into the same equipment tells DWSIM again after this long, s.
+const TOUCH_AGAIN := 10.0
 
 const WALK := 1.4
 const RUN := 3.6
@@ -23,6 +26,13 @@ var main: Node
 var ops: Node3D
 ## The radio to the board (field_radio.gd).
 var radio: Node
+## The protective equipment, the PPE areas and the warnings (field_ppe.gd).
+var ppe: Node3D
+## The bumps into equipment the window told DWSIM about (for the self-test).
+var touches: Array = []
+var _touched := {}
+var _door := Vector3.INF
+var _clock := 0.0
 ## How many times the window told DWSIM where the operator stands (for the self-test).
 var positions_sent := 0
 var _last_sent_at := Vector3.INF
@@ -68,11 +78,14 @@ func _ready() -> void:
 	radio = _FieldRadio.new(main)
 	radio.name = "field_radio"
 	add_child(radio)
+	ppe = _FieldPpe.new(main, self)
+	ppe.name = "field_ppe"
+	add_child(ppe)
 
 
 func build_hint(parent: Node) -> void:
 	_hint = Label.new()
-	_hint.text = "W A S D walk, Shift runs, E: valve or dial, T: radio, right mouse looks, wheel zooms, Esc leaves"
+	_hint.text = "W A S D walk, Shift runs, E: valve or dial, T: radio, P: PPE at the door, right mouse looks, wheel zooms, Esc leaves"
 	_hint.add_theme_font_size_override("font_size", 13)
 	_hint.add_theme_color_override("font_color", Color(1, 1, 1))
 	_hint.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
@@ -81,6 +94,7 @@ func build_hint(parent: Node) -> void:
 	parent.add_child(_hint)
 	ops.build_ui(parent)
 	radio.build_ui(parent)
+	ppe.build_ui(parent)
 
 
 func enter() -> void:
@@ -89,9 +103,12 @@ func enter() -> void:
 	active = true
 	build_colliders()
 	ops.rebuild()
+	ppe.rebuild()
 	if body == null:
 		_make_body()
 		_place_at_door()
+		# the first time out: the protective equipment at the door
+		ppe.open_kit()
 	cam.make_current()
 	_follow()
 	if _hint != null:
@@ -103,6 +120,8 @@ func leave() -> void:
 		return
 	ops.leave()
 	radio.close()
+	if ppe.is_open():
+		ppe.go()
 	active = false
 	_held.clear()
 	_looking = false
@@ -148,6 +167,7 @@ func _place_at_door() -> void:
 	if not doors.is_empty():
 		out = (doors[0][1] as Vector3).normalized()
 		at = (doors[0][0] as Vector3) + out * 1.5
+	_door = at
 	at = _inside_fence(at, b.get_center())
 	at.y = SiteObjects.ground_at(at.x, at.z)
 	body.global_position = at
@@ -217,13 +237,13 @@ func build_colliders() -> void:
 			box = AABB(Vector3(c.x - 0.3, box.position.y, c.z - 0.3), Vector3(0.6, box.size.y, 0.6))
 		if box.size.x < 0.15 and box.size.z < 0.15:
 			continue
-		_box_collider(box)
+		_box_collider(box, id)
 		obstacles[id] = box
 	_model_solids()
 	_built_for = _signature()
 
 
-func _box_collider(box: AABB) -> void:
+func _box_collider(box: AABB, id := "") -> void:
 	var sb := StaticBody3D.new()
 	var cs := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
@@ -232,6 +252,8 @@ func _box_collider(box: AABB) -> void:
 	sb.add_child(cs)
 	_colliders.add_child(sb)
 	sb.global_position = Vector3(box.get_center().x, box.position.y + shape.size.y / 2.0, box.get_center().z)
+	if id != "":
+		sb.set_meta("item", id)
 
 
 ## The equipment of the plant model that no item of the scene stands for (DWSIM sends its boxes,
@@ -315,7 +337,9 @@ func handle(event: InputEvent) -> bool:
 	if event is InputEventKey:
 		var k := event as InputEventKey
 		if k.keycode == KEY_ESCAPE and k.pressed:
-			if ops.busy():
+			if ppe.is_open():
+				ppe.go()
+			elif ops.busy():
 				ops.cancel()
 			else:
 				leave()
@@ -323,6 +347,10 @@ func handle(event: InputEvent) -> bool:
 		if k.keycode == KEY_E:
 			if k.pressed and not k.echo:
 				ops.use()
+			return true
+		if k.keycode == KEY_P:
+			if k.pressed and not k.echo and not ops.busy() and not radio.is_open() and not ppe.is_open():
+				ppe.change_at_door(position_now(), _door)
 			return true
 		if k.keycode == KEY_T:
 			if k.pressed and not k.echo and not ops.busy() and not radio.is_open():
@@ -371,7 +399,7 @@ func _physics_process(delta: float) -> void:
 	var f := (1.0 if _down([KEY_W, KEY_UP]) else 0.0) - (1.0 if _down([KEY_S, KEY_DOWN]) else 0.0)
 	var s := (1.0 if _down([KEY_D, KEY_RIGHT]) else 0.0) - (1.0 if _down([KEY_A, KEY_LEFT]) else 0.0)
 	var move := forward * f + right * s
-	if ops.busy() or radio.is_open():
+	if ops.busy() or radio.is_open() or ppe.is_open():
 		# the hands are on a valve, the eyes on a dial or the radio: the feet stay
 		move = Vector3.ZERO
 	var running := _down([KEY_SHIFT])
@@ -384,11 +412,28 @@ func _physics_process(delta: float) -> void:
 		_play("idle")
 	body.velocity = move
 	body.move_and_slide()
+	_report_touches(delta)
 	var p := body.global_position
 	p.y = SiteObjects.ground_at(p.x, p.z)
 	body.global_position = p
 	_follow()
 	_tell_position(delta)
+
+
+## A bump into a piece of equipment goes to DWSIM, which answers when its surface is hot.
+func _report_touches(delta: float) -> void:
+	_clock += delta
+	for i in body.get_slide_collision_count():
+		var other = body.get_slide_collision(i).get_collider()
+		if other == null or not (other is Node) or not (other as Node).has_meta("item"):
+			continue
+		var id := str((other as Node).get_meta("item"))
+		if id.begins_with("site:") or id.begins_with("model:") or _clock < float(_touched.get(id, -1.0)):
+			continue
+		_touched[id] = _clock + TOUCH_AGAIN
+		touches.append(id)
+		if main.link != null:
+			main.link.send({"type": "field.touch", "id": id})
 
 
 ## Tells DWSIM where the operator stands, once a second when the operator has moved half a metre

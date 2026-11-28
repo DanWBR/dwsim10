@@ -601,6 +601,8 @@ func _run_walk() -> void:
 	await _wait(0.5)
 	var fm = main.field_mode
 	var entered: bool = fm.active
+	var kit_shown: bool = fm.ppe.is_open()
+	fm.ppe.go()
 	await _wait(0.2)
 	var cam_reach: float = (fm.cam.global_position - (fm.position_now() + Vector3(0, 1.6, 0))).length()
 	await _grab("walk_0_start")
@@ -675,7 +677,7 @@ func _run_walk() -> void:
 	var f := FileAccess.open(out_dir.path_join("selftest_walk.json"), FileAccess.WRITE)
 	f.store_string(JSON.stringify({"entered": entered, "walked": Vector2(p1.x - p0.x, p1.z - p0.z).length(),
 		"target": target, "start_to_target": best, "gap": gap, "obstacles": fm.obstacles.size(), "walls": fm.walls,
-		"camera_reach": cam_reach, "fence_start": side0, "fence_end": side1,
+		"camera_reach": cam_reach, "kit_shown": kit_shown, "touches": fm.touches.duplicate(), "fence_start": side0, "fence_end": side1,
 		"ran": Vector2(p3.x - p2.x, p3.z - p2.z).length(), "left": not fm.active,
 		"camera_back": main.get_viewport().get_camera_3d() == main.rig.camera}))
 	f.close()
@@ -697,6 +699,7 @@ func _run_field() -> void:
 	await _wait(1.0)
 	var fm = main.field_mode
 	var ops = fm.ops
+	fm.ppe.go()
 	var kinds := {}
 	var by_id := {}
 	for t in ops.targets:
@@ -807,6 +810,53 @@ func _run_field() -> void:
 	result["radio_messages"] = fm.radio.messages.size()
 	result["positions_sent"] = fm.positions_sent
 	await _grab("field_4_radio")
+	# safety: an H2S area without a detector, the kit changed at the door, a bump into equipment
+	result["areas"] = fm.ppe.areas.size()
+	if not fm.ppe.areas.is_empty():
+		var c: Vector3 = fm.ppe.areas[0]["centre"]
+		fm.body.global_position = Vector3(c.x + 0.5, SiteObjects.ground_at(c.x + 0.5, c.z), c.z)
+		await _wait(0.5)
+		result["area_warning"] = fm.ppe.warning_text
+		await _grab("field_5_area")
+		_key(KEY_P)
+		await _wait(0.2)
+		result["kit_away_from_door"] = fm.ppe.is_open()
+		result["away_warning"] = fm.ppe.warning_text
+		var door: Vector3 = fm._door
+		fm.body.global_position = Vector3(door.x, SiteObjects.ground_at(door.x, door.z), door.z)
+		await _wait(0.3)
+		_key(KEY_P)
+		await _wait(0.3)
+		result["kit_at_door"] = fm.ppe.is_open()
+		await _grab("field_6_kit")
+		(fm.ppe._boxes["h2s"] as CheckBox).button_pressed = true
+		fm.ppe.go()
+		result["ppe_sent"] = fm.ppe.sent.back() if not fm.ppe.sent.is_empty() else {}
+		fm.body.global_position = Vector3(c.x + 0.5, SiteObjects.ground_at(c.x + 0.5, c.z), c.z)
+		await _wait(0.5)
+		result["area_with_detector"] = fm.ppe.warning_text
+	# a bump into a piece of the process
+	var item := ""
+	for k in fm.obstacles.keys():
+		if not str(k).begins_with("site:") and not str(k).begins_with("model:"):
+			item = str(k)
+			break
+	if item != "":
+		var bx: AABB = fm.obstacles[item]
+		var start := Vector3(bx.position.x - 1.0, 0.0, bx.get_center().z)
+		fm.body.global_position = Vector3(start.x, SiteObjects.ground_at(start.x, start.z), start.z)
+		fm.yaw = -PI / 2.0
+		await _wait(0.3)
+		_key_hold(KEY_W, true)
+		await _wait(1.5)
+		_key_hold(KEY_W, false)
+		await _wait(0.3)
+		result["bumped"] = item
+		result["touches"] = fm.touches.duplicate()
+	main._on_message({"type": "field.safety", "text": "V-100 is hot (85 C): keep your hands off without gloves", "level": "hot"})
+	await _wait(0.2)
+	result["hot_warning"] = fm.ppe.warning_text
+	await _grab("field_7_hot")
 	_key(KEY_ESCAPE)
 	await _wait(0.3)
 	result["left"] = not fm.active

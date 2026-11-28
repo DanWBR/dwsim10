@@ -1007,7 +1007,8 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                     return answer;
                 }
                 // the station's name goes into the journal, whatever the message says
-                if (type == SceneProtocol.FieldOperate || type == SceneProtocol.FieldRead || type == SceneProtocol.FieldRadio || type == SceneProtocol.FieldPosition)
+                if (type == SceneProtocol.FieldOperate || type == SceneProtocol.FieldRead || type == SceneProtocol.FieldRadio || type == SceneProtocol.FieldPosition
+                    || type == SceneProtocol.FieldPpe || type == SceneProtocol.FieldTouch)
                     message["who"] = StationName;
             }
             if (type == SceneProtocol.PropImport || type == SceneProtocol.PropEdit || type == SceneProtocol.PropRemove)
@@ -1098,6 +1099,21 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                         JObject current;
                         lock (gate) current = scene;
                         FieldOperations.Position(fs, x, y, z, (string)m["who"], current?["items"] as JArray);
+                        return null;
+                    }
+                case SceneProtocol.FieldPpe:
+                    FieldOperations.Ppe(fs, (m["items"] as JArray ?? new JArray()).Select(t => (string)t).ToList(), (string)m["who"]);
+                    return null;
+                case SceneProtocol.FieldTouch:
+                    {
+                        var warning = FieldOperations.Touch(fs, (string)m["id"], (string)m["who"]);
+                        if (warning != null)
+                        {
+                            var safety = SceneProtocol.Message(SceneProtocol.FieldSafety);
+                            safety["text"] = warning;
+                            safety["level"] = "hot";
+                            Send(safety);
+                        }
                         return null;
                     }
                 case SceneProtocol.SiteRemove: return SiteRemove(m);
@@ -1838,7 +1854,8 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         /// <summary>What a field station may send: field operations, selection, the scene again and pictures.</summary>
         static readonly HashSet<string> FieldAllowed = new HashSet<string>
         {
-            SceneProtocol.FieldOperate, SceneProtocol.FieldRead, SceneProtocol.FieldRadio, SceneProtocol.FieldPosition, SceneProtocol.Select, SceneProtocol.SceneFull, SceneProtocol.CaptureResult, SceneProtocol.Flyby
+            SceneProtocol.FieldOperate, SceneProtocol.FieldRead, SceneProtocol.FieldRadio, SceneProtocol.FieldPosition,
+            SceneProtocol.FieldPpe, SceneProtocol.FieldTouch, SceneProtocol.Select, SceneProtocol.SceneFull, SceneProtocol.CaptureResult, SceneProtocol.Flyby
         };
 
         /// <summary>Two secrets compared in a time that does not depend on where they differ.</summary>

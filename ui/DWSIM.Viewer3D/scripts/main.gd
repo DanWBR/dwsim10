@@ -530,6 +530,9 @@ func _on_message(m: Dictionary) -> void:
 		"field.radio":
 			if field_mode != null:
 				field_mode.radio.receive(m)
+		"field.safety":
+			if field_mode != null:
+				field_mode.ppe.receive_safety(m)
 		"model.status":
 			plant_model.on_status(m)
 		"site.catalog":

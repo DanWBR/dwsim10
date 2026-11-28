@@ -75,12 +75,41 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         [JsonProperty("place", NullValueHandling = NullValueHandling.Ignore)] public double[] Place;
     }
 
-    /// <summary>The valves and indicators of a flowsheet that exist only in the field.</summary>
+    /// <summary>
+    /// An area of the plant where the field operator needs more protective equipment: an H2S area
+    /// (a gas detector), a noisy area (ear protection), or any other with its list.
+    /// </summary>
+    public class FieldArea
+    {
+        [JsonProperty("id")] public string Id;
+        [JsonProperty("name")] public string Name;
+        /// <summary>"h2s", "noise" or "other".</summary>
+        [JsonProperty("kind")] public string Kind = "other";
+        /// <summary>The object it surrounds, or its centre in the plant, mm.</summary>
+        [JsonProperty("at", NullValueHandling = NullValueHandling.Ignore)] public string At;
+        [JsonProperty("place", NullValueHandling = NullValueHandling.Ignore)] public double[] Place;
+        /// <summary>Its radius, m.</summary>
+        [JsonProperty("radius")] public double Radius = 5;
+        /// <summary>The equipment it asks for beyond the basic one: "h2s", "ears", "gloves"...</summary>
+        [JsonProperty("ppe")] public List<string> Ppe = new List<string>();
+
+        /// <summary>What the area asks for: its list, or what its kind needs.</summary>
+        public List<string> Needs()
+        {
+            var list = (Ppe ?? new List<string>()).Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p.Trim().ToLowerInvariant()).ToList();
+            if (list.Count == 0 && Kind == "h2s") list.Add("h2s");
+            if (list.Count == 0 && Kind == "noise") list.Add("ears");
+            return list;
+        }
+    }
+
+    /// <summary>The valves and indicators of a flowsheet that exist only in the field, and its PPE areas.</summary>
     public class FieldItems
     {
         [JsonProperty("v")] public int Version = 1;
         [JsonProperty("valves")] public List<FieldValve> Valves = new List<FieldValve>();
         [JsonProperty("gauges")] public List<FieldGauge> Gauges = new List<FieldGauge>();
+        [JsonProperty("areas")] public List<FieldArea> Areas = new List<FieldArea>();
     }
 
     /// <summary>
@@ -97,6 +126,9 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         public const string Valve = "valve", Bypass = "bypass", Field = "field", Reading = "read", Talk = "radio", Where = "position";
         /// <summary>How far around the field operator the objects are listed with their distance, m.</summary>
         public const double NearRange = 60;
+        public const string Protect = "ppe", Bump = "touch";
+        /// <summary>Above this surface temperature, C, a piece of equipment burns a bare hand.</summary>
+        public const double HotSurface = 60;
         /// <summary>The dynamic property of a control valve that holds the opening of its hand bypass, % (as the Operator Training extension has it).</summary>
         public const string BypassOpening = "Bypass Opening";
 
@@ -113,6 +145,8 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 var f = JsonConvert.DeserializeObject<FieldItems>(value.ToString()) ?? new FieldItems();
                 if (f.Valves == null) f.Valves = new List<FieldValve>();
                 if (f.Gauges == null) f.Gauges = new List<FieldGauge>();
+                if (f.Areas == null) f.Areas = new List<FieldArea>();
+                f.Areas.RemoveAll(a => a?.Id == null);
                 f.Valves.RemoveAll(v => v?.Id == null);
                 f.Gauges.RemoveAll(g => g?.Id == null);
                 foreach (var v in f.Valves) if (v.Effects == null) v.Effects = new List<FieldEffect>();
@@ -126,7 +160,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         {
             var props = Props(fs);
             if (props == null) return;
-            if (items == null || items.Valves.Count == 0 && items.Gauges.Count == 0) props.Remove(Key);
+            if (items == null || items.Valves.Count == 0 && items.Gauges.Count == 0 && (items.Areas == null || items.Areas.Count == 0)) props.Remove(Key);
             else props[Key] = JsonConvert.SerializeObject(items);
         }
 
@@ -286,13 +320,87 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             var field = Load(fs);
             foreach (var v in field.Valves.Where(v => v.Place != null && v.Place.Length >= 2)) consider(v.Id, v.Place[0], v.Place[1]);
             foreach (var g in field.Gauges.Where(g => g.Place != null && g.Place.Length >= 2)) consider(g.Id, g.Place[0], g.Place[1]);
+            // the PPE areas the operator stands in
+            var inside = new JArray();
+            foreach (var a in field.Areas)
+            {
+                double ax, ay;
+                if (a.Place != null && a.Place.Length >= 2) { ax = a.Place[0]; ay = a.Place[1]; }
+                else
+                {
+                    var item = (items ?? new JArray()).OfType<JObject>().FirstOrDefault(i => (string)i["id"] == a.At);
+                    var io = item?["o"] as JArray;
+                    if (io == null || io.Count < 2) continue;
+                    ax = (double)io[0];
+                    ay = (double)io[1];
+                }
+                var d = Math.Sqrt((ax - x) * (ax - x) + (ay - y) * (ay - y)) / 1000.0;
+                if (d <= a.Radius) inside.Add(new JObject { ["id"] = a.Id, ["name"] = a.Name ?? a.Id, ["ppe"] = new JArray(a.Needs()) });
+            }
             var cmd = new JObject
             {
                 ["kind"] = Where, ["x"] = Math.Round(x), ["y"] = Math.Round(y), ["z"] = Math.Round(z),
-                ["who"] = string.IsNullOrWhiteSpace(who) ? "field" : who.Trim(), ["near"] = near
+                ["who"] = string.IsNullOrWhiteSpace(who) ? "field" : who.Trim(), ["near"] = near, ["areas"] = inside
             };
             try { handler(fs, cmd.ToString(Formatting.None)); }
             catch (Exception) { }
+        }
+
+        /// <summary>The protective equipment the field operator took from the control room, for the training session.</summary>
+        public static void Ppe(IFlowsheet fs, IList<string> items, string who)
+        {
+            var handler = DWSIM.GlobalSettings.Settings.FieldOperationHandler;
+            if (handler == null) return;
+            var list = (items ?? new List<string>()).Where(i => !string.IsNullOrWhiteSpace(i)).Select(i => i.Trim().ToLowerInvariant()).Distinct().ToList();
+            var cmd = new JObject { ["kind"] = Protect, ["items"] = new JArray(list), ["who"] = string.IsNullOrWhiteSpace(who) ? "field" : who.Trim() };
+            try { handler(fs, cmd.ToString(Formatting.None)); }
+            catch (Exception) { }
+        }
+
+        /// <summary>
+        /// The hottest stream at an object, C: the object itself when it is a stream, otherwise the
+        /// material streams on its ports. NaN when it does not have one.
+        /// </summary>
+        public static double SurfaceTemperature(IFlowsheet fs, string id)
+        {
+            ISimulationObject obj;
+            if (id == null || !fs.SimulationObjects.TryGetValue(id, out obj)) return double.NaN;
+            var hottest = double.NaN;
+            Action<object> consider = o =>
+            {
+                var ms = o as IMaterialStream;
+                if (ms == null) return;
+                var t = ms.GetTemperature() - 273.15;
+                if (!double.IsNaN(t) && !double.IsInfinity(t) && (double.IsNaN(hottest) || t > hottest)) hottest = t;
+            };
+            consider(obj);
+            var go = obj.GraphicObject;
+            if (go != null)
+            {
+                foreach (var c in go.InputConnectors.Where(c => c.IsAttached && c.AttachedConnector != null)) consider(c.AttachedConnector.AttachedFrom?.Owner);
+                foreach (var c in go.OutputConnectors.Where(c => c.IsAttached && c.AttachedConnector != null)) consider(c.AttachedConnector.AttachedTo?.Owner);
+            }
+            return hottest;
+        }
+
+        /// <summary>
+        /// The field operator bumped into an object: the training session hears it with the surface
+        /// temperature, and the operator gets a warning when it is hot. Returns the warning, or null.
+        /// </summary>
+        public static string Touch(IFlowsheet fs, string id, string who)
+        {
+            ISimulationObject obj;
+            if (id == null || !fs.SimulationObjects.TryGetValue(id, out obj)) return null;
+            var t = SurfaceTemperature(fs, id);
+            var handler = DWSIM.GlobalSettings.Settings.FieldOperationHandler;
+            if (handler != null)
+            {
+                var cmd = new JObject { ["kind"] = Bump, ["target"] = id, ["tag"] = TagOf(obj), ["who"] = string.IsNullOrWhiteSpace(who) ? "field" : who.Trim() };
+                if (!double.IsNaN(t)) cmd["temperature"] = Math.Round(t, 1);
+                try { handler(fs, cmd.ToString(Formatting.None)); }
+                catch (Exception) { }
+            }
+            return !double.IsNaN(t) && t > HotSurface ? TagOf(obj) + " is hot (" + Math.Round(t) + " C): keep your hands off without gloves" : null;
         }
 
         static string Num(double v) => v.ToString("0.###", CultureInfo.InvariantCulture);
@@ -409,7 +517,13 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 if (v.Place != null) o["place"] = new JArray(v.Place);
                 return o;
             }));
-            return new JObject { ["valves"] = valves, ["fieldValves"] = fieldValves, ["gauges"] = gauges };
+            var areas = new JArray(items.Areas.Select(a =>
+            {
+                var o = new JObject { ["id"] = a.Id, ["name"] = a.Name ?? a.Id, ["kind"] = a.Kind ?? "other", ["at"] = a.At, ["radius"] = a.Radius, ["ppe"] = new JArray(a.Needs()) };
+                if (a.Place != null) o["place"] = new JArray(a.Place);
+                return o;
+            }));
+            return new JObject { ["valves"] = valves, ["fieldValves"] = fieldValves, ["gauges"] = gauges, ["areas"] = areas };
         }
 
         /// <summary>
