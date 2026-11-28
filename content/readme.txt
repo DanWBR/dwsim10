@@ -74,6 +74,9 @@ Version 10.4.0
 - [NEW] Chlor-Alkali (NaCl-NaOH-H2O) property package (Plus): brine and caustic soda with the Pitzer model of Lach (2015) for the water activity and the salt solubility, enthalpies from the NBS dilution enthalpies and measured specific heats, halite precipitation and chlorine by Henry's law
 - [NEW] Membrane Electrolyzer (Plus): the cell room of a membrane chlor-alkali plant with the current efficiency, the water transport, the oxygen and chlorate from the hydroxide that crosses back, a k-factor or a detailed cell voltage, the energy per t of chlorine and the heat balance
 - [NEW] Membrane chlor-alkali plant in the Case Library, tutorial A19 on a chlor-alkali cell room and a User Guide part on the chlor-alkali tools
+- [NEW] Cement and lime compounds in the additional compounds folder: limestone, magnesite, dolomite, periclase, the clinker phases C3S, C2S, C3A, C4AF and C2F, and petroleum coke
+- [NEW] Cyclone Preheater, Calciner, Rotary Kiln and Grate Cooler (Plus): the kiln line of a dry-process cement plant, with the stage temperatures of the preheater, the calcination of the hot meal, the clinker phases by Bogue with LSF, SM and AM, the secondary and tertiary air, and fuel flows from the heat balance
+- [NEW] Dry-process cement clinker plant in the Case Library, tutorial A20 on a cement kiln line and a User Guide part on the cement and lime tools
 - [NEW] Export 3D Plant Model: a general arrangement drawing (plan and two elevations, item tags, title block) is drawn in SolidCraft and saved as PDF
 - [NEW] Export 3D Plant Model: optional glTF model of the plant (.glb)
 - [CHG] Update check at startup: reads the latest published release of the running edition on GitHub (open edition or Patreon Edition), skips release candidates and shows its list of changes; opens the release page when download and install is off
@@ -89,6 +92,9 @@ Version 10.4.0
 - [CHG] Drawings: the title block logo can be a PNG, JPEG or BMP picture
 - [CHG] Chlorine: critical pressure 79.914 bar (IUPAC) and acentric factor 0.090, so Peng-Robinson gives its vapour pressure within 0.9 % from 240 to 380 K
 - [CHG] Evaporator Train: a Boiling point option takes the bubble point of the property package instead of the black liquor boiling point rise
+- [CHG] Calcium Oxide, Silicon Dioxide (Quartz) and Iron(III) Oxide (Hematite): heat capacities fitted to the Robie and Hemingway tables up to 1800 K
+- [CHG] Lime Kiln: burns limestone and dolomite as well as lime mud, with lime dust and the heat rate and CO2 per tonne of lime
+- [CHG] Life Cycle Assessment: the CO2 of a mined limestone or dolomite and of the cement raw meal counts as a process emission
 - [FIX] SRK and the Peng-Robinson family: a fugacity coefficient that overflowed came back as infinity and failed the flash or the Gibbs reactor
 - [FIX] PT flash: a two-phase split that didn't add up to the feed was returned with a mass balance error; it is now solved again with three phases
 - [FIX] Conversion reactor: parallel reactions that asked for more of a compound than the feed had gave it a negative outlet flow
@@ -109,6 +115,7 @@ Version 10.4.0
 - [FIX] PC-SAFT: when the flowsheet listed a compound without PC-SAFT parameters, every PC-SAFT stream failed, also the ones that didn't carry it, so a PC-SAFT section couldn't share the flowsheet with a section that uses another package for that compound (elemental sulfur in a Claus unit next to an acid gas absorber)
 - [FIX] Shortcut Claus SRU: when the combustion air carried no Oxygen, for example because it was given as the Air compound, the unit recovered no sulfur and didn't report an error; it now stops with a message that explains how to specify the air
 - [FIX] Claus SRU, FCC, Coker, Hydrocracker, HDS, Reformer, Isomerization, Alkylation and Blender editors: the Outlet Ports grid offered only material streams, so an energy port such as Waste Heat couldn't be connected from the grid and didn't show the energy stream attached to it; an energy port now lists the energy streams, and the column is headed Stream
+- [FIX] Standard property packages: a compound marked as always solid went to the liquid phase in a mixture and took a liquid enthalpy (a calcite, C3S and nitrogen stream at 1000 K came out 3 % low in Peng-Robinson and 69 % low in Raoult's Law)
 
 Version 10.3.0
 
