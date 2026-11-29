@@ -537,6 +537,10 @@ namespace DWSIM.Extensions.SolidCraft
 
         /// <summary>Draws and saves the diagram; returns the result. Public for tests and scripts.</summary>
         public static ProcessFlowDiagram.Result Export(IFlowsheet fs, string cadcraftFolder, bool openInApp, string outputFolder = null, bool pid = false, string outputBase = null, ProcessFlowDiagram.Highlight highlight = null)
+            => Export(fs, cadcraftFolder, openInApp, outputFolder, pid, outputBase, highlight == null ? null : new[] { highlight });
+
+        /// <summary>Draws and saves the diagram with several sets of items in their own colours; returns the result.</summary>
+        public static ProcessFlowDiagram.Result Export(IFlowsheet fs, string cadcraftFolder, bool openInApp, string outputFolder, bool pid, string outputBase, IList<ProcessFlowDiagram.Highlight> highlights)
         {
             var what = pid ? "P&ID" : "Process flow diagram";
             var name = PlantModelExtender.ModelName(fs);
@@ -556,7 +560,7 @@ namespace DWSIM.Extensions.SolidCraft
                 Date = DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
                 PreparedBy = fs.FlowsheetOptions?.SimulationAuthor ?? ""
             };
-            var result = ProcessFlowDiagram.Export(fs, cadcraftFolder, outputBase ?? Path.Combine(outputFolder, name + (pid ? " - PID" : " - PFD")), options.Style, title, pid, highlight);
+            var result = ProcessFlowDiagram.Export(fs, cadcraftFolder, outputBase ?? Path.Combine(outputFolder, name + (pid ? " - PID" : " - PFD")), options.Style, title, pid, highlights);
 
             foreach (var f in result.Failed.Take(5))
                 fs.ShowMessage(what + ": left out " + f, IFlowsheet.MessageType.Warning);
