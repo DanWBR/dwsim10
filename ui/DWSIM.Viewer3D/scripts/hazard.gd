@@ -79,6 +79,8 @@ func show_effect(m: Dictionary) -> void:
 				_blast(it)
 			"spray":
 				_spray(it)
+			"zone":
+				_zone(it)
 		kinds.append(str(it.get("kind", "")))
 	if title != "":
 		# the title over the tallest part of the effect
@@ -286,6 +288,45 @@ func _tube(centres: PackedVector3Array, widths: PackedFloat32Array, heights: Pac
 	mi.material_override = mat
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
+
+
+## A hazardous area of IEC 60079-10-1: a sphere round the source, or for a heavy gas a low
+## cylinder on the ground; zone 0 red, zone 1 orange, zone 2 yellow.
+func _zone(it: Dictionary) -> void:
+	var at := SceneBuilder.vec(it.get("at", [0, 0, 0]))
+	var r := float(it.get("r", 0)) * MM
+	if r <= 0.0:
+		return
+	var z := int(it.get("zone", 2))
+	var c := Color(0.88, 0.19, 0.19, 0.35) if z == 0 else (Color(0.91, 0.35, 0.05, 0.3) if z == 1 else Color(0.99, 0.77, 0.1, 0.22))
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	mat.albedo_color = c
+	var mi := MeshInstance3D.new()
+	if bool(it.get("heavy", false)):
+		var cyl := CylinderMesh.new()
+		cyl.top_radius = r
+		cyl.bottom_radius = r
+		cyl.height = minf(1.0, r)
+		cyl.radial_segments = 32
+		mi.mesh = cyl
+		mi.position = Vector3(at.x, cyl.height / 2.0, at.z)
+	else:
+		var sph := SphereMesh.new()
+		sph.radius = r
+		sph.height = 2.0 * r
+		sph.radial_segments = 24
+		sph.rings = 12
+		mi.mesh = sph
+		mi.position = at
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+	_keep(at + Vector3(r, r, r))
+	_keep(at - Vector3(r, minf(r, at.y), r))
 
 
 func _spray(it: Dictionary) -> void:

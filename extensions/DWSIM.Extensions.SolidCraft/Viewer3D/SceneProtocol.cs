@@ -162,7 +162,9 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         /// cloud {color, sections: [[x, y, z, half width, height], ...], puff} (the body of a cloud
         /// along its axis on the ground; a puff moves along it); contour {color, text, points: [[x, y], ...]}
         /// (a closed outline on the ground); ring {at, r, color, text} (a circle on the ground);
-        /// blast {at, r} (a shock that grows to r); spray {at, dir} (the jet of a leak).
+        /// blast {at, r} (a shock that grows to r); spray {at, dir} (the jet of a leak);
+        /// zone {at, r, zone, heavy} (a hazardous area: 0, 1 or 2, a sphere round the source or a
+        /// low cylinder on the ground for a heavy gas).
         /// </summary>
         public const string Hazard = "hazard";
 
