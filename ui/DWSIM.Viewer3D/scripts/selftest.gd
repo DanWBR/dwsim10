@@ -31,6 +31,8 @@ func _ready() -> void:
 		_run_field()
 	elif item_id == "hazard":
 		_run_hazard()
+	elif item_id == "capture":
+		_run_capture()
 	elif item_id.begins_with("edit:"):
 		_run_edit(item_id.substr(5))
 	elif item_id.begins_with("review:"):
@@ -99,6 +101,54 @@ func _run_review(tag: String) -> void:
 	var f := FileAccess.open(out_dir.path_join("review.txt"), FileAccess.WRITE)
 	if f != null:
 		f.store_string("\n".join(log) + "\n")
+		f.close()
+	get_tree().quit()
+
+
+## The capture self-test ("--selftest-item=capture"): puts the camera somewhere of its own (another
+## view, zoomed and panned) and the window at another size, takes a picture of the plan view the way
+## the link does, and writes to capture.txt whether the camera, the window and the panels came back
+## as they were.
+func _run_capture() -> void:
+	OS.low_processor_usage_mode = false
+	for i in 300:
+		if main.entries.size() > 0:
+			break
+		await _wait(0.1)
+	await _wait(1.0)
+	var rig = main.rig
+	var win := main.get_window()
+	win.mode = Window.MODE_WINDOWED
+	win.size = Vector2i(1000, 700)
+	rig.set_view("IsoNW", false)
+	rig.view_size *= 0.5
+	rig.target += Vector3(7.0, 0.0, -3.0)
+	rig.apply()
+	await _wait(0.3)
+	var before := [rig.azimuth, rig.elevation, rig.target, rig.view_size, rig.distance, win.size, main.hud.visible]
+	await _shot("capture_before", false)
+	var png: PackedByteArray = await main.capture_keeping_view("Plan", 640, 400)
+	await _wait(0.3)
+	var after := [rig.azimuth, rig.elevation, rig.target, rig.view_size, rig.distance, win.size, main.hud.visible]
+	await _shot("capture_after", false)
+	var picture := Image.new()
+	var loaded := picture.load_png_from_buffer(png) == OK
+	if loaded:
+		picture.save_png(out_dir.path_join("capture_plan.png"))
+	var names := ["azimuth", "elevation", "target", "view_size", "distance", "window size", "panels shown"]
+	var log: Array = []
+	log.append("picture: %s, %s" % [str(loaded), str(picture.get_size()) if loaded else "-"])
+	var same := true
+	for k in names.size():
+		var ok: bool = str(before[k]) == str(after[k])
+		same = same and ok
+		log.append("%s: before %s, after %s, %s" % [names[k], str(before[k]), str(after[k]), "same" if ok else "CHANGED"])
+	log.append("the user's window came back as it was: %s" % str(same))
+	var f := FileAccess.open(out_dir.path_join("capture.txt"), FileAccess.WRITE)
+	if f != null:
+		f.store_string("
+".join(log) + "
+")
 		f.close()
 	get_tree().quit()
 

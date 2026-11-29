@@ -1864,8 +1864,31 @@ func _capture(view: String, width: int, height: int, fit := true) -> PackedByteA
 
 func _capture_for_link(m: Dictionary) -> void:
 	var view := str(m.get("view", ""))
-	var png: PackedByteArray = await _capture(view, int(m.get("width", 0)), int(m.get("height", 0)))
+	var png := await capture_keeping_view(view, int(m.get("width", 0)), int(m.get("height", 0)))
 	link.send({"type": "capture.result", "ref": m.get("ref"), "view": view, "png": Marshalls.raw_to_base64(png)})
+
+
+## A picture of a view that leaves the user's window as it was: the camera, the window's size and
+## state, and the panels (the pictures the link asks for while someone works in the window).
+func capture_keeping_view(view: String, width: int, height: int) -> PackedByteArray:
+	var win := get_window()
+	var keep := {
+		"azimuth": rig.azimuth, "elevation": rig.elevation, "target": rig.target,
+		"view_size": rig.view_size, "distance": rig.distance,
+		"mode": win.mode, "size": win.size, "hud": hud.visible,
+	}
+	var png: PackedByteArray = await _capture(view, width, height)
+	if win.mode != keep["mode"]:
+		win.mode = keep["mode"]
+	if keep["mode"] == Window.MODE_WINDOWED and win.size != keep["size"]:
+		win.size = keep["size"]
+	hud.visible = keep["hud"]
+	rig.animate_to(keep["azimuth"], keep["elevation"], false)
+	rig.target = keep["target"]
+	rig.view_size = keep["view_size"]
+	rig.distance = keep["distance"]
+	rig.apply()
+	return png
 
 
 ## Without DWSIM: draws a saved scene and, when asked, saves pictures of it and quits.
