@@ -134,6 +134,62 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
 
         static IDictionary<string, object> Props(IFlowsheet fs) => fs?.ExtraProperties as IDictionary<string, object>;
 
+        /// <summary>The keys of the doors of the control rooms and of the walks measured in the field.</summary>
+        public const string DoorsKey = "Plant3DDoors", WalksKey = "Plant3DWalks";
+
+        /// <summary>A walk of the field operator from the control-room door to an item: when, who, how long (s) and how far (m).</summary>
+        public sealed class WalkRecord
+        {
+            public string Item = "";
+            public double Seconds;
+            public double Meters;
+            public string Who = "";
+            public DateTime When = DateTime.Now;
+        }
+
+        /// <summary>The doors of the control rooms the 3D window last reported, mm in the plant's frame (empty when it never did).</summary>
+        public static List<double[]> Doors(IFlowsheet fs)
+        {
+            var props = Props(fs);
+            object value;
+            if (props == null || !props.TryGetValue(DoorsKey, out value) || value == null) return new List<double[]>();
+            try { return JsonConvert.DeserializeObject<List<double[]>>(value.ToString()) ?? new List<double[]>(); }
+            catch (Exception) { return new List<double[]>(); }
+        }
+
+        /// <summary>Keeps the doors the window reports (only when they changed, so the file is not marked for nothing).</summary>
+        public static void SaveDoors(IFlowsheet fs, List<double[]> doors)
+        {
+            var props = Props(fs);
+            if (props == null) return;
+            var text = JsonConvert.SerializeObject((doors ?? new List<double[]>()).Select(d => d.Select(v => Math.Round(v)).ToArray()).ToList());
+            object old;
+            if (props.TryGetValue(DoorsKey, out old) && old?.ToString() == text) return;
+            if (doors == null || doors.Count == 0) props.Remove(DoorsKey);
+            else props[DoorsKey] = text;
+        }
+
+        /// <summary>The walks measured in the field, newest first.</summary>
+        public static List<WalkRecord> Walks(IFlowsheet fs)
+        {
+            var props = Props(fs);
+            object value;
+            if (props == null || !props.TryGetValue(WalksKey, out value) || value == null) return new List<WalkRecord>();
+            try { return (JsonConvert.DeserializeObject<List<WalkRecord>>(value.ToString()) ?? new List<WalkRecord>()).OrderByDescending(w => w.When).ToList(); }
+            catch (Exception) { return new List<WalkRecord>(); }
+        }
+
+        /// <summary>Records a walk from the control-room door to an item (the last 20 per item are kept).</summary>
+        public static void RecordWalk(IFlowsheet fs, string item, double seconds, double meters, string who)
+        {
+            var props = Props(fs);
+            if (props == null || string.IsNullOrEmpty(item) || !(seconds > 0)) return;
+            var list = Walks(fs);
+            list.Insert(0, new WalkRecord { Item = item, Seconds = Math.Round(seconds, 1), Meters = Math.Round(meters, 1), Who = string.IsNullOrWhiteSpace(who) ? "field" : who.Trim() });
+            list = list.GroupBy(w => w.Item).SelectMany(g => g.OrderByDescending(w => w.When).Take(20)).ToList();
+            props[WalksKey] = JsonConvert.SerializeObject(list);
+        }
+
         /// <summary>The field items of the flowsheet; an empty set when it has none or its text does not read.</summary>
         public static FieldItems Load(IFlowsheet fs)
         {

@@ -248,5 +248,40 @@ namespace DWSIM.FluentAPI.Tests
             }
             finally { DWSIM.GlobalSettings.Settings.FieldOperationHandler = before; }
         }
+
+        [Test]
+        public void TheWindowReportsItsDoorsAndTheWalksToTheValves()
+        {
+            var fs = Plant();
+            var link = new FlowsheetLink(fs.Inner);
+            string v1 = Id(fs, "V-1"), fv2 = Id(fs, "FV-2");
+            Assert.That(FieldOperations.Doors(fs.Inner), Is.Empty);
+            Assert.That(link.Handle(new JObject { ["type"] = SceneProtocol.SiteDoors, ["doors"] = new JArray(new JArray(10000.4, -20000, 0), new JArray(1, 2)) })["type"].ToString(), Is.EqualTo(SceneProtocol.Ack));
+            var doors = FieldOperations.Doors(fs.Inner);
+            Assert.That(doors.Count, Is.EqualTo(1), "a door needs x, y and z");
+            Assert.That(doors[0], Is.EqualTo(new[] { 10000.0, -20000, 0 }));
+            Assert.That(link.Handle(new JObject { ["type"] = SceneProtocol.SiteDoors, ["doors"] = new JArray() })["type"].ToString(), Is.EqualTo(SceneProtocol.Ack));
+            Assert.That(FieldOperations.Doors(fs.Inner), Is.Empty, "a site without a control room clears them");
+
+            // a turn that comes with the walk from the door records it; one without does not
+            var m = new JObject { ["type"] = SceneProtocol.FieldOperate, ["id"] = v1, ["kind"] = FieldOperations.Valve, ["target"] = 0, ["who"] = "Ana", ["walk_s"] = 84.26, ["walk_m"] = 97.04 };
+            Assert.That((string)link.Handle(m)["type"], Is.Not.EqualTo(SceneProtocol.Error));
+            Operate(link, fv2, FieldOperations.Bypass, 30);
+            var walks = FieldOperations.Walks(fs.Inner);
+            Assert.That(walks.Count, Is.EqualTo(1));
+            Assert.That(walks[0].Item, Is.EqualTo(v1));
+            Assert.That(walks[0].Seconds, Is.EqualTo(84.3).Within(1e-9));
+            Assert.That(walks[0].Meters, Is.EqualTo(97.0).Within(1e-9));
+            Assert.That(walks[0].Who, Is.EqualTo("Ana"));
+
+            // a refused turn does not count, and each item keeps its last 20 walks, newest first
+            Assert.That((string)link.Handle(new JObject { ["type"] = SceneProtocol.FieldOperate, ["id"] = fv2, ["kind"] = FieldOperations.Valve, ["target"] = 10, ["walk_s"] = 50 })["type"], Is.EqualTo(SceneProtocol.Error));
+            Assert.That(FieldOperations.Walks(fs.Inner).Count, Is.EqualTo(1));
+            for (var i = 0; i < 25; i++) FieldOperations.RecordWalk(fs.Inner, fv2, 100 + i, 120, "Bo");
+            var all = FieldOperations.Walks(fs.Inner);
+            Assert.That(all.Count(w => w.Item == fv2), Is.EqualTo(20));
+            Assert.That(all.Count(w => w.Item == v1), Is.EqualTo(1));
+            Assert.That(all.First(w => w.Item == fv2).Seconds, Is.EqualTo(124));
+        }
     }
 }

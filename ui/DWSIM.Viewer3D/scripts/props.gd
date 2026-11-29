@@ -85,6 +85,26 @@ func refresh() -> void:
 		if str(e["data"].get("site", "")) == "controlroom":
 			var n: Node3D = e["node"]
 			doors.append([n.transform * Vector3(n.get_meta("door", ControlRoomModel.DOOR)), n.transform.basis * Vector3(0, 0, 1)])
+	_send_doors()
+
+
+var _doors_sent := ""
+
+
+## Tells DWSIM where the control-room doors are (mm in the plant's frame), when they changed:
+## it estimates the field operator's walks from them.
+func _send_doors() -> void:
+	if main.link == null:
+		return
+	var list := []
+	for d in doors:
+		var p: Vector3 = d[0]
+		list.append([roundf(p.x * 1000.0), roundf(-p.z * 1000.0), roundf(p.y * 1000.0)])
+	var key := JSON.stringify(list)
+	if key == _doors_sent:
+		return
+	_doors_sent = key
+	main.link.send({"type": "site.doors", "doors": list})
 
 
 func _foundations_and_ladders() -> void:

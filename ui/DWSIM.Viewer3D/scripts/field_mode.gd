@@ -32,6 +32,11 @@ var ppe: Node3D
 var touches: Array = []
 var _touched := {}
 var _door := Vector3.INF
+## The walk from the control-room door: when it started (ms, -1 before the first one) and how far it went (m).
+## It starts again each time the operator comes back to the door.
+var walk_started_ms := -1
+var walk_meters := 0.0
+var _walk_prev := Vector3.INF
 var _clock := 0.0
 ## How many times the window told DWSIM where the operator stands (for the self-test).
 var positions_sent := 0
@@ -171,6 +176,7 @@ func _place_at_door() -> void:
 	at = _inside_fence(at, b.get_center())
 	at.y = SiteObjects.ground_at(at.x, at.z)
 	body.global_position = at
+	_start_walk(at)
 	# a door that opens away from the plant: the operator turns along the front of the building
 	var face := out
 	var to_plant := b.get_center() - at
@@ -416,8 +422,34 @@ func _physics_process(delta: float) -> void:
 	var p := body.global_position
 	p.y = SiteObjects.ground_at(p.x, p.z)
 	body.global_position = p
+	_count_walk(p)
 	_follow()
 	_tell_position(delta)
+
+
+func _start_walk(at: Vector3) -> void:
+	walk_started_ms = Time.get_ticks_msec()
+	walk_meters = 0.0
+	_walk_prev = at
+
+
+## The distance walked since the door; back at the door the clock starts again.
+func _count_walk(p: Vector3) -> void:
+	if walk_started_ms < 0:
+		return
+	if _door != Vector3.INF and Vector2(p.x - _door.x, p.z - _door.z).length() < 2.0:
+		_start_walk(p)
+		return
+	if _walk_prev != Vector3.INF:
+		walk_meters += Vector2(p.x - _walk_prev.x, p.z - _walk_prev.z).length()
+	_walk_prev = p
+
+
+## The walk so far, for DWSIM: {walk_s, walk_m}, or {} before the operator left a door.
+func walk() -> Dictionary:
+	if walk_started_ms < 0:
+		return {}
+	return {"walk_s": snappedf((Time.get_ticks_msec() - walk_started_ms) / 1000.0, 0.1), "walk_m": snappedf(walk_meters, 0.1)}
 
 
 ## A bump into a piece of equipment goes to DWSIM, which answers when its surface is hot.

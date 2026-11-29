@@ -29,6 +29,9 @@ var reading := {}
 var opening := 0.0
 ## The readings written down: {time, tag, value, units}.
 var round_log: Array = []
+## The walk (when it started) and the valves whose time went to DWSIM on it, so that each valve counts once a walk.
+var _walk_of := -1
+var _walked := {}
 ## What the window sent to DWSIM (for the self-test).
 var sent: Array = []
 var _built_for := ""
@@ -526,6 +529,16 @@ func _send_opening() -> void:
 	_last_sent = value
 	_local[_key_of(turning)] = [value, _time + 4.0]
 	var m := {"type": "field.operate", "id": turning["id"], "kind": turning["kind"], "target": value}
+	# the walk from the control-room door goes with the first turn of each valve after it
+	if fm != null and fm.has_method("walk"):
+		if _walk_of != fm.walk_started_ms:
+			_walk_of = fm.walk_started_ms
+			_walked.clear()
+		var key := _key_of(turning)
+		var w: Dictionary = fm.walk()
+		if not w.is_empty() and not _walked.has(key):
+			m.merge(w)
+			_walked[key] = true
 	sent.append(m)
 	if main.link != null:
 		main.link.send(m)

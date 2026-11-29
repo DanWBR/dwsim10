@@ -98,6 +98,39 @@ namespace DWSIM.FluentAPI.Tests
         }
 
         [Test]
+        public void PinsOverObjectsStayForTheWindowAndTheSavedScene()
+        {
+            var fs = Plant();
+            var p = fs.Plant3D();
+            var v1 = fs.Inner.GetFlowsheetSimulationObject("V-1").Name;
+            var s1 = fs.Inner.GetFlowsheetSimulationObject("1").Name;
+            Assert.That(p.Link.CurrentMarkers, Is.Null);
+            p.Pin("V-1", "More pressure", "#c92a2a").Pin("1", "Cause");
+            var items = (JArray)p.Link.CurrentMarkers["items"];
+            Assert.That(items.Select(i => (string)i["id"]), Is.EquivalentTo(new[] { v1, s1 }));
+            Assert.That((string)items.First(i => (string)i["id"] == v1)["text"], Is.EqualTo("More pressure"));
+            p.Pin("V-1", "Relief 1200 kg/h", "#e67700");
+            items = (JArray)p.Link.CurrentMarkers["items"];
+            Assert.That(items.Count, Is.EqualTo(2), "a new pin on an object takes the place of the old one");
+            Assert.That((string)items.First(i => (string)i["id"] == v1)["color"], Is.EqualTo("#e67700"));
+
+            // a window opened later gets them, and so does the scene saved for pictures
+            Assert.That(((JArray)new FlowsheetLink(fs.Inner).CurrentMarkers["items"]).Count, Is.EqualTo(2));
+            var file = Path.Combine(Path.GetTempPath(), "dwsim_pins_" + Guid.NewGuid().ToString("N") + ".json");
+            try
+            {
+                p.SaveScene(file);
+                Assert.That(((JArray)JObject.Parse(File.ReadAllText(file))["markers"]).Count, Is.EqualTo(2));
+            }
+            finally { File.Delete(file); }
+
+            p.Pin("1", null);
+            Assert.That(((JArray)p.Link.CurrentMarkers["items"]).Single()["id"].ToString(), Is.EqualTo(v1));
+            p.ClearPins();
+            Assert.That(p.Link.CurrentMarkers, Is.Null);
+        }
+
+        [Test]
         public void AMarkInAColourOfItsOwnStaysForTheWindow()
         {
             var fs = Plant();

@@ -503,6 +503,8 @@ func _on_message(m: Dictionary) -> void:
 			_retint_highlight()
 		"highlight":
 			_set_highlight(m.get("ids", []), str(m.get("color", "#e8590c")))
+		"markers":
+			_set_markers(m.get("items", []))
 		"select":
 			_set_selection(m.get("ids", []), false)
 		"flyby.plan":
@@ -1114,6 +1116,81 @@ func _set_highlight(ids: Array, color: String) -> void:
 func _retint_highlight() -> void:
 	for id in highlighted.keys():
 		_tint(str(id), selected.has(str(id)))
+	if not _pin_items.is_empty():
+		_set_markers(_pin_items)
+
+
+## The pins DWSIM puts over objects (the place of a consequence in a HAZOP study): a stem, a
+## head and a label in the pin's colour, above the object.
+var _pins: Array = []
+var _pin_items: Array = []
+
+
+func _set_markers(items: Array) -> void:
+	for n in _pins:
+		if is_instance_valid(n):
+			n.queue_free()
+	_pins.clear()
+	_pin_items = items.duplicate(true)
+	var k := -1
+	for it in items:
+		if not (it is Dictionary):
+			continue
+		k += 1
+		var id := str(it.get("id", ""))
+		if not entries.has(id) or entries[id]["node"] == null or not is_instance_valid(entries[id]["node"]):
+			continue
+		var node: Node3D = entries[id]["node"]
+		var box := AABB()
+		var first := true
+		for mi in node.find_children("*", "MeshInstance3D", true, false):
+			var b: AABB = mi.global_transform * mi.get_aabb()
+			box = b if first else box.merge(b)
+			first = false
+		if first:
+			continue
+		var c := Color.from_string(str(it.get("color", "#c92a2a")), Color(0.79, 0.16, 0.16))
+		var top := Vector3(box.get_center().x, box.end.y, box.get_center().z)
+		# pins of objects close to each other would hide each other's labels: each one a step higher
+		var rise := 2.2 * (k % 3)
+		var pin := Node3D.new()
+		add_child(pin)
+		_pins.append(pin)
+		var mat := StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.albedo_color = c
+		var stem := MeshInstance3D.new()
+		var cyl := CylinderMesh.new()
+		cyl.top_radius = 0.07
+		cyl.bottom_radius = 0.07
+		cyl.height = 2.0 + rise
+		stem.mesh = cyl
+		stem.material_override = mat
+		stem.position = top + Vector3(0, (2.0 + rise) / 2.0, 0)
+		pin.add_child(stem)
+		var head := MeshInstance3D.new()
+		var ball := SphereMesh.new()
+		ball.radius = 0.4
+		ball.height = 0.8
+		head.mesh = ball
+		head.material_override = mat
+		head.position = top + Vector3(0, 2.3 + rise, 0)
+		pin.add_child(head)
+		var label := Label3D.new()
+		label.text = str(it.get("text", ""))
+		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		label.no_depth_test = true
+		label.font_size = 36
+		label.pixel_size = 0.011
+		label.outline_size = 10
+		label.modulate = Color.WHITE
+		label.outline_modulate = c.darkened(0.35)
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.width = 900.0
+		label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+		label.position = top + Vector3(0, 2.9 + rise, 0)
+		label.render_priority = 10
+		pin.add_child(label)
 
 
 # --- hover: what is under the mouse, its limits and its size ----------------------------------
@@ -1838,6 +1915,9 @@ func _run_offline() -> void:
 	var mark = scene.get("highlight")
 	if mark is Dictionary:
 		_set_highlight(mark.get("ids", []), str(mark.get("color", "#e8590c")))
+	var pins = scene.get("markers")
+	if pins is Array:
+		_set_markers(pins)
 	if plant_model.loading:
 		await plant_model.loaded
 	for arg in OS.get_cmdline_user_args():

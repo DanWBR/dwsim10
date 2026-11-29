@@ -139,6 +139,19 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         /// </summary>
         public const string FieldTouch = "field.touch";
 
+        /// <summary>
+        /// {doors: [[x, y, z], ...]}: the doors of the control rooms of the window's site (its own
+        /// or the surroundings it makes), mm in the plant's frame. DWSIM keeps them for the
+        /// estimates of the walking times (a HAZOP's manual isolation, for example).
+        /// </summary>
+        public const string SiteDoors = "site.doors";
+
+        /// <summary>
+        /// {items: [{id, text, color}]}: pins with a label over objects (the place of a consequence
+        /// in a HAZOP study), until the next markers message; no items clears them.
+        /// </summary>
+        public const string Markers = "markers";
+
         /// <summary>{text, level}: a safety warning for the field operator (DWSIM to the window).</summary>
         public const string FieldSafety = "field.safety";
 
