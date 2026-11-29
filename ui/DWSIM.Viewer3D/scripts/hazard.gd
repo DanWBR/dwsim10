@@ -81,6 +81,8 @@ func show_effect(m: Dictionary) -> void:
 				_spray(it)
 			"zone":
 				_zone(it)
+			"building":
+				_building(it)
 		kinds.append(str(it.get("kind", "")))
 	if title != "":
 		# the title over the tallest part of the effect
@@ -327,6 +329,38 @@ func _zone(it: Dictionary) -> void:
 	add_child(mi)
 	_keep(at + Vector3(r, r, r))
 	_keep(at - Vector3(r, minf(r, at.y), r))
+
+
+## A building of the site wrapped in a translucent box of its colour (the siting of the occupied buildings), with its label.
+func _building(it: Dictionary) -> void:
+	var at := SceneBuilder.vec(it.get("at", [0, 0, 0]))
+	var w := float(it.get("w", 0)) * MM
+	var d := float(it.get("d", 0)) * MM
+	var h := float(it.get("h", 4000)) * MM
+	if w <= 0.0 or d <= 0.0:
+		return
+	var c := _color(it, "#868e96")
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	mat.albedo_color = Color(c.r, c.g, c.b, 0.45)
+	var box := BoxMesh.new()
+	box.size = Vector3(w + 1.0, h + 1.0, d + 1.0)
+	var mi := MeshInstance3D.new()
+	mi.mesh = box
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.position = Vector3(at.x, (h + 1.0) / 2.0, at.z)
+	mi.rotation.y = deg_to_rad(float(it.get("rot", 0)))
+	add_child(mi)
+	var text := str(it.get("label", ""))
+	if text != "":
+		_label(text, Vector3(at.x, h + 4.0, at.z), c, 28)
+	var r := 0.5 * sqrt(w * w + d * d)
+	_keep(Vector3(at.x + r, h + 6.0, at.z + r))
+	_keep(Vector3(at.x - r, 0.0, at.z - r))
 
 
 func _spray(it: Dictionary) -> void:
