@@ -90,6 +90,8 @@ func show_effect(m: Dictionary) -> void:
 				_building(it)
 			"stack":
 				_stack(it)
+			"flare":
+				_flare_flame(it)
 			"heatmap":
 				_heatmap(it)
 			"section":
@@ -859,6 +861,170 @@ func _legend(lg: Dictionary) -> void:
 	panel.offset_left = 16
 	panel.offset_top = -16
 	panel.offset_bottom = -16
+
+
+# --- the flame of a flare -----------------------------------------------------------------------
+
+var _puff_tex: ImageTexture
+
+
+## A soft puff with torn edges: a radial fall-off broken by noise, so that many of them overlap into
+## a flame (or a smoke plume) and not into a row of discs.
+func _puff() -> ImageTexture:
+	if _puff_tex != null:
+		return _puff_tex
+	var n := 96
+	var noise := FastNoiseLite.new()
+	noise.seed = 7
+	noise.frequency = 0.06
+	noise.fractal_octaves = 4
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	for j in n:
+		for i in n:
+			var dx := (float(i) + 0.5) / float(n) * 2.0 - 1.0
+			var dy := (float(j) + 0.5) / float(n) * 2.0 - 1.0
+			var r := sqrt(dx * dx + dy * dy)
+			var torn := 0.75 + 0.45 * noise.get_noise_2d(float(i), float(j))
+			var a := clampf((1.0 - r * 1.15) * torn * 1.6, 0.0, 1.0)
+			a = a * a * (3.0 - 2.0 * a)
+			img.set_pixel(i, j, Color(1, 1, 1, a))
+	_puff_tex = ImageTexture.create_from_image(img)
+	return _puff_tex
+
+
+func _particle_quad(additive: bool, size: float) -> QuadMesh:
+	var q := QuadMesh.new()
+	q.size = Vector2.ONE * size
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD if additive else BaseMaterial3D.BLEND_MODE_MIX
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.billboard_keep_scale = true
+	m.vertex_color_use_as_albedo = true
+	m.albedo_texture = _puff()
+	m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	q.material = m
+	return q
+
+
+static func _ramp(stops: Array, hdr: bool) -> GradientTexture1D:
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array()
+	g.colors = PackedColorArray()
+	for s in stops:
+		g.add_point(float(s[0]), s[1])
+	var t := GradientTexture1D.new()
+	t.use_hdr = hdr
+	t.gradient = g
+	return t
+
+
+static func _curve(points: Array) -> CurveTexture:
+	var c := Curve.new()
+	for p in points:
+		c.add_point(Vector2(float(p[0]), float(p[1])))
+	var t := CurveTexture.new()
+	t.curve = c
+	return t
+
+
+## One layer of the flame: particles leave the tip straight up and the wind bends them, so that after
+## the given part of their life they reach the end of the flame axis (the Figure 10 extents).
+func _flame_layer(tip: Vector3, run: Vector3, rise: float, life: float, reach: float, size: float, amount: int,
+		colors: GradientTexture1D, grow: CurveTexture, additive: bool, spread: float) -> GPUParticles3D:
+	var t := life * reach
+	var p := GPUParticles3D.new()
+	p.position = tip
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	pm.emission_sphere_radius = maxf(size * 0.15, 0.1)
+	pm.direction = Vector3.UP
+	pm.spread = spread
+	var v0 := maxf(rise, 0.3 * run.length()) / t
+	pm.initial_velocity_min = v0 * 0.85
+	pm.initial_velocity_max = v0 * 1.15
+	# the horizontal pull of the wind, and the vertical slowing that keeps the end at the flame's height
+	var acc_h := run * (2.0 / (t * t))
+	var acc_v := 2.0 * (rise - v0 * t) / (t * t)
+	pm.gravity = acc_h + Vector3(0, acc_v, 0)
+	# a little turbulence tears the edges; more of it would brake the particles short of the flame's end
+	pm.turbulence_enabled = true
+	pm.turbulence_noise_strength = 1.0
+	pm.turbulence_noise_scale = 4.0
+	pm.turbulence_influence_min = 0.004
+	pm.turbulence_influence_max = 0.015
+	pm.angle_min = -180.0
+	pm.angle_max = 180.0
+	pm.angular_velocity_min = -40.0
+	pm.angular_velocity_max = 40.0
+	pm.scale_min = 0.8
+	pm.scale_max = 1.2
+	pm.scale_curve = grow
+	pm.color_ramp = colors
+	p.process_material = pm
+	p.draw_pass_1 = _particle_quad(additive, size)
+	p.amount = amount
+	p.lifetime = life
+	p.preprocess = life * 2.0
+	p.fixed_fps = 30
+	var ext := run.length() + absf(rise) + size * 3.0
+	p.visibility_aabb = AABB(Vector3(-ext, -size * 2.0, -ext), Vector3(2.0 * ext, 2.0 * ext, 2.0 * ext))
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return p
+
+
+## The flame of a flare from its tip (a) to the end of its axis (b): a white-hot core near the tip,
+## the yellow and orange body that the wind bends, a dark red rim at the end, a thin smoke that drifts
+## off with the wind, and the light of the flame on the plant.
+func _flare_flame(it: Dictionary) -> void:
+	var a := SceneBuilder.vec(it.get("a", [0, 0, 0]))
+	var b := SceneBuilder.vec(it.get("b", [0, 0, 1000]))
+	var axis := b - a
+	var length := axis.length()
+	if length < 0.5:
+		return
+	var run := Vector3(axis.x, 0, axis.z)
+	var rise := axis.y
+	var width := maxf(float(it.get("w", 0)) * MM, 0.08 * length)
+	# the body: yellow at the tip, orange, then a dark red that fades
+	var body := _ramp([
+		[0.0, Color(1.0, 0.7, 0.2, 0.0)],
+		[0.05, Color(1.0, 0.68, 0.16, 0.8)],
+		[0.3, Color(1.0, 0.42, 0.04, 0.75)],
+		[0.62, Color(0.82, 0.16, 0.02, 0.55)],
+		[1.0, Color(0.3, 0.07, 0.03, 0.0)]], false)
+	add_child(_flame_layer(a, run, rise, 1.4, 0.8, width, clampi(int(length * 9.0), 160, 700), body,
+		_curve([[0.0, 0.3], [0.3, 1.0], [1.0, 0.75]]), false, 5.0))
+	# the core: hot and bright (it blooms), short and narrow
+	var core := _ramp([
+		[0.0, Color(2.2, 1.7, 0.8, 0.0)],
+		[0.08, Color(2.0, 1.5, 0.6, 0.7)],
+		[0.5, Color(1.6, 0.8, 0.2, 0.45)],
+		[1.0, Color(0.8, 0.25, 0.05, 0.0)]], true)
+	add_child(_flame_layer(a, run * 0.55, rise * 0.55, 0.9, 0.9, width * 0.55, clampi(int(length * 3.0), 60, 200), core,
+		_curve([[0.0, 0.5], [0.4, 1.0], [1.0, 0.4]]), true, 4.0))
+	# the smoke: thin and grey, from the end of the flame, along the wind
+	var smoke := _ramp([
+		[0.0, Color(0.32, 0.31, 0.3, 0.0)],
+		[0.15, Color(0.32, 0.31, 0.3, 0.32)],
+		[1.0, Color(0.55, 0.55, 0.56, 0.0)]], false)
+	var drift := run.normalized() * length * 0.8 if run.length() > 0.1 else Vector3(length * 0.3, 0, 0)
+	add_child(_flame_layer(b - Vector3(0, length * 0.05, 0), drift, length * 0.5, 7.0, 1.0, width * 1.4, 70, smoke,
+		_curve([[0.0, 0.5], [1.0, 2.2]]), false, 20.0))
+	# the light of the flame
+	var light := OmniLight3D.new()
+	light.position = a + axis * 0.45
+	light.light_color = Color(1.0, 0.6, 0.25)
+	light.light_energy = clampf(length / 5.0, 3.0, 24.0)
+	light.omni_range = length * 3.0
+	light.omni_attenuation = 1.2
+	add_child(light)
+	_anim.append({"node": light, "kind": "glow", "energy": light.light_energy})
+	_keep(a)
+	_keep(b + Vector3(0, width, 0))
+	kinds.append("flare")
 
 
 ## A basis whose Y axis points along d.
