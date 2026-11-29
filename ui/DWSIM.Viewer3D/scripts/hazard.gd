@@ -147,39 +147,72 @@ func _flame_material(seed: float) -> ShaderMaterial:
 	return mat
 
 
-func _flame(it: Dictionary, k: int) -> void:
+## The flame of a jet fire (a frustum from r1 to r2 along its axis) or of a pool fire (a tilted
+## cylinder over the pool): particles that fly along the axis, a hot core, the smoke at the end (thin
+## for a jet, black and heavy for a pool of liquid) and the light of the flame.
+func _flame(it: Dictionary, _k: int) -> void:
 	var a := SceneBuilder.vec(it.get("a", [0, 0, 0]))
 	var b := SceneBuilder.vec(it.get("b", [0, 0, 1000]))
-	var length := a.distance_to(b)
+	var axis := b - a
+	var length := axis.length()
 	if length < 0.05:
 		return
+	var jet := str(it.get("shape", "")) == "frustum"
 	var r1: float
 	var r2: float
-	if str(it.get("shape", "")) == "frustum":
-		r1 = float(it.get("r1", 0)) * MM
-		r2 = float(it.get("r2", 0)) * MM
+	if jet:
+		r1 = maxf(float(it.get("r1", 0)) * MM, 0.05)
+		r2 = maxf(float(it.get("r2", 0)) * MM, r1)
 	else:
-		r1 = float(it.get("r", 0)) * MM
-		r2 = r1 * 0.55
-	var mesh := CylinderMesh.new()
-	mesh.bottom_radius = maxf(0.05, r1)
-	mesh.top_radius = maxf(0.05, r2)
-	mesh.height = length
-	mesh.radial_segments = 32
-	mesh.rings = 6
-	var mi := MeshInstance3D.new()
-	mi.mesh = mesh
-	mi.material_override = _flame_material(float(k) * 1.7)
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mi.basis = _along((b - a).normalized())
-	mi.position = (a + b) / 2.0
-	add_child(mi)
-	_anim.append({"node": mi, "kind": "flicker", "base": mi.basis})
+		r1 = maxf(float(it.get("r", 0)) * MM, 0.1)
+		r2 = r1
+	var run := Vector3(axis.x, 0, axis.z)
+	var rise := axis.y
+	var body := _ramp([
+		[0.0, Color(1.0, 0.7, 0.2, 0.0)],
+		[0.05, Color(1.0, 0.68, 0.16, 0.8)],
+		[0.3, Color(1.0, 0.42, 0.04, 0.75)],
+		[0.62, Color(0.82, 0.16, 0.02, 0.55)],
+		[1.0, Color(0.3, 0.07, 0.03, 0.0)]], false)
+	var core := _ramp([
+		[0.0, Color(2.2, 1.7, 0.8, 0.0)],
+		[0.08, Color(2.0, 1.5, 0.6, 0.7)],
+		[0.5, Color(1.6, 0.8, 0.2, 0.45)],
+		[1.0, Color(0.8, 0.25, 0.05, 0.0)]], true)
+	var smoke: GradientTexture1D
+	var drift := run.normalized() * length if run.length() > 0.05 else Vector3(length * 0.3, 0, 0)
+	if jet:
+		# the jet widens from r1 to r2 along its length
+		var size := 2.0 * r2
+		var ratio := clampf(r1 / r2, 0.15, 1.0)
+		add_child(_flame_layer(a, run, rise, 1.0, 0.85, size, clampi(int(length * 14.0), 80, 500), body,
+			_curve([[0.0, ratio], [0.5, 1.0], [1.0, 0.8]]), false, 3.0, true))
+		add_child(_flame_layer(a, run * 0.6, rise * 0.6, 0.7, 0.9, size * 0.55, clampi(int(length * 6.0), 40, 200), core,
+			_curve([[0.0, ratio], [0.5, 1.0], [1.0, 0.5]]), true, 2.0, true))
+		smoke = _ramp([
+			[0.0, Color(0.32, 0.31, 0.3, 0.0)],
+			[0.15, Color(0.32, 0.31, 0.3, 0.3)],
+			[1.0, Color(0.55, 0.55, 0.56, 0.0)]], false)
+		add_child(_flame_layer(b, drift * 0.6, length * 0.5, 6.0, 1.0, size * 1.3, 50, smoke,
+			_curve([[0.0, 0.5], [1.0, 2.2]]), false, 20.0))
+	else:
+		# a pool fire burns over the whole pool and narrows toward its top
+		var size := clampf(1.2 * r1, 0.8, 0.45 * length + r1)
+		add_child(_flame_layer(a, run, rise, 1.3, 0.85, size, clampi(int(length * r1 * 6.0), 120, 700), body,
+			_curve([[0.0, 0.7], [0.35, 1.0], [1.0, 0.45]]), false, 4.0, true, r1 * 0.85))
+		add_child(_flame_layer(a, run * 0.5, rise * 0.5, 0.8, 0.9, size * 0.6, clampi(int(length * r1 * 2.0), 40, 220), core,
+			_curve([[0.0, 0.8], [0.5, 1.0], [1.0, 0.4]]), true, 4.0, true, r1 * 0.6))
+		smoke = _ramp([
+			[0.0, Color(0.07, 0.07, 0.08, 0.0)],
+			[0.12, Color(0.07, 0.07, 0.08, 0.6)],
+			[1.0, Color(0.25, 0.25, 0.27, 0.0)]], false)
+		add_child(_flame_layer(b - axis * 0.1, drift * 0.8, length * 0.9, 7.0, 1.0, maxf(1.6 * r1, 1.5), clampi(int(r1 * 20.0), 50, 160), smoke,
+			_curve([[0.0, 0.6], [1.0, 2.5]]), false, 15.0))
 	var light := OmniLight3D.new()
-	light.position = (a + b) / 2.0
+	light.position = a + axis * 0.4
 	light.light_color = Color(1.0, 0.55, 0.2)
 	light.light_energy = clampf(length / 6.0, 2.0, 16.0)
-	light.omni_range = length * 1.8
+	light.omni_range = length * 2.2
 	add_child(light)
 	_anim.append({"node": light, "kind": "glow", "energy": light.light_energy})
 	_keep(a)
@@ -932,23 +965,39 @@ static func _curve(points: Array) -> CurveTexture:
 
 ## One layer of the flame: particles leave the tip straight up and the wind bends them, so that after
 ## the given part of their life they reach the end of the flame axis (the Figure 10 extents).
+## With straight, the particles fly along the axis itself (a jet fire, the tilted flame of a pool fire),
+## and with a disc radius they leave the whole of a disc (the surface of a pool).
 func _flame_layer(tip: Vector3, run: Vector3, rise: float, life: float, reach: float, size: float, amount: int,
-		colors: GradientTexture1D, grow: CurveTexture, additive: bool, spread: float) -> GPUParticles3D:
+		colors: GradientTexture1D, grow: CurveTexture, additive: bool, spread: float, straight := false, disc := 0.0) -> GPUParticles3D:
 	var t := life * reach
 	var p := GPUParticles3D.new()
 	p.position = tip
 	var pm := ParticleProcessMaterial.new()
-	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
-	pm.emission_sphere_radius = maxf(size * 0.15, 0.1)
-	pm.direction = Vector3.UP
+	if disc > 0.0:
+		pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_RING
+		pm.emission_ring_axis = Vector3.UP
+		pm.emission_ring_radius = disc
+		pm.emission_ring_inner_radius = 0.0
+		pm.emission_ring_height = 0.1
+	else:
+		pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+		pm.emission_sphere_radius = maxf(size * 0.15, 0.1)
 	pm.spread = spread
-	var v0 := maxf(rise, 0.3 * run.length()) / t
-	pm.initial_velocity_min = v0 * 0.85
-	pm.initial_velocity_max = v0 * 1.15
-	# the horizontal pull of the wind, and the vertical slowing that keeps the end at the flame's height
-	var acc_h := run * (2.0 / (t * t))
-	var acc_v := 2.0 * (rise - v0 * t) / (t * t)
-	pm.gravity = acc_h + Vector3(0, acc_v, 0)
+	if straight:
+		var axis := run + Vector3(0, rise, 0)
+		pm.direction = axis.normalized()
+		pm.initial_velocity_min = axis.length() / t * 0.85
+		pm.initial_velocity_max = axis.length() / t * 1.15
+		pm.gravity = Vector3.ZERO
+	else:
+		pm.direction = Vector3.UP
+		var v0 := maxf(rise, 0.3 * run.length()) / t
+		pm.initial_velocity_min = v0 * 0.85
+		pm.initial_velocity_max = v0 * 1.15
+		# the horizontal pull of the wind, and the vertical slowing that keeps the end at the flame's height
+		var acc_h := run * (2.0 / (t * t))
+		var acc_v := 2.0 * (rise - v0 * t) / (t * t)
+		pm.gravity = acc_h + Vector3(0, acc_v, 0)
 	# a little turbulence tears the edges; more of it would brake the particles short of the flame's end
 	pm.turbulence_enabled = true
 	pm.turbulence_noise_strength = 1.0
