@@ -16,6 +16,81 @@
           "case": "electrolytes-and-aqueous/multi-effect-distillation-seawater-desalination"
         }
       ]
+    },
+    {
+      "id": "municipal-wastewater-activated-sludge",
+      "name": "Municipal wastewater (activated sludge)",
+      "industry": "Water and Electrolytes",
+      "description": "Municipal wastewater treated by activated sludge with nitrogen removal (and phosphorus removal with ASM2d), the sludge thickened, digested to biogas and dewatered. Open one of the ready-made simulations to start from it.",
+      "processType": "Transformation",
+      "propertyPackage": {
+        "name": ""
+      },
+      "examples": [
+        {
+          "title": "BSM1 activated sludge plant",
+          "case": "bioprocesses/bsm1-activated-sludge-plant"
+        },
+        {
+          "title": "BSM2 plant-wide wastewater treatment",
+          "case": "bioprocesses/bsm2-plant-wide-wastewater-treatment"
+        },
+        {
+          "title": "BNR plant with chemical phosphorus and UV for reuse",
+          "case": "bioprocesses/bnr-plant-chemical-phosphorus-uv"
+        }
+      ],
+      "requiredLevel": 2
+    },
+    {
+      "id": "sewage-uasb-post-treatment",
+      "name": "Sewage treatment by UASB",
+      "industry": "Water and Electrolytes",
+      "description": "Sewage treated in an upflow anaerobic sludge blanket reactor that recovers biogas, then polished by a trickling filter or by activated sludge, as most Brazilian plants do. Open one of the ready-made simulations to start from it.",
+      "processType": "Transformation",
+      "propertyPackage": {
+        "name": ""
+      },
+      "examples": [
+        {
+          "title": "UASB and trickling filter",
+          "case": "bioprocesses/uasb-trickling-filter-sewage-plant"
+        },
+        {
+          "title": "UASB and activated sludge",
+          "case": "bioprocesses/uasb-activated-sludge-sewage-plant"
+        }
+      ],
+      "requiredLevel": 2
+    },
+    {
+      "id": "industrial-wastewater-treatment",
+      "name": "Industrial wastewater treatment",
+      "industry": "Water and Electrolytes",
+      "description": "Industrial effluents pretreated by oil separation, equalization, neutralization, coagulation and flotation, then treated anaerobically and aerobically to the discharge limits. Open one of the ready-made simulations to start from it.",
+      "processType": "Transformation",
+      "propertyPackage": {
+        "name": ""
+      },
+      "examples": [
+        {
+          "title": "Refinery wastewater",
+          "case": "bioprocesses/refinery-wastewater-treatment-plant"
+        },
+        {
+          "title": "Kraft pulp mill effluent",
+          "case": "bioprocesses/kraft-mill-effluent-treatment-plant"
+        },
+        {
+          "title": "Dairy wastewater",
+          "case": "bioprocesses/dairy-wastewater-treatment-plant"
+        },
+        {
+          "title": "Orange juice plant effluent",
+          "case": "bioprocesses/orange-juice-effluent-treatment-plant"
+        }
+      ],
+      "requiredLevel": 2
     }
   ]
 }
