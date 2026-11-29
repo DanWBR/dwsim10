@@ -45,6 +45,8 @@ namespace DWSIM.FluentAPI.Tests
 
         [Test] public void AFeedTakesCompoundFlowsByMassAndByMoles() => CompoundFlowsTest.Run();
 
+        [Test] public void ABlockRemovedLeavesItsStreamsForAnother() => RemoveObjectTest.Run();
+
         [Test] public void ABroydenRecycleConvergesLikeSubstitution() => RecycleBroydenTest.Run();
 
         [Test] public void ABroydenRecycleLeavesASubstitutionRecycleToConverge() => RecycleBroydenTest.RunBesideSubstitution();

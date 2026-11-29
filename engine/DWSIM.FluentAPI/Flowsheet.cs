@@ -213,6 +213,39 @@ namespace DWSIM.Automation.FluentAPI
             return new EnergyStreamBuilder(this, (EnergyStream)so);
         }
 
+        /// <summary>
+        /// Removes the object tagged <paramref name="tag"/> from the flowsheet, as Delete does on the canvas: its
+        /// material and energy connections are cut first, the specs, adjusts and PID controllers that point at it are
+        /// released, and the object leaves the flowsheet. The streams it was connected to stay, so a block can be swapped
+        /// for another one on the same streams. Tables, texts and charts are found by their tag too.
+        /// </summary>
+        /// <example><code>
+        /// fs.Remove("MOLECULAR-SIEVE");
+        /// var sieve = fs.AddExternalUnitOperation("Zeolite Adsorber", "MOLECULAR-SIEVE");
+        /// </code></example>
+        /// <exception cref="KeyNotFoundException">There isn't an object with that tag.</exception>
+        public Flowsheet Remove(string tag)
+        {
+            var gobj = Inner.SimulationObjects.Values
+                .FirstOrDefault(o => string.Equals(o.GraphicObject?.Tag, tag, StringComparison.Ordinal))?.GraphicObject
+                ?? Inner.GraphicObjects.Values.FirstOrDefault(g => string.Equals(g.Tag, tag, StringComparison.Ordinal));
+            if (gobj == null)
+                throw new KeyNotFoundException($"There isn't an object with tag '{tag}'.");
+            Inner.DeleteSelectedObject(this, EventArgs.Empty, gobj, false, false);
+            return this;
+        }
+
+        /// <summary>
+        /// Cuts the connections between the object tagged <paramref name="fromTag"/> and the one tagged
+        /// <paramref name="toTag"/>, in either direction. Both objects stay in the flowsheet.
+        /// </summary>
+        /// <exception cref="KeyNotFoundException">One of the tags doesn't belong to a simulation object.</exception>
+        public Flowsheet Disconnect(string fromTag, string toTag)
+        {
+            Inner.DisconnectObjects(ResolveByTag(fromTag).GraphicObject, ResolveByTag(toTag).GraphicObject);
+            return this;
+        }
+
         internal ISimulationObject ResolveByTag(string tag)
         {
             var match = Inner.SimulationObjects.Values
