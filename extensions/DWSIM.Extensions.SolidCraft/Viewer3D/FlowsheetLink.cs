@@ -351,6 +351,8 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 if (mark != null) Send(mark);
                 var pins = CurrentMarkers;
                 if (pins != null) Send(pins);
+                var effect = CurrentHazard;
+                if (effect != null) Send(effect);
             }
             if (values != null) Send(values);
             if (select != null) Send(select);
@@ -421,6 +423,37 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             var slot = markers.GetValue(flowsheet, _ => new JObject[1]);
             lock (slot) slot[0] = list.Count == 0 ? null : m;
             Viewer3DSession.Of(flowsheet)?.Link?.Send(m);
+        }
+
+        static readonly System.Runtime.CompilerServices.ConditionalWeakTable<IFlowsheet, JObject[]> hazards =
+            new System.Runtime.CompilerServices.ConditionalWeakTable<IFlowsheet, JObject[]>();
+
+        /// <summary>
+        /// Shows the physical effect of a release in the 3D window (see <see cref="SceneProtocol.Hazard"/>),
+        /// now when a window is open and when one loads the scene later; null or a message without
+        /// items clears it.
+        /// </summary>
+        public static void HazardFor(IFlowsheet flowsheet, JObject message)
+        {
+            var m = SceneProtocol.Message(SceneProtocol.Hazard);
+            if (message != null)
+                foreach (var p in message.Properties())
+                    if (p.Name != "type") m[p.Name] = p.Value.DeepClone();
+            if (!(m["items"] is JArray)) m["items"] = new JArray();
+            var slot = hazards.GetValue(flowsheet, _ => new JObject[1]);
+            lock (slot) slot[0] = ((JArray)m["items"]).Count == 0 ? null : m;
+            Viewer3DSession.Of(flowsheet)?.Link?.Send(m);
+        }
+
+        /// <summary>The effect the window shows now (see <see cref="HazardFor"/>), or null.</summary>
+        public JObject CurrentHazard
+        {
+            get
+            {
+                JObject[] slot;
+                if (!hazards.TryGetValue(fs, out slot)) return null;
+                lock (slot) return slot[0] == null ? null : (JObject)slot[0].DeepClone();
+            }
         }
 
         /// <summary>The pins the window shows now (see <see cref="MarkersFor"/>), or null.</summary>

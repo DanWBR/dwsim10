@@ -168,7 +168,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.Fluent
 
         /// <summary>
         /// Writes the scene to a file the window draws on its own (<c>DWSIM3D --dwsim-scene=file</c>),
-        /// with the objects marked by <see cref="Highlight"/>.
+        /// with the objects marked by <see cref="Highlight"/>, the pins and the effect of a release.
         /// </summary>
         public Plant3D SaveScene(string path)
         {
@@ -177,6 +177,8 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.Fluent
             if (mark != null) scene["highlight"] = new JObject { ["ids"] = mark["ids"], ["color"] = mark["color"] };
             var pins = Link.CurrentMarkers;
             if (pins != null) scene["markers"] = pins["items"];
+            var effect = Link.CurrentHazard;
+            if (effect != null) scene["hazard"] = effect;
             File.WriteAllText(path, scene.ToString(Formatting.Indented));
             return this;
         }

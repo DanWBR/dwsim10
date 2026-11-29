@@ -152,6 +152,20 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         /// </summary>
         public const string Markers = "markers";
 
+        /// <summary>
+        /// {title, wind: {to: [x, y, 0], speed}, items: [...]}: the physical effect of a release
+        /// (a process safety study), until the next hazard message; no items clears it. Lengths in mm
+        /// in the plant's frame. The items are:
+        /// flame {shape: "frustum", a, b, r1, r2} (a jet fire from a to b, radii at each end);
+        /// flame {shape: "cylinder", a, b, r} (a pool fire, its base circle on the ground);
+        /// pool {at, d}; fireball {at, d, t} (centre, diameter, duration in s);
+        /// cloud {color, sections: [[x, y, z, half width, height], ...], puff} (the body of a cloud
+        /// along its axis on the ground; a puff moves along it); contour {color, text, points: [[x, y], ...]}
+        /// (a closed outline on the ground); ring {at, r, color, text} (a circle on the ground);
+        /// blast {at, r} (a shock that grows to r); spray {at, dir} (the jet of a leak).
+        /// </summary>
+        public const string Hazard = "hazard";
+
         /// <summary>{text, level}: a safety warning for the field operator (DWSIM to the window).</summary>
         public const string FieldSafety = "field.safety";
 

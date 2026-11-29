@@ -13,6 +13,7 @@ const _PlantModel = preload("res://scripts/plant_model.gd")
 const _FieldFiles = preload("res://scripts/field_files.gd")
 const _FieldStation = preload("res://scripts/field_station.gd")
 const _FieldConnect = preload("res://scripts/field_connect.gd")
+const _Hazard = preload("res://scripts/hazard.gd")
 const _FieldMode = preload("res://scripts/field_mode.gd")
 const _ModelReview = preload("res://scripts/model_review.gd")
 
@@ -75,6 +76,8 @@ var _pending_select := ""
 var animate := true
 var surroundings: PlantEnvironment
 var life: PlantLife
+## The physical effect of a release a process safety study shows (hazard.gd).
+var hazard: Node3D
 var alarms := {}
 var errors := {}
 var _alarm_mat: StandardMaterial3D
@@ -275,6 +278,8 @@ func _ready() -> void:
 	_error_mat.albedo_color = Color(1.0, 0.55, 0.05, 0.3)
 	life = PlantLife.new(self)
 	add_child(life)
+	hazard = _Hazard.new(self)
+	add_child(hazard)
 	props = PlantProps.new(self)
 	add_child(props)
 	_hover_box = MeshInstance3D.new()
@@ -427,6 +432,9 @@ func _fit_ground() -> void:
 ## The corners of every solid of the plant, for a tight fit of the view.
 func _corners() -> PackedVector3Array:
 	var pts := PackedVector3Array()
+	# the effect of a release on show belongs in the view too
+	if hazard != null:
+		pts.append_array(hazard.bounds())
 	for root in _drawn_roots():
 		for mi in root.find_children("*", "MeshInstance3D", true, false):
 			var b: AABB = mi.global_transform * mi.get_aabb()
@@ -505,6 +513,10 @@ func _on_message(m: Dictionary) -> void:
 			_set_highlight(m.get("ids", []), str(m.get("color", "#e8590c")))
 		"markers":
 			_set_markers(m.get("items", []))
+		"hazard":
+			hazard.show_effect(m)
+			if not hazard.bounds().is_empty():
+				rig.fit_points(_corners(), _aspect())
 		"select":
 			_set_selection(m.get("ids", []), false)
 		"flyby.plan":
@@ -1918,6 +1930,10 @@ func _run_offline() -> void:
 	var pins = scene.get("markers")
 	if pins is Array:
 		_set_markers(pins)
+	# the effect of a release a process safety study shows, saved with the scene for the pictures
+	var effect = scene.get("hazard")
+	if effect is Dictionary:
+		hazard.show_effect(effect)
 	if plant_model.loading:
 		await plant_model.loaded
 	for arg in OS.get_cmdline_user_args():
