@@ -16,6 +16,7 @@ const _FieldConnect = preload("res://scripts/field_connect.gd")
 const _Hazard = preload("res://scripts/hazard.gd")
 const _FieldMode = preload("res://scripts/field_mode.gd")
 const _ModelReview = preload("res://scripts/model_review.gd")
+const _LabelBox = preload("res://scripts/label_box.gd")
 
 ## The width of the panels at the sides; the Rounds panel at the bottom is wider.
 const PANEL_W := 280.0
@@ -1188,20 +1189,9 @@ func _set_markers(items: Array) -> void:
 		head.material_override = mat
 		head.position = top + Vector3(0, 2.3 + rise, 0)
 		pin.add_child(head)
-		var label := Label3D.new()
-		label.text = str(it.get("text", ""))
-		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		label.no_depth_test = true
-		label.font_size = 36
-		label.pixel_size = 0.011
-		label.outline_size = 10
-		label.modulate = Color.WHITE
-		label.outline_modulate = c.darkened(0.35)
-		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		label.width = 900.0
-		label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+		# the text on a light panel with a border in the pin's colour, legible over any background
+		var label := _LabelBox.make(str(it.get("text", "")), c, 36, 0.011, false, 900.0, true)
 		label.position = top + Vector3(0, 2.9 + rise, 0)
-		label.render_priority = 10
 		pin.add_child(label)
 
 

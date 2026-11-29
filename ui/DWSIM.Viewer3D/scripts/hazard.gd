@@ -6,6 +6,7 @@
 ## message replaces the effect, and one without items clears it.
 extends Node3D
 
+const _LabelBox = preload("res://scripts/label_box.gd")
 const MM := 0.001
 
 var main: Node3D
@@ -489,18 +490,9 @@ func _outline(pts: PackedVector3Array, c: Color, text: String, closed: bool = tr
 
 
 func _label(text: String, at: Vector3, c: Color, size: int) -> void:
-	var label := Label3D.new()
-	label.text = text
-	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	label.no_depth_test = true
-	label.fixed_size = true
-	label.font_size = size
-	label.pixel_size = 0.0009
-	label.outline_size = 10
-	label.modulate = Color.WHITE
-	label.outline_modulate = c.darkened(0.4)
+	# the text on a light panel with a border in the colour of what it names
+	var label := _LabelBox.make(text, c, size, 0.0009, true)
 	label.position = at
-	label.render_priority = 10
 	add_child(label)
 
 
