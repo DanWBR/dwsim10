@@ -29,6 +29,8 @@ func _ready() -> void:
 		_run_walk()
 	elif item_id == "field":
 		_run_field()
+	elif item_id == "hazard":
+		_run_hazard()
 	elif item_id.begins_with("edit:"):
 		_run_edit(item_id.substr(5))
 	elif item_id.begins_with("review:"):
@@ -95,6 +97,49 @@ func _run_review(tag: String) -> void:
 		log.append("alt+click picks islands: %s of group %s" % [str(review.selected_islands), str(review.selected_groups)])
 		await _shot("review_alt", false)
 	var f := FileAccess.open(out_dir.path_join("review.txt"), FileAccess.WRITE)
+	if f != null:
+		f.store_string("\n".join(log) + "\n")
+		f.close()
+	get_tree().quit()
+
+
+## The flare self-test ("--selftest-item=hazard", with a scene whose hazard has a movable stack):
+## presses on the middle of the stack, drags it 120 pixels to the right and releases it; the effect
+## follows the cursor on the 1 m grid, and the window sends "hazard.move" with the new base. A click
+## on the empty ground beside it leaves the stack where it is.
+func _run_hazard() -> void:
+	OS.low_processor_usage_mode = false
+	var hz = main.hazard
+	for i in 300:
+		if hz._movable_id != "":
+			break
+		await _wait(0.1)
+	var log: Array = []
+	if hz._movable_id == "":
+		log.append("the scene does not have a movable stack")
+	else:
+		await _wait(1.0)
+		await _shot("hazard_before", false)
+		var mid: Vector3 = hz._movable_base + Vector3(0, 10.0, 0)
+		var at: Vector2 = main.rig.camera.unproject_position(mid)
+		log.append("stack %s at %s, on the screen at %s" % [hz._movable_id, str(hz._movable_base), str(at)])
+		# a press beside the stack is not the stack's
+		var beside := at + Vector2(400, 0)
+		log.append("a press 400 px beside it hits the stack: %s" % str(hz._hits_stack(beside)))
+		_mouse_move(at, 0)
+		_mouse_button(at, true)
+		await get_tree().process_frame
+		log.append("the press on it starts a drag: %s" % str(hz._dragging))
+		for k in range(1, 7):
+			_mouse_move(at + Vector2(20.0 * k, 0))
+			await get_tree().process_frame
+		log.append("while dragging, the effect is offset by %s" % str(hz.position))
+		await _shot("hazard_dragging", false)
+		_mouse_button(at + Vector2(120, 0), false)
+		await get_tree().process_frame
+		log.append("released, the window sends %s" % JSON.stringify(hz.last_move))
+		log.append("the drag ended: %s" % str(not hz._dragging))
+	var f := FileAccess.open(out_dir.path_join("hazard.txt"), FileAccess.WRITE)
 	if f != null:
 		f.store_string("\n".join(log) + "\n")
 		f.close()

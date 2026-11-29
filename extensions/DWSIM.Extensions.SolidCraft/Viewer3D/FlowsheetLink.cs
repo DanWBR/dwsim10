@@ -1168,6 +1168,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             switch (type)
             {
                 case SceneProtocol.Place: return Place(m);
+                case SceneProtocol.HazardMove: return MoveHazard(m);
                 case SceneProtocol.LayoutReset: return ResetLayout(m);
                 case SceneProtocol.Undo: return Undo(true);
                 case SceneProtocol.Redo: return Undo(false);
@@ -1932,6 +1933,26 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         {
             var q = (int)Math.Round(degrees / 90.0) * 90;
             return ((q % 360) + 360) % 360;
+        }
+
+        /// <summary>
+        /// Raised on the UI thread when the user drags the movable item of the hazard message (a flare stack) in
+        /// the window: the flowsheet, the item's id and its new base, m in the plant's frame (X east, Y north).
+        /// The study or the tool that drew the item keeps the place (with its undo) and sends the effect again.
+        /// </summary>
+        public static event Action<IFlowsheet, string, double, double> HazardMoved;
+
+        JObject MoveHazard(JObject m)
+        {
+            var id = (string)m["id"];
+            var at = m["at"] as JArray;
+            double x, y;
+            if (string.IsNullOrEmpty(id) || at == null || at.Count < 2 || !Finite(at[0], out x) || !Finite(at[1], out y))
+                return Error("a hazard.move needs an id and a place", SceneProtocol.HazardMove);
+            var handlers = HazardMoved;
+            if (handlers == null) return Error("nothing in DWSIM moves '" + id + "'", SceneProtocol.HazardMove);
+            handlers(fs, id, x / 1000.0, y / 1000.0);
+            return null;
         }
 
         void Snapshot(SnapshotType type, ISimulationObject obj = null)

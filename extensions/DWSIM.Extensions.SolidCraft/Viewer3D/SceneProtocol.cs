@@ -166,9 +166,22 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         /// zone {at, r, zone, heavy} (a hazardous area: 0, 1 or 2, a sphere round the source or a
         /// low cylinder on the ground for a heavy gas); building {at, w, d, h, rot, color, label} (a building
         /// of the site wrapped in a translucent box of its colour, for the siting of the occupied buildings);
-        /// route {color, text, points: [[x, y], ...]} (an open line on the ground, an escape route).
+        /// route {color, text, points: [[x, y], ...]} (an open line on the ground, an escape route);
+        /// stack {at, h, d, tip_d, label, id, movable} (a flare stack at its real size; when movable, the user
+        /// can drag it and the window sends "hazard.move"); flare {a, b, w} (the flame of a flare from the tip
+        /// to the end of its axis); heatmap {x0, y0, dx, dy, nx, ny, z, values, levels, colors, alpha} and
+        /// section {at, dir, s0, ds, ns, z0, dz, nz, values, levels, colors, alpha} (a field in bands on the
+        /// ground and on a vertical plane); polyline {points, closed, normal, color, text}; label {at, text,
+        /// color, size}. A "legend" {title, items: [{color, text}]} draws the colours in a corner.
         /// </summary>
         public const string Hazard = "hazard";
+
+        /// <summary>
+        /// {id, at: [x, y, z]} (window to DWSIM): the user dragged the movable item of the hazard message (a
+        /// flare stack) to a new base, mm in the plant's frame. DWSIM hands it to whoever drew the item
+        /// (<see cref="FlowsheetLink.HazardMoved"/>), which keeps the new place and sends the effect again.
+        /// </summary>
+        public const string HazardMove = "hazard.move";
 
         /// <summary>{text, level}: a safety warning for the field operator (DWSIM to the window).</summary>
         public const string FieldSafety = "field.safety";

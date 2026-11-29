@@ -1308,6 +1308,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if tools != null and tools.handle(event):
 		return
+	# a flare stack of the hazard message the user drags to a new place (before the layout editor,
+	# which would take the equipment behind the stack)
+	if hazard != null and hazard.handle(event):
+		return
 	if editor != null and editor.handle(event):
 		return
 	if event is InputEventMouseButton:

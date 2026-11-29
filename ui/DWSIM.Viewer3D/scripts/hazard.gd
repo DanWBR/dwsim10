@@ -19,6 +19,16 @@ var _anim: Array = []
 var _bounds := PackedVector3Array()
 var _flame_shader: Shader
 var _t0 := 0.0
+## The item of the message the user can drag (a flare stack): its id, its base (Godot frame) and its parts.
+var _movable_id := ""
+var _movable_base := Vector3.ZERO
+var _movable_parts: Array = []
+var _dragging := false
+var _drag_anchor := Vector3.ZERO
+var _drag_offset := Vector3.ZERO
+var _press_screen := Vector2.ZERO
+## The last "hazard.move" the window sent (for the self-test).
+var last_move: Dictionary = {}
 
 
 func _init(owner_main: Node3D) -> void:
@@ -50,6 +60,10 @@ func clear() -> void:
 	kinds.clear()
 	_bounds.clear()
 	title = ""
+	_movable_id = ""
+	_movable_parts.clear()
+	_dragging = false
+	position = Vector3.ZERO
 
 
 ## Draws the effect of a hazard message.
@@ -585,6 +599,7 @@ func _stack(it: Dictionary) -> void:
 	var rt := maxf(float(it.get("tip_d", 0)) * MM / 2.0, r)
 	if h <= 0.5:
 		return
+	var first := get_child_count()
 	var grey := _steel(Color(0.56, 0.58, 0.6))
 	var dark := _steel(Color(0.25, 0.26, 0.28), 0.7)
 	var concrete := _steel(Color(0.62, 0.61, 0.58), 0.0)
@@ -674,6 +689,13 @@ func _stack(it: Dictionary) -> void:
 	_keep(base - Vector3(fw, 0, fw))
 	_keep(base + Vector3(0, h + 2.0, 0))
 	kinds.append("stack")
+	# a stack DWSIM lets the user move: the parts it is made of, for the picking
+	if bool(it.get("movable", false)) and str(it.get("id", "")) != "":
+		_movable_id = str(it.get("id", ""))
+		_movable_base = base
+		_movable_parts.clear()
+		for i in range(first, get_child_count()):
+			_movable_parts.append(get_child(i))
 
 
 ## The colours of a field: a band for each level crossed, transparent below the first one.
@@ -1074,6 +1096,73 @@ func _flare_flame(it: Dictionary) -> void:
 	_keep(a)
 	_keep(b + Vector3(0, width, 0))
 	kinds.append("flare")
+
+
+# --- moving the stack ---------------------------------------------------------------------------
+
+## The mouse on the movable stack: a press on it starts a drag, the whole effect follows the ground
+## under the cursor on a 1 m grid (the field moves with its stack), and the release sends DWSIM the
+## new base ("hazard.move"), which works the field out again for the new place. True when the event
+## was the drag's.
+func handle(event: InputEvent) -> bool:
+	if _movable_id == "" or main == null:
+		return false
+	if event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+		var mb := event as InputEventMouseButton
+		if mb.pressed and not mb.double_click:
+			if not _hits_stack(mb.position):
+				return false
+			var g = _ground(mb.position)
+			if g == null:
+				return false
+			_dragging = true
+			_drag_anchor = g
+			_drag_offset = Vector3.ZERO
+			_press_screen = mb.position
+			return true
+		if not mb.pressed and _dragging:
+			_dragging = false
+			if _drag_offset.length() >= 0.5:
+				var b := _movable_base + _drag_offset
+				# back to the DWSIM frame (mm): Godot x is east, Godot -z is north
+				last_move = {"type": "hazard.move", "id": _movable_id, "at": [snappedf(b.x * 1000.0, 1.0), snappedf(-b.z * 1000.0, 1.0), 0.0]}
+				if main.link != null:
+					main.link.send(last_move)
+			return true
+	if event is InputEventMouseMotion and _dragging:
+		var g = _ground((event as InputEventMouseMotion).position)
+		if g != null:
+			var d: Vector3 = g - _drag_anchor
+			_drag_offset = Vector3(snappedf(d.x, 1.0), 0.0, snappedf(d.z, 1.0))
+			position = _drag_offset
+		return true
+	return false
+
+
+## Whether the ray under the cursor meets one of the stack's parts.
+func _hits_stack(screen: Vector2) -> bool:
+	var cam: Camera3D = main.rig.camera
+	var from := cam.project_ray_origin(screen)
+	var dirv := cam.project_ray_normal(screen)
+	for part in _movable_parts:
+		if not is_instance_valid(part):
+			continue
+		var meshes: Array = part.find_children("*", "MeshInstance3D", true, false)
+		if part is MeshInstance3D:
+			meshes.append(part)
+		for mi in meshes:
+			var box: AABB = mi.global_transform * mi.get_aabb()
+			# a thin riser is hard to hit: a little margin around it
+			box = box.grow(0.8)
+			if box.intersects_ray(from, dirv) != null:
+				return true
+	return false
+
+
+## The point of the ground under the cursor (Godot frame), or null.
+func _ground(screen: Vector2):
+	var cam: Camera3D = main.rig.camera
+	return Plane(Vector3.UP, 0.0).intersects_ray(cam.project_ray_origin(screen), cam.project_ray_normal(screen))
 
 
 ## A basis whose Y axis points along d.

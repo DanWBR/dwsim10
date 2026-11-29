@@ -45,6 +45,36 @@ namespace DWSIM.FluentAPI.Tests
         }
 
         [Test]
+        public void AMovedHazardItemReachesWhoeverDrewIt()
+        {
+            // the window sends "hazard.move" when the user drags the movable item of a hazard message (a flare
+            // stack); the link hands it to whoever drew the item, in m, on the flowsheet's UI thread
+            var fs = PumpAndHeater();
+            var link = new FlowsheetLink(fs.Inner);
+            string Type(JObject a) => (string)a["type"];
+            Assert.That(Type(link.Handle(Command(SceneProtocol.HazardMove, new { id = "flare:N:T", at = new[] { 1000.0, 2000.0, 0.0 } }))),
+                Is.EqualTo(SceneProtocol.Error), "nothing in DWSIM listens yet");
+            IFlowsheet gotFs = null;
+            string gotId = null;
+            double gotX = 0, gotY = 0;
+            Action<IFlowsheet, string, double, double> handler = (f, id, x, y) => { gotFs = f; gotId = id; gotX = x; gotY = y; };
+            FlowsheetLink.HazardMoved += handler;
+            try
+            {
+                var answer = link.Handle(Command(SceneProtocol.HazardMove, new { id = "flare:N:T", at = new[] { 12500.0, -3000.0, 0.0 } }));
+                Assert.That(Type(answer), Is.Not.EqualTo(SceneProtocol.Error), (string)answer["message"]);
+                Assert.That(gotId, Is.EqualTo("flare:N:T"));
+                Assert.That(gotFs, Is.SameAs(fs.Inner));
+                Assert.That(gotX, Is.EqualTo(12.5).Within(1e-9), "mm become m");
+                Assert.That(gotY, Is.EqualTo(-3.0).Within(1e-9));
+                Assert.That(Type(link.Handle(Command(SceneProtocol.HazardMove, new { id = "flare:N:T", at = new object[] { "far", 0 } }))),
+                    Is.EqualTo(SceneProtocol.Error), "a place must be a number");
+                Assert.That(Type(link.Handle(Command(SceneProtocol.HazardMove, new { at = new[] { 0.0, 0.0 } }))), Is.EqualTo(SceneProtocol.Error), "an id is needed");
+            }
+            finally { FlowsheetLink.HazardMoved -= handler; }
+        }
+
+        [Test]
         public void TheSceneHoldsTheEquipmentAndTheLines()
         {
             var fs = PumpAndHeater();
