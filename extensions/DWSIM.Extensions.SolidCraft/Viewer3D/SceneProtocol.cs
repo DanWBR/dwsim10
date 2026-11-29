@@ -165,7 +165,8 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         /// blast {at, r} (a shock that grows to r); spray {at, dir} (the jet of a leak);
         /// zone {at, r, zone, heavy} (a hazardous area: 0, 1 or 2, a sphere round the source or a
         /// low cylinder on the ground for a heavy gas); building {at, w, d, h, rot, color, label} (a building
-        /// of the site wrapped in a translucent box of its colour, for the siting of the occupied buildings).
+        /// of the site wrapped in a translucent box of its colour, for the siting of the occupied buildings);
+        /// route {color, text, points: [[x, y], ...]} (an open line on the ground, an escape route).
         /// </summary>
         public const string Hazard = "hazard";
 

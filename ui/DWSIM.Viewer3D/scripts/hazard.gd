@@ -73,6 +73,8 @@ func show_effect(m: Dictionary) -> void:
 				_cloud(it)
 			"contour":
 				_outline(_ground_points(it.get("points", [])), _color(it, "#e8590c"), str(it.get("text", "")))
+			"route":
+				_outline(_ground_points(it.get("points", [])), _color(it, "#2b8a3e"), str(it.get("text", "")), false)
 			"ring":
 				_ring(it)
 			"blast":
@@ -440,8 +442,8 @@ func _ring(it: Dictionary) -> void:
 
 
 ## A closed outline on the ground: a flat ribbon (wide enough to see from afar), with its label at the far end.
-func _outline(pts: PackedVector3Array, c: Color, text: String) -> void:
-	if pts.size() < 3:
+func _outline(pts: PackedVector3Array, c: Color, text: String, closed: bool = true) -> void:
+	if pts.size() < (3 if closed else 2):
 		return
 	var box := AABB(pts[0], Vector3.ZERO)
 	for p in pts:
@@ -449,10 +451,11 @@ func _outline(pts: PackedVector3Array, c: Color, text: String) -> void:
 	var w := clampf(maxf(box.size.x, box.size.z) / 250.0, 0.12, 3.0)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var m := pts.size()
+	var n := pts.size()
+	var m := n if closed else n - 1
 	for i in m:
 		var p0 := pts[i]
-		var p1 := pts[(i + 1) % m]
+		var p1 := pts[(i + 1) % n]
 		var dirv := (p1 - p0)
 		dirv.y = 0
 		if dirv.length() < 1e-6:
