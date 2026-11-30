@@ -4119,6 +4119,200 @@ redirect2:                  IObj?.SetCurrent()
         End Sub
 
         ''' <summary>
+        ''' Residual of the saturation condition of a single compound in a cubic equation of state,
+        ''' ln phi(liquid) - ln phi(vapour) at T and P, with its derivative in ln P (Z liquid - Z vapour).
+        ''' The residual is positive below the saturation pressure and negative above it. If the
+        ''' equation has only one root at T and P, the residual is +1 when that root is a vapour
+        ''' (its volume is larger than the critical volume of the equation, so P is below the
+        ''' saturation pressure) and -1 when it is a liquid, and the derivative is zero.
+        ''' </summary>
+        Private Function PureSaturationResidual(Vz As Double(), ic As Integer, T As Double, P As Double, Vc As Double,
+                                                ByRef dgdlnP As Double) As Double
+
+            Dim zl = AUX_Z(Vz, T, P, PhaseName.Liquid)
+            Dim zv = AUX_Z(Vz, T, P, PhaseName.Vapor)
+            dgdlnP = 0.0
+            If Double.IsNaN(zl) OrElse Double.IsNaN(zv) OrElse zl <= 0.0 OrElse zv <= 0.0 Then Return Double.NaN
+
+            If Math.Abs(zv - zl) < 0.0000001 Then
+                Return If(zv * 8.314 * T / P > Vc, 1.0, -1.0)
+            End If
+
+            Dim phil = DW_CalcFugCoeff(Vz, T, P, State.Liquid)(ic)
+            Dim phiv = DW_CalcFugCoeff(Vz, T, P, State.Vapor)(ic)
+            If Not (phil > 0.0 AndAlso phiv > 0.0) Then Return Double.NaN
+
+            dgdlnP = zl - zv
+            Return Math.Log(phil) - Math.Log(phiv)
+
+        End Function
+
+        ''' <summary>
+        ''' Saturation pressure of a single compound in a cubic equation of state at T: Newton in ln P on
+        ''' the equality of the liquid and vapour fugacities, kept inside a bracket that the sign of the
+        ''' residual updates at every step. If P falls outside the range where both roots exist, the
+        ''' residual says on which side of the saturation pressure it is, and the solver moves back
+        ''' towards it. Returns NaN if it doesn't converge.
+        ''' </summary>
+        Private Function PureSaturationPressure(Vz As Double(), ic As Integer, T As Double, Pguess As Double, Vc As Double) As Double
+
+            Dim lnP = Math.Log(Pguess)
+            Dim lo = Double.NegativeInfinity, hi = Double.PositiveInfinity
+
+            For it As Integer = 1 To 200
+                Dim d As Double
+                Dim g = PureSaturationResidual(Vz, ic, T, Math.Exp(lnP), Vc, d)
+                If Double.IsNaN(g) Then Return Double.NaN
+                If d < 0.0 AndAlso Math.Abs(g) < 0.0000000001 Then Return Math.Exp(lnP)
+                If g > 0.0 Then lo = lnP Else hi = lnP
+                If hi - lo < 0.000000000001 Then Return Double.NaN
+                Dim lnNew = If(d < 0.0, lnP - g / d, Double.NaN)
+                If Double.IsNaN(lnNew) OrElse Double.IsInfinity(lnNew) OrElse lnNew <= lo OrElse lnNew >= hi Then
+                    If Not Double.IsInfinity(lo) AndAlso Not Double.IsInfinity(hi) Then
+                        lnNew = 0.5 * (lo + hi)
+                    Else
+                        lnNew = lnP + If(g > 0.0, 0.05, -0.05)
+                    End If
+                End If
+                If Math.Abs(lnNew - lnP) > 0.25 Then lnNew = lnP + 0.25 * Math.Sign(lnNew - lnP)
+                lnP = lnNew
+            Next
+
+            Return Double.NaN
+
+        End Function
+
+        ''' <summary>
+        ''' Saturation line of a single compound with a cubic equation of state (PR, PR78, SRK). The
+        ''' general envelope path takes the pressure of a pure compound from its vapour pressure
+        ''' correlation, which doesn't meet the equation of state at its critical point. Near Tc the
+        ''' correlation pressure sits under the saturation pressure of the equation, where the equation
+        ''' doesn't have a liquid root, so the bubble line took the enthalpy of the vapour and ran into
+        ''' the dew line some bar below the critical point (propane with PR: 3.9 bar below Pc on a P-h
+        ''' diagram), and the dew line ran past Tc. Here the pressure is the saturation pressure of the
+        ''' equation, so both lines close on the critical point of the equation. The step is 1 K, and
+        ''' over the last 3 K each step halves the distance to a target just past Tc.
+        ''' Returns False, with the lists untouched, if the line can't be drawn, so that the caller can
+        ''' use the general path. Volumes are molar (m3/kmol), like those of the general path.
+        ''' </summary>
+        Private Function TracePureCompoundSaturation(Vz As Double(), ic As Integer, tStart As Double,
+                                                     TVB As List(Of Double), PB As List(Of Double), HB As List(Of Double), SB As List(Of Double), VB As List(Of Double),
+                                                     TVD As List(Of Double), PO As List(Of Double), HO As List(Of Double), SO As List(Of Double), VO As List(Of Double),
+                                                     CP As ArrayList, ByRef TCR As Double, ByRef PCR As Double, ByRef VCR As Double,
+                                                     bw As System.ComponentModel.BackgroundWorker) As Boolean
+
+            Try
+
+                Dim Tc = RET_VTC()(ic), Pc = RET_VPC()(ic)
+                If Not (Tc > 0.0 AndAlso Pc > 0.0) OrElse tStart >= Tc - 3.0 Then Return False
+
+                ' critical volume of the equation in m3/mol (Peneloux shift included, like the volumes compared to it)
+                Dim Vc = AUX_Z(Vz, Tc, Pc, PhaseName.Vapor) * 8.314 * Tc / Pc
+                If Not (Vc > 0.0) Then Return False
+
+                ' The critical point of the equation is a few mK off the Tc of the compound, because the
+                ' constants of the equation are rounded (PR: 369.8206 K for propane, Tc 369.83 K). The
+                ' march aims a little past Tc, and once the roots stop splitting, it bisects for the
+                ' temperature where they merge.
+                Dim Tt = Tc + 0.05
+                Dim Ts As New List(Of Double), Ps As New List(Of Double)
+                Dim T = tStart
+                Do
+                    Dim Pguess As Double
+                    If Ps.Count >= 2 Then
+                        ' ln P is nearly linear in 1/T: extrapolate from the last two points
+                        Dim k = Ps.Count - 1
+                        Dim slope = (Math.Log(Ps(k)) - Math.Log(Ps(k - 1))) / (1 / Ts(k) - 1 / Ts(k - 1))
+                        Pguess = Math.Exp(Math.Log(Ps(k)) + slope * (1 / T - 1 / Ts(k)))
+                    Else
+                        Pguess = AUX_PVAPi(ic, T)
+                        If Not (Pguess > 0.0) OrElse Double.IsInfinity(Pguess) Then
+                            Pguess = Pc * Math.Exp(5.373 * (1 + RET_VW()(ic)) * (1 - Tc / T))
+                        End If
+                    End If
+
+                    Dim Psat = PureSaturationPressure(Vz, ic, T, Pguess, Vc)
+
+                    If Double.IsNaN(Psat) Then
+                        ' the cold end can sit below the range of the equation: move on
+                        If Ps.Count = 0 AndAlso T < 0.9 * Tc Then
+                            T += 1.0
+                            Continue Do
+                        End If
+                        ' close to Tc the two roots merge: bisect between the last point and T for the
+                        ' critical temperature of the equation, and end the line there
+                        If Tc - T < 1.0 AndAlso Ps.Count >= 2 Then
+                            Dim tFail = T
+                            While tFail - Ts.Last() > 0.000001
+                                Dim Tm = 0.5 * (Ts.Last() + tFail)
+                                Dim k = Ps.Count - 1
+                                Dim slope = (Math.Log(Ps(k)) - Math.Log(Ps(k - 1))) / (1 / Ts(k) - 1 / Ts(k - 1))
+                                Dim Pm = PureSaturationPressure(Vz, ic, Tm, Math.Exp(Math.Log(Ps(k)) + slope * (1 / Tm - 1 / Ts(k))), Vc)
+                                If Double.IsNaN(Pm) Then
+                                    tFail = Tm
+                                Else
+                                    Ts.Add(Tm)
+                                    Ps.Add(Pm)
+                                End If
+                            End While
+                            Exit Do
+                        End If
+                        Return False
+                    End If
+
+                    Ts.Add(T)
+                    Ps.Add(Psat)
+
+                    If bw IsNot Nothing Then If bw.CancellationPending Then Return False Else bw.ReportProgress(0, "Saturation Line... " & ((T - tStart) / (Tc - tStart) * 100).ToString("N1") & "%")
+
+                    If Tt - T <= 0.000001 Then Exit Do
+                    If Tt - T > 4.0 Then
+                        T = Math.Min(T + 1.0, Tt - 3.0)
+                    Else
+                        T = Tt - 0.5 * (Tt - T)
+                    End If
+                Loop
+
+                If Ps.Count < 3 Then Return False
+
+                For q As Integer = 0 To Ts.Count - 1
+                    TVB.Add(Ts(q))
+                    PB.Add(Ps(q))
+                    HB.Add(DW_CalcEnthalpy(Vz, Ts(q), Ps(q), State.Liquid))
+                    SB.Add(DW_CalcEntropy(Vz, Ts(q), Ps(q), State.Liquid))
+                    VB.Add(AUX_Z(Vz, Ts(q), Ps(q), PhaseName.Liquid) * 8.314 * Ts(q) / Ps(q) * 1000.0)
+                    TVD.Add(Ts(q))
+                    PO.Add(Ps(q))
+                    HO.Add(DW_CalcEnthalpy(Vz, Ts(q), Ps(q), State.Vapor))
+                    SO.Add(DW_CalcEntropy(Vz, Ts(q), Ps(q), State.Vapor))
+                    VO.Add(AUX_Z(Vz, Ts(q), Ps(q), PhaseName.Vapor) * 8.314 * Ts(q) / Ps(q) * 1000.0)
+                Next
+
+                ' Both lines end on the critical point of the equation, at the last temperature of the
+                ' bisection. The enthalpy, entropy and volume there are the mean of the liquid and vapour
+                ' values of that point: at the critical point dH/dP is infinite, so a property evaluated
+                ' at a rounded Tc and Pc can land far from where the two lines meet.
+                Dim Tcp = Ts.Last(), Pcp = Ps.Last()
+                Dim Hcp = 0.5 * (HB.Last() + HO.Last()), Scp = 0.5 * (SB.Last() + SO.Last()), Vcp = 0.5 * (VB.Last() + VO.Last())
+                TVB.Add(Tcp) : PB.Add(Pcp) : HB.Add(Hcp) : SB.Add(Scp) : VB.Add(Vcp)
+                TVD.Add(Tcp) : PO.Add(Pcp) : HO.Add(Hcp) : SO.Add(Scp) : VO.Add(Vcp)
+
+                TCR = Tcp
+                PCR = Pcp
+                VCR = Vcp
+                CP.Add(New Object() {TCR, PCR, VCR})
+
+                Return True
+
+            Catch ex As Exception
+
+                Return False
+
+            End Try
+
+        End Function
+
+        ''' <summary>
         ''' Finishes the phase-envelope dew line along its retrograde branch, ending exactly on the
         ''' analytical critical point. A fixed-temperature dew flash has no solution once the
         ''' temperature passes the cricondentherm, so the T-stepping tracer overshoots and gets a
@@ -4760,6 +4954,12 @@ redirect2:                  IObj?.SetCurrent()
                     CalculateCriticalPointForEnvelope(n, Vm2, VTc2, VPc2, VVc2, Vw2, VKij2, VKij3, CP, TCR, PCR, VCR, stopAtCP, recalcCP)
 
                 End If
+
+            ElseIf present.Length = 1 AndAlso
+                (TypeOf Me Is PengRobinsonPropertyPackage OrElse TypeOf Me Is PengRobinson1978PropertyPackage OrElse TypeOf Me Is SRKPropertyPackage) AndAlso
+                TracePureCompoundSaturation(Vz, present(0), tStart, TVB, PB, HB, SB, VB, TVD, PO, HO, SO, VO, CP, TCR, PCR, VCR, bw) Then
+
+                ' a single compound: saturation line of the equation of state, closed on its critical point
 
             Else
 
