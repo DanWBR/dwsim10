@@ -568,6 +568,12 @@ func _on_message(m: Dictionary) -> void:
 			_show_toast(str(m.get("message", "")))
 		"model.groups":
 			model_review.on_groups(m)
+		"site.adopt.ask":
+			# DWSIM (the assistant, say) is about to change the site: the site the window drew by itself
+			# becomes objects first, as when the user opens the build bar
+			if not site_adopted and not site_builder._adopt_sent and link != null:
+				site_builder._adopt_sent = true
+				link.send({"type": "site.adopt", "items": props.auto_items()})
 		"site.bar":
 			# window-only, from a messages file of the offline mode: the build bar open on a category
 			site_builder.open()
@@ -1922,6 +1928,8 @@ func capture_keeping_view(view: String, width: int, height: int) -> PackedByteAr
 		"view_size": rig.view_size, "distance": rig.distance,
 		"mode": win.mode, "size": win.size, "hud": hud.visible,
 	}
+	# a picture of a fixed view shows the plant, without the panels
+	hud.visible = false
 	var png: PackedByteArray = await _capture(view, width, height)
 	if win.mode != keep["mode"]:
 		win.mode = keep["mode"]

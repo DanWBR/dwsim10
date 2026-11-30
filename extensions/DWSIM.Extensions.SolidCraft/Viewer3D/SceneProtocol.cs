@@ -235,6 +235,12 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         /// </summary>
         public const string SiteAdopt = "site.adopt";
 
+        /// <summary>
+        /// DWSIM to the window, no fields: the site is about to change by other means than the build
+        /// bar, so the window sends the site it drew by itself as <see cref="SiteAdopt"/>, if it has not yet.
+        /// </summary>
+        public const string SiteAdoptAsk = "site.adopt.ask";
+
         /// <summary>{terrain: {x0, y0, cell, nx, ny, h, w}} or {terrain: null}: the relief of the ground (see <see cref="SiteLayout.Terrain"/>).</summary>
         public const string Terrain = "terrain";
 

@@ -83,7 +83,24 @@ namespace DWSIM.Extensions.SolidCraft.Assistant
                     case "highlight": return Highlight(plant, payload);
                     case "pin": return Pin(plant, payload);
                     case "clear_pins": return ClearPins(plant);
-                    default: return Fail("unknown_route", "No 3D route named '" + route + "'. Routes: inspect, open, close, look, view, env, select, highlight, pin, clear_pins.");
+                    case "place": return Place(plant, payload);
+                    case "move": return Move(plant, payload);
+                    case "turn": return Turn(plant, payload);
+                    case "reset_layout": return ResetLayout(plant, payload);
+                    case "undo": plant.Undo(); return Json(Changed(plant, "The last change of the 3D layout or the site was taken back."));
+                    case "redo": plant.Redo(); return Json(Changed(plant, "The change the last undo took back was made again."));
+                    case "palette": return Palette(plant);
+                    case "add": return Add(plant, payload);
+                    case "catalog": return Catalog(plant, payload);
+                    case "site_add": return SiteAdd(plant, payload);
+                    case "site_remove": return SiteRemove(plant, payload);
+                    case "site_place": return SitePlace(plant, payload);
+                    case "site_list": return SiteList(plant, payload);
+                    case "budget": return Json(new JObject { ["success"] = true, ["budget"] = plant.Site.Budget() });
+                    case "terrain": return Terrain(plant, payload);
+                    default:
+                        return Fail("unknown_route", "No 3D route named '" + route + "'. Routes: inspect, open, close, look, view, env, select, highlight, pin, clear_pins, "
+                            + "place, move, turn, reset_layout, undo, redo, palette, add, catalog, site_add, site_remove, site_place, site_list, budget, terrain.");
                 }
             }
             catch (Plant3DException ex) { return Fail("plant3d", ex.Message); }
@@ -193,8 +210,12 @@ namespace DWSIM.Extensions.SolidCraft.Assistant
                 ["site"] = new JObject
                 {
                     ["objects"] = siteItems.Count,
-                    ["built_by_the_user"] = SiteLayout.LoadSite(fs).Adopted,
+                    ["automatic"] = !SiteLayout.LoadSite(fs).Adopted,
+                    ["automatic_means"] = "while true, the window draws a site of its own (fence, road, control room, cars, trees) that is not among these objects; the first change of the site asks the open window to hand it over",
                     ["by_category"] = byCategory,
+                    ["list"] = siteItems.Count <= InspectListMax ? new JArray(siteItems.Select(o => (JToken)SiteRow(o))) : null,
+                    ["list_note"] = siteItems.Count <= InspectListMax ? null
+                        : "The site has " + siteItems.Count + " objects: find the ones you need with dwsim_3d_site_list (by category, kind, near a place or inside a rectangle).",
                     ["budget_usd_2026"] = budget?["total"],
                     ["embodied_co2e_kg"] = budget?["co2e_kg"],
                     ["terrain"] = plant.Site.Terrain() != null ? "shaped" : "flat"
@@ -405,6 +426,461 @@ namespace DWSIM.Extensions.SolidCraft.Assistant
         {
             plant.ClearPins();
             return Json(new JObject { ["success"] = true, ["message"] = "All pins are gone." });
+        }
+
+        // --- the arrangement of the equipment ------------------------------------------------------------
+
+        /// <summary>A footprint on the plant plan, mm: what it is and its rectangle.</summary>
+        sealed class Footprint
+        {
+            public string Tag;
+            public double X0, Y0, X1, Y1;
+
+            public bool Overlaps(Footprint o) => X0 < o.X1 && o.X0 < X1 && Y0 < o.Y1 && o.Y0 < Y1;
+        }
+
+        /// <summary>The footprint of every item of equipment, from the plant model (its envelope turned with it).</summary>
+        static List<Footprint> Footprints(Plant3D plant)
+        {
+            var list = new List<Footprint>();
+            var model = SceneBuilder.Model(plant.Flowsheet);
+            foreach (var e in model.Equipment)
+            {
+                if (e.IsInstrument || e.Envelope == null) continue;
+                var quarter = ((e.Rotation % 180) + 180) % 180 == 90;
+                var hx = quarter ? e.Envelope.HalfY : e.Envelope.HalfX;
+                var hy = quarter ? e.Envelope.HalfX : e.Envelope.HalfY;
+                if (hx <= 0 || hy <= 0) continue;
+                list.Add(new Footprint { Tag = e.Tag ?? e.Name, X0 = e.Origin.X - hx, Y0 = e.Origin.Y - hy, X1 = e.Origin.X + hx, Y1 = e.Origin.Y + hy });
+            }
+            return list;
+        }
+
+        /// <summary>The items of equipment that overlap another one, as "A overlaps B".</summary>
+        static JArray EquipmentClashes(List<Footprint> prints, string only = null)
+        {
+            var found = new JArray();
+            for (var i = 0; i < prints.Count; i++)
+                for (var j = i + 1; j < prints.Count; j++)
+                {
+                    if (only != null && prints[i].Tag != only && prints[j].Tag != only) continue;
+                    if (prints[i].Overlaps(prints[j])) found.Add(prints[i].Tag + " overlaps " + prints[j].Tag);
+                }
+            return found;
+        }
+
+        /// <summary>The equipment an object of the site stands on or crosses.</summary>
+        static JArray SiteClashes(List<Footprint> prints, SiteLayout.Building b)
+        {
+            var found = new JArray();
+            foreach (var f in prints)
+                if (SiteLayout.Touches(b, f.X0, f.Y0, f.X1, f.Y1)) found.Add(SiteCatalog.NameOf(b.Kind) + " " + b.Id + " touches " + f.Tag);
+            return found;
+        }
+
+        static JObject Location(Plant3D plant, string tag)
+        {
+            var at = plant.Where(tag);
+            return new JObject { ["tag"] = at.Tag, ["x_m"] = R(at.X), ["y_m"] = R(at.Y), ["z_m"] = R(at.Z), ["rotation_deg"] = at.Rotation };
+        }
+
+        /// <summary>An answer to a change, with the overlaps of the equipment that the change left.</summary>
+        static JObject Changed(Plant3D plant, string message, string tag = null)
+        {
+            var a = new JObject { ["success"] = true, ["message"] = message };
+            string only = null;
+            if (tag != null)
+            {
+                a["now"] = Location(plant, tag);
+                only = (string)a["now"]["tag"];
+            }
+            var clashes = EquipmentClashes(Footprints(plant), only);
+            if (clashes.Count > 0)
+            {
+                a["overlaps"] = clashes;
+                a["warning"] = "Some equipment overlaps: move it apart, or undo.";
+            }
+            return a;
+        }
+
+        static int Quarter(double degrees)
+        {
+            var q = (int)Math.Round(degrees / 90.0) * 90;
+            return ((q % 360) + 360) % 360;
+        }
+
+        static double Need(JObject p, string key, string what)
+        {
+            var v = Num(p, key);
+            if (!v.HasValue) throw new ArgumentException("Give " + what + " ('" + key + "').");
+            return v.Value;
+        }
+
+        static string NeedTag(JObject p)
+        {
+            var tag = Str(p, "tag", "").Trim();
+            if (tag == "") throw new ArgumentException("Give the tag of the equipment ('tag').");
+            return tag;
+        }
+
+        static string Place(Plant3D plant, JObject p)
+        {
+            var tag = NeedTag(p);
+            var at = plant.Where(tag);
+            var rot = Num(p, "rotation").HasValue ? Quarter(Num(p, "rotation").Value) : at.Rotation;
+            plant.Place(tag, Need(p, "x", "the place east, m"), Need(p, "y", "the place north, m"), Num(p, "z") ?? at.Z, rot);
+            return Json(Changed(plant, "Moved " + tag + ".", tag));
+        }
+
+        static string Move(Plant3D plant, JObject p)
+        {
+            var tag = NeedTag(p);
+            double dx = Num(p, "dx") ?? 0, dy = Num(p, "dy") ?? 0, dz = Num(p, "dz") ?? 0;
+            if (dx == 0 && dy == 0 && dz == 0) throw new ArgumentException("Give a distance: dx (east), dy (north) or dz (up), m.");
+            plant.Move(tag, dx, dy, dz);
+            return Json(Changed(plant, string.Format(CultureInfo.InvariantCulture, "Moved {0} by {1:0.##} m east, {2:0.##} m north and {3:0.##} m up.", tag, dx, dy, dz), tag));
+        }
+
+        static string Turn(Plant3D plant, JObject p)
+        {
+            var tag = NeedTag(p);
+            var deg = Quarter(Num(p, "degrees") ?? 90);
+            if (deg == 0) throw new ArgumentException("The equipment turns by quarter turns: 90, 180 or 270 degrees.");
+            plant.Turn(tag, deg);
+            return Json(Changed(plant, "Turned " + tag + " by " + deg + " degrees.", tag));
+        }
+
+        static string ResetLayout(Plant3D plant, JObject p)
+        {
+            var tags = List(p["tags"]);
+            plant.ResetLayout(tags.ToArray());
+            return Json(Changed(plant, tags.Count == 0
+                ? "Every item of equipment is back where the flowsheet drawing places it."
+                : string.Join(", ", tags) + " went back where the flowsheet drawing places them."));
+        }
+
+        static string Palette(Plant3D plant)
+        {
+            var list = new JArray();
+            foreach (var e in plant.Palette().OfType<JObject>())
+            {
+                var type = (string)e["objectType"] ?? "";
+                if (type.StartsWith(SiteLayout.Prefix, StringComparison.Ordinal)) continue;
+                var row = new JObject { ["group"] = e["group"], ["name"] = e["name"], ["type"] = type };
+                if (e["external"] != null) row["type"] = (string)e["external"];
+                list.Add(row);
+            }
+            return Json(new JObject { ["success"] = true, ["units"] = list });
+        }
+
+        static string Add(Plant3D plant, JObject p)
+        {
+            var type = Str(p, "type", "").Trim();
+            var tag = Str(p, "tag", "").Trim();
+            if (type == "") throw new ArgumentException("Give the type of the unit operation ('type', from the palette route).");
+            if (tag == "") throw new ArgumentException("Give the tag of the new unit operation ('tag').");
+            var x = Need(p, "x", "the place east, m");
+            var y = Need(p, "y", "the place north, m");
+            var rot = Quarter(Num(p, "rotation") ?? 0);
+            var palette = plant.Palette().OfType<JObject>().ToList();
+            var external = palette.FirstOrDefault(e => e["external"] != null
+                && (string.Equals((string)e["external"], type, StringComparison.OrdinalIgnoreCase) || string.Equals((string)e["name"], type, StringComparison.OrdinalIgnoreCase)));
+            var builtin = palette.FirstOrDefault(e => e["external"] == null
+                && (string.Equals((string)e["objectType"], type, StringComparison.OrdinalIgnoreCase) || string.Equals((string)e["name"], type, StringComparison.OrdinalIgnoreCase)));
+            string made;
+            if (external != null) made = plant.AddExtension((string)external["external"], tag, x, y, 0, rot);
+            else if (builtin != null && !((string)builtin["objectType"] ?? "").StartsWith(SiteLayout.Prefix, StringComparison.Ordinal)) made = plant.Add((string)builtin["objectType"], tag, x, y, 0, rot);
+            else throw new ArgumentException("'" + type + "' is not a unit operation of the palette (see the palette route).");
+            return Json(Changed(plant, "Added " + made + ". Connect its streams in the flowsheet before solving it.", made));
+        }
+
+        // --- the site ------------------------------------------------------------------------------------
+
+        /// <summary>The most site objects inspect lists; a larger site is found with site_list.</summary>
+        const int InspectListMax = 20;
+
+        /// <summary>The most rows one site_list returns.</summary>
+        const int SiteListMax = 60;
+
+        /// <summary>One object of the site, short: id, name, category, place (m) and, for a line or an area, its bounds.</summary>
+        static JObject SiteRow(SiteLayout.Building o)
+        {
+            var row = new JObject
+            {
+                ["id"] = o.Id,
+                ["name"] = SiteCatalog.NameOf(o.Kind),
+                ["category"] = SiteCatalog.Find(o.Kind)?.Category ?? "",
+                ["x_m"] = R(o.X / 1000.0),
+                ["y_m"] = R(o.Y / 1000.0)
+            };
+            if (o.Points != null && o.Points.Count > 1)
+                row["bounds_m"] = new JArray(R(o.Points.Min(q => q[0]) / 1000.0), R(o.Points.Min(q => q[1]) / 1000.0),
+                    R(o.Points.Max(q => q[0]) / 1000.0), R(o.Points.Max(q => q[1]) / 1000.0));
+            else if (o.Rot != 0) row["rotation_deg"] = o.Rot;
+            return row;
+        }
+
+        /// <summary>The rectangle an object of the site covers on the plan, mm: its turned footprint, or the bounds of its points.</summary>
+        static double[] Bounds(SiteLayout.Building b)
+        {
+            if (b.Points != null && b.Points.Count > 0)
+                return new[] { b.Points.Min(q => q[0]), b.Points.Min(q => q[1]), b.Points.Max(q => q[0]), b.Points.Max(q => q[1]) };
+            var e = SiteCatalog.Find(b.Kind);
+            var k = 500.0 * (b.Scale > 0 ? b.Scale : 1);
+            double w = (e?.W ?? 1) * k, d = (e?.D ?? 1) * k, a = b.Rot * Math.PI / 180.0;
+            double hx = Math.Abs(Math.Cos(a)) * w + Math.Abs(Math.Sin(a)) * d;
+            double hy = Math.Abs(Math.Sin(a)) * w + Math.Abs(Math.Cos(a)) * d;
+            return new[] { b.X - hx, b.Y - hy, b.X + hx, b.Y + hy };
+        }
+
+        /// <summary>
+        /// Adds to an answer the other objects of the site that a new or moved one covers (trees on
+        /// a new parking lot, a car on a new road), with their ids, so they can be taken away.
+        /// </summary>
+        static void AddSiteOverlaps(Plant3D plant, SiteLayout.Building b, JObject answer)
+        {
+            var r = Bounds(b);
+            var others = plant.Site.Objects().Where(o => o.Id != b.Id && SiteLayout.Touches(o, r[0], r[1], r[2], r[3])).ToList();
+            if (others.Count == 0) return;
+            answer["overlaps_site"] = new JArray(others.Take(40).Select(o => (JToken)new JObject { ["id"] = o.Id, ["name"] = SiteCatalog.NameOf(o.Kind) }));
+            if (others.Count > 40) answer["overlaps_site_more"] = others.Count - 40;
+            answer["overlaps_note"] = "These objects of the site lie on the new one (a road meeting another road is expected). Take away the ones in the way with site_remove by their ids, or move them with site_place; site_remove with a rectangle would take the new object too.";
+        }
+
+        static string SiteList(Plant3D plant, JObject p)
+        {
+            var cat = Str(p, "category", "").Trim();
+            var kind = Str(p, "kind", "").Trim();
+            var name = Str(p, "name", "").Trim();
+            var near = p["near"] as JArray;
+            var radius = Num(p, "radius") ?? 20.0;
+            var rect = p["rect"] as JArray;
+            IEnumerable<SiteLayout.Building> list = plant.Site.Objects();
+            if (cat != "") list = list.Where(o => string.Equals(SiteCatalog.Find(o.Kind)?.Category, cat, StringComparison.OrdinalIgnoreCase));
+            if (kind != "") list = list.Where(o => string.Equals(o.Kind, kind, StringComparison.OrdinalIgnoreCase));
+            if (name != "") list = list.Where(o => SiteCatalog.NameOf(o.Kind).IndexOf(name, StringComparison.OrdinalIgnoreCase) >= 0);
+            if (near != null)
+            {
+                if (near.Count != 2) throw new ArgumentException("'near' is [x, y], m.");
+                double nx = (double)near[0] * 1000.0, ny = (double)near[1] * 1000.0, rr = radius * 1000.0;
+                list = list.Where(o => SiteLayout.Touches(o, nx - rr, ny - rr, nx + rr, ny + rr));
+            }
+            if (rect != null)
+            {
+                if (rect.Count != 4) throw new ArgumentException("A rectangle is [x0, y0, x1, y1], m.");
+                double x0 = (double)rect[0] * 1000.0, y0 = (double)rect[1] * 1000.0, x1 = (double)rect[2] * 1000.0, y1 = (double)rect[3] * 1000.0;
+                list = list.Where(o => SiteLayout.Touches(o, x0, y0, x1, y1));
+            }
+            var found = list.ToList();
+            return Json(new JObject
+            {
+                ["success"] = true,
+                ["count"] = found.Count,
+                ["objects"] = new JArray(found.Take(SiteListMax).Select(o => (JToken)SiteRow(o))),
+                ["more"] = found.Count > SiteListMax ? found.Count - SiteListMax : 0
+            });
+        }
+
+        /// <summary>
+        /// Until the site is first changed, the window draws a site of its own; this asks the open
+        /// window for it as objects, so a change keeps it. A closed window can't, so the change waits.
+        /// </summary>
+        static void EnsureAdopted(Plant3D plant)
+        {
+            var fs = plant.Flowsheet;
+            if (SiteLayout.LoadSite(fs).Adopted) return;
+            if (!plant.IsOpen)
+                throw new Plant3DException("The site around this plant is still the one the 3D window draws by itself. Open the 3D window first (dwsim_3d_open), so it hands that site over as objects you can change.");
+            plant.Link.Send(SceneProtocol.Message(SceneProtocol.SiteAdoptAsk));
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            while (watch.Elapsed.TotalSeconds < 15 && !SiteLayout.LoadSite(fs).Adopted) System.Threading.Thread.Sleep(200);
+            if (!SiteLayout.LoadSite(fs).Adopted) throw new Plant3DException("The 3D window did not hand its site over within 15 s; try again.");
+        }
+
+        static string Catalog(Plant3D plant, JObject p)
+        {
+            var cat = Str(p, "category", "").Trim();
+            var shape = Str(p, "shape", "").Trim().ToLowerInvariant();
+            var rows = new JArray();
+            foreach (var e in plant.Site.Catalog().OfType<JObject>())
+            {
+                if (cat != "" && !string.Equals((string)e["cat"], cat, StringComparison.OrdinalIgnoreCase)) continue;
+                if (shape != "" && (string)e["shape"] != shape) continue;
+                rows.Add(new JObject
+                {
+                    ["kind"] = e["kind"], ["name"] = e["name"], ["category"] = e["cat"], ["shape"] = e["shape"],
+                    ["size_m"] = new JArray(e["w"], e["d"], e["h"]), ["cost_usd"] = e["cost"], ["per"] = e["unit"]
+                });
+            }
+            return Json(new JObject
+            {
+                ["success"] = true,
+                ["categories"] = new JArray(SiteCatalog.Categories.Select(c => (JToken)c)),
+                ["shapes"] = "point objects take x and y; lines (roads, fences, hedges) and areas (paving, grass, woods, parking lots) take points",
+                ["kinds"] = rows
+            });
+        }
+
+        static List<double[]> Points(JToken token)
+        {
+            var list = new List<double[]>();
+            var arr = token as JArray;
+            if (arr == null) return list;
+            foreach (var t in arr)
+            {
+                var pa = t as JArray;
+                if (pa == null || pa.Count < 2) throw new ArgumentException("Each point is [x, y], m.");
+                list.Add(new[] { (double)pa[0], (double)pa[1] });
+            }
+            return list;
+        }
+
+        static SiteLayout.Building SiteObject(Plant3D plant, string id)
+        {
+            return plant.Site.Objects().FirstOrDefault(b => b.Id == id);
+        }
+
+        static string SiteAdd(Plant3D plant, JObject p)
+        {
+            var kind = Str(p, "kind", "").Trim();
+            var e = SiteCatalog.Find(kind);
+            if (e == null) throw new ArgumentException("'" + kind + "' is not a kind of the site catalog (see the catalog route).");
+            EnsureAdopted(plant);
+            var before = (double?)plant.Site.Budget()["total"] ?? 0;
+            string id;
+            if (e.Shape == SiteCatalog.Shape.Point)
+            {
+                id = plant.Site.Add(kind, Need(p, "x", "the place east, m"), Need(p, "y", "the place north, m"),
+                    (int)Math.Round(Num(p, "rotation") ?? 0), Num(p, "scale") ?? 1.0, Str(p, "variant", null));
+            }
+            else
+            {
+                var flat = Points(p["points"]).SelectMany(q => q).ToArray();
+                id = e.Shape == SiteCatalog.Shape.Line ? plant.Site.AddLine(kind, flat) : plant.Site.AddArea(kind, flat);
+            }
+            var b = SiteObject(plant, id);
+            var budget = plant.Site.Budget();
+            var a = new JObject
+            {
+                ["success"] = true,
+                ["id"] = id,
+                ["message"] = "Built " + e.Name.ToLowerInvariant() + " " + id + ".",
+                ["cost_usd"] = b != null ? Math.Round(SiteCatalog.CostOf(b)) : 0,
+                ["site_budget_usd"] = budget["total"],
+                ["budget_change_usd"] = Math.Round(((double?)budget["total"] ?? 0) - before)
+            };
+            if (b != null)
+            {
+                AddSiteOverlaps(plant, b, a);
+                var clashes = SiteClashes(Footprints(plant), b);
+                if (clashes.Count > 0)
+                {
+                    a["touches"] = clashes;
+                    a["warning"] = e.Shape == SiteCatalog.Shape.Point
+                        ? "The object stands on equipment: move it (site_place) or take it away (site_remove)."
+                        : "The line or area crosses equipment. Paving under the plant is fine, but a fence or a road through it is not.";
+                }
+            }
+            return Json(a);
+        }
+
+        static string SiteRemove(Plant3D plant, JObject p)
+        {
+            var ids = List(p["ids"]);
+            var rect = p["rect"] as JArray;
+            if (ids.Count == 0 && rect == null) throw new ArgumentException("Give the ids of the site objects ('ids') or a rectangle ('rect': [x0, y0, x1, y1], m).");
+            EnsureAdopted(plant);
+            var gone = new List<string>();
+            if (ids.Count > 0)
+            {
+                plant.Site.Remove(ids.ToArray());
+                gone.AddRange(ids);
+            }
+            if (rect != null)
+            {
+                if (rect.Count != 4) throw new ArgumentException("A rectangle is [x0, y0, x1, y1], m.");
+                gone.AddRange(plant.Site.RemoveInside((double)rect[0], (double)rect[1], (double)rect[2], (double)rect[3]));
+            }
+            var n = gone.Distinct().Count();
+            return Json(new JObject
+            {
+                ["success"] = true,
+                ["removed"] = new JArray(gone.Distinct().Select(i => (JToken)i)),
+                ["message"] = n == 0 ? "The rectangle did not touch any object of the site; the equipment always stays." : "Took " + n + " objects of the site away.",
+                ["site_budget_usd"] = plant.Site.Budget()["total"]
+            });
+        }
+
+        static string SitePlace(Plant3D plant, JObject p)
+        {
+            var id = Str(p, "id", "").Trim();
+            var b = SiteObject(plant, id);
+            if (b == null) throw new ArgumentException("There is no object of the site '" + id + "' (see inspect for the ids).");
+            var x = Num(p, "x") ?? b.X / 1000.0;
+            var y = Num(p, "y") ?? b.Y / 1000.0;
+            var rot = Num(p, "rotation").HasValue ? (int)Math.Round(Num(p, "rotation").Value) : b.Rot;
+            plant.Site.Place(id, x, y, Num(p, "z") ?? b.Z / 1000.0, rot);
+            var now = SiteObject(plant, id);
+            var a = new JObject { ["success"] = true, ["message"] = "Moved " + id + "." };
+            if (now != null)
+            {
+                a["now"] = new JObject { ["id"] = id, ["x_m"] = R(now.X / 1000.0), ["y_m"] = R(now.Y / 1000.0), ["rotation_deg"] = now.Rot };
+                AddSiteOverlaps(plant, now, a);
+                var clashes = SiteClashes(Footprints(plant), now);
+                if (clashes.Count > 0) a["touches"] = clashes;
+            }
+            return Json(a);
+        }
+
+        /// <summary>A flat terrain over the plant and its site with 40 m all round, at the finest cell that fits.</summary>
+        static Plant3DTerrain NewTerrain(Plant3D plant)
+        {
+            double x0 = double.MaxValue, y0 = double.MaxValue, x1 = double.MinValue, y1 = double.MinValue;
+            Action<double, double> take = (x, y) => { x0 = Math.Min(x0, x); y0 = Math.Min(y0, y); x1 = Math.Max(x1, x); y1 = Math.Max(y1, y); };
+            foreach (var f in Footprints(plant)) { take(f.X0, f.Y0); take(f.X1, f.Y1); }
+            foreach (var b in plant.Site.Objects())
+            {
+                take(b.X, b.Y);
+                if (b.Points != null) foreach (var q in b.Points) take(q[0], q[1]);
+            }
+            if (x0 > x1) { x0 = -50000; y0 = -50000; x1 = 50000; y1 = 50000; }
+            var margin = 40000.0;
+            double w = (x1 - x0 + 2 * margin) / 1000.0, d = (y1 - y0 + 2 * margin) / 1000.0;
+            foreach (var cell in new[] { 1.0, 2.0, 5.0, 10.0 })
+                if ((w / cell + 1) * (d / cell + 1) <= SiteLayout.MaxTerrainCells)
+                    return plant.Site.NewTerrain((x0 - margin) / 1000.0, (y0 - margin) / 1000.0, w, d, cell);
+            throw new Plant3DException("The site is too large for a terrain.");
+        }
+
+        static string Terrain(Plant3D plant, JObject p)
+        {
+            var action = Str(p, "action", "").Trim().ToLowerInvariant();
+            if (action == "clear")
+            {
+                plant.Site.ClearTerrain();
+                return Json(new JObject { ["success"] = true, ["message"] = "The ground is flat again.", ["site_budget_usd"] = plant.Site.Budget()["total"] });
+            }
+            if (action != "raise" && action != "lower" && action != "level" && action != "water")
+                throw new ArgumentException("The action is raise, lower, level, water or clear.");
+            var x = Need(p, "x", "the centre east, m");
+            var y = Need(p, "y", "the centre north, m");
+            var radius = Need(p, "radius", "the radius, m");
+            if (radius <= 0 || radius > 500) throw new ArgumentException("The radius goes from above 0 to 500 m.");
+            var t = plant.Site.EditTerrain() ?? NewTerrain(plant);
+            if (action == "raise") t.Raise(x, y, radius, Need(p, "height", "how much to raise, m"));
+            else if (action == "lower") t.Lower(x, y, radius, Need(p, "height", "how much to lower, m"));
+            else if (action == "level") t.Level(x, y, radius, Num(p, "height") ?? 0);
+            else t.Water(x, y, radius);
+            t.Apply();
+            var budget = plant.Site.Budget();
+            var earth = (budget["items"] as JArray ?? new JArray()).OfType<JObject>().FirstOrDefault(i => (string)i["cat"] == SiteCatalog.Earthworks);
+            return Json(new JObject
+            {
+                ["success"] = true,
+                ["message"] = "The terrain changed (" + action + string.Format(CultureInfo.InvariantCulture, " round {0:0.#}, {1:0.#} m, radius {2:0.#} m).", x, y, radius),
+                ["earthworks_m3"] = earth?["count"],
+                ["site_budget_usd"] = budget["total"]
+            });
         }
     }
 }
