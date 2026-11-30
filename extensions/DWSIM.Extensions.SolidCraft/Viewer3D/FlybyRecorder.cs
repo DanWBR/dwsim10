@@ -48,6 +48,9 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
 
             /// <summary>The folder of the video; null for the folder of the 3D model next to the simulation.</summary>
             public string Folder;
+
+            /// <summary>Gets the recording window's process once it starts, so that a caller can stop it.</summary>
+            public Action<Process> Started;
         }
 
         /// <summary>
@@ -74,6 +77,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 link.Stop();
                 throw;
             }
+            options.Started?.Invoke(p);
 
             var watcher = new Thread(() =>
             {

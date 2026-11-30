@@ -42,7 +42,7 @@ namespace DWSIM.Extensions.SolidCraft.Assistant
     /// comes back under <c>_images</c>, which the assistant hands to the model as an image; every
     /// answer also says in words what the picture shows, for a model that can't see it.
     /// </remarks>
-    public static class Plant3DRoutes
+    public static partial class Plant3DRoutes
     {
         public static string RoutePrefix = "plant3d";
 
@@ -100,8 +100,11 @@ namespace DWSIM.Extensions.SolidCraft.Assistant
                     case "budget": return Json(new JObject { ["success"] = true, ["budget"] = plant.Site.Budget() });
                     case "terrain": return Terrain(plant, payload);
                     default:
+                        var field = FieldRoute(plant, route, payload);
+                        if (field != null) return field;
                         return Fail("unknown_route", "No 3D route named '" + route + "'. Routes: inspect, open, close, look, view, env, select, highlight, pin, clear_pins, "
-                            + "place, move, turn, reset_layout, undo, redo, palette, add, catalog, site_add, site_remove, site_place, site_list, budget, terrain, ui_context.");
+                            + "place, move, turn, reset_layout, undo, redo, palette, add, catalog, site_add, site_remove, site_place, site_list, budget, terrain, ui_context, "
+                            + string.Join(", ", FieldRouteNames) + ".");
                 }
             }
             catch (Plant3DException ex) { return Fail("plant3d", ex.Message); }
