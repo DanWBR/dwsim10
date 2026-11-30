@@ -202,6 +202,22 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         /// </summary>
         public const string StationStatus = "station.status";
 
+        /// <summary>
+        /// {port, password, tls, max}: the 3D window of this computer starts the control room's screens, a
+        /// link that listens on the network for read-only 3D windows (role "view"), up to max of them, over
+        /// TLS when tls is true; DWSIM answers <see cref="ViewStatus"/>, and sends it again when a screen comes or goes.
+        /// </summary>
+        public const string ViewStart = "view.start";
+
+        /// <summary>Stops the screens.</summary>
+        public const string ViewStop = "view.stop";
+
+        /// <summary>
+        /// {running, port, addresses, tls, fingerprint, screens}: the state of the screens; "fingerprint" is
+        /// the SHA-256 of the TLS certificate, for the screens to check, and "screens" their names.
+        /// </summary>
+        public const string ViewStatus = "view.status";
+
         /// <summary>{path}: the window on another computer asks for a file the scene names (the plant model, a prop); DWSIM answers {path, size, sha}.</summary>
         public const string FileInfo = "file.info";
 

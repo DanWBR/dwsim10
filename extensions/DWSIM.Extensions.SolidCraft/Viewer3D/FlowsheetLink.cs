@@ -21,8 +21,11 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net;
+using System.Net.Security;
 using System.Net.Sockets;
+using System.Security.Authentication;
 using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -84,6 +87,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             // a flowsheet saved before the summary existed gets one for the TEA and the LCA
             SiteLayout.UpdateSummary(fs);
             FieldStationHost.Changed += OnStationChanged;
+            ViewHost.Changed += OnScreensChanged;
         }
 
         /// <summary>
@@ -100,10 +104,16 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             ListenPort = port;
         }
 
-        public const string RoleWindow = "window", RoleField = "field";
+        public const string RoleWindow = "window", RoleField = "field", RoleView = "view";
 
-        /// <summary>"window" for the 3D window of this computer, "field" for a field station on the network.</summary>
+        /// <summary>
+        /// "window" for the 3D window of this computer, "field" for a field station on the network, "view" for a
+        /// read-only screen of the control room (it looks, selects and asks for trends; nothing it sends changes anything).
+        /// </summary>
         public string Role { get; } = RoleWindow;
+
+        /// <summary>When set, the link speaks TLS with this certificate (a window on another computer).</summary>
+        public X509Certificate2 Certificate;
 
         /// <summary>The name the field station gave when it said hello, or null.</summary>
         public string StationName { get; private set; }
@@ -148,6 +158,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         public void Stop()
         {
             FieldStationHost.Changed -= OnStationChanged;
+            ViewHost.Changed -= OnScreensChanged;
             if (!running) return;
             running = false;
             try { Send(SceneProtocol.Message(SceneProtocol.Bye)); } catch (Exception) { }
@@ -164,6 +175,22 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         public void Dispose() => Stop();
 
         #region Connection
+
+        /// <summary>
+        /// Serves a window that already connected to someone else's listener (the screens of the control room
+        /// share one port): it says hello with the password like any other, and the link looks for changes for it.
+        /// </summary>
+        public void Adopt(TcpClient accepted)
+        {
+            if (!running)
+            {
+                running = true;
+                pollThread = new Thread(PollLoop) { IsBackground = true, Name = "DWSIM 3D sync" };
+                pollThread.Start();
+            }
+            var t = new Thread(() => Serve(accepted)) { IsBackground = true, Name = "DWSIM 3D screen" };
+            t.Start();
+        }
 
         void AcceptLoop()
         {
@@ -189,17 +216,26 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             try
             {
                 c.NoDelay = true;
-                var stream = c.GetStream();
+                c.ReceiveTimeout = 10000;
+                Stream stream = c.GetStream();
+                var cert = Certificate;
+                if (cert != null)
+                {
+                    // the window checks this certificate's fingerprint; the system picks the TLS version
+                    var ssl = new SslStream(stream, false);
+                    ssl.AuthenticateAsServer(cert, false, SslProtocols.None, false);
+                    stream = ssl;
+                }
                 var reader = new StreamReader(stream, new UTF8Encoding(false));
                 var w = new StreamWriter(stream, new UTF8Encoding(false)) { AutoFlush = true, NewLine = "\n" };
 
-                c.ReceiveTimeout = 10000;
                 var hello = SceneProtocol.Decode(reader.ReadLine());
                 if (hello == null || SceneProtocol.TypeOf(hello) != SceneProtocol.Hello || !SameSecret((string)hello["token"], Token))
                 {
                     // a guess at the password of a station waits a second, so guessing is slow
                     if (Role != RoleWindow) Thread.Sleep(1000);
                     Write(w, Error(Role == RoleWindow ? "the window did not say hello with the right token" : "the password is not right", SceneProtocol.Hello));
+                    w.Flush();
                     c.Close();
                     return;
                 }
@@ -219,7 +255,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 if (Role != RoleWindow)
                 {
                     var given = ((string)hello["name"] ?? "").Trim();
-                    StationName = given.Length == 0 ? "Field" : given.Length > 40 ? given.Substring(0, 40) : given;
+                    StationName = given.Length == 0 ? (Role == RoleView ? "Screen" : "Field") : given.Length > 40 ? given.Substring(0, 40) : given;
                 }
                 var welcome = SceneProtocol.Message(SceneProtocol.Welcome);
                 welcome["version"] = SceneProtocol.Version;
@@ -1234,7 +1270,19 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             }
             if (type == SceneProtocol.StationStart || type == SceneProtocol.StationStop || type == SceneProtocol.StationStatus)
             {
-                answer = Role == RoleWindow ? Station(type, message) : Error("a field station cannot start another one", type);
+                answer = Role == RoleWindow ? Station(type, message) : Error("only the 3D window of DWSIM's computer starts a field station", type);
+                Send(answer);
+                return answer;
+            }
+            if (type == SceneProtocol.ViewStart || type == SceneProtocol.ViewStop || type == SceneProtocol.ViewStatus)
+            {
+                answer = Role == RoleWindow ? Screens(type, message) : Error("only the 3D window of DWSIM's computer starts the screens", type);
+                Send(answer);
+                return answer;
+            }
+            if (Role == RoleView && !ViewAllowed.Contains(type))
+            {
+                answer = Error("a screen of the control room looks, selects and shows trends; it cannot " + type, type);
                 Send(answer);
                 return answer;
             }
@@ -2131,6 +2179,12 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             SceneProtocol.FieldPpe, SceneProtocol.FieldTouch, SceneProtocol.Select, SceneProtocol.SceneFull, SceneProtocol.CaptureResult, SceneProtocol.Flyby, SceneProtocol.SiteDoors, SceneProtocol.TrendGet
         };
 
+        /// <summary>What a screen of the control room may send: selection, the scene again, pictures, flybys and trends.</summary>
+        static readonly HashSet<string> ViewAllowed = new HashSet<string>
+        {
+            SceneProtocol.Select, SceneProtocol.SceneFull, SceneProtocol.CaptureResult, SceneProtocol.Flyby, SceneProtocol.SiteDoors, SceneProtocol.TrendGet
+        };
+
         /// <summary>Two secrets compared in a time that does not depend on where they differ.</summary>
         static bool SameSecret(string a, string b)
         {
@@ -2224,7 +2278,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 if (!Finite(m["port"] ?? FieldStationHost.DefaultPort, out port) || port < 1024 || port > 65535 || port != Math.Floor(port))
                     return Error("a port must be a whole number from 1024 to 65535", type);
                 if (password.Length < 4) return Error("the password of the station must have at least 4 characters", type);
-                try { FieldStationHost.Start(fs, (int)port, password); }
+                try { FieldStationHost.Start(fs, (int)port, password, (bool?)m["tls"] == true); }
                 catch (Exception ex) { return Error("the field station could not start: " + ex.Message, type); }
             }
             else if (type == SceneProtocol.StationStop) FieldStationHost.Stop(fs);
@@ -2234,6 +2288,30 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         void OnStationChanged(IFlowsheet changed)
         {
             if (changed == fs && Role == RoleWindow) Send(FieldStationHost.Status(fs));
+        }
+
+        /// <summary>The screens of the control room: started, stopped or asked about by the window of this computer.</summary>
+        JObject Screens(string type, JObject m)
+        {
+            if (type == SceneProtocol.ViewStart)
+            {
+                double port;
+                if (!Finite(m["port"] ?? ViewHost.DefaultPort, out port) || port < 1024 || port > 65535 || port != Math.Floor(port))
+                    return Error("the port of the screens must be a whole number from 1024 to 65535", type);
+                var password = ((string)m["password"] ?? "").Trim();
+                if (password.Length < 4) return Error("the password of the screens must have at least 4 characters", type);
+                double max;
+                if (!Finite(m["max"] ?? 8, out max)) max = 8;
+                try { ViewHost.Start(fs, (int)port, password, (bool?)m["tls"] == true, (int)Math.Max(1, Math.Min(32, max))); }
+                catch (Exception ex) { return Error("the screens could not start: " + ex.Message, type); }
+            }
+            else if (type == SceneProtocol.ViewStop) ViewHost.Stop(fs);
+            return ViewHost.Status(fs);
+        }
+
+        void OnScreensChanged(IFlowsheet changed)
+        {
+            if (changed == fs && Role == RoleWindow) Send(ViewHost.Status(fs));
         }
 
         static string NewToken()

@@ -257,7 +257,7 @@ func _ready() -> void:
 	add_child(files)
 	SiteObjects.resolve = _resolve_prop
 	# a field station: the panel to connect to DWSIM's computer, when the command line does not do it
-	if OS.get_cmdline_user_args().has("--field") or link.port > 0 and link.token == "" or link.host != "127.0.0.1" and link.token == "":
+	if OS.get_cmdline_user_args().has("--field") or OS.get_cmdline_user_args().has("--view") or link.port > 0 and link.token == "" or link.host != "127.0.0.1" and link.token == "":
 		field_connect = _FieldConnect.new()
 		field_connect.build(self, _panel_style())
 		hud.add_child(field_connect)
@@ -494,9 +494,9 @@ func _on_message(m: Dictionary) -> void:
 		"welcome":
 			link.role = str(m.get("role", "window"))
 			field_station.set_role(link.role)
-			if field_connect != null and link.is_field():
+			if field_connect != null and (link.is_field() or link.is_view()):
 				field_connect.visible = false
-			if link.is_field():
+			if link.is_field() or link.is_view():
 				# the field operator walks; building and editing are the board's
 				if tools != null and tools.palette_panel != null:
 					tools.palette_panel.visible = false
@@ -505,6 +505,10 @@ func _on_message(m: Dictionary) -> void:
 				# the keys of the layout editor do not apply here (F1 still shows the card)
 				card.visible = false
 				_field_on_scene = true
+			if link.role == "window":
+				# the station and the screens may be running already (DWSIM keeps them when the window closes)
+				link.send({"type": "station.status"})
+				link.send({"type": "view.status"})
 			scene_name = str(m.get("name", ""))
 			tools.set_palette(m.get("palette", []))
 			site_builder.set_catalog(m.get("site", []))
@@ -564,6 +568,8 @@ func _on_message(m: Dictionary) -> void:
 			files.on_part(m)
 		"station.status":
 			field_station.on_status(m)
+		"view.status":
+			field_station.on_view_status(m)
 		"field.readings":
 			field_readings = m.get("field", {})
 		"field.radio":
@@ -1422,7 +1428,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				KEY_G: grid.visible = not grid.visible
 				KEY_F1: card.visible = not card.visible
 				KEY_F2:
-					if field_mode.active:
+					if link != null and link.is_view():
+						_show_toast("A screen of the control room looks; the field operator walks the plant.")
+					elif field_mode.active:
 						field_mode.leave()
 					else:
 						field_mode.enter()
@@ -1814,6 +1822,8 @@ func _update_title() -> void:
 	title_label.text = scene_name if scene_name != "" else "DWSIM 3D"
 	if link != null and link.is_field():
 		title_label.text = "Field station: %s  (%s)" % [link.station_name, title_label.text]
+	elif link != null and link.is_view():
+		title_label.text = "Control room: %s  (%s)%s" % [link.station_name, title_label.text, ("  -  " + link.tls_text()) if link.use_tls else ""]
 	var n_items := 0
 	var n_lines := 0
 	for e in entries.values():

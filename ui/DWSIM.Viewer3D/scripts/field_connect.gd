@@ -8,23 +8,27 @@ var _host: LineEdit
 var _port: SpinBox
 var _name: LineEdit
 var _password: LineEdit
+var _tls: CheckBox
 var _message: Label
+## A screen of the control room ("--view") rather than a field station.
+var _view := false
 
 
 func build(owner_main: Node, style: StyleBox) -> void:
 	main = owner_main
+	_view = OS.get_cmdline_user_args().has("--view")
 	add_theme_stylebox_override("panel", style)
 	name = "field_connect"
 	var v := VBoxContainer.new()
 	v.custom_minimum_size = Vector2(340, 0)
 	add_child(v)
 	var title := Label.new()
-	title.text = "Field station"
+	title.text = "Control room screen" if _view else "Field station"
 	title.add_theme_font_size_override("font_size", 16)
 	title.add_theme_color_override("font_color", Color(0.11, 0.15, 0.2))
 	v.add_child(title)
 	var note := Label.new()
-	note.text = "Connect to the simulation the board operator runs in DWSIM. The board's 3D window shows the address and the password under Field station."
+	note.text = "Connect to the simulation DWSIM runs on another computer, to watch it. Its 3D window shows the address and the password under Screens." if _view else "Connect to the simulation the board operator runs in DWSIM. The board's 3D window shows the address and the password under Field station."
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.custom_minimum_size = Vector2(320, 0)
 	note.add_theme_font_size_override("font_size", 11)
@@ -41,12 +45,17 @@ func build(owner_main: Node, style: StyleBox) -> void:
 	_port = SpinBox.new()
 	_port.min_value = 1024
 	_port.max_value = 65535
-	_port.value = main.link.port if main.link.port > 0 else 4851
+	_port.value = main.link.port if main.link.port > 0 else (4852 if _view else 4851)
 	g.add_child(_port)
-	_name = _field(g, "Your name", main.link.station_name)
+	_name = _field(g, "Screen name" if _view else "Your name", main.link.station_name)
 	_password = _field(g, "Password", "")
 	_password.secret = true
 	_password.text_submitted.connect(func(_t): _connect())
+	_tls = CheckBox.new()
+	_tls.text = "Encrypted (TLS)"
+	_tls.button_pressed = main.link.use_tls
+	_tls.tooltip_text = "When DWSIM started them with TLS. Copy link.crt from DWSIM's computer and start this window with --tls-cert=link.crt to check its certificate too."
+	v.add_child(_tls)
 	var b := Button.new()
 	b.text = "Connect"
 	b.pressed.connect(_connect)
@@ -72,10 +81,10 @@ func _field(g: GridContainer, label: String, value: String) -> LineEdit:
 func _connect() -> void:
 	var host := _host.text.strip_edges()
 	if host == "" or _password.text == "" or _name.text.strip_edges() == "":
-		_message.text = "Type the computer, your name and the password."
+		_message.text = "Type the computer, the screen's name and the password." if _view else "Type the computer, your name and the password."
 		return
 	_message.text = "Connecting..."
-	main.link.connect_to(host, int(_port.value), _password.text, _name.text.strip_edges())
+	main.link.connect_to(host, int(_port.value), _password.text, _name.text.strip_edges(), _tls.button_pressed)
 
 
 ## The connection failed or DWSIM said why it refused it.

@@ -787,6 +787,105 @@ namespace DWSIM.FluentAPI.Tests
             }
         }
 
+        static int FreePort()
+        {
+            var l = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
+            l.Start();
+            var port = ((System.Net.IPEndPoint)l.LocalEndpoint).Port;
+            l.Stop();
+            return port;
+        }
+
+        static TestWindow Screen(int port, string password, string name, string fingerprint = null)
+        {
+            var c = new TcpClient("127.0.0.1", port) { ReceiveTimeout = 30000 };
+            Stream s = c.GetStream();
+            if (fingerprint != null)
+            {
+                // the screen checks the certificate it was told about, by its fingerprint
+                var ssl = new System.Net.Security.SslStream(s, false, (o, cert, chain, errors) =>
+                    LinkTls.Fingerprint(new System.Security.Cryptography.X509Certificates.X509Certificate2(cert)) == fingerprint);
+                ssl.AuthenticateAsClient("DWSIM 3D link");
+                s = ssl;
+            }
+            var w = new TestWindow
+            {
+                Client = c,
+                Reader = new StreamReader(s, new UTF8Encoding(false)),
+                Writer = new StreamWriter(s, new UTF8Encoding(false)) { AutoFlush = true }
+            };
+            w.Writer.Write(SceneProtocol.Encode(new JObject { ["type"] = SceneProtocol.Hello, ["token"] = password, ["version"] = SceneProtocol.Version, ["name"] = name }));
+            return w;
+        }
+
+        [Test]
+        public void ScreensOfTheControlRoomOnlyLook()
+        {
+            var fs = PumpAndHeater();
+            var port = FreePort();
+            ViewHost.Start(fs.Inner, port, "room-12", false, 2);
+            try
+            {
+                using (var a = Screen(port, "room-12", "Wall left"))
+                using (var b = Screen(port, "room-12", "Wall right"))
+                {
+                    Assert.That((string)a.Until(SceneProtocol.Welcome)["role"], Is.EqualTo(FlowsheetLink.RoleView));
+                    Assert.That((string)b.Until(SceneProtocol.Welcome)["role"], Is.EqualTo(FlowsheetLink.RoleView));
+                    a.Until(SceneProtocol.SceneFull);
+                    b.Until(SceneProtocol.SceneFull);
+                    var names = ViewHost.Connected(fs.Inner);
+                    Assert.That(names, Is.EquivalentTo(new[] { "Wall left", "Wall right" }), "both screens are listed by name");
+                    Assert.That((int)ViewHost.Status(fs.Inner)["screens"].Count(), Is.EqualTo(2));
+
+                    // a screen can't change the flowsheet
+                    var count = fs.Inner.SimulationObjects.Count;
+                    a.Writer.Write(SceneProtocol.Encode(Command(SceneProtocol.Add, new { objectType = "Cooler", tag = "C-9", x = 30000, y = 0 })));
+                    var refused = a.Until(SceneProtocol.Error);
+                    Assert.That((string)refused["message"], Does.Contain("cannot"));
+                    Assert.That(fs.Inner.SimulationObjects.Count, Is.EqualTo(count), "nothing was added");
+
+                    // the third one is over the limit
+                    using (var c = Screen(port, "room-12", "Third"))
+                        { JObject got = null; try { got = c.Next(); } catch (IOException) { } Assert.That(got, Is.Null, "a screen over the limit is turned away"); }
+                }
+                // once the two have gone (the host notices it a moment later), a wrong password is turned away
+                for (var k = 0; k < 50 && ViewHost.Connected(fs.Inner).Count > 0; k++) System.Threading.Thread.Sleep(100);
+                // (and not for the limit)
+                using (var bad = Screen(port, "nope", "Bad"))
+                    Assert.That((string)bad.Until(SceneProtocol.Error)["message"], Does.Contain("password"));
+            }
+            finally
+            {
+                ViewHost.Stop(fs.Inner);
+            }
+        }
+
+        [Test]
+        public void ScreensSpeakTlsWithAPinnedCertificate()
+        {
+            var fs = PumpAndHeater();
+            var port = FreePort();
+            ViewHost.Start(fs.Inner, port, "room-12", true);
+            try
+            {
+                var status = ViewHost.Status(fs.Inner);
+                Assert.That((bool)status["tls"], Is.True);
+                var fingerprint = (string)status["fingerprint"];
+                Assert.That(File.Exists(LinkTls.CertificateFile), "the public certificate is there to copy to the screens");
+                using (var a = Screen(port, "room-12", "Secure", fingerprint))
+                {
+                    Assert.That((string)a.Until(SceneProtocol.Welcome)["role"], Is.EqualTo(FlowsheetLink.RoleView));
+                    a.Until(SceneProtocol.SceneFull);
+                }
+                // a screen that expects another certificate does not connect
+                Assert.Throws(Is.InstanceOf<Exception>(), () => Screen(port, "room-12", "Wrong", "00:11"));
+            }
+            finally
+            {
+                ViewHost.Stop(fs.Inner);
+            }
+        }
+
         sealed class TestWindow : IDisposable
         {
             public TcpClient Client;

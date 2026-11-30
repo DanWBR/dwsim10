@@ -46,7 +46,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         }
 
         /// <summary>Starts the station of a flowsheet (stopping the one it had); throws when the port is taken.</summary>
-        public static FlowsheetLink Start(IFlowsheet fs, int port, string password)
+        public static FlowsheetLink Start(IFlowsheet fs, int port, string password, bool tls = false)
         {
             // an operator training session asks whether someone is in the field, to run in real time
             DWSIM.GlobalSettings.Settings.FieldStationActive = f => f is IFlowsheet flowsheet && Get(flowsheet)?.IsConnected == true;
@@ -62,6 +62,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             };
             Stop(fs);
             var link = new FlowsheetLink(fs, password, FlowsheetLink.RoleField, port);
+            if (tls) link.Certificate = LinkTls.Certificate();
             link.Connected += (s, e) => Raise(fs);
             link.Disconnected += (s, e) => Raise(fs);
             link.Start();
@@ -99,6 +100,8 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 m["port"] = link.Port;
                 m["addresses"] = new JArray(Addresses());
                 m["connected"] = link.IsConnected;
+                m["tls"] = link.Certificate != null;
+                if (link.Certificate != null) m["fingerprint"] = LinkTls.Fingerprint(link.Certificate);
                 if (link.IsConnected && link.StationName != null) m["name"] = link.StationName;
             }
             return m;
