@@ -38,7 +38,8 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
     /// </para>
     /// <para>
     /// "lines" holds the pipes in world coordinates: "id" (the stream's name; null for an item's own
-    /// line), "tag", "desc", "c", "od", "ins", "v", "phase", "from", "to", "path", "fl" and "props".
+    /// line), "tag", "desc", "c", "od", "ins", "v", "phase", "pf" (in-situ fractions of gas, lighter liquid, heavier
+    /// liquid and solid), "pv" (velocities of gas, liquid and solid, m/s), "from", "to", "path", "fl" and "props".
     /// Lines are routed again whenever an item moves, so a change sends them all.
     /// </para>
     /// </remarks>
@@ -106,6 +107,8 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                     ["ins"] = run.Insulation,
                     ["v"] = Math.Round(run.Velocity, 3),
                     ["phase"] = run.Phase,
+                    ["pf"] = Fractions(run.Flow),
+                    ["pv"] = Velocities(run.Flow),
                     ["from"] = run.From,
                     ["to"] = run.To,
                     ["path"] = new JArray(run.Path.Select(WebViewer.V)),
@@ -232,6 +235,14 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             return null;
         }
 
+        /// <summary>The in-situ fractions of a line for the window: gas, lighter liquid, heavier liquid, solid.</summary>
+        static JArray Fractions(PhaseFlow f) =>
+            new JArray(Math.Round(f.Gas, 4), Math.Round(f.Liquid, 4), Math.Round(f.HeavyLiquid, 4), Math.Round(f.Solid, 4));
+
+        /// <summary>The velocities of a line for the window, m/s: gas, liquid, solid.</summary>
+        static JArray Velocities(PhaseFlow f) =>
+            new JArray(Math.Round(f.GasVelocity, 3), Math.Round(f.LiquidVelocity, 3), Math.Round(f.SolidVelocity, 3));
+
         /// <summary>
         /// The values of the scene without its geometry, for a running dynamic simulation: the
         /// operating data of each item, the data and velocity of each line, the energy flows, the
@@ -254,7 +265,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                     if (lineIds.Contains(obj.Name) && obj is IMaterialStream ms)
                     {
                         var run = PlantModelBuilder.SizePipe(ms, go.Tag);
-                        lines[obj.Name] = new JObject { ["props"] = WebViewer.Props(run.Properties), ["v"] = Math.Round(run.Velocity, 3), ["phase"] = run.Phase, ["c"] = run.Color };
+                        lines[obj.Name] = new JObject { ["props"] = WebViewer.Props(run.Properties), ["v"] = Math.Round(run.Velocity, 3), ["phase"] = run.Phase, ["pf"] = Fractions(run.Flow), ["pv"] = Velocities(run.Flow), ["c"] = run.Color };
                     }
                     else if (itemIds.Contains(obj.Name))
                     {

@@ -891,6 +891,30 @@ namespace DWSIM.Extensions.SolidCraft
                 run.Properties["Volumetric flow (m3/h)"] = Fmt(q * 3600, "0.###");
                 run.Properties["Vapor fraction"] = Fmt(vf, "0.####");
                 run.Properties["Velocity (m/s)"] = Fmt(run.Velocity, "0.##");
+                run.Flow = PhaseFlow.Of(ms, size.ID);
+                if (run.Flow.Flows)
+                {
+                    run.Properties["Phases"] = run.Flow.Description;
+                    var phases = (run.Flow.Gas > 0 ? 1 : 0) + (run.Flow.Liquid + run.Flow.HeavyLiquid > 0 ? 1 : 0) + (run.Flow.Solid > 0 ? 1 : 0);
+                    if (phases > 1)
+                    {
+                        if (run.Flow.Gas > 0)
+                        {
+                            run.Properties["Gas holdup"] = Fmt(run.Flow.Gas, "0.###");
+                            run.Properties["Gas velocity (m/s)"] = Fmt(run.Flow.GasVelocity, "0.##");
+                        }
+                        if (run.Flow.Liquid + run.Flow.HeavyLiquid > 0)
+                        {
+                            run.Properties["Liquid holdup"] = Fmt(run.Flow.Liquid + run.Flow.HeavyLiquid, "0.###");
+                            run.Properties["Liquid velocity (m/s)"] = Fmt(run.Flow.LiquidVelocity, "0.##");
+                        }
+                        if (run.Flow.Solid > 0)
+                        {
+                            run.Properties["Solid holdup"] = Fmt(run.Flow.Solid, "0.####");
+                            run.Properties["Solid velocity (m/s)"] = Fmt(run.Flow.SolidVelocity, "0.##");
+                        }
+                    }
+                }
                 AddComposition(run, ms);
                 if (p > 0) run.Label += "  " + Fmt(t, "0.#") + " °C  " + Fmt(p, "0.##") + " bar";
 

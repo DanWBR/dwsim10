@@ -1434,8 +1434,10 @@ func _apply_values(m: Dictionary) -> void:
 					props[k] = fresh[k]
 			e["data"]["props"] = props
 			if v.has("v"):
-				e["data"]["v"] = v["v"]
-				SceneBuilder.set_flow(e["node"], float(v["v"]))
+				for k in ["v", "phase", "pf", "pv"]:
+					if v.has(k):
+						e["data"][k] = v[k]
+				SceneBuilder.set_flow(e["node"], e["data"])
 	var before := alarms.keys() + errors.keys()
 	alarms.clear()
 	for id in m.get("alarms", []):

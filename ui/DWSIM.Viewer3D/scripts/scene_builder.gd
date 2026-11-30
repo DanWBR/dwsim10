@@ -392,7 +392,7 @@ func line(ln: Dictionary, insulation: Node3D) -> Node3D:
 		var s := sphere(pts[i], r, mat, 16)
 		if s != null:
 			node.add_child(s)
-	_flow(node, pts, r, Color.from_string(str(ln.get("c", "#888888")), Color.GRAY), float(ln.get("v", 0.0)))
+	_flow(node, pts, r, ln)
 	var flange := material(STEEL, true)
 	for f in ln.get("fl", []):
 		if f is Array and f.size() == 2:
@@ -416,24 +416,77 @@ func line(ln: Dictionary, insulation: Node3D) -> Node3D:
 	return node
 
 
-var _flow_shader: Shader = preload("res://shaders/flow.gdshader")
-var _flow_mats := {}
+static var _flow_mat: ShaderMaterial
 
 
-## The pace of the waves along a line, m/s on the screen, from the velocity of its stream.
-static func flow_speed(v: float) -> float:
-	return 0.0 if v <= 0.0 else 0.4 + minf(4.0, v) * 0.6
+## The flow of a line for the shader, from the scene: the in-situ fractions ("pf": gas, lighter
+## liquid, heavier liquid, solid) and velocities ("pv": gas, liquid, solid, m/s). A scene saved
+## before these came along has only the phase and the mean velocity, and so has a line of an
+## item's own (a column's overhead line), which doesn't carry a stream.
+static func flow_params(ln: Dictionary, r: float) -> Dictionary:
+	var f := [0.0, 0.0, 0.0, 0.0]
+	var v := [0.0, 0.0, 0.0]
+	var pf = ln.get("pf")
+	var pv = ln.get("pv")
+	if pf is Array and pf.size() == 4 and pv is Array and pv.size() == 3:
+		for i in 4:
+			f[i] = maxf(0.0, float(pf[i]))
+		for i in 3:
+			v[i] = maxf(0.0, float(pv[i]))
+	if f[0] + f[1] + f[2] + f[3] <= 0.0:
+		var mean := maxf(0.0, float(ln.get("v", 0.0)))
+		if mean > 0.0:
+			match str(ln.get("phase", "")):
+				"Vapor":
+					f = [1.0, 0.0, 0.0, 0.0]
+				"Liquid":
+					f = [0.0, 1.0, 0.0, 0.0]
+				_:
+					f = [0.7, 0.3, 0.0, 0.0]
+			v = [mean, mean, mean]
+	var liquid: float = f[1] + f[2]
+	# layers when gas and liquid, or the two liquids, each take a fair share of the section
+	var layered: bool = (f[0] >= 0.02 and liquid >= 0.02) or (f[1] >= 0.02 and f[2] >= 0.02)
+	return {
+		"rad": r, "v_g": v[0], "v_l": v[1], "v_s": v[2],
+		"f_g": f[0], "f_l": f[1], "f_h": f[2], "f_s": f[3],
+		"lvl": level(liquid / maxf(1e-9, f[0] + liquid)) if f[0] > 0.0 else 1.0,
+		"lvl_h": level(f[2] / maxf(1e-9, f[0] + liquid)),
+		"strat": 1.0 if layered else 0.0,
+	}
 
 
-## A soft gradient that runs along the line in the direction of flow, on a thin sleeve over the
-## pipe (the "flow" group, which the window shows while the animation is on).
-func _flow(node: Node3D, pts: Array[Vector3], r: float, color: Color, v: float) -> void:
-	var key := color.to_html(false)
-	if not _flow_mats.has(key):
-		var m := ShaderMaterial.new()
-		m.shader = _flow_shader
-		m.set_shader_parameter("color", color.lightened(0.35))
-		_flow_mats[key] = m
+## The level of a liquid that takes the share a of a round section, from -1 (empty) to 1 (full):
+## the share of the circle under the chord at angle th from the bottom is (th - sin th cos th) / pi.
+static func level(a: float) -> float:
+	if a <= 0.0:
+		return -1.0
+	if a >= 1.0:
+		return 1.0
+	var lo := 0.0
+	var hi := PI
+	for i in 40:
+		var th := (lo + hi) * 0.5
+		if (th - sin(th) * cos(th)) / PI < a:
+			lo = th
+		else:
+			hi = th
+	return -cos((lo + hi) * 0.5)
+
+
+static func _set_flow_params(mi: GeometryInstance3D, p: Dictionary) -> void:
+	for k in p.keys():
+		mi.set_instance_shader_parameter(k, p[k])
+
+
+## The flow along the line, on a thin sleeve over the pipe (the "flow" group, which the window
+## shows while the animation is on): each phase moves at its own velocity and has a look of its
+## own (see flow.gdshader).
+func _flow(node: Node3D, pts: Array[Vector3], r: float, ln: Dictionary) -> void:
+	if _flow_mat == null:
+		_flow_mat = ShaderMaterial.new()
+		_flow_mat.shader = preload("res://shaders/flow.gdshader")
+	var params := flow_params(ln, r)
 	var start := 0.0
 	for i in range(pts.size() - 1):
 		var a: Vector3 = pts[i]
@@ -451,23 +504,26 @@ func _flow(node: Node3D, pts: Array[Vector3], r: float, color: Color, v: float) 
 		c.cap_bottom = false
 		var mi := MeshInstance3D.new()
 		mi.mesh = c
-		mi.material_override = _flow_mats[key]
+		mi.material_override = _flow_mat
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.transform = Transform3D(basis_along(b - a), a + (b - a) * 0.5)
 		mi.set_instance_shader_parameter("seg_len", l)
 		mi.set_instance_shader_parameter("start", start)
-		mi.set_instance_shader_parameter("speed", flow_speed(v))
+		_set_flow_params(mi, params)
 		mi.add_to_group("flow")
 		mi.set_meta("flow", true)
 		node.add_child(mi)
 		start += l
 
 
-## A new velocity for the waves of a line already built.
-static func set_flow(node: Node3D, v: float) -> void:
+## The new flow of a line already built (ln has "pf" and "pv", or "v" and "phase").
+static func set_flow(node: Node3D, ln: Dictionary) -> void:
+	var params := {}
 	for mi in node.get_children():
 		if mi.has_meta("flow"):
-			(mi as GeometryInstance3D).set_instance_shader_parameter("speed", flow_speed(v))
+			if params.is_empty():
+				params = flow_params(ln, float((mi as GeometryInstance3D).get_instance_shader_parameter("rad")))
+			_set_flow_params(mi as GeometryInstance3D, params)
 
 
 ## The single-tier rack: columns at each bay, cross beams and the two side beams.

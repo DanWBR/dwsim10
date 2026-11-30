@@ -366,6 +366,9 @@ namespace DWSIM.Extensions.SolidCraft
         /// <summary>Mean velocity in the line, m/s (0 when the stream has no flow).</summary>
         public double Velocity;
 
+        /// <summary>The share of the section and the velocity of each phase in the line.</summary>
+        public PhaseFlow Flow;
+
         /// <summary>Where the line comes from and goes to: an item's tag, or "battery limit".</summary>
         public string From = "battery limit", To = "battery limit";
 

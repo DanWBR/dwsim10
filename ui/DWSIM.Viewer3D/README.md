@@ -136,10 +136,19 @@ The textures and sounds, all CC0, are listed in `assets/CREDITS.md`.
 
 ## A living plant
 
-- Dashes run along every line in the direction of flow, at a pace that follows the velocity of its
-  stream (A stops all the animation).
+- The flow runs along every line in the direction of flow, and each phase moves at its real
+  velocity (1 m/s in the line is 1 m/s on the screen). DWSIM works out the share of the section
+  that each phase takes and the velocity it moves at, so the gas slips past the liquid by the
+  Chisholm slip ratio, and the solids move with the liquid, or with the gas when there isn't any
+  liquid. Each phase has a look of its own: the liquid flows as soft waves over a light tint, the
+  gas as thin bright streaks, a second, heavier liquid as a layer of another tint, and the solids
+  as dark grains. When a horizontal line carries gas and liquid, or two liquids, they flow in
+  layers, and the liquid fills the lower part of the pipe up to the level its holdup gives. In a
+  vertical line, or when one phase is only a trace, the minor phase flows as bubbles or droplets
+  in the other one. The info panel of a line with more than one phase lists the holdup and the
+  velocity of each phase. A stops all the animation.
 - While a dynamic simulation runs, DWSIM sends only the new values (a `values` message), without
-  building the geometry again: the info panel, the value labels (V) and the pace of the flow waves
+  building the geometry again: the info panel, the value labels (V) and the flow of each line
   follow them. Outside dynamics new results build the scene again, since they may resize the
   equipment and the lines.
 - A gauge in alarm blinks in red together with the object it measures; an object with an error is

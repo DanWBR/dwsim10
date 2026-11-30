@@ -384,6 +384,43 @@ namespace DWSIM.FluentAPI.Tests
         }
 
         [Test]
+        public void EachLineCarriesItsPhasesAndTheirVelocities()
+        {
+            // water boiled part of the way in the heater: the feed is liquid, the product is
+            // vapor and liquid, and the vapor slips past the liquid
+            var fs = PumpAndHeater();
+            var heater = (DWSIM.UnitOperations.UnitOperations.Heater)fs.Inner.GetFlowsheetSimulationObject("E-1");
+            heater.DeltaQ = 9000;
+            fs.Solve();
+            var product = (IMaterialStream)fs.Inner.GetFlowsheetSimulationObject("3");
+            var vf = product.Phases[2].Properties.molarfraction.GetValueOrDefault();
+            Assert.That(vf, Is.GreaterThan(0.05).And.LessThan(0.95), "the product boils part of the way");
+
+            var scene = SceneBuilder.Build(fs.Inner);
+            JObject Line(string tag) => scene["lines"].OfType<JObject>().Single(l => (string)l["id"] == Id(fs, tag));
+            double[] Numbers(JToken t) => t.Select(x => (double)x).ToArray();
+
+            var feed = Line("1");
+            Assert.That(Numbers(feed["pf"]), Is.EqualTo(new[] { 0.0, 1.0, 0.0, 0.0 }), "the feed is all liquid");
+            Assert.That(Numbers(feed["pv"])[1], Is.EqualTo((double)feed["v"]).Within(0.002), "a single phase moves at the mean velocity");
+
+            var mixed = Line("3");
+            var f = Numbers(mixed["pf"]);
+            var v = Numbers(mixed["pv"]);
+            Assert.That(f[0] + f[1], Is.EqualTo(1.0).Within(1e-3), "gas and liquid fill the section");
+            Assert.That(f[0], Is.GreaterThan(0).And.LessThan(1));
+            Assert.That(v[0], Is.GreaterThan(v[1]), "the gas moves faster than the liquid");
+            var qg = product.Phases[2].Properties.volumetric_flow.GetValueOrDefault();
+            var ql = product.Phases[3].Properties.volumetric_flow.GetValueOrDefault();
+            Assert.That(f[0], Is.LessThan(qg / (qg + ql)), "with slip the gas takes less of the section than its share of the flow");
+            Assert.That((string)mixed["props"]["Phases"], Is.EqualTo("vapor + liquid"));
+
+            // the dynamic values carry the phases too
+            var values = SceneBuilder.Values(fs.Inner, scene);
+            Assert.That(Numbers(values["lines"][Id(fs, "3")]["pf"]), Is.EqualTo(f));
+        }
+
+        [Test]
         public void TheFlybyFollowsTheProcess()
         {
             var fs = PumpAndHeater();
