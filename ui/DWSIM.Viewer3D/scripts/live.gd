@@ -288,11 +288,21 @@ func _draw_twin() -> void:
 			if not by_id.has(id):
 				by_id[id] = []
 			by_id[id].append(t)
+		# the parameters the twin follows, on the equipment they describe
+		var params_by_id := {}
+		for pp in twin.get("params", []):
+			if pp is Dictionary:
+				var pid := str(pp.get("id", ""))
+				if not params_by_id.has(pid):
+					params_by_id[pid] = []
+				params_by_id[pid].append(pp)
+				if not by_id.has(pid):
+					by_id[pid] = []
 		for id in by_id.keys():
 			if not main.entries.has(id):
 				continue
-			# what the plant measures on the object; its inputs only when it has no measurement (a hand valve)
-			var tags: Array = by_id[id].filter(func(x): return str(x.get("role", "")) == "Measurement")
+			# what the plant measures on the object and the soft sensors; its inputs only when it has neither (a hand valve)
+			var tags: Array = by_id[id].filter(func(x): return str(x.get("role", "")) != "Input")
 			if tags.is_empty():
 				tags = by_id[id]
 			tags.sort_custom(func(a, b): return absf(float(a.get("rel", 0.0))) > absf(float(b.get("rel", 0.0))))
@@ -307,6 +317,10 @@ func _draw_twin() -> void:
 					worst_color = c
 				if lines.size() >= 3:
 					continue
+				if str(t.get("role", "")) == "Output":
+					# a soft sensor: the model's value, which the plant doesn't measure
+					lines.append("%s  ~%s %s (model)" % [str(t.get("label", "")), _fmt(t.get("model", null)), str(t.get("units", ""))])
+					continue
 				var text := "%s  %s" % [str(t.get("label", "")), _fmt(t.get("plant", null))]
 				if mirror:
 					text += " / %s" % _fmt(t.get("model", null))
@@ -318,6 +332,17 @@ func _draw_twin() -> void:
 				lines.append(text)
 			if tags.size() > 3:
 				lines.append("+%d more" % (tags.size() - 3))
+			for pp in params_by_id.get(id, []):
+				var pct := float(pp.get("pct", 100.0))
+				lines.append("%s  %.0f %% of nominal%s" % [str(pp.get("label", "")), pct, "" if bool(pp.get("steady", true)) else " (waiting)"])
+				var off := absf(pct - 100.0)
+				var pc := BAD_COLOR if off >= 25.0 else (WARN_COLOR if off >= 10.0 else OK_COLOR)
+				var prank := 2 if pc == BAD_COLOR else (1 if pc == WARN_COLOR else 0)
+				if prank > worst:
+					worst = prank
+					worst_color = pc
+			if lines.is_empty():
+				continue
 			if not mirror:
 				worst_color = Color(0.15, 0.38, 0.62)
 			wanted[id] = {"text": "\n".join(lines), "color": worst_color, "halo": mirror}
