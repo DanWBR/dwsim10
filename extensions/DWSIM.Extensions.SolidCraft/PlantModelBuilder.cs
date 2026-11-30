@@ -40,6 +40,7 @@ namespace DWSIM.Extensions.SolidCraft
             var model = new PlantModel { Name = name, Options = options ?? new ExportOptions(), Compounds = fs.SelectedCompounds.Keys.ToList() };
             Options = model.Options;
             var byGraphic = new Dictionary<string, EquipmentItem>();
+            var placements = new Dictionary<EquipmentItem, Placement>();
             ControlledValves = Instruments.ControlledValves(fs);
 
             foreach (var obj in fs.SimulationObjects.Values.OrderBy(o => o.GraphicObject?.Tag))
@@ -68,18 +69,26 @@ namespace DWSIM.Extensions.SolidCraft
                 if (item.FootprintY <= 0) item.FootprintY = item.Envelope.HalfY;
 
                 // an item placed in SolidCraft before keeps its place and turn
-                if (layout != null && layout.TryGetValue(obj.Name, out var placed))
-                {
-                    item.Turn(placed.Rot);
-                    item.Origin = new Vec3(placed.X, placed.Y, placed.Z);
-                    item.Placed = true;
-                }
+                if (layout != null && layout.TryGetValue(obj.Name, out var placed)) placements.Add(item, placed);
 
                 model.Equipment.Add(item);
                 byGraphic[go.Name] = item;
             }
 
-            Layout(model);
+            // The compact layout packs the items into the flowsheet's columns and rows, so the
+            // unplaced items are packed together with the placed ones, as if none had a place. That
+            // way, when the user moves one item, the others stay where they stood. When every item
+            // has a place, the layout only maps the stream icons, as before.
+            if (placements.Count == model.Equipment.Count)
+            {
+                PlaceSaved(placements);
+                Layout(model);
+            }
+            else
+            {
+                Layout(model);
+                PlaceSaved(placements);
+            }
 
             foreach (var item in model.Equipment)
             {
@@ -1195,6 +1204,17 @@ namespace DWSIM.Extensions.SolidCraft
         /// flowsheet's columns and rows, each as wide as its largest item), or sparse (the flowsheet
         /// drawing scaled up).
         /// </summary>
+        /// <summary>Gives the items with a saved place their turn and their place.</summary>
+        static void PlaceSaved(Dictionary<EquipmentItem, Placement> placements)
+        {
+            foreach (var kv in placements)
+            {
+                kv.Key.Turn(kv.Value.Rot);
+                kv.Key.Origin = new Vec3(kv.Value.X, kv.Value.Y, kv.Value.Z);
+                kv.Key.Placed = true;
+            }
+        }
+
         static void Layout(PlantModel model)
         {
             var gap = model.Options.ItemGap * 1000;

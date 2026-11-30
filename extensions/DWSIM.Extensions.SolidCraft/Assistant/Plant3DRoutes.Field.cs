@@ -197,6 +197,7 @@ namespace DWSIM.Extensions.SolidCraft.Assistant
             var open = Num(p, "open");
             if (string.IsNullOrWhiteSpace(obj) || string.IsNullOrWhiteSpace(property) || !closed.HasValue || !open.HasValue)
                 throw new ArgumentException("give the object, its property and its values closed and fully open (SI)");
+            property = PropertyId(plant, obj, property);
             var target = plant.Flowsheet.SimulationObjects[plant.IdOf(obj)];
             var now = FieldOperations.Read(target, property);
             plant.Field.ValveEffect(valve, obj, property, closed.Value, open.Value);
@@ -206,12 +207,42 @@ namespace DWSIM.Extensions.SolidCraft.Assistant
             return Json(a);
         }
 
+        /// <summary>
+        /// The property id a field item reads (such as PROP_MS_1), from the id itself or from its
+        /// name as DWSIM shows it (such as "Pressure"). When neither one matches, the call fails
+        /// with some of the object's ids.
+        /// </summary>
+        static string PropertyId(Plant3D plant, string obj, string property)
+        {
+            var o = plant.Flowsheet.SimulationObjects[plant.IdOf(obj)];
+            string[] ids;
+            try { ids = o.GetProperties(DWSIM.Interfaces.Enums.PropertyType.ALL) ?? new string[0]; }
+            catch (Exception) { ids = new string[0]; }
+            if (ids.Contains(property)) return property;
+            var extra = o.ExtraProperties as IDictionary<string, object>;
+            if (extra != null && extra.ContainsKey(property)) return property;
+            Func<string, string, string> name = (id, locale) =>
+            {
+                try { return locale == null ? plant.Flowsheet.GetTranslatedString(id) : plant.Flowsheet.GetTranslatedString(id, locale); }
+                catch (Exception) { return id; }
+            };
+            var wanted = property.Trim();
+            var match = ids.Where(id => string.Equals(name(id, "en"), wanted, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(name(id, null), wanted, StringComparison.OrdinalIgnoreCase)).Distinct().ToList();
+            if (match.Count == 1) return match[0];
+            var some = ids.Take(12).Select(id => id + " (" + name(id, "en") + ")");
+            throw new ArgumentException("'" + property + "' isn't a property of " + obj
+                + (match.Count > 1 ? " that names one property" : "") + "; give its id, such as " + string.Join(", ", some)
+                + (ids.Length > 12 ? ", and " + (ids.Length - 12) + " more" : ""));
+        }
+
         static string FieldAddGauge(Plant3D plant, JObject p)
         {
             var tag = FieldTag(p);
             var obj = Str(p, "object", null);
             var property = Str(p, "property", null);
             if (string.IsNullOrWhiteSpace(obj) || string.IsNullOrWhiteSpace(property)) throw new ArgumentException("give the object and the property the gauge reads");
+            property = PropertyId(plant, obj, property);
             if (plant.Flowsheet.GetFlowsheetSimulationObject(tag) != null)
                 throw new ArgumentException("'" + tag + "' is the tag of an object of the flowsheet; a field gauge needs a tag of its own");
             var min = Num(p, "min") ?? 0;
@@ -480,7 +511,7 @@ namespace DWSIM.Extensions.SolidCraft.Assistant
                 long size = 0;
                 try { if (run.Avi != null && File.Exists(run.Avi)) size = new FileInfo(run.Avi).Length; } catch (Exception) { }
                 a["recorded_mb"] = Math.Round(size / 1048576.0, 1);
-                a["message"] = "Still recording" + (size > 0 ? " (" + Math.Round(size / 1048576.0, 1) + " MB so far)." : ".") + " Ask again in a while.";
+                a["message"] = "Still recording" + (size > 0 ? " (" + Math.Round(size / 1048576.0, 1) + " MB so far)." : ".") + " Ask again.";
                 return Json(a);
             }
             if (run.Aborted)
@@ -494,6 +525,13 @@ namespace DWSIM.Extensions.SolidCraft.Assistant
                 a["success"] = false;
                 a["error"] = "flyby";
                 a["message"] = run.Error ?? "The flyby did not produce a video.";
+                return Json(a);
+            }
+            if (!File.Exists(run.Video))
+            {
+                a["success"] = false;
+                a["error"] = "flyby";
+                a["message"] = "The video of this flyby was at " + run.Video + ", and it isn't there any more; record a new one.";
                 return Json(a);
             }
             long bytes = 0;

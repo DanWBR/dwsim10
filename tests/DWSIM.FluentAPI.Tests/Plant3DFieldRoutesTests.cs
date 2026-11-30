@@ -73,6 +73,11 @@ namespace DWSIM.FluentAPI.Tests
             Assert.That((double)pg["place_m"][0], Is.EqualTo(5).Within(1e-6));
             Assert.That((string)a["message"], Does.Contain("shows"));
 
+            // the property as DWSIM names it reads the same as its id
+            a = Call(fs, "field_add_gauge", new { tag = "PG-4", @object = "3", property = "Pressure", units = "kPa", min = 0, max = 1000, x = 6, y = 2 });
+            Assert.That(Ok(a), Is.True, a.ToString());
+            Assert.That((string)a["message"], Does.Contain("PROP_MS_1").And.Contain("shows"));
+
             // a noise area round the pump that asks for ear protection and gloves
             a = Call(fs, "field_add_area", new { name = "Pump noise", kind = "noise", around = "P-1", radius = 8, ppe = new[] { "ears", "gloves" } });
             Assert.That(Ok(a), Is.True, a.ToString());
@@ -93,7 +98,7 @@ namespace DWSIM.FluentAPI.Tests
             Assert.That(Plant3D.Of(fs.Inner).Field.Items().Valves.Select(v => v.Tag), Is.EqualTo(new[] { "HV-9" }));
             a = Call(fs, "field_remove", new { tag = "PG-3" });
             Assert.That(Ok(a), Is.True, a.ToString());
-            Assert.That(a["field_gauges"].Count(), Is.EqualTo(0));
+            Assert.That(a["field_gauges"].Select(g => (string)g["tag"]), Is.EqualTo(new[] { "PG-4" }));
         }
 
         [Test]
@@ -133,6 +138,9 @@ namespace DWSIM.FluentAPI.Tests
             Assert.That((string)Call(fs, "field_add_valve", new { tag = "HV-1", stands_by = "X-9" })["error"], Is.EqualTo("plant3d"), "an unknown object");
             Assert.That((string)Call(fs, "field_valve_effect", new { valve = "HV-77", @object = "P-1", property = "PROP_PU_0", closed = 0, open = 1 })["error"], Is.EqualTo("plant3d"));
             Assert.That((string)Call(fs, "field_add_gauge", new { tag = "PG-1", @object = "3", property = "PROP_MS_1", min = 5, max = 1 })["error"], Is.EqualTo("invalid_argument"));
+            var unknown = Call(fs, "field_add_gauge", new { tag = "PG-1", @object = "3", property = "Discharge mood", min = 0, max = 1 });
+            Assert.That((string)unknown["error"], Is.EqualTo("invalid_argument"), "an unknown property");
+            Assert.That((string)unknown["message"], Does.Contain("PROP_MS_"), "the answer lists some ids");
             Assert.That((string)Call(fs, "field_add_area", new { name = "A", kind = "radiation", around = "P-1" })["error"], Is.EqualTo("invalid_argument"));
             Assert.That((string)Call(fs, "field_add_area", new { name = "A", kind = "h2s", around = "P-1", ppe = new[] { "parachute" } })["error"], Is.EqualTo("invalid_argument"));
             Assert.That((string)Call(fs, "field_remove", new { tag = "V-1" })["error"], Is.EqualTo("invalid_argument"), "the flowsheet's own valve stays");

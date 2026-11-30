@@ -119,13 +119,20 @@ namespace DWSIM.FluentAPI.Tests
         public void TheEquipmentMovesTurnsAndComesBackWithUndo()
         {
             var fs = PumpAndHeater();
-            var start = Call(fs, "inspect")["equipment"].First(e => (string)e["tag"] == "P-1");
+            var before = Call(fs, "inspect")["equipment"];
+            var start = before.First(e => (string)e["tag"] == "P-1");
+            var heater = before.First(e => (string)e["tag"] == "E-1");
 
             var a = Call(fs, "place", new { tag = "P-1", x = 20.0, y = 5.0 });
             Assert.That(Ok(a), Is.True, a.ToString());
             Assert.That((double)Now(a)["x_m"], Is.EqualTo(20.0).Within(0.01));
             Assert.That((double)Now(a)["y_m"], Is.EqualTo(5.0).Within(0.01));
             Assert.That(a["overlaps"], Is.Null, "P-1 stands alone at 20, 5");
+
+            // the heater keeps its place when the pump moves away
+            var still = Plant3D.Of(fs.Inner).Where("E-1");
+            Assert.That(still.X, Is.EqualTo((double)heater["x_m"]).Within(0.01), "E-1 east");
+            Assert.That(still.Y, Is.EqualTo((double)heater["y_m"]).Within(0.01), "E-1 north");
 
             a = Call(fs, "move", new { tag = "P-1", dx = 2.0 });
             Assert.That((double)Now(a)["x_m"], Is.EqualTo(22.0).Within(0.01));
