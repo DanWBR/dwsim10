@@ -64,6 +64,7 @@ func build_ui(parent: Node) -> void:
 	_log.add_theme_color_override("font_color", Color(1, 1, 1))
 	_log.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
 	_log.add_theme_constant_override("outline_size", 5)
+	main.as_hint(_log)
 	_log.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_log.visible = false
 	parent.add_child(_log)
@@ -113,6 +114,7 @@ func _process(delta: float) -> void:
 	if _log == null or not _log.visible:
 		return
 	var size: Vector2 = main.get_viewport().get_visible_rect().size
+	_log.reset_size()
 	_log.position = Vector2(size.x - _log.size.x - 20.0, size.y - _log.size.y - 150.0)
 	if _flash > 0.0:
 		_flash -= delta

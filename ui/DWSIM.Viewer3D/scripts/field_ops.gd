@@ -60,6 +60,7 @@ func build_ui(parent: Node) -> void:
 	_prompt.add_theme_color_override("font_color", Color(1, 1, 1))
 	_prompt.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
 	_prompt.add_theme_constant_override("outline_size", 5)
+	main.as_hint(_prompt)
 	_prompt.visible = false
 	parent.add_child(_prompt)
 
@@ -598,6 +599,7 @@ func _show_prompt() -> void:
 	_prompt.text = text
 	_prompt.visible = text != ""
 	var size: Vector2 = get_viewport().get_visible_rect().size
+	_prompt.reset_size()
 	_prompt.position = Vector2((size.x - _prompt.size.x) / 2.0, size.y - 110.0)
 	if _panel.visible:
 		_panel.position = Vector2((size.x - _panel.size.x) / 2.0, size.y - _panel.size.y - 40.0)

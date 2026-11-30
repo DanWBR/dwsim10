@@ -95,6 +95,7 @@ func build_hint(parent: Node) -> void:
 	_hint.add_theme_color_override("font_color", Color(1, 1, 1))
 	_hint.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 	_hint.add_theme_constant_override("outline_size", 4)
+	main.as_hint(_hint)
 	_hint.visible = false
 	parent.add_child(_hint)
 	ops.build_ui(parent)
@@ -487,6 +488,7 @@ func _tell_position(delta: float) -> void:
 func _process(_delta: float) -> void:
 	if _hint != null and _hint.visible:
 		var size: Vector2 = get_viewport().get_visible_rect().size
+		_hint.reset_size()
 		_hint.position = Vector2((size.x - _hint.size.x) / 2.0, 18.0)
 
 

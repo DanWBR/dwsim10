@@ -64,6 +64,7 @@ func build_ui(parent: Node) -> void:
 	_warning.add_theme_font_size_override("font_size", 20)
 	_warning.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 	_warning.add_theme_constant_override("outline_size", 6)
+	main.as_hint(_warning)
 	_warning.visible = false
 	parent.add_child(_warning)
 
@@ -186,6 +187,7 @@ func _process(delta: float) -> void:
 	if _warning != null and _warning.visible:
 		_warning_time -= delta
 		var size: Vector2 = main.get_viewport().get_visible_rect().size
+		_warning.reset_size()
 		_warning.position = Vector2((size.x - _warning.size.x) / 2.0, 60.0)
 		if _warning_time <= 0.0:
 			_warning.visible = false
