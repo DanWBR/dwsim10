@@ -407,6 +407,11 @@ class Chart extends Control:
 	## name -> [[t, v], ...] for plain series; twin series are [[t, plant, model], ...]
 	var series := {}
 	var twin_mode := false
+	## a twin's forecast and what-if for the same names: [[t, v], ...] after the history
+	var forecast := {}
+	var whatif := {}
+	const FORECAST_COLOR := Color(0.06, 0.62, 0.6)
+	const WHATIF_COLOR := Color(0.56, 0.27, 0.68)
 	const COLORS := [Color(0.16, 0.48, 0.82), Color(0.85, 0.35, 0.1), Color(0.3, 0.6, 0.25), Color(0.55, 0.3, 0.7)]
 
 	static func _num(v: float) -> String:
@@ -432,6 +437,9 @@ class Chart extends Control:
 			for p in series[k]:
 				t0 = minf(t0, float(p[0]))
 				t1 = maxf(t1, float(p[0]))
+			for ahead in [forecast, whatif]:
+				for p in ahead.get(k, []):
+					t1 = maxf(t1, float(p[0]))
 		if t1 <= t0:
 			return
 		var n := series.size()
@@ -448,6 +456,11 @@ class Chart extends Control:
 					if p[j] != null:
 						v0 = minf(v0, float(p[j]))
 						v1 = maxf(v1, float(p[j]))
+			for ahead in [forecast, whatif]:
+				for p in ahead.get(k, []):
+					if p.size() > 1 and p[1] != null:
+						v0 = minf(v0, float(p[1]))
+						v1 = maxf(v1, float(p[1]))
 			if v0 == INF:
 				i += 1
 				continue
@@ -475,6 +488,24 @@ class Chart extends Control:
 				var caption := str(k) + ("  plant" if twin_mode and j == 1 else ("  model" if j == 2 else ""))
 				draw_string(font, Vector2(x_caption, r.position.y + 13), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, c)
 				x_caption += font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x + 14
+			# the forecast and the what-if, dashed, from where they started
+			for pair in [[forecast, FORECAST_COLOR, "forecast"], [whatif, WHATIF_COLOR, "what-if"]]:
+				var pts_a: Array = pair[0].get(k, [])
+				if pts_a.size() < 2:
+					continue
+				var prev := Vector2.INF
+				for p in pts_a:
+					if p.size() < 2 or p[1] == null:
+						prev = Vector2.INF
+						continue
+					var pt := Vector2(r.position.x + (float(p[0]) - t0) / (t1 - t0) * r.size.x, r.end.y - (float(p[1]) - v0) / (v1 - v0) * r.size.y)
+					if prev != Vector2.INF:
+						draw_dashed_line(prev, pt, pair[1], 1.6, 4.0, true)
+					prev = pt
+				var x_start := r.position.x + (float(pts_a[0][0]) - t0) / (t1 - t0) * r.size.x
+				draw_dashed_line(Vector2(x_start, r.position.y), Vector2(x_start, r.end.y), Color(0.55, 0.58, 0.64), 1.0, 3.0)
+				draw_string(font, Vector2(x_caption, r.position.y + 13), pair[2], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, pair[1])
+				x_caption += font.get_string_size(pair[2], HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x + 14
 			draw_string(font, Vector2(2, r.position.y + 10), _num(v1), HORIZONTAL_ALIGNMENT_LEFT, 46, 10, axis)
 			draw_string(font, Vector2(2, r.end.y), _num(v0), HORIZONTAL_ALIGNMENT_LEFT, 46, 10, axis)
 			i += 1
@@ -552,6 +583,8 @@ func on_trend(m: Dictionary) -> void:
 	_trend_title.text = tag + ("  -  plant and model" if twin_mode else "  -  trend")
 	_chart.series = chosen
 	_chart.twin_mode = twin_mode
+	_chart.forecast = tw.get("forecast", {}) if twin_mode and tw.get("forecast", {}) is Dictionary else {}
+	_chart.whatif = tw.get("whatif", {}) if twin_mode and tw.get("whatif", {}) is Dictionary else {}
 	_chart.queue_redraw()
 	var vs: Vector2 = main.get_viewport().get_visible_rect().size
 	# bottom middle: the info panel and the shortcut card hold the right side

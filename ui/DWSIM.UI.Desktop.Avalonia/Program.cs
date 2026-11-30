@@ -34,6 +34,14 @@ class Program
         // keeps that path on an encoding the runtime knows.
         PrepareTextEncodings();
 
+        // a second DWSIM an extension started to work without any window (a digital twin's forecast)
+        var workerExit = 0;
+        if (DWSIM.SharedClasses.HeadlessWorker.TryRun(ref workerExit))
+        {
+            Environment.Exit(workerExit);
+            return;
+        }
+
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
 
         // an update downloaded in this session is installed now that the windows are closed
