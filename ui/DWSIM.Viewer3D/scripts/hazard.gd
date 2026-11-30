@@ -933,7 +933,7 @@ func _puff() -> ImageTexture:
 	noise.seed = 7
 	noise.frequency = 0.06
 	noise.fractal_octaves = 4
-	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	var img := Image.create_empty(n, n, false, Image.FORMAT_RGBA8)
 	for j in n:
 		for i in n:
 			var dx := (float(i) + 0.5) / float(n) * 2.0 - 1.0

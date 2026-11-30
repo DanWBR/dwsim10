@@ -37,8 +37,11 @@ optimization. The workflow `viewer3d-templates.yml`, run by hand when Godot or t
 changes, builds them for every platform and publishes them on the release
 `viewer3d-templates-<godot version>`; `templates/install.sh` then puts them over the official
 templates before the export, and it keeps the official ones if that release cannot be reached.
-With them, the builds are about 62 MB on Windows x64 and 55 MB on Linux x64 (about 22 MB of that
-is textures, models and sounds), against 126 MB and 92 MB with the official templates. Windows
+With them, the Windows x64 build is about 65 MB (about 22 MB of that is textures, models and
+sounds), against 126 MB with the official template. The profile keeps the 3D physics (field mode),
+glTF and FBX (model import, the user's own objects), noise (hazards) and mbedtls (the TLS link),
+and leaves the deprecated API out, so an export that starts without script errors is the check
+that the scripts use only what the templates have. Windows
 runs on Vulkan, and the OpenGL 3 renderer is still the fallback everywhere.
 
 To build a template locally, check out the Godot tag, copy `custom.py` next to `SConstruct` and
