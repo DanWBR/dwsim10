@@ -336,7 +336,10 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 if (obj is DWSIM.UnitOperations.UnitOperations.Pump pump) power = pump.DeltaQ.GetValueOrDefault();
                 else if (obj is DWSIM.UnitOperations.UnitOperations.Compressor comp) power = comp.DeltaQ;
                 else power = ((DWSIM.UnitOperations.UnitOperations.Expander)obj).DeltaQ;
-                d["on"] = !double.IsNaN(rpm) ? rpm > 1.0 : Math.Abs(power) > 1e-9;
+                // the speed counts only in a dynamic run: in steady state it holds the dynamic model's default
+                var dynamic = false;
+                try { dynamic = obj.GetFlowsheet()?.DynamicMode ?? false; } catch (Exception) { }
+                d["on"] = dynamic && !double.IsNaN(rpm) ? rpm > 1.0 : Math.Abs(power) > 1e-9;
                 if (!double.IsNaN(rpm)) { d["rpm"] = Math.Round(rpm, 1); props["Speed (rpm)"] = Math.Round(rpm, 0).ToString(ci); }
             }
             else if (obj is DWSIM.UnitOperations.UnitOperations.Heater heater)

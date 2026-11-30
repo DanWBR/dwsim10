@@ -519,6 +519,11 @@ func _trend_tick(delta: float) -> void:
 	main.link.send({"type": "trend.get", "id": _trend_id})
 
 
+## A series the chart can draw a line for: two points at least (a steady-state result has one).
+func _drawable(series) -> bool:
+	return series is Array and series.size() >= 2
+
+
 ## The answer to trend.get: the twin's plant and model when there are any, else the object's own values.
 func on_trend(m: Dictionary) -> void:
 	if str(m.get("id", "")) != _trend_id or _trend_id == "":
@@ -526,17 +531,18 @@ func on_trend(m: Dictionary) -> void:
 	var tw = m.get("twin", null)
 	var chosen := {}
 	var twin_mode := false
-	if tw is Dictionary and tw.get("series", {}) is Dictionary and not tw["series"].is_empty():
-		twin_mode = true
+	if tw is Dictionary and tw.get("series", {}) is Dictionary:
 		for k in tw["series"].keys():
 			if chosen.size() >= 2:
 				break
-			chosen[k] = tw["series"][k]
-	else:
+			if _drawable(tw["series"][k]):
+				chosen[k] = tw["series"][k]
+		twin_mode = not chosen.is_empty()
+	if chosen.is_empty():
 		var s = m.get("series", {})
 		if s is Dictionary:
 			for k in TREND_PRIORITY:
-				if s.has(k) and chosen.size() < 2:
+				if s.has(k) and chosen.size() < 2 and _drawable(s[k]):
 					chosen[k] = s[k]
 	if chosen.is_empty():
 		trend_panel.visible = false

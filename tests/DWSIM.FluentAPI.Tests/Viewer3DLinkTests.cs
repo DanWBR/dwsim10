@@ -343,9 +343,29 @@ namespace DWSIM.FluentAPI.Tests
         }
 
         [Test]
+        public void ASteadyStatePumpTurnsOnlyWithPower()
+        {
+            var fs = PumpAndHeater();
+            var pump = (DWSIM.UnitOperations.UnitOperations.Pump)fs.Inner.GetFlowsheetSimulationObject("P-1");
+            pump.CalcMode = DWSIM.UnitOperations.UnitOperations.Pump.CalculationMode.Delta_P;
+            pump.DeltaP = 5e5;
+            fs.Solve();
+            var scene = SceneBuilder.Build(fs.Inner);
+            Assert.That((bool)SceneBuilder.Values(fs.Inner, scene)["items"][pump.Name]["dyn"]["on"], Is.True, "a pump with power runs");
+            pump.DeltaP = 0.0;
+            fs.Solve();
+            Assert.That((bool)SceneBuilder.Values(fs.Inner, scene)["items"][pump.Name]["dyn"]["on"], Is.False, "the default speed of the dynamic model doesn't make a pump without power run");
+        }
+
+        [Test]
         public void ADynamicRunSendsValuesWithoutGeometry()
         {
             var fs = PumpAndHeater();
+            // a pump with head: it runs before the dynamic run and during it
+            var pump = (DWSIM.UnitOperations.UnitOperations.Pump)fs.Inner.GetFlowsheetSimulationObject("P-1");
+            pump.CalcMode = DWSIM.UnitOperations.UnitOperations.Pump.CalculationMode.Delta_P;
+            pump.DeltaP = 5e5;
+            fs.Solve();
             var link = new FlowsheetLink(fs.Inner);
             var sent = new System.Collections.Generic.List<JObject>();
             link.MessageSent += m => sent.Add(m);
