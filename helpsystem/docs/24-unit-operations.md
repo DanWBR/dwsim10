@@ -4541,7 +4541,7 @@ Performs an adiabatic flash split. The vapour outlet supplies the gas phase stre
 
 ###### Additional Blocks (Nodal Solver)
 
-With the nodal Newton solver ([Network Solver](#sec:solver)) the palette adds blocks for water distribution and petroleum production: a **Water Pipe** (a lightweight single-phase pipe using the Hazen–Williams  or Darcy–Weisbach correlation with static head, for water grids), a **Reservoir/Tank** fixed-head boundary, a **Pressure Control Valve** (a reducing PRV holding the downstream pressure, or a sustaining PSV holding the upstream pressure), an **Inflow Performance (IPR)** well block, and a **Choke** bean restriction (see [Producing Wells and Nodal Analysis](#sec:pn_nodal)).
+With the nodal Newton solver ([Network Solver](#sec:solver)) the palette adds blocks for water distribution and petroleum production: a **Water Pipe** (a lightweight single-phase pipe using the Hazen–Williams  or Darcy–Weisbach correlation with static head, for water grids), a **Reservoir/Tank** fixed-head boundary, a **Pressure Control Valve** (a reducing PRV holding the downstream pressure, a sustaining PSV holding the upstream pressure, or a flow control valve FCV holding the volumetric flow through it and opening fully when the upstream pressure cannot push that flow), an **Inflow Performance (IPR)** well block, and a **Choke** bean restriction (see [Producing Wells and Nodal Analysis](#sec:pn_nodal)).
 
 ##### Node Balance Equations {#sec:node_balances}
 
@@ -4857,7 +4857,7 @@ A controller writing a step change to a network block is a discontinuity: the so
 | Valve                  | Opening                 |
 | Choke                  | Bean diameter           |
 | Pump (ESP)             | Operating frequency     |
-| Pressure Control Valve | Setting pressure        |
+| Pressure Control Valve | Setting pressure (flow setpoint in the FCV mode) |
 | Gas Lift               | Surface casing pressure |
 
 
@@ -5164,6 +5164,8 @@ with both drops counted from the static pressure. The tests calibrate the networ
 ###### Import and export
 
 EPANET input files  come into the network with their junctions, reservoirs, tanks, pipes (check valves and closed pipes included), pumps with their head curves, valves, demands and emitters, and the network is written back as an EPANET file with the open outlets of a scenario as demands or emitters. A trench table from a spreadsheet (CSV or XLSX, with the pipe, node, outlet and reservoir tables) builds the network as well. The network of an EPANET file solves here to within 3 mm of the pressures EPANET gives at every junction.
+
+An AFT Fathom model (the `.fth` file of Fathom 12 and later) comes in from its base scenario. The pipes bring their length, inside diameter, roughness or Hazen-Williams C, the elevations of their ends and their fittings (elbows and tees as NFPA 13 equivalent lengths on Hazen-Williams pipes, and as Crane K values on the others), and the friction design factor of a pipe becomes extra equivalent length. Branches, tees and bends become nodes, and the K of a bend goes to the pipe that runs into it. Reservoirs and assigned pressures become reservoirs, and spray discharges and sprinklers become outlets with their K factor. The pumps take the head, efficiency and NPSHR polynomials of the configuration the model uses, the valves their K, the control valves their mode and setpoint, and the heat exchangers come in as valves with the Kv of their pressure drop curve. The other scenarios, the tee losses and the heat transfer of the exchangers stay out, and the import report lists them. On the Hot Water System example of Fathom, the flow control valves hold 220 gal/min, the three pumps run at 82 % to 85 % of their best efficiency flow, and they draw 5.668 hp together against the 5.671 hp of the example.
 
 ###### Dynamics
 
