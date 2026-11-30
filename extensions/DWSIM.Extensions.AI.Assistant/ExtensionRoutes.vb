@@ -137,8 +137,10 @@ Public Module ExtensionRoutes
             For Each asm In AppDomain.CurrentDomain.GetAssemblies()
                 If asm.IsDynamic Then Continue For
                 Dim name = asm.GetName().Name
-                ' only extenders contribute; the engine and the frameworks are skipped for speed
-                If name.IndexOf("Extensions", StringComparison.OrdinalIgnoreCase) < 0 Then Continue For
+                ' only extenders and the unit operations of the extensions (DWSIM.UnitOperations.PipeNetwork,
+                ' say) contribute; the engine (DWSIM.UnitOperations itself) and the frameworks are skipped for speed
+                Dim unitOps = name.StartsWith("DWSIM.UnitOperations.", StringComparison.OrdinalIgnoreCase)
+                If name.IndexOf("Extensions", StringComparison.OrdinalIgnoreCase) < 0 AndAlso Not unitOps Then Continue For
                 If name.Equals("DWSIM.Extensions.AI.Assistant", StringComparison.OrdinalIgnoreCase) Then Continue For
                 Dim types As Type()
                 Try
