@@ -456,6 +456,28 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             }
         }
 
+        readonly object uiStateLock = new object();
+        JObject uiState;
+        DateTime uiStateAt;
+
+        /// <summary>
+        /// What the user does in the window, as its last <see cref="SceneProtocol.UiState"/> said, with
+        /// "age_s", the seconds since; null before the first one.
+        /// </summary>
+        public JObject UiState
+        {
+            get
+            {
+                lock (uiStateLock)
+                {
+                    if (uiState == null) return null;
+                    var s = (JObject)uiState.DeepClone();
+                    s["age_s"] = Math.Round((DateTime.UtcNow - uiStateAt).TotalSeconds, 1);
+                    return s;
+                }
+            }
+        }
+
         /// <summary>The pins the window shows now (see <see cref="MarkersFor"/>), or null.</summary>
         public JObject CurrentMarkers
         {
@@ -1105,6 +1127,17 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             if (type == SceneProtocol.CaptureResult)
             {
                 Captured(message);
+                return null;
+            }
+            if (type == SceneProtocol.UiState)
+            {
+                var state = (JObject)message.DeepClone();
+                state.Remove("type");
+                lock (uiStateLock)
+                {
+                    uiState = state;
+                    uiStateAt = DateTime.UtcNow;
+                }
                 return null;
             }
             if (type == SceneProtocol.FileInfo || type == SceneProtocol.FileGet)

@@ -261,6 +261,33 @@ namespace DWSIM.FluentAPI.Tests
             Assert.That((string)Call(fs, "site_add", new { kind = "castle", x = 0.0, y = 0.0 })["error"], Is.EqualTo("invalid_argument"));
         }
 
+        [Test]
+        public void TheWindowsLastStateIsKeptForTheScreenContext()
+        {
+            var fs = PumpAndHeater();
+            var link = Plant3D.Of(fs.Inner).Link;
+            Assert.That(link.UiState, Is.Null, "the window has not said anything yet");
+            var e1 = fs.Inner.GetFlowsheetSimulationObject("E-1").Name;
+            var answer = link.Handle(new JObject
+            {
+                ["type"] = SceneProtocol.UiState, ["focused"] = true, ["view"] = "IsoSE", ["mode"] = "build",
+                ["selected"] = new JArray(e1), ["hour"] = 21.0, ["weather"] = "Rain", ["effect"] = "", ["builder_tool"] = "parking"
+            });
+            Assert.That(answer, Is.Null, "ui.state has no answer");
+            var st = link.UiState;
+            Assert.That((string)st["mode"], Is.EqualTo("build"));
+            Assert.That((string)st["type"], Is.Null);
+            Assert.That((double)st["age_s"], Is.LessThan(5));
+            Assert.That(st["selected"].Select(t => (string)t), Is.EqualTo(new[] { e1 }));
+
+            // a closed window has no screen context, and the bridge leaves the block out
+            var a = Call(fs, "ui_context");
+            Assert.That(Ok(a), Is.True);
+            Assert.That((bool)a["open"], Is.False);
+            var bridge = JObject.Parse(DWSIM.Extensions.AI.Assistant.UIContextRoute.Handle(fs.Inner));
+            Assert.That(bridge["viewer3d"], Is.Null, bridge.ToString());
+        }
+
         static string Project()
         {
             var dir = new DirectoryInfo(AppDomain.CurrentDomain.BaseDirectory);
@@ -333,6 +360,28 @@ namespace DWSIM.FluentAPI.Tests
                 Assert.That((string)a["_images"][1]["caption"], Does.Contain("Plan").And.Contain("12 h"));
                 keep(a, "look_render");
 
+                // the window reports what the user does in it; the bridge adds it to the screen context
+                Assert.That(Ok(Call(fs, "select", new { tags = new[] { "E-1" } })), Is.True);
+                JObject ui = null;
+                for (var i = 0; i < 40; i++)
+                {
+                    System.Threading.Thread.Sleep(250);
+                    ui = Call(fs, "ui_context");
+                    if (ui["selected"] != null && ui["selected"].Any(o => (string)o["tag"] == "E-1")) break;
+                }
+                Assert.That((bool)ui["open"], Is.True);
+                Assert.That(ui["selected"].Select(o => (string)o["tag"]), Is.EqualTo(new[] { "E-1" }), ui.ToString());
+                Assert.That((string)ui["selected"][0]["type"], Is.EqualTo("Heater"));
+                Assert.That((string)ui["view"], Is.EqualTo("IsoNW"), "the view the camera message turned to");
+                Assert.That((string)ui["mode"], Is.EqualTo("view"));
+                Assert.That((double)ui["hour"], Is.EqualTo(21.0));
+                var screen = JObject.Parse(DWSIM.Extensions.AI.Assistant.UIContextRoute.Handle(fs.Inner));
+                Assert.That(screen["viewer3d"], Is.Not.Null, screen.ToString());
+                Assert.That((string)screen["viewer3d"]["view"], Is.EqualTo("IsoNW"));
+                Assert.That(screen["viewer3d"]["age_s"], Is.Null, "the age would change the signature on every poll");
+                var sig = (string)screen["sig"];
+                Assert.That((string)JObject.Parse(DWSIM.Extensions.AI.Assistant.UIContextRoute.Handle(fs.Inner))["sig"], Is.EqualTo(sig), "the same screen, the same signature");
+
                 // the first change of the site: the open window hands over the site it drew by itself
                 Assert.That((bool)Call(fs, "inspect")["site"]["automatic"], Is.True);
                 a = Call(fs, "site_add", new { kind = "parking", points = new[] { new[] { -10.0, -40.0 }, new[] { 10.0, -40.0 }, new[] { 10.0, -28.0 }, new[] { -10.0, -28.0 } } });
@@ -340,7 +389,8 @@ namespace DWSIM.FluentAPI.Tests
                 var site = Call(fs, "inspect")["site"];
                 Assert.That((bool)site["automatic"], Is.False);
                 Assert.That((int)site["objects"], Is.GreaterThan(1), "the window's own site came over with the lot");
-                Assert.That(site["list"].Select(o => (string)o["name"]), Has.Some.Contains("Control"), site.ToString());
+                var rooms = Call(fs, "site_list", new { name = "control" });
+                Assert.That(rooms["objects"].Select(o => (string)o["name"]), Has.Some.Contains("Control"), rooms.ToString());
                 System.Threading.Thread.Sleep(1500);
                 a = Call(fs, "look", new { view = "Plan", width = 900, height = 600 });
                 Assert.That(Ok(a), Is.True, a.ToString());

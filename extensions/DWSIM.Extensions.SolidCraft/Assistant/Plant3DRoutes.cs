@@ -74,6 +74,7 @@ namespace DWSIM.Extensions.SolidCraft.Assistant
                 switch (route)
                 {
                     case "inspect": return Json(Inspect(plant));
+                    case "ui_context": return Json(UiContext(plant));
                     case "open": return Open(plant, payload);
                     case "close": return Close(plant);
                     case "look": return Look(plant, payload);
@@ -100,7 +101,7 @@ namespace DWSIM.Extensions.SolidCraft.Assistant
                     case "terrain": return Terrain(plant, payload);
                     default:
                         return Fail("unknown_route", "No 3D route named '" + route + "'. Routes: inspect, open, close, look, view, env, select, highlight, pin, clear_pins, "
-                            + "place, move, turn, reset_layout, undo, redo, palette, add, catalog, site_add, site_remove, site_place, site_list, budget, terrain.");
+                            + "place, move, turn, reset_layout, undo, redo, palette, add, catalog, site_add, site_remove, site_place, site_list, budget, terrain, ui_context.");
                 }
             }
             catch (Plant3DException ex) { return Fail("plant3d", ex.Message); }
@@ -233,6 +234,36 @@ namespace DWSIM.Extensions.SolidCraft.Assistant
                 ["weathers"] = new JArray(Weathers.Select(v => (JToken)v)),
                 ["qualities"] = new JArray(Qualities.Select(v => (JToken)v))
             };
+        }
+
+        /// <summary>
+        /// What the user does in the open window, for the assistant's screen context: it reads only
+        /// what the window last reported (no scene is built), since the bridge asks every 2 s.
+        /// </summary>
+        static JObject UiContext(Plant3D plant)
+        {
+            if (!plant.IsOpen) return new JObject { ["success"] = true, ["open"] = false };
+            var a = new JObject { ["success"] = true, ["open"] = true };
+            var st = plant.Link.UiState;
+            if (st == null) return a;
+            foreach (var key in new[] { "focused", "view", "mode", "hour", "weather", "effect", "builder_tool", "age_s" })
+                if (st[key] != null) a[key] = st[key];
+            var selected = new JArray();
+            foreach (var t in (st["selected"] as JArray ?? new JArray()).Take(12))
+            {
+                var id = (string)t;
+                if (string.IsNullOrEmpty(id)) continue;
+                ISimulationObject o;
+                if (plant.Flowsheet.SimulationObjects.TryGetValue(id, out o) && o?.GraphicObject != null)
+                    selected.Add(new JObject { ["name"] = id, ["tag"] = o.GraphicObject.Tag, ["type"] = o.GraphicObject.ObjectType.ToString(), ["kind"] = o.GetDisplayName() });
+                else if (SiteLayout.IsSite(id))
+                {
+                    var b = plant.Site.Objects().FirstOrDefault(x => x.Id == id);
+                    selected.Add(new JObject { ["name"] = id, ["tag"] = b != null ? SiteCatalog.NameOf(b.Kind) : id, ["type"] = "site" });
+                }
+            }
+            a["selected"] = selected;
+            return a;
         }
 
         /// <summary>A sentence of what the plant holds, for the answers with a picture.</summary>

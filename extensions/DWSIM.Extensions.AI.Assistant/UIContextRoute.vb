@@ -98,8 +98,10 @@ Public Module UIContextRoute
         End If
 
         If ctx Is Nothing Then
-            ' a host that can't tell (or an older one): the assistant falls back to the flowsheet alone
+            ' a host that can't tell (or an older one): the assistant falls back to the flowsheet alone,
+            ' and to the 3D window, which reports itself
             result("available") = False
+            AddViewer3D(fs, result)
             Return Finish(result)
         End If
 
@@ -148,9 +150,31 @@ Public Module UIContextRoute
         If Not solving Then AddErrors(fs, flowsheet)
         result("flowsheet") = flowsheet
 
+        AddViewer3D(fs, result)
+
         Return Finish(result)
 
     End Function
+
+    ''' <summary>
+    ''' Adds what the user does in the DWSIM 3D window, when it is open: whether it has the focus,
+    ''' the view, the mode, the selected objects, the hour, the weather and the effect it draws. The
+    ''' window is another program, so the host's own context can't see it; the SolidCraft extension
+    ''' answers through its assistant route (/api/ext/plant3d/ui_context).
+    ''' </summary>
+    Private Sub AddViewer3D(fs As IFlowsheet, result As JObject)
+        Try
+            Dim body = ExtensionRoutes.Peek(fs, "plant3d", "ui_context")
+            If String.IsNullOrEmpty(body) Then Return
+            Dim o = JObject.Parse(body)
+            If o.Value(Of Boolean?)("open") <> True Then Return
+            o.Remove("success")
+            ' the age changes on every poll and would change the signature with it
+            o.Remove("age_s")
+            result("viewer3d") = o
+        Catch
+        End Try
+    End Sub
 
     ''' <summary>Adds the signature of the answer, so a poller can tell a change from the same answer.</summary>
     Private Function Finish(result As JObject) As String

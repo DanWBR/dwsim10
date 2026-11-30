@@ -1715,6 +1715,7 @@ func _build_hud() -> void:
 
 
 func _process(delta: float) -> void:
+	_report_ui_state(delta)
 	_prop_impostors(delta)
 	_declutter_labels(delta)
 	var size := _viewport_size()
@@ -1881,6 +1882,72 @@ func _capture_for_link(m: Dictionary) -> void:
 		# what the user sees now: the camera as it is, at the window's size
 		png = await _capture("", 0, 0, false)
 	link.send({"type": "capture.result", "ref": m.get("ref"), "view": view, "png": Marshalls.raw_to_base64(png)})
+
+
+# --- what the user does in the window, for the assistant's suggestions ---------------------------
+
+var _ui_state_sig := ""
+var _ui_state_t := 0.0
+
+
+## Sends "ui.state" when what the window shows changes, at most twice a second: whether it has the
+## focus, the view, the mode (view, field, build, flyby), the selected ids, the hour, the weather,
+## the effect drawn over the plant and the tool of the build bar.
+func _report_ui_state(delta: float) -> void:
+	_ui_state_t += delta
+	if _ui_state_t < 0.5:
+		return
+	_ui_state_t = 0.0
+	if link == null or link.state != "connected":
+		return
+	var st := ui_state()
+	var sig := JSON.stringify(st)
+	if sig == _ui_state_sig:
+		return
+	_ui_state_sig = sig
+	var m: Dictionary = st.duplicate()
+	m["type"] = "ui.state"
+	link.send(m)
+
+
+func ui_state() -> Dictionary:
+	var mode := "view"
+	if field_mode != null and field_mode.active:
+		mode = "field"
+	elif flyby != null and flyby.active:
+		mode = "flyby"
+	elif site_builder != null and site_builder.bar != null and site_builder.bar.visible:
+		mode = "build"
+	var tool := ""
+	if mode == "build":
+		tool = "demolish" if site_builder.demolishing else site_builder.kind
+	var effect := ""
+	if hazard != null and hazard.kinds.size() > 0:
+		effect = hazard.title if hazard.title != "" else str(hazard.kinds[0])
+	return {
+		"focused": get_window().has_focus(),
+		"view": view_name(),
+		"mode": mode,
+		"selected": selected.duplicate(),
+		"hour": snappedf(surroundings.hour, 0.25) if surroundings != null else 12.0,
+		"weather": PlantEnvironment.WEATHER_NAMES[surroundings.weather] if surroundings != null else "Clear",
+		"effect": effect,
+		"builder_tool": tool,
+	}
+
+
+## The fixed view the camera shows, or "custom" when the user turned it elsewhere.
+func view_name() -> String:
+	if rig.elevation >= 89.0:
+		return "Plan"
+	for v in CameraRig.VIEWS.keys():
+		var want: Array = CameraRig.VIEWS[v]
+		if v == "Plan":
+			continue
+		var daz := fposmod(rig.azimuth - float(want[0]) + 180.0, 360.0) - 180.0
+		if absf(daz) < 1.0 and absf(rig.elevation - float(want[1])) < 1.0:
+			return v
+	return "custom"
 
 
 ## "camera" {view, zoom, focus, fit}: moves the camera of the open window the way the user would,

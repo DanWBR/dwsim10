@@ -241,6 +241,12 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         /// </summary>
         public const string SiteAdoptAsk = "site.adopt.ask";
 
+        /// <summary>
+        /// The window to DWSIM, no answer: what the user does in it, sent when it changes
+        /// {focused, view, mode (view, field, build, flyby), selected (ids), hour, weather, effect, builder_tool}.
+        /// </summary>
+        public const string UiState = "ui.state";
+
         /// <summary>{terrain: {x0, y0, cell, nx, ny, h, w}} or {terrain: null}: the relief of the ground (see <see cref="SiteLayout.Terrain"/>).</summary>
         public const string Terrain = "terrain";
 
