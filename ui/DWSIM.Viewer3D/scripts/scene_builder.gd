@@ -420,13 +420,13 @@ var _flow_shader: Shader = preload("res://shaders/flow.gdshader")
 var _flow_mats := {}
 
 
-## The pace of the dashes along a line, m/s on the screen, from the velocity of its stream.
+## The pace of the waves along a line, m/s on the screen, from the velocity of its stream.
 static func flow_speed(v: float) -> float:
 	return 0.0 if v <= 0.0 else 0.4 + minf(4.0, v) * 0.6
 
 
-## Dashes that run along the line in the direction of flow (the "flow" group, which the window
-## shows while the animation is on).
+## A soft gradient that runs along the line in the direction of flow, on a thin sleeve over the
+## pipe (the "flow" group, which the window shows while the animation is on).
 func _flow(node: Node3D, pts: Array[Vector3], r: float, color: Color, v: float) -> void:
 	var key := color.to_html(false)
 	if not _flow_mats.has(key):
@@ -442,10 +442,10 @@ func _flow(node: Node3D, pts: Array[Vector3], r: float, color: Color, v: float) 
 		if l < 1e-4:
 			continue
 		var c := CylinderMesh.new()
-		c.top_radius = r * 1.15
-		c.bottom_radius = r * 1.15
+		c.top_radius = r * 1.05
+		c.bottom_radius = r * 1.05
 		c.height = l
-		c.radial_segments = 12
+		c.radial_segments = 16
 		c.rings = 1
 		c.cap_top = false
 		c.cap_bottom = false
@@ -463,7 +463,7 @@ func _flow(node: Node3D, pts: Array[Vector3], r: float, color: Color, v: float) 
 		start += l
 
 
-## A new velocity for the dashes of a line already built.
+## A new velocity for the waves of a line already built.
 static func set_flow(node: Node3D, v: float) -> void:
 	for mi in node.get_children():
 		if mi.has_meta("flow"):

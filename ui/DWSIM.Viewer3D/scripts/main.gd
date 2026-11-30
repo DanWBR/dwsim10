@@ -1416,7 +1416,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 ## New values from DWSIM while a dynamic simulation runs: the properties merge into what the window
-## has, the dashes take the new velocities, and the alarms and errors tint their objects.
+## has, the flow waves take the new velocities, and the alarms and errors tint their objects.
 func _apply_values(m: Dictionary) -> void:
 	for group in ["items", "lines"]:
 		var got = m.get(group, {})
@@ -1749,7 +1749,7 @@ func _process(delta: float) -> void:
 	info_panel.position = Vector2(size.x - info_panel.size.x - 12, card.position.y + (card.size.y + 12 if card.visible else 0))
 	toast.position = Vector2(14, size.y - 34)
 	_update_hover()
-	# the dashes of the flow are drawn by a shader, which the low-power mode does not redraw
+	# the waves of the flow are drawn by a shader, which the low-power mode does not redraw
 	OS.low_processor_usage_mode = not animate
 	get_tree().call_group("flow", "set_visible", animate)
 	for id in alarms.keys():

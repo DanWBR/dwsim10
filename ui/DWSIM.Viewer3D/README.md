@@ -139,7 +139,7 @@ The textures and sounds, all CC0, are listed in `assets/CREDITS.md`.
 - Dashes run along every line in the direction of flow, at a pace that follows the velocity of its
   stream (A stops all the animation).
 - While a dynamic simulation runs, DWSIM sends only the new values (a `values` message), without
-  building the geometry again: the info panel, the value labels (V) and the pace of the dashes
+  building the geometry again: the info panel, the value labels (V) and the pace of the flow waves
   follow them. Outside dynamics new results build the scene again, since they may resize the
   equipment and the lines.
 - A gauge in alarm blinks in red together with the object it measures; an object with an error is
