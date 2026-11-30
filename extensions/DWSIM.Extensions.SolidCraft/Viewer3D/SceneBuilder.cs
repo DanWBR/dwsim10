@@ -17,6 +17,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using DWSIM.Interfaces;
 using Newtonsoft.Json.Linq;
@@ -278,7 +279,10 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                             var item = PlantModelBuilder.CreateItem(obj, go.ObjectType, warnings);
                             item.Tag = go.Tag;
                             PlantModelBuilder.AddOperatingData(item, obj);
-                            items[obj.Name] = new JObject { ["props"] = WebViewer.Props(item.Properties) };
+                            var entry = new JObject { ["props"] = WebViewer.Props(item.Properties) };
+                            var dyn = Dynamics(obj, (JObject)entry["props"]);
+                            if (dyn != null) entry["dyn"] = dyn;
+                            items[obj.Name] = entry;
                         }
                     }
                 }
@@ -288,12 +292,87 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 }
             }
             var message = SceneProtocol.Message(SceneProtocol.Values);
+            message["t"] = new JObject { ["sim"] = SimSeconds(fs), ["wall"] = DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture) };
             message["items"] = items;
             message["lines"] = lines;
             message["alarms"] = new JArray(Alarms(fs));
             message["errors"] = new JArray(fs.SimulationObjects.Values.Where(o => !string.IsNullOrEmpty(o.ErrorMessage)).Select(o => o.Name));
             message["field"] = FieldOperations.Readings(fs);
             return message;
+        }
+
+        /// <summary>
+        /// What moves on an item while the plant runs, for the window to animate: the liquid level of a vessel
+        /// or tank as a fraction of its height ("level"), the opening of a valve as a fraction ("open"), whether a
+        /// pump, compressor or expander runs and its speed ("on", "rpm"), and the duty of a heater or cooler
+        /// ("duty", kW). The same values go into the item's properties, so the info panel shows them.
+        /// </summary>
+        static JObject Dynamics(ISimulationObject obj, JObject props)
+        {
+            var ci = CultureInfo.InvariantCulture;
+            var d = new JObject();
+            if (obj is DWSIM.UnitOperations.UnitOperations.Vessel || obj is DWSIM.UnitOperations.UnitOperations.Tank)
+            {
+                var level = Dyn(obj, "Liquid Level");
+                var height = Dyn(obj, "Height");
+                if (!double.IsNaN(level) && height > 0)
+                {
+                    var f = Math.Max(0.0, Math.Min(1.0, level / height));
+                    d["level"] = Math.Round(f, 4);
+                    props["Liquid level (m)"] = Math.Round(level, 3).ToString(ci);
+                    props["Liquid level (%)"] = Math.Round(100 * f, 1).ToString(ci);
+                }
+            }
+            else if (obj is DWSIM.UnitOperations.UnitOperations.Valve valve)
+            {
+                var f = Math.Max(0.0, Math.Min(1.0, valve.OpeningPct / 100.0));
+                d["open"] = Math.Round(f, 4);
+                props["Opening (%)"] = Math.Round(valve.OpeningPct, 1).ToString(ci);
+            }
+            else if (obj is DWSIM.UnitOperations.UnitOperations.Pump || obj is DWSIM.UnitOperations.UnitOperations.Compressor || obj is DWSIM.UnitOperations.UnitOperations.Expander)
+            {
+                var rpm = Dyn(obj, "Current Speed");
+                double power;
+                if (obj is DWSIM.UnitOperations.UnitOperations.Pump pump) power = pump.DeltaQ.GetValueOrDefault();
+                else if (obj is DWSIM.UnitOperations.UnitOperations.Compressor comp) power = comp.DeltaQ;
+                else power = ((DWSIM.UnitOperations.UnitOperations.Expander)obj).DeltaQ;
+                d["on"] = !double.IsNaN(rpm) ? rpm > 1.0 : Math.Abs(power) > 1e-9;
+                if (!double.IsNaN(rpm)) { d["rpm"] = Math.Round(rpm, 1); props["Speed (rpm)"] = Math.Round(rpm, 0).ToString(ci); }
+            }
+            else if (obj is DWSIM.UnitOperations.UnitOperations.Heater heater)
+            {
+                d["duty"] = Math.Round(heater.DeltaQ.GetValueOrDefault(), 3);
+                props["Duty (kW)"] = Math.Round(heater.DeltaQ.GetValueOrDefault(), 2).ToString(ci);
+            }
+            else if (obj is DWSIM.UnitOperations.UnitOperations.Cooler cooler)
+            {
+                d["duty"] = Math.Round(cooler.DeltaQ.GetValueOrDefault(), 3);
+                props["Duty (kW)"] = Math.Round(cooler.DeltaQ.GetValueOrDefault(), 2).ToString(ci);
+            }
+            return d.Count > 0 ? d : null;
+        }
+
+        static double Dyn(ISimulationObject obj, string name)
+        {
+            try
+            {
+                var v = obj.GetDynamicProperty(name);
+                return v == null ? double.NaN : Convert.ToDouble(v, CultureInfo.InvariantCulture);
+            }
+            catch (Exception) { return double.NaN; }
+        }
+
+        /// <summary>The simulated time of the running dynamic schedule, seconds; 0 outside dynamics.</summary>
+        public static double SimSeconds(IFlowsheet fs)
+        {
+            try
+            {
+                var dm = fs.DynamicsManager;
+                if (dm == null || dm.CurrentSchedule == null || !dm.ScheduleList.TryGetValue(dm.CurrentSchedule, out var sched)) return 0.0;
+                if (!dm.IntegratorList.TryGetValue(sched.CurrentIntegrator, out var integ)) return 0.0;
+                return Math.Round((integ.CurrentTime - new DateTime()).TotalSeconds, 3);
+            }
+            catch (Exception) { return 0.0; }
         }
 
         /// <summary>The gauges with an active alarm and the objects they measure.</summary>

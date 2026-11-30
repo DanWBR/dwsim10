@@ -17,6 +17,7 @@ const _Hazard = preload("res://scripts/hazard.gd")
 const _FieldMode = preload("res://scripts/field_mode.gd")
 const _ModelReview = preload("res://scripts/model_review.gd")
 const _LabelBox = preload("res://scripts/label_box.gd")
+const _LiveView = preload("res://scripts/live.gd")
 ## The border of the equipment tags: a slate grey, so the study labels keep their colours.
 const TAG_ACCENT := Color(0.36, 0.43, 0.52)
 
@@ -46,6 +47,7 @@ const SHORTCUTS := [
 	["Shift+F", "Frame the selection"],
 	["A", "Animation on / off"],
 	["V", "Values on the plant"],
+	["H", "Live gauges, twin labels and trends"],
 	["B", "Flyby of the plant (Esc stops)"],
 	["F2", "Walk the plant (field operator)"],
 	["O", "The site around the plant"],
@@ -79,6 +81,8 @@ var _pending_select := ""
 var animate := true
 var surroundings: PlantEnvironment
 var life: PlantLife
+## the gauges, machines and twin labels that follow the running plant (live.gd)
+var live
 ## The physical effect of a release a process safety study shows (hazard.gd).
 var hazard: Node3D
 var alarms := {}
@@ -281,6 +285,8 @@ func _ready() -> void:
 	_error_mat.albedo_color = Color(1.0, 0.55, 0.05, 0.3)
 	life = PlantLife.new(self)
 	add_child(life)
+	live = _LiveView.new(self)
+	add_child(live)
 	hazard = _Hazard.new(self)
 	add_child(hazard)
 	props = PlantProps.new(self)
@@ -526,8 +532,13 @@ func _on_message(m: Dictionary) -> void:
 			_start_flyby(m.get("ids", []))
 		"values":
 			_apply_values(m)
+			if live != null:
+				live.apply(m)
 			if m.has("field"):
 				field_readings = m["field"]
+		"trend":
+			if live != null:
+				live.on_trend(m)
 		"capture":
 			_capture_for_link(m)
 		"camera":
@@ -907,6 +918,8 @@ func _after_change() -> void:
 		tools.refresh_ports()
 	if life != null:
 		life.refresh()
+	if live != null:
+		live.refresh()
 	if props != null:
 		props.refresh()
 	if surroundings != null:
@@ -1391,6 +1404,9 @@ func _unhandled_input(event: InputEvent) -> void:
 					animate = not animate
 				KEY_V:
 					values_root.visible = not values_root.visible
+				KEY_H:
+					if live != null:
+						live.set_shown(not live.shown)
 				KEY_O:
 					props.visible = not props.visible
 					crew.visible = props.visible

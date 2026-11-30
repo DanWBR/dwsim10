@@ -59,9 +59,19 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 if (es != null) sb.Append('|').Append(Round(es.GetEnergyFlow()));
                 var g = obj as IIndicator;
                 if (g != null) sb.Append('|').Append(g.HighAlarmActive || g.VeryHighAlarmActive || g.LowAlarmActive || g.VeryLowAlarmActive ? 'A' : '-');
+                // what the window animates: a level, a valve opening, a machine's speed
+                if (obj is DWSIM.UnitOperations.UnitOperations.Valve valve) sb.Append("|o").Append(Round(valve.OpeningPct));
+                else if (obj.IsDynamicProperty("Liquid Level")) sb.Append("|l").Append(Round(DynOf(obj, "Liquid Level")));
+                else if (obj.IsDynamicProperty("Current Speed")) sb.Append("|s").Append(Round(DynOf(obj, "Current Speed")));
                 sb.Append('\n');
             }
             return sb.ToString();
+        }
+
+        static double DynOf(ISimulationObject obj, string name)
+        {
+            try { return Convert.ToDouble(obj.GetDynamicProperty(name), System.Globalization.CultureInfo.InvariantCulture); }
+            catch (Exception) { return double.NaN; }
         }
 
         public static string Compute(IFlowsheet fs) => Compute(fs, true);

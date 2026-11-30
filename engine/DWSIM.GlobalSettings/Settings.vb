@@ -143,6 +143,20 @@ Public Class Settings
     ''' </summary>
     Public Shared Property FieldRadioToField As Action(Of Object, String, String)
 
+    ''' <summary>
+    ''' Set by a digital twin extension: the twin's view of a flowsheet as JSON, for the 3D window, or
+    ''' Nothing when the flowsheet does not have a twin. The JSON holds the plant time, a status line and
+    ''' the tags compared with the model ("tags": id of the object the tag belongs to, label, plant and
+    ''' model values, units, residual in percent, quality).
+    ''' </summary>
+    Public Shared Property TwinValuesProvider As Func(Of Object, String)
+
+    ''' <summary>
+    ''' Set by a digital twin extension: the recent history of the plant and model values of the tags on an
+    ''' object (flowsheet, object id) as JSON ("series": label to [[time s, plant, model], ...]), or Nothing.
+    ''' </summary>
+    Public Shared Property TwinTrendProvider As Func(Of Object, String, String)
+
     Public Shared DefaultEditFormLocation As Integer = 8
 
     Public Shared SolverBreakOnException As Boolean = False

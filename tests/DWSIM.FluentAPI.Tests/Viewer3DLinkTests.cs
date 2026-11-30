@@ -351,6 +351,10 @@ namespace DWSIM.FluentAPI.Tests
             link.MessageSent += m => sent.Add(m);
             link.Sync();
             Assert.That(sent.Select(m => (string)m["type"]).Where(t => t != SceneProtocol.Select).ToArray(), Is.EqualTo(new[] { SceneProtocol.SceneFull, SceneProtocol.Values }), "the scene, then its values");
+            var first = sent.First(m => (string)m["type"] == SceneProtocol.Values);
+            Assert.That(first["t"]?["wall"], Is.Not.Null, "values carry the time");
+            Assert.That(first["items"][Id(fs, "P-1")]?["props"], Is.Not.Null, "the pump's operating data come along");
+            Assert.That(first["items"][Id(fs, "P-1")]?["dyn"]?["on"], Is.Not.Null, "the window learns whether the pump runs");
 
             fs.Inner.DynamicMode = true;
             sent.Clear();
@@ -361,7 +365,12 @@ namespace DWSIM.FluentAPI.Tests
             var line = sent[0]["lines"][Id(fs, "1")];
             Assert.That(line, Is.Not.Null);
             Assert.That((string)line["props"]["Temperature (C)"], Does.StartWith("56.9"), "330 K is 56.9 C");
-            Assert.That(sent[0]["items"][Id(fs, "P-1")]?["props"], Is.Not.Null, "the pump's operating data come along");
+            Assert.That(sent[0]["items"][Id(fs, "P-1")], Is.Null, "the pump's values did not change, so they don't go again");
+
+            // what the window was sent is recorded for its trends
+            var trend = link.Handle(Command(SceneProtocol.TrendGet, new { id = Id(fs, "1") }));
+            Assert.That((string)trend["type"], Is.EqualTo(SceneProtocol.Trend));
+            Assert.That(trend["series"]?["Temperature (C)"] as JArray, Has.Count.EqualTo(2), "two values of the feed temperature");
 
             sent.Clear();
             link.Sync();

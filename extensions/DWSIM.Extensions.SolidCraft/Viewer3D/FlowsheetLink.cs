@@ -289,11 +289,28 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
 
         #region Changes from the flowsheet
 
+        /// <summary>
+        /// How often the window is brought up to date, ms: the flowsheet's "Plant3DValuesIntervalMs" extra
+        /// property when it has one (100 to 10000), else <see cref="PollInterval"/>.
+        /// </summary>
+        int ValuesInterval()
+        {
+            try
+            {
+                var ep = fs.ExtraProperties as IDictionary<string, object>;
+                if (ep != null && ep.TryGetValue("Plant3DValuesIntervalMs", out var v) && v != null
+                    && int.TryParse(v.ToString(), System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var ms))
+                    return Math.Max(100, Math.Min(10000, ms));
+            }
+            catch (Exception) { }
+            return PollInterval;
+        }
+
         void PollLoop()
         {
             while (running)
             {
-                wake.WaitOne(PollInterval);
+                wake.WaitOne(ValuesInterval());
                 if (!running) break;
                 if (client == null) continue;
                 try { Sync(); }
@@ -329,11 +346,24 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                         fingerprint = now;
                         results = res;
                         values = SceneBuilder.Values(fs, next);
+                        // the window takes the properties of the new scene: everything goes again
+                        sentValues.Clear();
                     }
                     else if (res != results)
                     {
                         values = SceneBuilder.Values(fs, scene);
                         results = res;
+                    }
+                    // a digital twin's view changes with the plant even when the model doesn't
+                    var twin = TwinJson();
+                    if (twin != lastTwin)
+                    {
+                        lastTwin = twin;
+                        if (values == null && scene != null) values = SceneBuilder.Values(fs, scene);
+                    }
+                    if (values != null && twin != null)
+                    {
+                        try { values["twin"] = JObject.Parse(twin); } catch (Exception) { }
                     }
                     var sel = string.Join("\n", Selection.Get(fs));
                     if (sel != selection)
@@ -354,9 +384,65 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 var effect = CurrentHazard;
                 if (effect != null) Send(effect);
             }
-            if (values != null) Send(values);
+            if (values != null)
+            {
+                var sim = (double?)values["t"]?["sim"] ?? 0.0;
+                trends.Record(values, sim > 0 ? sim : clock.Elapsed.TotalSeconds);
+                Prune(values);
+                Send(values);
+            }
             if (select != null) Send(select);
             if (delta != null || ModelCheckEverySync || (DateTime.UtcNow - lastModelCheck).TotalSeconds >= 5) CheckModelFile();
+        }
+
+        /// <summary>What each item and line was last sent, so that values only carry what changed.</summary>
+        readonly Dictionary<string, string> sentValues = new Dictionary<string, string>();
+        readonly TrendStore trends = new TrendStore();
+        readonly System.Diagnostics.Stopwatch clock = System.Diagnostics.Stopwatch.StartNew();
+        string lastTwin;
+
+        /// <summary>The digital twin's view of the flowsheet, when an extension gives one.</summary>
+        string TwinJson()
+        {
+            var provider = DWSIM.GlobalSettings.Settings.TwinValuesProvider;
+            if (provider == null) return null;
+            try { return provider(fs); } catch (Exception) { return null; }
+        }
+
+        /// <summary>Leaves out of a values message the items and lines whose values the window already has.</summary>
+        void Prune(JObject values)
+        {
+            foreach (var group in new[] { "items", "lines" })
+            {
+                if (!(values[group] is JObject objects)) continue;
+                foreach (var o in objects.Properties().ToList())
+                {
+                    var key = group + ":" + o.Name;
+                    var json = o.Value.ToString(Newtonsoft.Json.Formatting.None);
+                    if (sentValues.TryGetValue(key, out var before) && before == json) o.Remove();
+                    else sentValues[key] = json;
+                }
+            }
+        }
+
+        /// <summary>The trend of an object: its recorded properties and, with a digital twin, the plant and model values of its tags.</summary>
+        JObject TrendReply(JObject m)
+        {
+            var id = (string)m["id"];
+            var r = SceneProtocol.Message(SceneProtocol.Trend);
+            r["id"] = id;
+            r["series"] = trends.Get(id);
+            var provider = DWSIM.GlobalSettings.Settings.TwinTrendProvider;
+            if (provider != null && id != null)
+            {
+                try
+                {
+                    var s = provider(fs, id);
+                    if (!string.IsNullOrEmpty(s)) r["twin"] = JObject.Parse(s);
+                }
+                catch (Exception) { }
+            }
+            return r;
         }
 
         /// <summary>
@@ -1221,6 +1307,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 case SceneProtocol.Select: return Select(m);
                 case SceneProtocol.Edit: return Edit(m);
                 case SceneProtocol.Flyby: return FlybyPlan();
+                case SceneProtocol.TrendGet: return TrendReply(m);
                 case SceneProtocol.SiteAdd: return SiteAdd(m);
                 case SceneProtocol.FieldOperate:
                     {
@@ -2041,7 +2128,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         static readonly HashSet<string> FieldAllowed = new HashSet<string>
         {
             SceneProtocol.FieldOperate, SceneProtocol.FieldRead, SceneProtocol.FieldRadio, SceneProtocol.FieldPosition,
-            SceneProtocol.FieldPpe, SceneProtocol.FieldTouch, SceneProtocol.Select, SceneProtocol.SceneFull, SceneProtocol.CaptureResult, SceneProtocol.Flyby, SceneProtocol.SiteDoors
+            SceneProtocol.FieldPpe, SceneProtocol.FieldTouch, SceneProtocol.Select, SceneProtocol.SceneFull, SceneProtocol.CaptureResult, SceneProtocol.Flyby, SceneProtocol.SiteDoors, SceneProtocol.TrendGet
         };
 
         /// <summary>Two secrets compared in a time that does not depend on where they differ.</summary>

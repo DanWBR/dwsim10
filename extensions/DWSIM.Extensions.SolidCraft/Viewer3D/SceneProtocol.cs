@@ -322,6 +322,12 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         /// </summary>
         public const string Values = "values";
 
+        /// <summary>window: the recent history of an object (id), answered with <see cref="Trend"/>.</summary>
+        public const string TrendGet = "trend.get";
+
+        /// <summary>DWSIM: the history of an object: id, series (property to [[t, value]]) and, with a digital twin, twin.</summary>
+        public const string Trend = "trend";
+
         /// <summary>{ids}: the selection, both ways.</summary>
         public const string Select = "select";
 
