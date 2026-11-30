@@ -709,7 +709,7 @@ static func _band_image(it: Dictionary, cols: int, rows: int, flip_rows: bool) -
 		var cc := Color.from_string(str(c), Color.ORANGE)
 		cc.a = alpha
 		cs.append(cc)
-	var img := Image.create(cols, rows, false, Image.FORMAT_RGBA8)
+	var img := Image.create_empty(cols, rows, false, Image.FORMAT_RGBA8)
 	img.fill(Color(0, 0, 0, 0))
 	for j in rows:
 		for i in cols:
