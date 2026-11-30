@@ -1062,6 +1062,13 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
 
         /// <summary>Asks the window for a picture of a view ("IsoSE", "Plan" and so on); the task ends with the PNG.</summary>
         public Task<byte[]> Capture(string view, int width = 1280, int height = 800, int timeoutMs = 30000)
+            => Capture(view, width, height, timeoutMs, true);
+
+        /// <summary>
+        /// Asks the window for a picture; with <paramref name="fit"/> false it is what the user sees
+        /// now, at the window's size, and the view, the width and the height are not used.
+        /// </summary>
+        public Task<byte[]> Capture(string view, int width, int height, int timeoutMs, bool fit)
         {
             var tcs = new TaskCompletionSource<byte[]>();
             string id;
@@ -1075,6 +1082,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             m["view"] = view;
             m["width"] = width;
             m["height"] = height;
+            if (!fit) m["fit"] = false;
             Send(m);
             var cts = new CancellationTokenSource(timeoutMs);
             cts.Token.Register(() =>

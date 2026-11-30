@@ -91,6 +91,31 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             return session;
         }
 
+        static readonly System.Runtime.CompilerServices.ConditionalWeakTable<IFlowsheet, object> guis =
+            new System.Runtime.CompilerServices.ConditionalWeakTable<IFlowsheet, object>();
+
+        /// <summary>
+        /// Keeps the GUI object of a flowsheet (the one the 3D view menu item gets), so a window opened
+        /// from elsewhere, by the assistant say, still opens the editors the way the menu does.
+        /// </summary>
+        public static void RememberGui(IFlowsheet fs, object flowsheetGui)
+        {
+            if (fs == null || flowsheetGui == null) return;
+            lock (guis)
+            {
+                guis.Remove(fs);
+                guis.Add(fs, flowsheetGui);
+            }
+        }
+
+        /// <summary>The GUI object remembered for a flowsheet, or null.</summary>
+        public static object GuiOf(IFlowsheet fs)
+        {
+            if (fs == null) return null;
+            object gui;
+            lock (guis) return guis.TryGetValue(fs, out gui) ? gui : null;
+        }
+
         /// <summary>The session of a flowsheet, when its window is open.</summary>
         public static Viewer3DSession Of(IFlowsheet fs)
         {

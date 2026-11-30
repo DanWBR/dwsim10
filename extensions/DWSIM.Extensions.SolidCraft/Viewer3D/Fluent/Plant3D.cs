@@ -368,7 +368,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.Fluent
         public Plant3D Open(bool compatibilityRenderer = false, bool mute = false, int timeoutSeconds = 90)
         {
             if (IsOpen) return this;
-            var s = Viewer3DSession.Open(fs, null, compatibilityRenderer, mute ? "--mute" : "");
+            var s = Viewer3DSession.Open(fs, Viewer3DSession.GuiOf(fs), compatibilityRenderer, mute ? "--mute" : "");
             if (s == null) throw new Plant3DException("the DWSIM 3D window did not start (see the flowsheet's messages)");
             var watch = Stopwatch.StartNew();
             while (watch.Elapsed.TotalSeconds < timeoutSeconds && (s.Link == null || !s.Link.IsConnected)) Thread.Sleep(200);
@@ -443,6 +443,45 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.Fluent
         {
             if (!IsOpen) throw new Plant3DException("the DWSIM 3D window is not open: call Open() first, or Render() for a picture without the window");
             return Link.Capture(view ?? "", width, height, timeoutSeconds * 1000).GetAwaiter().GetResult();
+        }
+
+        /// <summary>A picture of what the open window shows now, at its own size, PNG; the camera stays where the user left it.</summary>
+        public byte[] CaptureCurrent(int timeoutSeconds = 60)
+        {
+            if (!IsOpen) throw new Plant3DException("the DWSIM 3D window is not open: call Open() first");
+            return Link.Capture("", 0, 0, timeoutSeconds * 1000, false).GetAwaiter().GetResult();
+        }
+
+        /// <summary>
+        /// Moves the camera of the open window: to a fixed view ("IsoSE", "Plan" and so on, or null to
+        /// keep the angle), onto one object by tag (or onto the whole plant when a view is given), then
+        /// zoomed (above 1 shows more, below 1 comes closer).
+        /// </summary>
+        public Plant3D View(string view, string focusTag = null, double zoom = 1.0)
+        {
+            if (!IsOpen) throw new Plant3DException("the DWSIM 3D window is not open: call Open() first");
+            var m = SceneProtocol.Message(SceneProtocol.Camera);
+            if (!string.IsNullOrWhiteSpace(view)) m["view"] = view;
+            if (!string.IsNullOrWhiteSpace(focusTag)) m["focus"] = IdOf(focusTag);
+            if (zoom > 0 && Math.Abs(zoom - 1.0) > 1e-9) m["zoom"] = zoom;
+            Link.Send(m);
+            return this;
+        }
+
+        /// <summary>
+        /// Sets the open window's hour (0 to 24), weather (Clear, Cloudy, Rain, Storm, Snow, Fog),
+        /// quality (Low, Medium, High) and whether it shows the tags of every item; a null keeps it.
+        /// </summary>
+        public Plant3D Environment(double? hour = null, string weather = null, string quality = null, bool? allLabels = null)
+        {
+            if (!IsOpen) throw new Plant3DException("the DWSIM 3D window is not open: call Open() first");
+            var m = SceneProtocol.Message(SceneProtocol.Env);
+            if (hour.HasValue) m["hour"] = hour.Value;
+            if (!string.IsNullOrWhiteSpace(weather)) m["weather"] = weather;
+            if (!string.IsNullOrWhiteSpace(quality)) m["quality"] = quality;
+            if (allLabels.HasValue) m["labels"] = allLabels.Value;
+            Link.Send(m);
+            return this;
         }
 
         /// <summary>Saves a picture of the open window to a PNG file.</summary>

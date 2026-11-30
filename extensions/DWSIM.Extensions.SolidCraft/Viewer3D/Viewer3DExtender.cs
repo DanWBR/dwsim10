@@ -38,9 +38,30 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
 
         public void SetMainWindow(object mainwindow) { }
 
-        public void SetFlowsheet(IFlowsheet form) => Flowsheet = form;
+        public void SetFlowsheet(IFlowsheet form)
+        {
+            Flowsheet = form;
+            Remember();
+        }
 
-        public void SetFlowsheetGUI(object FlowsheetGUI) => FlowsheetGui = FlowsheetGUI;
+        public void SetFlowsheetGUI(object FlowsheetGUI)
+        {
+            FlowsheetGui = FlowsheetGUI;
+            Remember();
+        }
+
+        /// <summary>The GUI object, when it shows this flowsheet (the cross-platform view), or null.</summary>
+        object OwnGui()
+        {
+            var gui = FlowsheetGui;
+            var shown = gui?.GetType().GetProperty("FlowsheetObject")?.GetValue(gui);
+            return shown == null || ReferenceEquals(shown, Flowsheet) ? gui : null;
+        }
+
+        void Remember()
+        {
+            if (Flowsheet != null && FlowsheetGui != null) Viewer3DSession.RememberGui(Flowsheet, OwnGui());
+        }
 
         public void ReleaseResources()
         {
@@ -53,9 +74,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             var fs = Flowsheet;
             if (fs == null) return;
             // the GUI object belongs to the flowsheet only when it shows it (the cross-platform view)
-            var gui = FlowsheetGui;
-            var shown = gui?.GetType().GetProperty("FlowsheetObject")?.GetValue(gui);
-            Viewer3DSession.Open(fs, shown == null || ReferenceEquals(shown, fs) ? gui : null);
+            Viewer3DSession.Open(fs, OwnGui());
         }
     }
 

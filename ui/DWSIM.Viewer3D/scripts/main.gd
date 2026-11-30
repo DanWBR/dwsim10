@@ -528,6 +528,10 @@ func _on_message(m: Dictionary) -> void:
 				field_readings = m["field"]
 		"capture":
 			_capture_for_link(m)
+		"camera":
+			_camera_from_link(m)
+		"env":
+			_env_from_link(m)
 		"added":
 			# what the build bar builds is not selected: the tool stays for the next one
 			if str(m.get("for", "")) != "site.add":
@@ -1864,8 +1868,49 @@ func _capture(view: String, width: int, height: int, fit := true) -> PackedByteA
 
 func _capture_for_link(m: Dictionary) -> void:
 	var view := str(m.get("view", ""))
-	var png := await capture_keeping_view(view, int(m.get("width", 0)), int(m.get("height", 0)))
+	var png: PackedByteArray
+	if bool(m.get("fit", true)):
+		png = await capture_keeping_view(view, int(m.get("width", 0)), int(m.get("height", 0)))
+	else:
+		# what the user sees now: the camera as it is, at the window's size
+		png = await _capture("", 0, 0, false)
 	link.send({"type": "capture.result", "ref": m.get("ref"), "view": view, "png": Marshalls.raw_to_base64(png)})
+
+
+## "camera" {view, zoom, focus, fit}: moves the camera of the open window the way the user would,
+## to a fixed view, then frames the whole plant (fit) or one item (focus, an object id), then zooms
+## (above 1 shows more, below 1 comes closer).
+func _camera_from_link(m: Dictionary) -> void:
+	var view := str(m.get("view", ""))
+	if view != "":
+		rig.set_view(view, false)
+	var focus := str(m.get("focus", ""))
+	if focus != "" and entries.has(focus):
+		_focus(focus)
+	elif bool(m.get("fit", view != "")):
+		rig.fit_points(_corners(), _aspect())
+	var zoom := float(m.get("zoom", 1.0))
+	if zoom > 0.0 and absf(zoom - 1.0) > 1e-6:
+		rig.view_size = clampf(rig.view_size * zoom, 0.5, 100000.0)
+		rig.apply()
+
+
+## "env" {hour, weather, quality, labels}: the hour of the day, the weather ("Clear", "Cloudy",
+## "Rain", "Storm", "Snow", "Fog"), the quality ("Low", "Medium", "High") and the tags of every item.
+func _env_from_link(m: Dictionary) -> void:
+	var s = surroundings
+	if m.has("hour"):
+		s.set_hour(float(m["hour"]))
+	if m.has("weather"):
+		var w: int = PlantEnvironment.WEATHER_NAMES.find(str(m["weather"]).capitalize())
+		if w >= 0:
+			s.set_weather(w)
+	if m.has("quality"):
+		var q: int = PlantEnvironment.QUALITY_NAMES.find(str(m["quality"]).capitalize())
+		if q >= 0:
+			s.set_quality(q)
+	if m.has("labels"):
+		s.set_all_labels(bool(m["labels"]))
 
 
 ## A picture of a view that leaves the user's window as it was: the camera, the window's size and
