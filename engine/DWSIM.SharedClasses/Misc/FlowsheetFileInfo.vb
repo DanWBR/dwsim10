@@ -62,6 +62,19 @@ Public Class FlowsheetFileInfo
     ''' <summary>Something the user must know before opening it (a Case Library case this DWSIM can't open), or empty.</summary>
     Public Property Warning As String = ""
 
+    ''' <summary>The equipment the 3D window placed (key SolidCraftLayout of the extra properties).</summary>
+    Public Property Placed3DItems As Integer
+
+    ''' <summary>The objects of the site built round the plant in the 3D window (key Plant3DSite).</summary>
+    Public Property Site3DObjects As Integer
+
+    ''' <summary>True when the file carries the 3D model of the plant: the arrangement the 3D window saved or a site built round it.</summary>
+    Public ReadOnly Property Has3DModel As Boolean
+        Get
+            Return Placed3DItems > 0 OrElse Site3DObjects > 0
+        End Get
+    End Property
+
     Private Shared ReadOnly Cache As New ConcurrentDictionary(Of String, FlowsheetFileInfo)(StringComparer.OrdinalIgnoreCase)
 
     ''' <summary>
@@ -276,6 +289,13 @@ Public Class FlowsheetFileInfo
                                                         Dim n As String = Nothing
                                                         If fields.TryGetValue("Name", n) AndAlso n <> "" Then info.Compounds.Add(n)
                                                     End Sub, "Name")
+                    Case "DynamicProperties"
+                        ReadChildren(r, "Property", Sub(fields)
+                                                        Dim n As String = Nothing, d As String = Nothing
+                                                        If Not fields.TryGetValue("Name", n) OrElse Not fields.TryGetValue("Data", d) Then Return
+                                                        If n = "SolidCraftLayout" Then info.Placed3DItems = Count3D(d, "")
+                                                        If n = "Plant3DSite" Then info.Site3DObjects = Count3D(d, "items")
+                                                    End Sub, "Name", "Data")
                     Case Else
                         r.Skip()
                 End Select
@@ -395,6 +415,41 @@ Public Class FlowsheetFileInfo
             End If
         End While
     End Sub
+
+    ''' <summary>
+    ''' The number of entries of a 3D property: its data is the JSON text of the property, written as a
+    ''' JSON string. The layout is an object keyed by item and the site an object with an "items" list
+    ''' (a list on its own in files saved before).
+    ''' </summary>
+    Private Shared Function Count3D(data As String, listName As String) As Integer
+        Try
+            Dim tok = Newtonsoft.Json.Linq.JToken.Parse(data)
+            If tok.Type = Newtonsoft.Json.Linq.JTokenType.String Then tok = Newtonsoft.Json.Linq.JToken.Parse(tok.ToObject(Of String)())
+            If listName <> "" AndAlso tok.Type = Newtonsoft.Json.Linq.JTokenType.Object Then tok = tok(listName)
+            If tok Is Nothing Then Return 0
+            Select Case tok.Type
+                Case Newtonsoft.Json.Linq.JTokenType.Object : Return DirectCast(tok, Newtonsoft.Json.Linq.JObject).Count
+                Case Newtonsoft.Json.Linq.JTokenType.Array : Return DirectCast(tok, Newtonsoft.Json.Linq.JArray).Count
+            End Select
+        Catch
+        End Try
+        Return 0
+    End Function
+
+    ''' <summary>The badges shown under the title: "3D model" when the file carries one.</summary>
+    Public Function Badges() As List(Of String)
+        Dim list As New List(Of String)
+        If Has3DModel Then list.Add("3D model")
+        Return list
+    End Function
+
+    ''' <summary>What the 3D model holds, for the badge's tooltip.</summary>
+    Public Function Model3DDescription() As String
+        Dim parts As New List(Of String)
+        If Placed3DItems > 0 Then parts.Add(Plural(Placed3DItems, "item") & " placed in the 3D window")
+        If Site3DObjects > 0 Then parts.Add(Plural(Site3DObjects, "site object"))
+        Return String.Join(Sep, parts)
+    End Function
 
     Private Shared Function PackageName(model As String, tag As String) As String
         model = If(model, "").Trim()

@@ -414,6 +414,18 @@
       <Setter Property="Foreground" Value="{DynamicResource DetailsChipForeground}" />
       <Setter Property="FontSize" Value="{DynamicResource FontSizeNormal}" />
     </Style>
+    <!-- a badge under the title of the details (a 3D model in the file): filled, so it reads apart from the tags -->
+    <Style Selector="Border.detailsBadge">
+      <Setter Property="Background" Value="#00796B" />
+      <Setter Property="CornerRadius" Value="11" />
+      <Setter Property="Padding" Value="9,3" />
+      <Setter Property="Margin" Value="0,0,6,0" />
+    </Style>
+    <Style Selector="Border.detailsBadge > TextBlock">
+      <Setter Property="Foreground" Value="White" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeNormal}" />
+    </Style>
     <Style Selector="Button.detailsOpen">
       <Setter Property="HorizontalAlignment" Value="Stretch" />
       <Setter Property="HorizontalContentAlignment" Value="Center" />

@@ -455,6 +455,9 @@ public partial class MainWindow : Window
         _detailsRequest++;
         DetailsTitle.Text = "Simulation Details";
         DetailsSubtitle.IsVisible = false;
+        DetailsBadges.Children.Clear();
+        DetailsBadges.IsVisible = false;
+        DetailsBadgeNote.IsVisible = false;
         DetailsWarning.IsVisible = false;
         SetDetailsPreview(null);
         SetOpenButton("Open", null);
@@ -489,6 +492,20 @@ public partial class MainWindow : Window
         var subtitle = info.Subtitle();
         DetailsSubtitle.Text = subtitle;
         DetailsSubtitle.IsVisible = subtitle != "";
+
+        // the badges (a 3D model in the file), with what the model holds under them
+        DetailsBadges.Children.Clear();
+        foreach (var b in info.Badges())
+        {
+            var badge = new Border { Child = new TextBlock { Text = b } };
+            badge.Classes.Add("detailsBadge");
+            DetailsBadges.Children.Add(badge);
+        }
+        DetailsBadges.IsVisible = DetailsBadges.Children.Count > 0;
+        var about3d = info.Model3DDescription();
+        DetailsBadgeNote.Text = about3d;
+        DetailsBadgeNote.IsVisible = about3d != "";
+
         SetDetailsPreview(info.Preview);
 
         DetailsWarningText.Text = info.Warning;
