@@ -35,17 +35,6 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.Fluent
         public Plant3DException(string message) : base(message) { }
     }
 
-    /// <summary>The entry to the DWSIM 3D plant from a Fluent API flowsheet.</summary>
-    public static class Plant3DExtensions
-    {
-        /// <summary>The 3D plant of the flowsheet: <c>fs.Plant3D().Place("V-100", 10, 5)</c>.</summary>
-        public static Plant3D Plant3D(this DWSIM.Automation.FluentAPI.Flowsheet flowsheet)
-        {
-            if (flowsheet == null) throw new ArgumentNullException(nameof(flowsheet));
-            return Fluent.Plant3D.Of(flowsheet.Inner);
-        }
-    }
-
     /// <summary>Where an item of the 3D plant stands: metres (x east, y north, z up) and its turn about z, degrees.</summary>
     public sealed class Location3D
     {
