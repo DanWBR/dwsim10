@@ -417,6 +417,14 @@ func line(ln: Dictionary, insulation: Node3D) -> Node3D:
 
 
 static var _flow_mat: ShaderMaterial
+static var _flow_opacity := 0.6
+
+
+## How strong the flow shows over the pipes (0 to 1), on the material every line shares.
+static func set_flow_opacity(o: float) -> void:
+	_flow_opacity = clampf(o, 0.0, 1.0)
+	if _flow_mat != null:
+		_flow_mat.set_shader_parameter("opacity", _flow_opacity)
 
 
 ## The flow of a line for the shader, from the scene: the in-situ fractions ("pf": gas, lighter
@@ -486,6 +494,7 @@ func _flow(node: Node3D, pts: Array[Vector3], r: float, ln: Dictionary) -> void:
 	if _flow_mat == null:
 		_flow_mat = ShaderMaterial.new()
 		_flow_mat.shader = preload("res://shaders/flow.gdshader")
+		_flow_mat.set_shader_parameter("opacity", _flow_opacity)
 	var params := flow_params(ln, r)
 	var start := 0.0
 	for i in range(pts.size() - 1):

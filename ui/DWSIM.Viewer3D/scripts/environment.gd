@@ -34,6 +34,9 @@ var hdr_display := false
 var all_labels := false
 var _labels_box: CheckBox
 var sound_on := true
+## The flow drawn along the lines: off until the user turns it on, and how strong it shows (0.1 to 1).
+var show_flow := false
+var flow_opacity := 0.6
 var volume := 0.6
 ## Seconds the flyby stays on each unit (B in the window, and the recorded videos).
 var flyby_hold := 4.0
@@ -110,6 +113,7 @@ func _ready() -> void:
 		_players[layer] = p
 	_load_settings()
 	_apply_args()
+	SceneBuilder.set_flow_opacity(flow_opacity)
 	set_quality(quality)
 	set_hdr_display(hdr_display)
 	_apply()
@@ -132,6 +136,8 @@ func _load_settings() -> void:
 	flyby_hold = clampf(float(cfg.get_value("env", "flyby_hold", flyby_hold)), 1.0, 30.0)
 	hdr_display = bool(cfg.get_value("env", "hdr_display", hdr_display))
 	all_labels = bool(cfg.get_value("env", "all_labels", all_labels))
+	show_flow = bool(cfg.get_value("env", "flow", show_flow))
+	flow_opacity = clampf(float(cfg.get_value("env", "flow_opacity", flow_opacity)), 0.1, 1.0)
 
 
 func save_settings() -> void:
@@ -145,10 +151,12 @@ func save_settings() -> void:
 	cfg.set_value("env", "flyby_hold", flyby_hold)
 	cfg.set_value("env", "hdr_display", hdr_display)
 	cfg.set_value("env", "all_labels", all_labels)
+	cfg.set_value("env", "flow", show_flow)
+	cfg.set_value("env", "flow_opacity", flow_opacity)
 	cfg.save(SETTINGS)
 
 
-## "--time=21.5 --weather=rain --quality=high" (for pictures) win over the saved settings.
+## "--time=21.5 --weather=rain --quality=high --flow=0.8" (for pictures) win over the saved settings.
 func _apply_args() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--time="):
@@ -158,6 +166,12 @@ func _apply_args() -> void:
 			var w := WEATHER_NAMES.find(arg.get_slice("=", 1).capitalize())
 			if w >= 0:
 				weather = w
+		elif arg.begins_with("--flow="):
+			# "--flow=0.8" shows the flow that strong, "--flow=off" leaves it out
+			var fv := arg.get_slice("=", 1)
+			show_flow = fv != "off"
+			if fv.is_valid_float():
+				flow_opacity = clampf(float(fv), 0.1, 1.0)
 		elif arg.begins_with("--quality="):
 			var q := QUALITY_NAMES.find(arg.get_slice("=", 1).capitalize())
 			if q >= 0:
@@ -624,6 +638,32 @@ func build_panel(style: StyleBox) -> PanelContainer:
 		volume = v
 		save_settings())
 	srow.add_child(vol)
+	_label(g, "Flow")
+	var flrow := HBoxContainer.new()
+	flrow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	g.add_child(flrow)
+	var flow_box := CheckBox.new()
+	flow_box.button_pressed = show_flow
+	flow_box.focus_mode = Control.FOCUS_NONE
+	flow_box.tooltip_text = "Draws the flow moving along the lines, at the velocity and with the phases of each one."
+	flow_box.toggled.connect(func(on):
+		show_flow = on
+		save_settings())
+	flrow.add_child(flow_box)
+	var fop := HSlider.new()
+	fop.min_value = 0.1
+	fop.max_value = 1.0
+	fop.step = 0.05
+	fop.value = flow_opacity
+	fop.custom_minimum_size = Vector2(80, 0)
+	fop.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	fop.focus_mode = Control.FOCUS_NONE
+	fop.tooltip_text = "How strong the flow shows over the pipes."
+	fop.value_changed.connect(func(v):
+		flow_opacity = v
+		SceneBuilder.set_flow_opacity(v)
+		save_settings())
+	flrow.add_child(fop)
 	_label(g, "Flyby stop")
 	var frow := HBoxContainer.new()
 	frow.size_flags_horizontal = Control.SIZE_EXPAND_FILL

@@ -246,8 +246,35 @@ func build_colliders() -> void:
 			continue
 		_box_collider(box, id)
 		obstacles[id] = box
+	_pipes()
 	_model_solids()
 	_built_for = _signature()
+
+
+## The pipes of the lines that run lower than a person walks under: a box round each piece (a straight
+## run, an elbow, a flange), since the lines turn at right angles and their boxes hug them.
+func _pipes() -> void:
+	for id in main.entries.keys():
+		var e: Dictionary = main.entries[id]
+		if e.get("kind", "") != "line":
+			continue
+		var node: Node3D = e.get("node")
+		if node == null or not is_instance_valid(node) or not node.is_visible_in_tree():
+			continue
+		var n := 0
+		for m in node.find_children("*", "MeshInstance3D", true, false):
+			var mi := m as MeshInstance3D
+			if not mi.is_visible_in_tree() or mi.mesh == null:
+				continue
+			var box: AABB = mi.global_transform * mi.get_aabb()
+			if maxf(box.size.x, maxf(box.size.y, box.size.z)) < 0.3:
+				continue
+			var ground := SiteObjects.ground_at(box.get_center().x, box.get_center().z)
+			if box.position.y > ground + OVERHEAD:
+				continue
+			_box_collider(box, str(id))
+			obstacles["line:%s:%d" % [id, n]] = box
+			n += 1
 
 
 func _box_collider(box: AABB, id := "") -> void:

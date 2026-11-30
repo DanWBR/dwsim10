@@ -20,6 +20,8 @@ uniform vec3 heavy_color : source_color = vec3(0.45, 0.9, 0.78);
 uniform vec3 gas_color : source_color = vec3(1.0, 0.97, 0.9);
 uniform vec3 solid_color : source_color = vec3(0.24, 0.17, 0.1);
 uniform vec3 solid_halo : source_color = vec3(0.95, 0.88, 0.72);
+// how strong the whole flow shows over the pipes, set in the environment panel
+uniform float opacity : hint_range(0.0, 1.0) = 0.6;
 
 instance uniform float seg_len = 1.0;
 instance uniform float start = 0.0;
@@ -186,5 +188,6 @@ void fragment() {
 	float facing = clamp(abs(dot(NORMAL, VIEW)), 0.0, 1.0);
 	a *= smoothstep(0.0, 0.45, facing);
 	ALBEDO = a > 1e-4 ? col / max(a, 1e-4) : vec3(0.0);
-	ALPHA = a;
+	// the opacity goes on the coverage only: the colour above is already divided by it
+	ALPHA = a * opacity;
 }

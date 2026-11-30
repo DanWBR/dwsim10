@@ -136,7 +136,8 @@ The textures and sounds, all CC0, are listed in `assets/CREDITS.md`.
 
 ## A living plant
 
-- The flow runs along every line in the direction of flow, and each phase moves at its real
+- When the Flow box of the environment panel is on (it starts off), the flow runs along every
+  line in the direction of flow, as strong as the slider next to the box sets it, and each phase moves at its real
   velocity (1 m/s in the line is 1 m/s on the screen). DWSIM works out the share of the section
   that each phase takes and the velocity it moves at, so the gas slips past the liquid by the
   Chisholm slip ratio, and the solids move with the liquid, or with the gas when there isn't any
@@ -146,7 +147,13 @@ The textures and sounds, all CC0, are listed in `assets/CREDITS.md`.
   layers, and the liquid fills the lower part of the pipe up to the level its holdup gives. In a
   vertical line, or when one phase is only a trace, the minor phase flows as bubbles or droplets
   in the other one. The info panel of a line with more than one phase lists the holdup and the
-  velocity of each phase. A stops all the animation.
+  velocity of each phase. A stops all the animation. `--flow=0.8` (or `--flow=off`) on the
+  command line sets the flow for offline pictures.
+- When the screen has a high DPI, the panels, cards and labels grow by its DPI over 96 (the system
+  scale on macOS and Wayland), so they read at the size the other programs have, and the 3D view
+  keeps the full resolution. `--ui-scale=<x>` sets the scale by hand; offline pictures keep 1.
+- In field mode the lines that run lower than a person walks under (2.1 m) stop the operator as
+  the equipment does, and a bump into a hot one warns as a hot vessel does.
 - While a dynamic simulation runs, DWSIM sends only the new values (a `values` message), without
   building the geometry again: the info panel, the value labels (V) and the flow of each line
   follow them. Outside dynamics new results build the scene again, since they may resize the

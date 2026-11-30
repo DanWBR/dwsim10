@@ -33,12 +33,57 @@ func _ready() -> void:
 		_run_hazard()
 	elif item_id == "capture":
 		_run_capture()
+	elif item_id == "cube":
+		_run_cube()
 	elif item_id.begins_with("edit:"):
 		_run_edit(item_id.substr(5))
 	elif item_id.begins_with("review:"):
 		_run_review(item_id.substr(7))
 	else:
 		_run()
+
+
+## The view cube self-test ("--selftest-item=cube"): clicks a top corner of the cube (the
+## isometric view from that corner), its top face (the plan) and the edge between the top and the
+## front (halfway), then hides the panels with the button and shows them again. The views and the
+## panels that showed go to selftest_cube.json, with a picture after each step.
+func _run_cube() -> void:
+	OS.low_processor_usage_mode = false
+	for i in 600:
+		if not main.entries.is_empty():
+			break
+		await _wait(0.1)
+	await _wait(1.0)
+	main.rig.animate_to(-45.0, 20.0, false)
+	await _wait(0.3)
+	await _grab("cube_0_start")
+	var cube: ViewCube = main.view_cube
+	var log := {}
+	for step in [["corner", Vector3(0.8, 1.0, 0.8)], ["top", Vector3(0.0, 1.0, 0.0)], ["edge", Vector3(0.0, 1.0, 0.8)]]:
+		await _click(cube.screen_point(step[1]))
+		await _wait(0.8)
+		log[step[0]] = [snappedf(main.rig.azimuth, 0.01), snappedf(main.rig.elevation, 0.01)]
+		await _grab("cube_" + step[0])
+	var count := func() -> int:
+		var n := 0
+		for c in main.hud.get_children():
+			if c is Control and (c as Control).visible:
+				n += 1
+		return n
+	log["panels_before"] = count.call()
+	await _click(main.panels_button.global_position + main.panels_button.size / 2.0)
+	await _wait(0.3)
+	log["panels_hidden"] = count.call()
+	log["button_hidden"] = main.panels_button.text
+	await _grab("cube_panels_hidden")
+	await _click(main.panels_button.global_position + main.panels_button.size / 2.0)
+	await _wait(0.3)
+	log["panels_after"] = count.call()
+	log["button_after"] = main.panels_button.text
+	var f := FileAccess.open(out_dir.path_join("selftest_cube.json"), FileAccess.WRITE)
+	f.store_string(JSON.stringify(log))
+	f.close()
+	get_tree().quit()
 
 
 ## The review self-test ("review:<tag>"): in the review of the plant model, frames the group
@@ -767,6 +812,36 @@ func _run_walk() -> void:
 		await _wait(0.3)
 		side1 = (fm.position_now() - wall.global_position).dot(n)
 		await _grab("walk_3_fence")
+
+	# the longest low pipe across the way: the operator starts 2 m to one side of it, walks at it
+	# square for 3 s and stays on that side
+	var pipes := 0
+	var pipe_start := 0.0
+	var pipe_end := 0.0
+	var pipe_box := AABB()
+	for k in fm.obstacles.keys():
+		if not str(k).begins_with("line:"):
+			continue
+		pipes += 1
+		var pb: AABB = fm.obstacles[k]
+		if maxf(pb.size.x, pb.size.z) > maxf(pipe_box.size.x, pipe_box.size.z):
+			pipe_box = pb
+	if pipes > 0:
+		var along_x := pipe_box.size.x >= pipe_box.size.z
+		var mid := pipe_box.get_center()
+		var start := Vector3(mid.x, 0.0, pipe_box.position.z - 2.0) if along_x else Vector3(pipe_box.position.x - 2.0, 0.0, mid.z)
+		start.y = SiteObjects.ground_at(start.x, start.z)
+		fm.body.global_position = start
+		fm.yaw = PI if along_x else -PI / 2.0
+		await _wait(0.3)
+		pipe_start = (start.z - mid.z) if along_x else (start.x - mid.x)
+		_key_hold(KEY_W, true)
+		await _wait(3.0)
+		_key_hold(KEY_W, false)
+		await _wait(0.3)
+		var pe: Vector3 = fm.position_now()
+		pipe_end = (pe.z - mid.z) if along_x else (pe.x - mid.x)
+		await _grab("walk_4_pipe")
 	_key(KEY_ESCAPE)
 	await _wait(0.3)
 	var f := FileAccess.open(out_dir.path_join("selftest_walk.json"), FileAccess.WRITE)
@@ -774,7 +849,8 @@ func _run_walk() -> void:
 		"target": target, "start_to_target": best, "gap": gap, "obstacles": fm.obstacles.size(), "walls": fm.walls,
 		"camera_reach": cam_reach, "kit_shown": kit_shown, "touches": fm.touches.duplicate(), "fence_start": side0, "fence_end": side1,
 		"ran": Vector2(p3.x - p2.x, p3.z - p2.z).length(), "left": not fm.active,
-		"camera_back": main.get_viewport().get_camera_3d() == main.rig.camera}))
+		"camera_back": main.get_viewport().get_camera_3d() == main.rig.camera,
+		"pipes": pipes, "pipe_start": pipe_start, "pipe_end": pipe_end}))
 	f.close()
 	get_tree().quit()
 
@@ -933,7 +1009,7 @@ func _run_field() -> void:
 	# a bump into a piece of the process
 	var item := ""
 	for k in fm.obstacles.keys():
-		if not str(k).begins_with("site:") and not str(k).begins_with("model:"):
+		if not str(k).begins_with("site:") and not str(k).begins_with("model:") and not str(k).begins_with("line:"):
 			item = str(k)
 			break
 	if item != "":
