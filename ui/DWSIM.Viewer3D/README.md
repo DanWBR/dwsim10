@@ -174,8 +174,9 @@ The textures and sounds, all CC0, are listed in `assets/CREDITS.md`.
 - When the screen has a high DPI, the panels, cards and labels grow by its DPI over 96 (the system
   scale on macOS and Wayland), so they read at the size the other programs have, and the 3D view
   keeps the full resolution. `--ui-scale=<x>` sets the scale by hand; offline pictures keep 1.
-  If the window is too small for the environment panel or for the card of the shortcuts, the
-  window shrinks that panel until it fits, down to half its size.
+  The panels down the left side (the title, the palette and the environment panel) are as wide
+  as the widest of them. If the window is too small for them or for the card of the shortcuts,
+  the window shrinks them until they fit, down to half their size.
 - In field mode the lines that run lower than a person walks under (2.1 m) stop the operator as
   the equipment does, and a bump into a hot one warns as a hot vessel does.
 - While a dynamic simulation runs, DWSIM sends only the new values (a `values` message), without

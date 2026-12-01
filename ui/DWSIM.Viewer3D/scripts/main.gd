@@ -1635,6 +1635,46 @@ func _focus(id: String) -> void:
 		rig.apply()
 
 
+## The panels down the left side (the title, the palette and the environment panel): as wide as the
+## widest of them, and shrunk all alike when the window is too short or too narrow for them.
+func _left_column(size: Vector2) -> void:
+	var col: Array = [title_panel]
+	if tools != null and tools.palette_panel != null:
+		col.append(tools.palette_panel)
+	var ep := hud.get_node_or_null("environment_panel") as Control
+	if ep != null:
+		col.append(ep)
+	var width := PANEL_W
+	for c in col:
+		var pc := c as PanelContainer
+		var st := pc.get_theme_stylebox("panel")
+		width = maxf(width, (pc.get_child(0) as Control).get_combined_minimum_size().x + (st.get_minimum_size().x if st != null else 0.0))
+	var tall := 0.0
+	var gaps := 12.0
+	for c in col:
+		var pc := c as PanelContainer
+		if pc.custom_minimum_size.x != width or pc.size.x != width:
+			pc.custom_minimum_size.x = width
+			pc.size = Vector2(width, 0.0)
+		elif pc.size.y > pc.get_combined_minimum_size().y + 0.5:
+			# wider, a wrapped text takes fewer lines: the panel comes down to its height
+			pc.size.y = pc.get_combined_minimum_size().y
+		if pc.visible:
+			tall += pc.size.y
+			gaps += 12.0
+	var s := clampf(minf((size.y - gaps) / maxf(tall, 1.0), size.x * 0.45 / width), 0.5, 1.0)
+	var y := 12.0
+	for c in col:
+		var pc := c as PanelContainer
+		pc.scale = Vector2(s, s)
+		if pc == ep:
+			pc.position = Vector2(12, size.y - pc.size.y * s - 12)
+		else:
+			pc.position = Vector2(12, y)
+			if pc.visible:
+				y += pc.size.y * s + 12.0
+
+
 ## Shrinks a panel, all of it alike, so that it fits in a room of the window (down to half its size);
 ## at its full size when it fits.
 func _fit(panel: Control, room: Vector2) -> void:
@@ -1889,16 +1929,7 @@ func _process(delta: float) -> void:
 			if fo.visible:
 				above += fo.size.y + 12.0
 		crew.panel.position = Vector2((size.x - crew.panel.size.x) / 2.0, size.y - crew.panel.size.y - above)
-	var ep := hud.get_node_or_null("environment_panel") as Control
-	if ep != null:
-		# between the panels of the top left corner and the bottom
-		var top := title_panel.position.y + title_panel.size.y
-		if tools != null and tools.palette_panel != null and tools.palette_panel.visible:
-			top = tools.palette_panel.position.y + tools.palette_panel.size.y
-		_fit(ep, Vector2(size.x * 0.45, size.y - top - 24.0))
-		ep.position = Vector2(12, size.y - ep.size.y * ep.scale.y - 12)
-	if tools != null and tools.palette_panel != null:
-		tools.palette_panel.position = Vector2(12, title_panel.position.y + title_panel.size.y + 12)
+	_left_column(size)
 	if editor != null and editor.panel != null:
 		editor.panel.position = Vector2(size.x - editor.panel.size.x - corner, size.y - editor.panel.size.y - 12)
 	if site_builder != null and site_builder.budget_panel != null:
