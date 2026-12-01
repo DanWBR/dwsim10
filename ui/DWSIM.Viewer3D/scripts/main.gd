@@ -137,6 +137,8 @@ var sun: DirectionalLight3D
 ## id -> {node, data, kind ("item" or "line"), label}
 var entries := {}
 var scene_name := ""
+## The file of the simulation DWSIM has open (empty when it has not been saved, or offline).
+var scene_file := ""
 ## How many full scenes the window has drawn (a flowsheet of streams alone has no items, but has a scene).
 var scenes_loaded := 0
 var warnings: Array = []
@@ -149,12 +151,12 @@ var info_panel: PanelContainer
 var info_text: RichTextLabel
 var card: PanelContainer
 var toast: Label
-## The view cube and the button that hides and shows the panels, in the bottom right corner.
+## The view cube and the button that folds and opens the panels, in the bottom right corner.
 var view_cube: ViewCube
 var panels_button: Button
-var panels_hidden := false
-## The panels the button hid, to show again: those that were showing, and those shown while they were hidden.
-var _panels_held := {}
+## The panels that fold under their title (_foldable): {panel, body, head, title, open}.
+var _folds: Array = []
+var _close_dialog: ConfirmationDialog
 var _toast_time := 0.0
 
 var _highlight: StandardMaterial3D
@@ -205,6 +207,8 @@ func _ready() -> void:
 		get_tree().quit(_ModelConvert.run(convert[0], convert[1]))
 		return
 	get_window().title = "DWSIM 3D Designer/Viewer"
+	# closing the window asks first (_ask_close)
+	get_tree().auto_accept_quit = false
 	_build_world()
 	terrain = SiteTerrain.new(self)
 	world.add_child(terrain)
@@ -246,6 +250,7 @@ func _ready() -> void:
 	field_station.name = "field_station"
 	add_child(field_station)
 	field_station.add_rows(env_panel.get_child(0) as GridContainer, self)
+	_foldable(env_panel, "Settings", false)
 	hud.add_child(env_panel)
 	var review_panel: PanelContainer = model_review.build_panel(_panel_style())
 	_glass(review_panel, 0.0)
@@ -266,6 +271,7 @@ func _ready() -> void:
 	add_child(tools)
 	var palette := tools.build_panel(_panel_style())
 	_glass(palette)
+	_foldable(palette, "Equipment palette", true)
 	hud.add_child(palette)
 	site_builder = SiteBuilder.new(self)
 	add_child(site_builder)
@@ -547,6 +553,7 @@ func _on_message(m: Dictionary) -> void:
 				link.send({"type": "station.status"})
 				link.send({"type": "view.status"})
 			scene_name = str(m.get("name", ""))
+			scene_file = str(m.get("file", ""))
 			tools.set_palette(m.get("palette", []))
 			site_builder.set_catalog(m.get("site", []))
 			_update_title()
@@ -815,6 +822,7 @@ func _load_scene(scene: Dictionary) -> void:
 	entries.clear()
 	scenes_loaded += 1
 	scene_name = str(scene.get("name", scene_name))
+	scene_file = str(scene.get("file", scene_file))
 	_read_site(scene.get("site"))
 	# the relief first, so the objects of the site sit on it
 	terrain.load_from(scene.get("terrain"), false)
@@ -866,6 +874,8 @@ func _apply_delta(m: Dictionary) -> void:
 		plant_model.set_info(m["model"])
 	if m.has("name"):
 		scene_name = str(m["name"])
+	if m.has("file"):
+		scene_file = str(m["file"])
 	if m.has("warnings"):
 		warnings = m["warnings"]
 	if loud:
@@ -1328,6 +1338,9 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_MOUSE_EXIT and _hover_tip != null:
 		_mouse = Vector2(-1, -1)
 		_mouse_dirty = true
+	elif what == NOTIFICATION_WM_CLOSE_REQUEST:
+		# the question is built after the notification, since the tree is busy during it
+		_ask_close.call_deferred()
 
 
 func _pick(screen: Vector2) -> String:
@@ -1835,6 +1848,7 @@ func _build_hud() -> void:
 				l.custom_minimum_size = Vector2(150, 0)
 			gridc.add_child(l)
 	card.add_child(gridc)
+	_foldable(card, "Keys", true)
 	hud.add_child(card)
 
 	_hover_tip = Label.new()
@@ -1855,37 +1869,76 @@ func _build_hud() -> void:
 	hud.add_child(view_cube)
 	panels_button = Button.new()
 	panels_button.name = "panels_button"
-	panels_button.text = "Hide panels"
 	panels_button.focus_mode = Control.FOCUS_NONE
-	panels_button.tooltip_text = "Hides every panel of the window, to see the whole plant; click again to show them."
+	panels_button.tooltip_text = "Folds every panel down to its title, to see more of the plant; click again to open them."
 	panels_button.pressed.connect(toggle_panels)
+	_update_panels_button()
 	hud.add_child(panels_button)
 	_update_title()
 
 
-## Hides the panels of the window but the view cube, its button and the messages, or shows again
-## the ones it hid.
+## Folds every panel that folds, or opens them all when one of them is folded.
 func toggle_panels() -> void:
-	panels_hidden = not panels_hidden
-	if panels_hidden:
-		_panels_held.clear()
-		_hold_panels()
-	else:
-		for c in _panels_held.keys():
-			if is_instance_valid(c):
-				(c as CanvasItem).visible = true
-		_panels_held.clear()
-	panels_button.text = "Show panels" if panels_hidden else "Hide panels"
+	var open := _folds.any(func(f): return not f["open"])
+	for f in _folds:
+		_set_fold(f, open)
 
 
-## While the panels are hidden, a panel that shows (a selection opens the info panel) waits for them.
-func _hold_panels() -> void:
-	for c in hud.get_children():
-		if c == view_cube or c == panels_button or c == toast or not (c is CanvasItem):
-			continue
-		if (c as CanvasItem).visible:
-			_panels_held[c] = true
-			(c as CanvasItem).visible = false
+func _update_panels_button() -> void:
+	if panels_button != null:
+		panels_button.text = "Expand all" if _folds.any(func(f): return not f["open"]) else "Collapse all"
+
+
+## Puts the content of a panel under a title button that folds it. A folded panel shows only its
+## title; a click on the title opens it again.
+func _foldable(panel: PanelContainer, title: String, open: bool) -> void:
+	var body := panel.get_child(0) as Control
+	panel.remove_child(body)
+	var box := VBoxContainer.new()
+	var head := Button.new()
+	head.flat = true
+	head.focus_mode = Control.FOCUS_NONE
+	head.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	head.add_theme_color_override("font_color", Color(0.11, 0.15, 0.2))
+	head.add_theme_color_override("font_hover_color", Color(0.05, 0.3, 0.6))
+	box.add_child(head)
+	box.add_child(body)
+	panel.add_child(box)
+	var f := {"panel": panel, "body": body, "head": head, "title": title, "open": open}
+	_folds.append(f)
+	head.pressed.connect(func(): _set_fold(f, not f["open"]))
+	_set_fold(f, open)
+
+
+func _set_fold(f: Dictionary, open: bool) -> void:
+	f["open"] = open
+	(f["body"] as Control).visible = open
+	var head := f["head"] as Button
+	head.text = ("-  " if open else "+  ") + str(f["title"])
+	head.tooltip_text = "Fold this panel" if open else "Open this panel"
+	# the panel comes down to the height of what it shows, at the width it has (a panel with wrapped
+	# text would grow taller at its narrowest width)
+	var panel := f["panel"] as Control
+	if panel.is_inside_tree():
+		panel.size.y = 0.0
+	_update_panels_button()
+
+
+## When the user closes the window, it asks first, so that a click on the wrong corner keeps the
+## plant open. A window that records a flyby closes at once.
+func _ask_close() -> void:
+	if flyby_record:
+		get_tree().quit()
+		return
+	if _close_dialog == null:
+		_close_dialog = ConfirmationDialog.new()
+		_close_dialog.title = "DWSIM 3D Designer/Viewer"
+		_close_dialog.dialog_text = "Close the 3D window?"
+		_close_dialog.ok_button_text = "Close"
+		_close_dialog.min_size = Vector2i(420, 0)
+		_close_dialog.confirmed.connect(func(): get_tree().quit())
+		add_child(_close_dialog)
+	_close_dialog.popup_centered()
 
 
 func _process(delta: float) -> void:
@@ -1895,8 +1948,6 @@ func _process(delta: float) -> void:
 	var size := _viewport_size()
 	if model_review != null and model_review.panel != null and model_review.panel.visible:
 		model_review.panel.position = Vector2(size.x - model_review.panel.size.x - 12, 12)
-	if panels_hidden:
-		_hold_panels()
 	view_cube.position = Vector2(size.x - view_cube.size.x - 12, size.y - view_cube.size.y - 12)
 	panels_button.position = Vector2(size.x - panels_button.size.x - 12, view_cube.position.y - panels_button.size.y - 6)
 	# the card of the shortcuts, between the top and the button over the cube
@@ -1945,6 +1996,12 @@ func _process(delta: float) -> void:
 
 
 func _update_title() -> void:
+	# the title of the window names the simulation as the main window of DWSIM does: [name (file)]
+	if not flyby_record:
+		var t := "DWSIM 3D Designer/Viewer"
+		if scene_name != "":
+			t += " - [%s%s]" % [scene_name, (" (" + scene_file + ")") if scene_file != "" else ""]
+		get_window().title = t
 	if title_label == null:
 		return
 	title_label.text = scene_name if scene_name != "" else "DWSIM 3D"

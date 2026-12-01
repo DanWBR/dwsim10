@@ -55,6 +55,8 @@ var flow_opacity := 0.6
 var volume := 0.6
 ## How bright the picture is, over the exposure the hour and the weather give (1: as they give).
 var brightness := 1.0
+## How far the light and dark parts of the picture stand apart (1: as the tone mapping leaves them).
+var contrast := 1.0
 ## Seconds the flyby stays on each unit (B in the window, and the recorded videos).
 var flyby_hold := 4.0
 
@@ -154,6 +156,7 @@ func _load_settings() -> void:
 	sound_on = bool(cfg.get_value("env", "sound", sound_on))
 	volume = float(cfg.get_value("env", "volume", volume))
 	brightness = clampf(float(cfg.get_value("env", "brightness", brightness)), 0.5, 2.0)
+	contrast = clampf(float(cfg.get_value("env", "contrast", contrast)), 0.5, 1.5)
 	flyby_hold = clampf(float(cfg.get_value("env", "flyby_hold", flyby_hold)), 1.0, 30.0)
 	hdr_display = bool(cfg.get_value("env", "hdr_display", hdr_display))
 	all_labels = bool(cfg.get_value("env", "all_labels", all_labels))
@@ -171,6 +174,7 @@ func save_settings() -> void:
 	cfg.set_value("env", "sound", sound_on)
 	cfg.set_value("env", "volume", volume)
 	cfg.set_value("env", "brightness", brightness)
+	cfg.set_value("env", "contrast", contrast)
 	cfg.set_value("env", "flyby_hold", flyby_hold)
 	cfg.set_value("env", "hdr_display", hdr_display)
 	cfg.set_value("env", "all_labels", all_labels)
@@ -211,6 +215,8 @@ func _apply_args() -> void:
 				quality = q
 		elif arg.begins_with("--brightness="):
 			brightness = clampf(float(arg.get_slice("=", 1)), 0.5, 2.0)
+		elif arg.begins_with("--contrast="):
+			contrast = clampf(float(arg.get_slice("=", 1)), 0.5, 1.5)
 		elif arg == "--mute":
 			sound_on = false
 		elif arg == "--all-labels":
@@ -534,6 +540,9 @@ func _apply() -> void:
 	env.ambient_light_energy = lerpf(0.25, 0.9, day) * lerpf(1.0, 0.8, cloud)
 	# ACES keeps the sunlit concrete near white at 0.9; the night takes more exposure
 	env.tonemap_exposure = lerpf(1.3, 0.9, day) * brightness
+	# the adjustment pass runs only when the user moved the contrast away from 1
+	env.adjustment_enabled = not is_equal_approx(contrast, 1.0)
+	env.adjustment_contrast = contrast
 
 	env.fog_light_color = Color(0.62, 0.66, 0.7).lerp(Color(0.05, 0.06, 0.09), 1.0 - day)
 	env.fog_sky_affect = 0.5
@@ -708,6 +717,30 @@ func build_panel(style: StyleBox) -> PanelContainer:
 		save_settings())
 	brow.add_child(bright)
 	brow.add_child(bright_label)
+	_label(g, "Contrast")
+	var crow := HBoxContainer.new()
+	crow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	g.add_child(crow)
+	var con := HSlider.new()
+	con.min_value = 0.5
+	con.max_value = 1.5
+	con.step = 0.05
+	con.value = contrast
+	con.custom_minimum_size = Vector2(90, 0)
+	con.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	con.focus_mode = Control.FOCUS_NONE
+	con.tooltip_text = "Sets the light and dark parts of the picture further apart (more contrast) or closer together (less)."
+	var con_label := Label.new()
+	con_label.add_theme_color_override("font_color", Color(0.11, 0.15, 0.2))
+	con_label.custom_minimum_size = Vector2(40, 0)
+	con_label.text = "%d%%" % roundi(contrast * 100.0)
+	con.value_changed.connect(func(v):
+		contrast = v
+		con_label.text = "%d%%" % roundi(v * 100.0)
+		_apply()
+		save_settings())
+	crow.add_child(con)
+	crow.add_child(con_label)
 	_label(g, "Day cycle")
 	var cyc := CheckBox.new()
 	cyc.button_pressed = cycle_speed > 0.0

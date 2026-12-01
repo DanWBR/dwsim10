@@ -262,6 +262,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 welcome["role"] = Role;
                 if (StationName != null) welcome["station"] = StationName;
                 welcome["name"] = PlantModelExtender.ModelName(fs);
+                welcome["file"] = fs.FlowsheetOptions?.FilePath ?? "";
                 welcome["palette"] = PaletteWithExtensions();
                 SiteLayout.Site loaded = null;
                 try { OnUi(() => loaded = SiteLayout.LoadSite(fs)); }

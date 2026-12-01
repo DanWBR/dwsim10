@@ -127,6 +127,9 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             };
             if (fs != null)
             {
+                // the file of the simulation, for the title of the window
+                var file = fs.FlowsheetOptions?.FilePath;
+                if (!string.IsNullOrWhiteSpace(file)) scene["file"] = file;
                 // a line between two items that the plant model shows runs in the model's own pipes
                 var modelled = new HashSet<string>(items.OfType<JObject>().Where(i => i["model"] != null).Select(i => (string)i["tag"]).Where(t => t != null));
                 if (modelled.Count > 0)
