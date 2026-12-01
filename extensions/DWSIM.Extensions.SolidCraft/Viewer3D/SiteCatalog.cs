@@ -106,6 +106,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             P("smalltree", "Small Tree", Nature, 2, 2, 3.5, 120),
             P("stone", "Stone", Nature, 0.6, 0.6, 0.3, 30),
             P("tallrock", "Tall Rock", Nature, 2, 2, 3.5, 600),
+            P("eucalyptus", "Eucalyptus", Nature, 8, 8, 25, 300),
 
             P("suv", "Car", Vehicles, 4.8, 2, 1.8, 45000),
             P("delivery", "Delivery Van", Vehicles, 5.5, 2.1, 2.4, 55000),

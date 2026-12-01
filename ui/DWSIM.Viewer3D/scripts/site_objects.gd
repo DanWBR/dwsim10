@@ -135,6 +135,8 @@ const MODELS := {
 	"pickup": [REAL + "vehicles/pickup.glb", 0.0, false],
 	"forklift": [REAL + "vehicles/forklift.glb", 0.0, false],
 	"tanker": [REAL + "vehicles/tanker.glb", 0.0, false],
+	# a tree drawn as two crossed cards (tools/tree_cards.py), and in full detail up close with the High quality
+	"eucalyptus": [REAL + "trees/eucalyptus.glb", 0.0, false],
 	"cone": [KENNEY + "vehicles/cone.glb", 0.7, true],
 	"hydrant": [HAVEN + "fire_hydrant/fire_hydrant.gltf", 0.0, false],
 	"extinguisher": [HAVEN + "korean_fire_extinguisher_01/korean_fire_extinguisher_01.gltf", 0.0, false],
@@ -159,6 +161,12 @@ static var realistic := false
 ## Whether the realistic models are drawn from their high resolution files (<name>-hi.glb), the
 ## High quality of the window.
 static var high := false
+## Up to this distance (m) a realistic model with a -hi file is drawn from it in the High quality;
+## beyond, its light version takes over.
+const HI_RANGE := 60.0
+## The trees of the woods and of the rows in the realistic style: eucalyptus cards, of these heights.
+const REAL_WOODS := [REAL + "trees/eucalyptus.glb", 16.0, 26.0]
+static var _real_trees: Array = []
 
 
 ## The looks of the kinds that have several: the build bar deals one at each placement, and an
@@ -171,7 +179,7 @@ const VARIANTS := {
 }
 
 ## Plants and rocks: each one a little bigger or smaller than the next.
-const VARIED := ["tree", "autumntree", "smalltree", "pine", "palm", "bush", "flowers", "rock", "stone", "tallrock"]
+const VARIED := ["tree", "autumntree", "smalltree", "pine", "palm", "bush", "flowers", "rock", "stone", "tallrock", "eucalyptus"]
 
 ## The signs over the doors of the buildings made here.
 const SIGNS := {"admin": "ADMINISTRATION", "workshop": "MAINTENANCE WORKSHOP", "warehouse": "WAREHOUSE",
@@ -222,6 +230,7 @@ const FALLBACK := {
 	"suv": ["point", 4.8, 2, 1.8], "delivery": ["point", 5.5, 2.1, 2.4], "truck": ["point", 8, 2.5, 3],
 	"firetruck": ["point", 9, 2.5, 3.2], "loader": ["point", 6, 2.6, 3.2], "hydrant": ["point", 0.5, 0.5, 0.9],
 	"pickup": ["point", 6.4, 2.45, 2.1], "forklift": ["point", 3.6, 1.25, 2.2], "tanker": ["point", 16.5, 2.6, 3.9],
+	"eucalyptus": ["point", 8, 8, 25],
 	"extinguisher": ["point", 0.4, 0.4, 0.7], "shower": ["point", 1.2, 1.2, 2.4], "assembly": ["point", 1, 0.2, 2.5],
 	"windsock": ["point", 1, 1, 8], "cone": ["point", 0.4, 0.4, 0.7], "lamp": ["point", 0.4, 0.4, 9],
 	"flag": ["point", 0.3, 0.3, 10], "lpgtank": ["point", 3, 1.2, 1.4], "utilitybox": ["point", 1, 0.5, 1.5],
@@ -467,6 +476,13 @@ static func build(node: Node3D, it: Dictionary) -> void:
 ## is drawn again.
 static func restyle(node: Node3D, it: Dictionary) -> void:
 	var kind := str(it.get("site", it.get("kind", "")))
+	if kind == "woods" or kind == "treerow":
+		# their trees follow the style: the whole object is made again
+		for c in node.get_children():
+			node.remove_child(c)
+			c.queue_free()
+		build(node, it)
+		return
 	var real_only := MODELS.has(kind) and str(MODELS[kind][0]).begins_with(REAL)
 	if not (REAL_MODELS.has(kind) or real_only) or str(it.get("shape", shape_of(kind))) != "point":
 		return
@@ -523,8 +539,26 @@ static func _body(node: Node3D, it: Dictionary, kind: String, scale: float) -> v
 
 static func _model(parent: Node3D, spec: Array) -> void:
 	var path := str(spec[0])
+	if path == str(REAL_WOODS[0]):
+		real_trees()
 	if high and path.begins_with(REAL) and ResourceLoader.exists(path.replace(".glb", "-hi.glb")):
-		path = path.replace(".glb", "-hi.glb")
+		# the -hi model up close, the light one beyond HI_RANGE
+		var near := _scene(path.replace(".glb", "-hi.glb"))
+		var far := _scene(path)
+		if near != null and far != null:
+			var a: Node3D = near.instantiate()
+			var b: Node3D = far.instantiate()
+			parent.add_child(a)
+			parent.add_child(b)
+			for mi in a.find_children("*", "GeometryInstance3D", true, false):
+				(mi as GeometryInstance3D).visibility_range_end = HI_RANGE
+				(mi as GeometryInstance3D).visibility_range_end_margin = 4.0
+				(mi as GeometryInstance3D).visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+			for mi in b.find_children("*", "GeometryInstance3D", true, false):
+				(mi as GeometryInstance3D).visibility_range_begin = HI_RANGE
+				(mi as GeometryInstance3D).visibility_range_begin_margin = 4.0
+				(mi as GeometryInstance3D).visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+			return
 	var ps := _scene(path)
 	if ps == null:
 		_box(parent, Vector3(1, 1, 1), Vector3(0, 0.5, 0), _mat("#b0b4b8"))
@@ -750,6 +784,28 @@ static func _tone_node(n: Node, rocky := false) -> void:
 
 
 ## The meshes of the Nature Kit trees for woods and rows: [mesh, its transform in the model, height].
+## The mesh of the realistic woods (the cards of REAL_WOODS), its transform in its scene and its
+## height, read once.
+static func real_trees() -> Array:
+	if not _real_trees.is_empty():
+		return _real_trees
+	var ps := _scene(str(REAL_WOODS[0]))
+	if ps == null:
+		return _real_trees
+	var n: Node3D = ps.instantiate()
+	for m in n.find_children("*", "MeshInstance3D", true, false):
+		var mi := m as MeshInstance3D
+		var aabb := mi.get_aabb()
+		# cards in a crowd shade one another black: they cast shadows but take none
+		var cm := mi.mesh.surface_get_material(0) as BaseMaterial3D
+		if cm != null:
+			cm.disable_receive_shadows = true
+		_real_trees = [mi.mesh, mi.transform, maxf(aabb.end.y, 1.0)]
+		break
+	n.free()
+	return _real_trees
+
+
 static func nature_trees() -> Array:
 	if not _trees.is_empty():
 		return _trees
@@ -780,6 +836,19 @@ static func nature_trees() -> Array:
 ## multimesh per model, or, without them, trunks and crowns made here.
 static func _forest(parent: Node3D, spots: PackedVector3Array, rng: RandomNumberGenerator) -> void:
 	if spots.is_empty():
+		return
+	if realistic and not real_trees().is_empty():
+		var rt := real_trees()
+		var mm_r := MultiMesh.new()
+		mm_r.transform_format = MultiMesh.TRANSFORM_3D
+		mm_r.mesh = rt[0]
+		mm_r.instance_count = spots.size()
+		for i in spots.size():
+			var s: float = rng.randf_range(float(REAL_WOODS[1]), float(REAL_WOODS[2])) / float(rt[2])
+			mm_r.set_instance_transform(i, Transform3D(Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3.ONE * s), spots[i]) * (rt[1] as Transform3D))
+		var mmi_r := MultiMeshInstance3D.new()
+		mmi_r.multimesh = mm_r
+		parent.add_child(mmi_r)
 		return
 	var kinds := nature_trees()
 	if not kinds.is_empty():

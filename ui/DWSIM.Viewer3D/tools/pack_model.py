@@ -9,6 +9,7 @@
 # --front is the axis of the original model the front of the object points along (+x, -x, +z, -z);
 # --length is the length of the object along its front, in metres. A generated model often comes
 # with the wrong proportions, so --width and --height, when given, scale those directions apart.
+# A tree is scaled evenly by its height alone: give --height and leave out --length.
 import argparse
 import json
 import os
@@ -30,7 +31,7 @@ def main():
     ap.add_argument('arrays')
     ap.add_argument('out')
     ap.add_argument('--front', choices=sorted(TURN), required=True)
-    ap.add_argument('--length', type=float, required=True)
+    ap.add_argument('--length', type=float)
     ap.add_argument('--width', type=float)
     ap.add_argument('--height', type=float)
     ap.add_argument('--tex', type=int, default=1024)
@@ -53,7 +54,9 @@ def main():
     P = P @ R.T
     N = N @ R.T
     ext = P.max(0) - P.min(0)
-    s = a.length / ext[2]
+    if a.length is None and a.height is None:
+        ap.error('give --length, or --height alone to scale the object evenly by its height')
+    s = a.length / ext[2] if a.length is not None else a.height / ext[1]
     k = np.array([a.width / ext[0] if a.width else s, a.height / ext[1] if a.height else s, s])
     P = (P - [(P[:, 0].min() + P[:, 0].max()) / 2, P[:, 1].min(), (P[:, 2].min() + P[:, 2].max()) / 2]) * k
     # the normals of a mesh scaled unevenly take the inverse scale

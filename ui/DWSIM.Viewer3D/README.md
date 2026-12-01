@@ -136,10 +136,12 @@ W steps through the weather and M turns the sound off and on.
   the people with realistic characters (see "Realistic people" below) and the fire truck, the front
   loader and the delivery van with realistic models, and the rest of the site keeps its models until
   realistic ones come. In the realistic style the site the window draws by itself also parks a
-  service pickup by the road and a forklift by the storage corner. When you change the style, the
+  service pickup by the road and a forklift by the storage corner, and the woods and the rows of
+  trees become eucalyptus plantations. When you change the style, the
   people out on the plant go back in, the next ones come out in the new style, and the field
-  operator and the vehicles change at once. The Service Pickup, the Forklift and the Tanker Truck of
-  the build bar only have realistic models, so they look the same in both styles.
+  operator, the vehicles and the trees change at once. The Service Pickup, the Forklift, the Tanker
+  Truck and the Eucalyptus of the build bar only have realistic models, so they look the same in
+  both styles.
 - HDR display: if the system can show the window in HDR (Windows with HDR turned on, for example),
   this box sends the picture to the display in high dynamic range. Otherwise the box is greyed out.
 
@@ -372,7 +374,19 @@ turns it to face +z, puts it on the ground and scales it to its real length, wid
     godot --headless --path . -s tools/simplify.gd -- model.glb model.bin 20000
     python -I tools/pack_model.py model.glb model.bin assets/models/realistic/vehicles/<name>.glb --front -x --length 9 --width 2.9 --height 3.5
 
-`--selftest-item=vehicles` saves a picture close to each kind of vehicle of the site.
+`--selftest-item=vehicles` saves a picture close to each kind of vehicle of the site, one of the
+whole site from high up and one of the edge of the woods.
+
+A tree from Meshy has a crown of thousands of loose pieces, and `tools/simplify.gd` stops at about
+80 000 triangles for it. That mesh becomes the `-hi` tree, and `tools/tree_cards.py` draws it from
+the front and from the side into the light version: two crossed cards cut out by their alpha, 8
+triangles in all. The woods and the rows draw hundreds of these cards in one MultiMesh. A single
+tree in the High quality shows the full mesh up to 60 m away and the cards beyond, and the
+vehicles switch the same way from their -hi files to their light ones.
+
+    godot --headless --path . -s tools/simplify.gd -- tree.glb tree.bin 30000
+    python -I tools/pack_model.py tree.glb tree.bin assets/models/realistic/trees/<name>-hi.glb --front +z --height 25 --width 11 --length 9 --tex 2048
+    python -I tools/tree_cards.py assets/models/realistic/trees/<name>-hi.glb assets/models/realistic/trees/<name>.glb
 
 Each realistic model has a `-hi` file next to it: the same character or vehicle with more triangles
 (about 60 000 for a person, 100 000 for a vehicle) and textures of 2048 x 2048. The window loads

@@ -147,8 +147,9 @@ func _run_people() -> void:
 
 
 ## The vehicles self-test ("--selftest-item=vehicles", with a style): saves a picture close to each
-## vehicle of the site, in the site the window draws by itself and in the flowsheet's own site, and
-## writes their kinds and sizes to selftest_vehicles.json.
+## vehicle of the site, in the site the window draws by itself and in the flowsheet's own site, then
+## one of the whole site from high up and one of the edge of the woods, and writes the kinds and
+## sizes of the vehicles to selftest_vehicles.json.
 func _run_vehicles() -> void:
 	OS.low_processor_usage_mode = false
 	for i in 600:
@@ -188,6 +189,27 @@ func _run_vehicles() -> void:
 		await _wait(0.4)
 		await _grab("vehicles_%d_%s" % [k, kind])
 		k += 1
+	var site_box := AABB()
+	var first := true
+	for n in main.props.get_children():
+		if n is Node3D:
+			var nb: AABB = (n as Node3D).global_transform * SiteObjects._bounds_of(n as Node3D)
+			site_box = nb if first else site_box.merge(nb)
+			first = false
+	var mid := site_box.get_center()
+	cam.global_position = mid + Vector3(0, site_box.size.length() * 0.45, site_box.size.length() * 0.55)
+	cam.look_at(mid)
+	await _wait(0.6)
+	await _grab("vehicles_site")
+	for n in main.props.get_children():
+		if str(n.get_meta("site", "")) == "woods":
+			var wb: AABB = (n as Node3D).global_transform * SiteObjects._bounds_of(n as Node3D)
+			var edge := Vector3(wb.get_center().x, wb.position.y, wb.end.z)
+			cam.global_position = edge + Vector3(6, 6, 30)
+			cam.look_at(edge + Vector3(0, 10, 0))
+			await _wait(0.6)
+			await _grab("vehicles_woods")
+			break
 	main.rig.camera.make_current()
 	var f := FileAccess.open(out_dir.path_join("selftest_vehicles.json"), FileAccess.WRITE)
 	f.store_string(JSON.stringify(log))
