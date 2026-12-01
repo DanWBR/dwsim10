@@ -39,6 +39,8 @@ func _ready() -> void:
 		_run_people()
 	elif item_id == "vehicles":
 		_run_vehicles()
+	elif item_id == "mascot":
+		_run_mascot()
 	elif item_id.begins_with("edit:"):
 		_run_edit(item_id.substr(5))
 	elif item_id.begins_with("review:"):
@@ -213,6 +215,55 @@ func _run_vehicles() -> void:
 			break
 	main.rig.camera.make_current()
 	var f := FileAccess.open(out_dir.path_join("selftest_vehicles.json"), FileAccess.WRITE)
+	f.store_string(JSON.stringify(log))
+	f.close()
+	get_tree().quit()
+
+
+## The mascot self-test ("--selftest-item=mascot --mascot=luna"): pictures of the dog at the door of
+## its house, from the side and from the front, then walking about, and its state in
+## selftest_mascot.json.
+func _run_mascot() -> void:
+	OS.low_processor_usage_mode = false
+	for i in 600:
+		if not main.entries.is_empty():
+			break
+		await _wait(0.1)
+	await _wait(1.5)
+	var m: PlantMascot = main.mascot
+	var log := {"pet": m.pet_id, "name": m.pet_name, "dog": m.dog != null, "house": m.house != null}
+	if m.dog == null:
+		var f0 := FileAccess.open(out_dir.path_join("selftest_mascot.json"), FileAccess.WRITE)
+		f0.store_string(JSON.stringify(log))
+		f0.close()
+		get_tree().quit(1)
+		return
+	var cam := Camera3D.new()
+	cam.fov = 30.0
+	main.add_child(cam)
+	cam.make_current()
+	var shots := [["side", Vector3(1.6, 0.6, 0.0)], ["front", Vector3(0.0, 0.5, 1.6)], ["house", Vector3(2.2, 1.4, 2.6)]]
+	for s in shots:
+		var at: Vector3 = m.dog.global_position
+		var off: Vector3 = m.dog.global_basis * (s[1] as Vector3)
+		cam.global_position = at + off
+		cam.look_at(at + Vector3(0, 0.15, 0))
+		await _wait(0.5)
+		await _grab("mascot_" + s[0])
+	# a walk round the house
+	m._target = m._home + m._out.cross(Vector3.UP).normalized() * 3.0
+	m._state = "wander"
+	for k in 3:
+		await _wait(0.9)
+		var at: Vector3 = m.dog.global_position
+		cam.global_position = at + Vector3(1.4, 0.6, 1.4)
+		cam.look_at(at + Vector3(0, 0.15, 0))
+		await _wait(0.05)
+		await _grab("mascot_walk_%d" % k)
+	log["state"] = m._state
+	log["anim"] = m._ap.current_animation if m._ap != null else ""
+	main.rig.camera.make_current()
+	var f := FileAccess.open(out_dir.path_join("selftest_mascot.json"), FileAccess.WRITE)
 	f.store_string(JSON.stringify(log))
 	f.close()
 	get_tree().quit()

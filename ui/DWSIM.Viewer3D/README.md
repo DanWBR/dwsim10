@@ -351,6 +351,26 @@ K shows the Rounds and maintenance panel with the last notes and jobs. `--rounds
 at start, `--capture-after=<s>` waits s seconds before the pictures so that the rounds and the jobs
 have started, and `--capture-focus=<tag>` centres the pictures on a unit.
 
+## The mascot
+
+The Mascot list of the environment panel puts a pet out at the plant: for now Luna, a Yorkshire
+terrier. It lives in a doghouse beside the door of the first control room, with its name over the
+door. By day it rests at the door and now and then takes a few steps round the house. When an
+operator or an engineer of the rounds walks by, it gets up, wags its tail and follows them for a
+while, then goes back to its house. At night and in the rain it stays inside. The name field sets the
+name on the house and on the badge, and with PPE on it wears a small hard hat, a high-visibility
+vest and a collar with its badge ("MASCOTE"). The window keeps the choice between runs;
+`--mascot=<id|none>` sets it for one run, and `--selftest-item=mascot` takes pictures of the pet.
+
+The pets are models made with Meshy, standing on four legs, that `tools/rig_animal.py` puts on the
+skeleton of the dog (or the cat) of the Quaternius Animal Pack Vol.2, which plays that pack's Idle
+and Walking. A small dog with its legs at the ends of its body is far from the pack's long dog, so
+the tool moves the skeleton's joints to the pet along the body instead of stretching the pet, and
+the window drops the position tracks of the animations, but the root's. It also writes
+`<pet>.json` with the scale to metres and where the gear goes (the head, the neck, the trunk).
+
+    python -I tools/rig_animal.py assets/models/realistic/pets/dog-animations.glb pet.glb assets/models/realistic/pets/<id>.glb --front -x --height 0.28
+
 ## Realistic people
 
 The realistic people are characters made with Meshy (meshy.ai), standing in an A-pose, that

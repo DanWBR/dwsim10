@@ -33,6 +33,10 @@ var weather := Weather.CLEAR
 var wind := 3.0
 var quality := Quality.MEDIUM
 var style := Style.STYLIZED
+## The mascot of the plant (mascot.gd): its id ("" for none), its name and whether it wears its PPE.
+var mascot_id := ""
+var mascot_name := ""
+var mascot_ppe := true
 ## Whether the window asks the system for HDR output, on a display that has it.
 var hdr_display := false
 ## Whether every item shows its tag, or only the selected ones (L, or All labels in the panel).
@@ -139,6 +143,9 @@ func _load_settings() -> void:
 	weather = int(cfg.get_value("env", "weather", weather))
 	quality = int(cfg.get_value("env", "quality", quality))
 	style = clampi(int(cfg.get_value("env", "style", style)), 0, STYLE_NAMES.size() - 1)
+	mascot_id = str(cfg.get_value("env", "mascot", mascot_id))
+	mascot_name = str(cfg.get_value("env", "mascot_name", mascot_name))
+	mascot_ppe = bool(cfg.get_value("env", "mascot_ppe", mascot_ppe))
 	sound_on = bool(cfg.get_value("env", "sound", sound_on))
 	volume = float(cfg.get_value("env", "volume", volume))
 	flyby_hold = clampf(float(cfg.get_value("env", "flyby_hold", flyby_hold)), 1.0, 30.0)
@@ -155,6 +162,9 @@ func save_settings() -> void:
 	cfg.set_value("env", "weather", weather)
 	cfg.set_value("env", "quality", quality)
 	cfg.set_value("env", "style", style)
+	cfg.set_value("env", "mascot", mascot_id)
+	cfg.set_value("env", "mascot_name", mascot_name)
+	cfg.set_value("env", "mascot_ppe", mascot_ppe)
 	cfg.set_value("env", "sound", sound_on)
 	cfg.set_value("env", "volume", volume)
 	cfg.set_value("env", "flyby_hold", flyby_hold)
@@ -182,6 +192,10 @@ func _apply_args() -> void:
 			show_flow = fv != "off"
 			if fv.is_valid_float():
 				flow_opacity = clampf(float(fv), 0.1, 1.0)
+		elif arg.begins_with("--mascot="):
+			# "--mascot=luna" puts that pet out, "--mascot=none" none
+			var mid := arg.get_slice("=", 1)
+			mascot_id = "" if mid == "none" else mid
 		elif arg.begins_with("--style="):
 			var st := STYLE_NAMES.find(arg.get_slice("=", 1).capitalize())
 			if st >= 0:
@@ -395,6 +409,12 @@ func _redraw_models() -> void:
 		main.maintenance.clear()
 	if main.field_mode != null:
 		main.field_mode.restyle()
+
+
+## Puts the chosen mascot out, with its name and its equipment.
+func _apply_mascot() -> void:
+	if main.mascot != null:
+		main.mascot.rebuild()
 
 
 func set_quality(q: int) -> void:
@@ -649,6 +669,47 @@ func build_panel(style: StyleBox) -> PanelContainer:
 		save_settings())
 	so.tooltip_text = "Stylized draws the people and the site with low-poly models; Realistic draws the people with realistic models."
 	g.add_child(so)
+	_label(g, "Mascot")
+	var mrow := HBoxContainer.new()
+	mrow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	g.add_child(mrow)
+	var names := ["None"]
+	var sel := 0
+	for i in PlantMascot.PETS.size():
+		names.append(PlantMascot.PETS[i]["label"])
+		if PlantMascot.PETS[i]["id"] == mascot_id:
+			sel = i + 1
+	var mname := LineEdit.new()
+	mname.placeholder_text = "name"
+	mname.text = mascot_name
+	mname.custom_minimum_size = Vector2(60, 0)
+	mname.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	mname.tooltip_text = "The name on the mascot's badge and over its house."
+	var mo := _options(names, sel, func(i):
+		mascot_id = "" if i == 0 else str(PlantMascot.PETS[i - 1]["id"])
+		if i > 0 and mname.text == "":
+			mascot_name = str(PlantMascot.PETS[i - 1]["name"])
+			mname.text = mascot_name
+		_apply_mascot()
+		save_settings())
+	mo.tooltip_text = "A pet that lives in a doghouse by the control room door."
+	mrow.add_child(mo)
+	mrow.add_child(mname)
+	mname.text_submitted.connect(func(t):
+		mascot_name = t
+		_apply_mascot()
+		save_settings())
+	var mppe := CheckBox.new()
+	mppe.text = "PPE"
+	mppe.focus_mode = Control.FOCUS_NONE
+	mppe.button_pressed = mascot_ppe
+	mppe.add_theme_color_override("font_color", Color(0.11, 0.15, 0.2))
+	mppe.tooltip_text = "A small hard hat, a high-visibility vest and a badge on its collar."
+	mppe.toggled.connect(func(on):
+		mascot_ppe = on
+		_apply_mascot()
+		save_settings())
+	mrow.add_child(mppe)
 	_label(g, "Labels")
 	_labels_box = CheckBox.new()
 	_labels_box.focus_mode = Control.FOCUS_NONE
