@@ -1,26 +1,47 @@
 ## The mascot of the plant, if the user picked one in the environment panel: a dog that lives in a
-## doghouse by the control room door. By day it rests at the door of its house and now and then
-## takes a few steps round it; when an operator or an engineer of the rounds walks by, it gets up,
-## wags its tail and follows them for a while, then goes back. At night and in the rain it stays in
-## its house. With the protective equipment on, it wears a small hard hat, a high-visibility vest
+## doghouse by the control room door. By day it sits at the door of its house, later lies down for
+## a nap, and now and then takes a few steps round it; when an operator or an engineer of the rounds
+## walks by, it gets up, wags its tail and follows them for a while, galloping to catch up, then goes
+## back. At night and in the rain it stays in its house. The choice belongs to the plant: DWSIM
+## keeps it in the flowsheet's site (site.mascot). With the protective equipment on, it wears a small hard hat, a high-visibility vest
 ## and a collar with its badge (its name and "MASCOTE").
 ##
-## The dogs are models made with Meshy on the skeleton of the dog of the Quaternius Animal Pack
-## Vol.2 (tools/rig_animal.py), which plays that pack's Idle and Walking.
+## The dogs are models made with Meshy on the skeleton of the Shiba Inu of the Quaternius Ultimate
+## Animated Animal Pack (tools/rig_animal.py), which plays that pack's animations: it walks, gallops
+## when it hurries, sniffs the ground and looks about; sitting and lying are poses made here on top.
 class_name PlantMascot
 extends Node3D
 
 const PETS_DIR := "res://assets/models/realistic/pets/"
-## The pets to choose from: id, the label of the list, the kind (its skeleton) and the default name.
+## The pets to choose from: id, the label of the list, its skeleton and the default name.
 const PETS := [
-	{"id": "luna", "label": "Luna (Yorkshire)", "kind": "dog", "name": "Luna"},
+	{"id": "luna", "label": "Luna (Yorkshire)", "skeleton": "shiba", "name": "Luna"},
 ]
+## The skeletons the pets are rigged to: the file with their animations, where the animal faces,
+## the bones the poses and the gear use (the hind legs from the hip down, the front legs from the
+## shoulder down), and the animations for each thing the pet does.
+const SKELETONS := {
+	"shiba": {"file": "shiba-animations.glb", "faces": "+z", "root": "Body", "hips": "Back", "trunk": "Torso", "spine": "Torso2", "neck": "Neck1", "head": "Head",
+		"tail": ["Tail1", "Tail2", "Tail3"],
+		"hind": [["BackLeg.L", "BackUpperLeg.L", "BackLowerLeg.L"], ["BackLeg.R", "BackUpperLeg.R", "BackLowerLeg.R"]],
+		"front": [["FrontUpperLeg.L", "FrontLowerLeg.L", ""], ["FrontUpperLeg.R", "FrontLowerLeg.R", ""]],
+		"anims": {"idle": "Idle", "walk": "Walk", "run": "Gallop", "sniff": "Idle_2_HeadLow", "look": "Idle_2"}},
+}
 const WALK_SPEED := 0.9
 ## How far from its house the dog wanders, notices someone, and follows them.
 const HOME_RANGE := 3.5
 const NOTICE := 9.0
 const FOLLOW_FOR := 14.0
-const TAIL := ["Bone_004", "Bone_005", "Bone_006"]
+## The poses made on top of the animations, as turns (degrees) about the dog's side axis (positive
+## lifts the nose, and swings a leg that hangs down forward) of the trunk at the hips, the neck and
+## the legs, and how far the whole dog goes down (a share of the height of its hips). Sitting: the trunk up, the hind legs folded under, the front legs straight; lying:
+## low on the ground with the front legs stretched forward and the hind legs folded alongside.
+const POSES := {
+	"sit": {"drop": 0.6, "trunk": 45.0, "neck": -20.0, "hind": [60.0, -145.0, 85.0], "front": [-45.0, 0.0, 0.0]},
+	"lie": {"drop": 0.62, "trunk": 0.0, "neck": 5.0, "hind": [80.0, -140.0, 60.0], "front": [75.0, -10.0, 0.0]},
+}
+## How much of the pack's stride the dog keeps (a small dog takes shorter steps).
+const STRIDE := 0.8
 
 var main: Node3D
 var pet_id := ""
@@ -35,11 +56,23 @@ var _out := Vector3.FORWARD
 var _ap: AnimationPlayer
 var _skel: Skeleton3D
 var _info := {}
+## The skeleton of the pet (SKELETONS) and how its frame turns from the frame the gear is given in
+## (tools/rig_animal.py works with the pet facing +x).
+var _sk := {}
+var _canon := Basis()
 var _state := "rest"
 var _target := Vector3.ZERO
 var _t := 0.0
 var _who: Node3D
 var _wag := 0.0
+## The pose the dog goes to ("" standing, "sit", "lie") and how far it is into it (0 to 1).
+var _pose := ""
+var _pose_w := 0.0
+var _last_pose := "sit"
+var _side := Vector3.FORWARD
+var _up := Vector3.UP
+var _hip_h := 1.0
+var _neutral := {}
 var _clock := 0.0
 var _rng := RandomNumberGenerator.new()
 
@@ -125,12 +158,16 @@ func _make_dog(spec: Dictionary) -> Node3D:
 	# the pack's animals face +x: turn the model so the dog faces +z, as the other models do
 	var body := Node3D.new()
 	body.add_child(n)
-	n.rotation.y = -PI / 2.0
+	_sk = SKELETONS.get(str(spec.get("skeleton", "shiba")), {})
+	var front := str(_sk.get("faces", "+x"))
+	# the model faces +z in the window, as the other models do
+	n.rotation.y = float({"+x": -PI / 2.0, "-x": PI / 2.0, "+z": 0.0, "-z": PI}.get(front, 0.0))
+	_canon = Basis(Vector3.UP, -float({"+x": 0.0, "-x": PI, "+z": PI / 2.0, "-z": -PI / 2.0}.get(front, 0.0)))
 	for s in n.find_children("*", "Skeleton3D", true, false):
 		_skel = s
 	# the animations of the pack, without the position tracks of the bones (the dog's bones have
 	# its own lengths), but the root's
-	var lib_path := PETS_DIR + str(spec["kind"]) + "-animations.glb"
+	var lib_path := PETS_DIR + str(_sk.get("file", ""))
 	if ResourceLoader.exists(lib_path) and _skel != null:
 		var holder: Node = (load(lib_path) as PackedScene).instantiate()
 		var src_list := holder.find_children("*", "AnimationPlayer", true, false)
@@ -140,7 +177,7 @@ func _make_dog(spec: Dictionary) -> Node3D:
 			for a in src.get_animation_list():
 				var an: Animation = src.get_animation(a).duplicate()
 				for i in range(an.get_track_count() - 1, -1, -1):
-					if an.track_get_type(i) == Animation.TYPE_POSITION_3D and not str(an.track_get_path(i)).ends_with(":Bone"):
+					if an.track_get_type(i) == Animation.TYPE_POSITION_3D and not str(an.track_get_path(i)).ends_with(":" + str(_sk.get("root", ""))):
 						an.remove_track(i)
 				an.loop_mode = Animation.LOOP_LINEAR
 				lib.add_animation(str(a).get_slice("|", 1) if "|" in str(a) else str(a), an)
@@ -150,13 +187,17 @@ func _make_dog(spec: Dictionary) -> Node3D:
 			_ap.add_animation_library("", lib)
 			_ap.mixer_applied.connect(_after_animation)
 		holder.free()
+	if _skel != null:
+		_frame_axes(n)
 	if ppe:
 		_dress(n)
-	_play("Idle")
+	_play("idle")
 	return body
 
 
-func _play(anim: String, speed := 1.0) -> void:
+## Plays what the pet does ("idle", "walk", "run", "sniff", "look"), as its skeleton names it.
+func _play(what: String, speed := 1.0) -> void:
+	var anim: String = (_sk.get("anims", {}) as Dictionary).get(what, what)
 	if _ap == null or not _ap.has_animation(anim):
 		return
 	if _ap.current_animation != anim:
@@ -164,17 +205,77 @@ func _play(anim: String, speed := 1.0) -> void:
 	_ap.speed_scale = speed
 
 
-## The tail wags on top of the animation while the dog is glad to see someone.
+## The dog's side and up axes in the skeleton's frame (the skeleton sits under an armature node
+## that turns it), the height of its hips, and the legs as the Idle animation holds them.
+func _frame_axes(n: Node3D) -> void:
+	var to_root := Transform3D.IDENTITY
+	var p: Node = _skel
+	while p != null and p != n:
+		if p is Node3D:
+			to_root = (p as Node3D).transform * to_root
+		p = p.get_parent()
+	var inv := to_root.basis.inverse()
+	_side = (inv * (_canon * Vector3(0, 0, 1))).normalized()
+	_up = (inv * Vector3.UP).normalized()
+	var hips := _skel.find_bone(str(_sk.get("hips", _sk.get("root", ""))))
+	if hips >= 0:
+		# the height of the hips in the skeleton's units (the armature node scales the skeleton)
+		_hip_h = (to_root * _skel.get_bone_global_rest(hips)).origin.y * (inv * Vector3.UP).length()
+	var idle := str(_sk["anims"]["idle"])
+	if _ap != null and _ap.has_animation(idle):
+		_ap.play(idle)
+		_ap.seek(0.0, true)
+		for leg in _sk["hind"] + _sk["front"]:
+			for b in leg:
+				var i := _skel.find_bone(b)
+				if i >= 0:
+					_neutral[i] = _skel.get_bone_pose_rotation(i)
+
+
+## On top of the animation: a shorter stride, the pose (sitting or lying), and the tail that wags
+## while the dog is glad to see someone.
 func _after_animation() -> void:
-	if _skel == null or _wag <= 0.0:
+	if _skel == null:
 		return
-	var a := sin(_clock * 18.0) * 0.5 * clampf(_wag, 0.0, 1.0)
-	for b in TAIL:
-		var i := _skel.find_bone(b)
-		if i < 0:
-			continue
-		var up := (_skel.get_bone_global_pose(i).basis.inverse() * Vector3.UP).normalized()
-		_skel.set_bone_pose_rotation(i, _skel.get_bone_pose_rotation(i) * Quaternion(up, a))
+	if _ap != null and _ap.current_animation == str(_sk["anims"]["walk"]):
+		for i in _neutral:
+			_skel.set_bone_pose_rotation(i, _neutral[i].slerp(_skel.get_bone_pose_rotation(i), STRIDE))
+	if _pose_w > 0.001:
+		var p: Dictionary = POSES[_last_pose]
+		var w := smoothstep(0.0, 1.0, _pose_w)
+		var root := _skel.find_bone(str(_sk["root"]))
+		if root >= 0:
+			_skel.set_bone_pose_position(root, _skel.get_bone_pose_position(root) - _up * float(p["drop"]) * _hip_h * w)
+		_turn(str(_sk.get("trunk", _sk["root"])), float(p["trunk"]) * w)
+		_turn(str(_sk["neck"]), float(p["neck"]) * w)
+		for leg in _sk["hind"]:
+			for k in 3:
+				_turn(leg[k], float(p["hind"][k]) * w)
+		for leg in _sk["front"]:
+			for k in 3:
+				_turn(leg[k], float(p["front"][k]) * w)
+	if _wag > 0.0:
+		var a := sin(_clock * 18.0) * 0.5 * clampf(_wag, 0.0, 1.0)
+		for b in _sk["tail"]:
+			var i := _skel.find_bone(b)
+			if i < 0:
+				continue
+			var up := (_skel.get_bone_global_pose(i).basis.inverse() * _up).normalized()
+			_skel.set_bone_pose_rotation(i, _skel.get_bone_pose_rotation(i) * Quaternion(up, a))
+
+
+## Turns a bone (and what hangs on it) about the dog's side axis, in degrees.
+func _turn(bone: String, deg: float) -> void:
+	if absf(deg) < 0.01 or bone == "":
+		return
+	var i := _skel.find_bone(bone)
+	if i < 0:
+		return
+	var parent := _skel.get_bone_parent(i)
+	var pb := _skel.get_bone_global_pose(parent).basis.orthonormalized() if parent >= 0 else Basis()
+	var g := _skel.get_bone_global_pose(i).basis.orthonormalized()
+	var local := pb.inverse() * Basis(_side, deg_to_rad(deg)) * g
+	_skel.set_bone_pose_rotation(i, local.get_rotation_quaternion())
 
 
 func _process(delta: float) -> void:
@@ -183,6 +284,10 @@ func _process(delta: float) -> void:
 	_clock += delta
 	_wag = maxf(0.0, _wag - delta * 0.4)
 	_t += delta
+	# into the pose and out of it, in about a second
+	if _pose != "":
+		_last_pose = _pose
+	_pose_w = move_toward(_pose_w, 1.0 if _pose != "" else 0.0, delta * 1.2)
 	var env: PlantEnvironment = main.surroundings
 	var hour: float = env.hour if env != null else 12.0
 	var shelter := hour < 6.0 or hour > 19.0 or (env != null and (env.weather == PlantEnvironment.Weather.RAIN or env.weather == PlantEnvironment.Weather.STORM))
@@ -190,21 +295,31 @@ func _process(delta: float) -> void:
 		_state = "going in"
 	match _state:
 		"rest":
-			_play("Idle", 0.7)
+			_play("idle", 0.7)
+			# at the door it sits a while, and later lies down for a nap
+			if _t > 4.0 and _pose == "":
+				_pose = "sit" if _t < 30.0 else ""
+			if _t > 30.0 and _pose != "lie":
+				_pose = "lie"
 			var who := _someone_near()
 			if who != null:
 				_who = who
 				_state = "greet"
+				_pose = ""
 				_t = 0.0
 				_wag = 1.0
-			elif _t > _rng.randf_range(12.0, 25.0):
+			elif _t > _rng.randf_range(40.0, 70.0):
+				_pose = ""
 				var ang := _rng.randf_range(0.0, TAU)
 				_target = _home + Vector3(cos(ang), 0, sin(ang)) * _rng.randf_range(1.5, HOME_RANGE)
 				_target.y = _home.y
 				_state = "wander"
 				_t = 0.0
 		"wander":
-			if _walk_to(_target, delta):
+			# it gets up first
+			if _pose_w > 0.05:
+				_play("idle")
+			elif _walk_to(_target, delta):
 				_target = _door()
 				_state = "back"
 		"greet":
@@ -215,10 +330,12 @@ func _process(delta: float) -> void:
 			else:
 				_wag = 1.0
 				var to := _who.global_position - (_who.global_position - dog.position).normalized() * 1.2
-				if dog.position.distance_to(_who.global_position) > 1.4:
-					_walk_to(Vector3(to.x, _home.y, to.z), delta, 1.4)
+				var gap := dog.position.distance_to(_who.global_position)
+				if gap > 1.4:
+					# it gallops to catch up, then trots alongside
+					_walk_to(Vector3(to.x, _home.y, to.z), delta, 2.4 if gap > 4.0 else 1.4)
 				else:
-					_play("Idle")
+					_play("idle")
 					_face(_who.global_position)
 		"back":
 			if _walk_to(_door(), delta):
@@ -245,7 +362,10 @@ func _walk_to(p: Vector3, delta: float, pace := 1.0) -> bool:
 	if d.length() <= step:
 		dog.position = Vector3(p.x, dog.position.y, p.z)
 		return true
-	_play("Walking", 1.3 * pace)
+	if pace >= 1.8:
+		_play("run", 1.0)
+	else:
+		_play("walk", 1.3 * pace)
 	dog.position += d.normalized() * step
 	_face(p)
 	return false
@@ -336,8 +456,7 @@ func _dress(n: Node3D) -> void:
 	var neck: Array = _info.get("neck", [1.5, 3.1, 0.0])
 	var mid: Array = _info.get("trunk_mid", [0.4, 1.9, 0.0])
 	var half: Array = _info.get("trunk_half", [1.3, 1.3, 1.2])
-	# the hard hat: a dome and a brim, 7 cm across, between the ears (the top of the head is the tip
-	# of the ears)
+	# the hard hat: a dome and a brim, 7 cm across, between the ears
 	var hat := StandardMaterial3D.new()
 	hat.albedo_color = Color(0.98, 0.78, 0.08)
 	hat.roughness = 0.35
@@ -352,7 +471,7 @@ func _dress(n: Node3D) -> void:
 	var cap := Node3D.new()
 	_part(cap, dome, Vector3.ZERO, hat)
 	_part(cap, brim, Vector3(0.008 * u, 0, 0), hat)
-	_hang("Bone_003", cap, Vector3(head_top[0], head_top[1] - 0.05 * u, head_top[2]))
+	_hang(str(_sk["head"]), cap, Vector3(head_top[0], head_top[1] - 0.012 * u, head_top[2]))
 	# the vest: an orange band round the trunk with two silver stripes
 	var vest := StandardMaterial3D.new()
 	vest.albedo_color = Color(1.0, 0.45, 0.05)
@@ -380,7 +499,7 @@ func _dress(n: Node3D) -> void:
 		var s := _part(shell, stripe, Vector3(dx * float(v[5]), 0, 0), band)
 		s.rotation.z = PI / 2.0
 		s.scale = Vector3(1.0, 1.0, rz / ry)
-	_hang("Bone_001", shell, Vector3(v[0], v[1], v[2]))
+	_hang(str(_sk["spine"]), shell, Vector3(v[0], v[1], v[2]))
 	# the collar and the badge hanging from it
 	var red := StandardMaterial3D.new()
 	red.albedo_color = Color(0.7, 0.08, 0.08)
@@ -406,7 +525,7 @@ func _dress(n: Node3D) -> void:
 		l.rotation.y = PI / 2.0
 		collar.add_child(l)
 	c.name = "badge"
-	_hang("Bone_002", collar, Vector3(neck[0], neck[1], neck[2]))
+	_hang(str(_sk["neck"]), collar, Vector3(neck[0], neck[1], neck[2]))
 
 
 ## Hangs a node on a bone at a place of the rest pose. The place and the node are in the frame of
@@ -425,5 +544,6 @@ func _hang(bone: String, node: Node3D, at: Vector3) -> void:
 	var att := BoneAttachment3D.new()
 	att.bone_name = bone
 	_skel.add_child(att)
-	node.transform = _skel.get_bone_global_rest(i).affine_inverse() * to_root.affine_inverse() * Transform3D(Basis(), at)
+	# the gear and its place are given with the pet facing +x: turn them to the skeleton's frame
+	node.transform = _skel.get_bone_global_rest(i).affine_inverse() * to_root.affine_inverse() * Transform3D(_canon, _canon * at)
 	att.add_child(node)

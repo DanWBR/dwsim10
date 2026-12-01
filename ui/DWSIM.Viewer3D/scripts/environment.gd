@@ -34,9 +34,15 @@ var wind := 3.0
 var quality := Quality.MEDIUM
 var style := Style.STYLIZED
 ## The mascot of the plant (mascot.gd): its id ("" for none), its name and whether it wears its PPE.
+## It belongs to the plant: the scene brings it from the flowsheet's site, and a change in the panel
+## goes back to DWSIM (site.mascot). "--mascot=<id|none>" sets it for one run.
 var mascot_id := ""
 var mascot_name := ""
 var mascot_ppe := true
+var _mascot_arg := false
+var _mascot_opt: OptionButton
+var _mascot_name: LineEdit
+var _mascot_box: CheckBox
 ## Whether the window asks the system for HDR output, on a display that has it.
 var hdr_display := false
 ## Whether every item shows its tag, or only the selected ones (L, or All labels in the panel).
@@ -143,9 +149,6 @@ func _load_settings() -> void:
 	weather = int(cfg.get_value("env", "weather", weather))
 	quality = int(cfg.get_value("env", "quality", quality))
 	style = clampi(int(cfg.get_value("env", "style", style)), 0, STYLE_NAMES.size() - 1)
-	mascot_id = str(cfg.get_value("env", "mascot", mascot_id))
-	mascot_name = str(cfg.get_value("env", "mascot_name", mascot_name))
-	mascot_ppe = bool(cfg.get_value("env", "mascot_ppe", mascot_ppe))
 	sound_on = bool(cfg.get_value("env", "sound", sound_on))
 	volume = float(cfg.get_value("env", "volume", volume))
 	flyby_hold = clampf(float(cfg.get_value("env", "flyby_hold", flyby_hold)), 1.0, 30.0)
@@ -162,9 +165,6 @@ func save_settings() -> void:
 	cfg.set_value("env", "weather", weather)
 	cfg.set_value("env", "quality", quality)
 	cfg.set_value("env", "style", style)
-	cfg.set_value("env", "mascot", mascot_id)
-	cfg.set_value("env", "mascot_name", mascot_name)
-	cfg.set_value("env", "mascot_ppe", mascot_ppe)
 	cfg.set_value("env", "sound", sound_on)
 	cfg.set_value("env", "volume", volume)
 	cfg.set_value("env", "flyby_hold", flyby_hold)
@@ -196,6 +196,7 @@ func _apply_args() -> void:
 			# "--mascot=luna" puts that pet out, "--mascot=none" none
 			var mid := arg.get_slice("=", 1)
 			mascot_id = "" if mid == "none" else mid
+			_mascot_arg = true
 		elif arg.begins_with("--style="):
 			var st := STYLE_NAMES.find(arg.get_slice("=", 1).capitalize())
 			if st >= 0:
@@ -411,9 +412,39 @@ func _redraw_models() -> void:
 		main.field_mode.restyle()
 
 
-## Puts the chosen mascot out, with its name and its equipment.
-func _apply_mascot() -> void:
+## Puts the chosen mascot out, with its name and its equipment; a choice made in the panel (tell)
+## goes to DWSIM, which keeps it in the flowsheet's site.
+func _apply_mascot(tell := false) -> void:
 	if main.mascot != null:
+		main.mascot.rebuild()
+	if tell and main.link != null:
+		main.link.send({"type": "site.mascot", "id": mascot_id, "name": mascot_name, "ppe": mascot_ppe})
+
+
+## The mascot the scene brings from the flowsheet ({id, name, ppe} or none), unless --mascot set
+## one for this run; the panel shows it.
+func mascot_from_scene(m) -> void:
+	if _mascot_arg:
+		return
+	var before := [mascot_id, mascot_name, mascot_ppe]
+	if m is Dictionary:
+		mascot_id = str(m.get("id", ""))
+		mascot_name = str(m.get("name", ""))
+		mascot_ppe = bool(m.get("ppe", true))
+	else:
+		mascot_id = ""
+		mascot_name = ""
+		mascot_ppe = true
+	if _mascot_opt != null:
+		var sel := 0
+		for i in PlantMascot.PETS.size():
+			if PlantMascot.PETS[i]["id"] == mascot_id:
+				sel = i + 1
+		_mascot_opt.select(sel)
+		_mascot_name.text = mascot_name
+		_mascot_box.set_pressed_no_signal(mascot_ppe)
+	# a change while a scene is up (an undo, say): the pet changes at once
+	if before != [mascot_id, mascot_name, mascot_ppe] and main.mascot != null and not main.entries.is_empty():
 		main.mascot.rebuild()
 
 
@@ -690,15 +721,15 @@ func build_panel(style: StyleBox) -> PanelContainer:
 		if i > 0 and mname.text == "":
 			mascot_name = str(PlantMascot.PETS[i - 1]["name"])
 			mname.text = mascot_name
-		_apply_mascot()
-		save_settings())
+		_apply_mascot(true))
+	_mascot_opt = mo
+	_mascot_name = mname
 	mo.tooltip_text = "A pet that lives in a doghouse by the control room door."
 	mrow.add_child(mo)
 	mrow.add_child(mname)
 	mname.text_submitted.connect(func(t):
 		mascot_name = t
-		_apply_mascot()
-		save_settings())
+		_apply_mascot(true))
 	var mppe := CheckBox.new()
 	mppe.text = "PPE"
 	mppe.focus_mode = Control.FOCUS_NONE
@@ -707,9 +738,9 @@ func build_panel(style: StyleBox) -> PanelContainer:
 	mppe.tooltip_text = "A small hard hat, a high-visibility vest and a badge on its collar."
 	mppe.toggled.connect(func(on):
 		mascot_ppe = on
-		_apply_mascot()
-		save_settings())
+		_apply_mascot(true))
 	mrow.add_child(mppe)
+	_mascot_box = mppe
 	_label(g, "Labels")
 	_labels_box = CheckBox.new()
 	_labels_box.focus_mode = Control.FOCUS_NONE

@@ -569,6 +569,28 @@ namespace DWSIM.FluentAPI.Tests
         }
 
         [Test]
+        public void TheMascotIsKeptWithTheSiteAndUndone()
+        {
+            var fs = PumpAndHeater();
+            var link = new FlowsheetLink(fs.Inner);
+            link.Sync();
+            Assert.That(link.Scene["site"]["mascot"]?.Type ?? JTokenType.Null, Is.EqualTo(JTokenType.Null), "a plant starts without a mascot");
+            Assert.That((string)link.Handle(Command(SceneProtocol.SiteMascot, new { id = "luna", name = "Luna", ppe = true }))?["type"], Is.Not.EqualTo(SceneProtocol.Error));
+            link.Sync();
+            Assert.That((string)link.Scene["site"]["mascot"]["name"], Is.EqualTo("Luna"));
+            Assert.That(SiteLayout.LoadSite(fs.Inner).Mascot, Is.Not.Null, "the site keeps the mascot though it has no objects");
+            link.Handle(Command(SceneProtocol.SiteMascot, new { id = "luna", name = "Luna", ppe = false }));
+            link.Sync();
+            Assert.That((bool)link.Scene["site"]["mascot"]["ppe"], Is.False);
+            link.Handle(Command(SceneProtocol.Undo));
+            link.Sync();
+            Assert.That((bool)link.Scene["site"]["mascot"]["ppe"], Is.True, "undo puts the protective equipment back on");
+            link.Handle(Command(SceneProtocol.SiteMascot, new { id = "", name = "" }));
+            Assert.That(SiteLayout.LoadSite(fs.Inner).Mascot, Is.Null, "no mascot leaves nothing in the site");
+            Assert.That((string)link.Handle(Command(SceneProtocol.SiteMascot, new { id = new string('x', 41) }))["type"], Is.EqualTo(SceneProtocol.Error));
+        }
+
+        [Test]
         public void TheBulldozerTakesWhatTheRectangleTouches()
         {
             var fs = PumpAndHeater();

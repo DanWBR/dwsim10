@@ -267,6 +267,12 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         public const string Terrain = "terrain";
 
         /// <summary>
+        /// The window to DWSIM, {id, name, ppe}: the mascot of the plant chosen in the window ("" for
+        /// none), kept in the site of the flowsheet; the scene sends it back in site.mascot.
+        /// </summary>
+        public const string SiteMascot = "site.mascot";
+
+        /// <summary>
         /// {path}: imports a 3D model of the plant (glTF, FBX, OBJ, STL, PLY, 3D DWF) as the scenery of
         /// the flowsheet; DWSIM reads it in the background, answers at once and tells how it went with
         /// <see cref="ModelStatus"/>.

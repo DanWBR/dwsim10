@@ -1,10 +1,10 @@
 # Gives a static animal (a textured mesh standing on four legs, such as a dog or a cat made with
-# Meshy) the skeleton of an animated animal of the Quaternius Animal Pack Vol.2 (CC0), so that
-# animal's Idle and Walking play on it.
+# Meshy) the skeleton of an animated animal of the Quaternius packs (CC0): the Shiba Inu of the
+# Ultimate Animated Animal Pack, say, so that animal's animations play on it.
 #
-#   python -I rig_animal.py <Dog.glb> <pet.glb> <out.glb> --front -x [--height 0.28] [--tex 1024]
+#   python -I rig_animal.py <ShibaInu.glb> <pet.glb> <out.glb> --front -x --skeleton-front +z [--height 0.28]
 #
-# The skeleton's animal faces +x. The pet is turned to face +x too and brought to the skeleton's
+# Both animals are turned to face +x for the work, and the pet is brought to the skeleton's
 # height. The two animals differ most along the body (a long dog with its legs well in, a short one
 # with its legs at the ends), so the skeleton goes to the pet: each joint slides along the body,
 # mapped by pieces (rump, trunk between the hind and the front feet, chest and head) and across by
@@ -25,12 +25,23 @@ import glb  # noqa: E402
 TURN = {'+x': 0.0, '-x': np.pi, '+z': np.pi / 2, '-z': -np.pi / 2}
 
 
+def head_top(P, kp, lo, hi):
+    """Where a hat sits: over the middle of the head (the high part of the body ahead of the hind
+    feet, in front of the trunk), a little below the highest points, which are the tips of the ears."""
+    h = hi[1] - lo[1]
+    top = P[(P[:, 1] > lo[1] + 0.62 * h) & (P[:, 0] > kp[1] + 0.5 * (kp[2] - kp[1]))]
+    if len(top) == 0:
+        top = P[P[:, 1] > lo[1] + 0.8 * h]
+    return [float(np.median(top[:, 0])), float(np.percentile(top[:, 1], 90)), float(np.median(top[:, 2]))]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('skeleton')
     ap.add_argument('pet')
     ap.add_argument('out')
-    ap.add_argument('--front', choices=sorted(TURN), required=True)
+    ap.add_argument('--front', choices=sorted(TURN), required=True, help='where the pet faces')
+    ap.add_argument('--skeleton-front', choices=sorted(TURN), default='+x', help='where the animal of the skeleton faces')
     ap.add_argument('--height', type=float, help='the height of the pet in metres, ears included')
     ap.add_argument('--tex', type=int, default=1024)
     ap.add_argument('--k', type=int, default=6)
@@ -63,6 +74,23 @@ def main():
         MN.append(rn)
         MW.append(dense)
     MP, MN, MW = np.vstack(MP), np.vstack(MN), np.vstack(MW)
+    # the paws of the Ultimate pack hang on the feet of the IK chains (FF, FFB), outside the body's
+    # tree: their weight goes to the lower leg of the same leg, so the paws follow the legs in any pose
+    col = {names[j]: k for k, j in enumerate(joints)}
+    for k, j in enumerate(joints):
+        nm = names[j]
+        if nm.startswith(('IK', 'FF', 'Pole')):
+            side = nm.rsplit('.', 1)[-1] if '.' in nm else ''
+            to = ('BackLowerLeg.' if nm.startswith(('FFB', 'IKBack', 'PoleTargetBack')) else 'FrontLowerLeg.') + side
+            if to in col:
+                MW[:, col[to]] += MW[:, k]
+            MW[:, k] = 0.0
+    MW /= np.maximum(MW.sum(1, keepdims=True), 1e-9)
+    # the work is done with both animals facing +x; Rs turns the skeleton's frame to that one
+    ts = TURN[a.skeleton_front]
+    Rs = np.array([[np.cos(ts), 0, np.sin(ts)], [0, 1, 0], [-np.sin(ts), 0, np.cos(ts)]])
+    MP = MP @ Rs.T
+    MN = MN @ Rs.T
 
     C, cb = glb.read(a.pet)
     prim = C['meshes'][0]['primitives'][0]
@@ -137,9 +165,10 @@ def main():
     w = glb.Writer(out)
     mat = C['materials'][prim['material']] if 'material' in prim else {}
     out['materials'].append(glb.write_material(w, out, C, cb, os.path.dirname(a.pet), mat, a.out, a.tex))
+    # the mesh back in the skeleton's frame
     attrs = {
-        'POSITION': w.accessor(CP.astype(np.float32), 5126, 'VEC3', 34962, True),
-        'NORMAL': w.accessor(CN.astype(np.float32), 5126, 'VEC3', 34962),
+        'POSITION': w.accessor((CP @ Rs).astype(np.float32), 5126, 'VEC3', 34962, True),
+        'NORMAL': w.accessor((CN @ Rs).astype(np.float32), 5126, 'VEC3', 34962),
         'TEXCOORD_0': w.accessor(CUV.astype(np.float32), 5126, 'VEC2', 34962),
         'JOINTS_0': w.accessor(top.astype(np.uint16), 5123, 'VEC4', 34962),
         'WEIGHTS_0': w.accessor(tw.astype(np.float32), 5126, 'VEC4', 34962),
@@ -151,7 +180,7 @@ def main():
     # new translation, and each bone binds with the inverse of its new rest transform
     Gn = {i: m.copy() for i, m in G.items()}
     for j in joints:
-        Gn[j][:3, 3] = to_pet(G[j][:3, 3])
+        Gn[j][:3, 3] = Rs.T @ to_pet(Rs @ G[j][:3, 3])
     parent = {c: i for i, n in enumerate(Q['nodes']) for c in n.get('children', [])}
     for j in joints:
         L = np.linalg.inv(Gn[parent[j]]) @ Gn[j] if j in parent else Gn[j]
@@ -166,8 +195,9 @@ def main():
     size = w.save(a.out)
     # the scale to metres (the pet keeps its own proportions)
     s = (a.height / (phi[1] - plo[1])) if a.height else 1.0
-    # where the gear goes, in the pet's units (the frame of the skeleton): the top and the front of
-    # the head, the neck, and the trunk (its middle, half width and top), from the vertices that
+    # where the gear goes, in the pet's units with the pet facing +x ("skeleton_front" says how that
+    # frame turns to the skeleton's): the top and the front of the head, the neck, and the trunk
+    # (its middle, half width and top), from the vertices that
     # hang mostly on those bones
     by = {names[joints[k]]: k for k in range(len(joints))}
     main_bone = top[:, 0]
@@ -175,12 +205,13 @@ def main():
     def part(bones):
         sel = np.isin(main_bone, [by[b] for b in bones if b in by])
         return CP[sel] if sel.any() else CP
-    head = part(['Bone_003'])
-    neck = part(['Bone_002'])
-    trunk = part(['Bone', 'Bone_001'])
-    info = {'scale': [round(float(s), 6)] * 3, 'feet_pet': [round(float(x), 4) for x in kp[1:3]],
+    named = 'Head' in by
+    head = part(['Head'] if named else ['Bone_003'])
+    neck = part(['Neck1', 'Neck2', 'Neck3'] if named else ['Bone_002'])
+    trunk = part(['Body', 'Back', 'Torso', 'Torso2', 'Torso3'] if named else ['Bone', 'Bone_001'])
+    info = {'scale': [round(float(s), 6)] * 3, 'skeleton_front': a.skeleton_front, 'feet_pet': [round(float(x), 4) for x in kp[1:3]],
             'feet_skeleton': [round(float(x), 4) for x in kq[1:3]],
-            'head_top': [float(np.median(head[:, 0])), float(head[:, 1].max()), float(np.median(head[:, 2]))],
+            'head_top': head_top(CP, kp, plo, phi),
             'head_front': float(head[:, 0].max()),
             'neck': np.median(neck, 0).tolist(),
             'trunk_mid': [float((trunk[:, 0].min() + trunk[:, 0].max()) / 2), float(np.median(trunk[:, 1])), float(np.median(trunk[:, 2]))],

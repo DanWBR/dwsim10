@@ -75,6 +75,11 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             /// them in the budget and draws a box of their size.
             /// </summary>
             [JsonProperty("props", NullValueHandling = NullValueHandling.Ignore)] public Dictionary<string, PropInfo> Props;
+            /// <summary>
+            /// The mascot of the plant in the 3D window, {id, name, ppe}, or none: a pet that lives in a
+            /// doghouse by the control room. It belongs to the plant, so it goes with the flowsheet.
+            /// </summary>
+            [JsonProperty("mascot", NullValueHandling = NullValueHandling.Ignore)] public JObject Mascot;
         }
 
         public static bool IsSite(string id) => id != null && id.StartsWith(Prefix, StringComparison.Ordinal);
@@ -118,7 +123,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         public static void SaveSite(IFlowsheet fs, Site site)
         {
             if (site != null) KeepProps(site);
-            if (site == null || !site.Adopted && site.Items.Count == 0) Write(fs, Key, null);
+            if (site == null || !site.Adopted && site.Items.Count == 0 && site.Mascot == null) Write(fs, Key, null);
             else Write(fs, Key, JsonConvert.SerializeObject(site));
             UpdateSummary(fs);
         }

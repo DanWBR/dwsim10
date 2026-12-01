@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://d0audv7jtnv83"
-path="res://.godot/imported/cat-animations.glb-8941168e3da516c78a6038532fb64cb0.scn"
+uid="uid://bx1loct0s0sik"
+path="res://.godot/imported/shiba-animations.glb-d50fd3a314fea65d24c5668d2985eec5.scn"
 
 [deps]
 
-source_file="res://assets/models/realistic/pets/cat-animations.glb"
-dest_files=["res://.godot/imported/cat-animations.glb-8941168e3da516c78a6038532fb64cb0.scn"]
+source_file="res://assets/models/realistic/pets/shiba-animations.glb"
+dest_files=["res://.godot/imported/shiba-animations.glb-d50fd3a314fea65d24c5668d2985eec5.scn"]
 
 [params]
 

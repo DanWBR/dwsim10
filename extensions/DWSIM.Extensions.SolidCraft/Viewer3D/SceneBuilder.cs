@@ -133,7 +133,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                     foreach (var ln in lines.OfType<JObject>())
                         if (modelled.Contains((string)ln["from"]) && modelled.Contains((string)ln["to"])) ln["replaced"] = true;
                 var site = SiteLayout.LoadSite(fs);
-                scene["site"] = new JObject { ["adopted"] = site.Adopted, ["budget"] = SiteCatalog.Budget(site.Items, SiteLayout.LoadTerrain(fs)) };
+                scene["site"] = new JObject { ["adopted"] = site.Adopted, ["budget"] = SiteCatalog.Budget(site.Items, SiteLayout.LoadTerrain(fs)), ["mascot"] = site.Mascot };
                 var terrain = SiteLayout.LoadTerrain(fs);
                 scene["terrain"] = terrain == null ? null : JObject.FromObject(terrain);
                 scene["model"] = PlantModelInfo(fs);

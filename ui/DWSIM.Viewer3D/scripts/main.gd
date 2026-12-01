@@ -912,6 +912,8 @@ func send_terrain() -> void:
 
 func _read_site(site) -> void:
 	site_adopted = site is Dictionary and bool(site.get("adopted", false))
+	if surroundings != null:
+		surroundings.mascot_from_scene(site.get("mascot") if site is Dictionary else null)
 	if site_builder != null:
 		site_builder.set_budget(site.get("budget", {}) if site is Dictionary else {})
 

@@ -1420,6 +1420,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 case SceneProtocol.SiteRemove: return SiteRemove(m);
                 case SceneProtocol.SiteAdopt: return SiteAdopt(m);
                 case SceneProtocol.Terrain: return SetTerrain(m);
+                case SceneProtocol.SiteMascot: return SetMascot(m);
                 case SceneProtocol.ModelRemove:
                     Remember();
                     ModelImport.ModelStore.Save(fs, null);
@@ -2004,6 +2005,20 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             var answer = SceneProtocol.Message(SceneProtocol.Ack);
             answer["ids"] = new JArray(added.Select(b => b.Id));
             return answer;
+        }
+
+        JObject SetMascot(JObject m)
+        {
+            var id = ((string)m["id"] ?? "").Trim();
+            var name = ((string)m["name"] ?? "").Trim();
+            if (id.Length > 40 || name.Length > 40) return Error("the mascot's id and name may have at most 40 characters", SceneProtocol.SiteMascot);
+            var mascot = id == "" ? null : new JObject { ["id"] = id, ["name"] = name, ["ppe"] = m["ppe"] == null || (bool)m["ppe"] };
+            var site = SiteLayout.LoadSite(fs);
+            if (JToken.DeepEquals(site.Mascot, mascot)) return null;
+            Remember();
+            site.Mascot = mascot;
+            SiteLayout.SaveSite(fs, site);
+            return null;
         }
 
         JObject SetTerrain(JObject m)

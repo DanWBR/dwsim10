@@ -221,8 +221,8 @@ func _run_vehicles() -> void:
 
 
 ## The mascot self-test ("--selftest-item=mascot --mascot=luna"): pictures of the dog at the door of
-## its house, from the side and from the front, then walking about, and its state in
-## selftest_mascot.json.
+## its house, from the side and from the front, sitting, lying and galloping, then walking about,
+## and its state in selftest_mascot.json.
 func _run_mascot() -> void:
 	OS.low_processor_usage_mode = false
 	for i in 600:
@@ -250,6 +250,26 @@ func _run_mascot() -> void:
 		cam.look_at(at + Vector3(0, 0.15, 0))
 		await _wait(0.5)
 		await _grab("mascot_" + s[0])
+	# the poses: sitting and lying at the door, from the side
+	for pose in ["sit", "lie"]:
+		m._state = "posing"
+		m._pose = pose
+		m._pose_w = 1.0
+		await _wait(0.6)
+		var at: Vector3 = m.dog.global_position
+		cam.global_position = at + m.dog.global_basis * Vector3(1.6, 0.4, 0.0)
+		cam.look_at(at + Vector3(0, 0.12, 0))
+		await _wait(0.1)
+		await _grab("mascot_" + pose)
+	m._pose = ""
+	m._pose_w = 0.0
+	m._play("run")
+	await _wait(0.5)
+	var at_run: Vector3 = m.dog.global_position
+	cam.global_position = at_run + m.dog.global_basis * Vector3(1.6, 0.4, 0.0)
+	cam.look_at(at_run + Vector3(0, 0.12, 0))
+	await _wait(0.1)
+	await _grab("mascot_run")
 	# a walk round the house
 	m._target = m._home + m._out.cross(Vector3.UP).normalized() * 3.0
 	m._state = "wander"
