@@ -112,6 +112,19 @@ func _run_people() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--people-wait="):
 			wait = float(arg.get_slice("=", 1))
+	# "--people-reading": each round goes straight to where it stops at its first unit
+	if OS.get_cmdline_user_args().has("--people-reading"):
+		for p in main.crew._people:
+			var steps: Array = p["steps"]
+			for i in steps.size():
+				if (steps[i] as Dictionary).has("look"):
+					var stand: Vector3 = steps[i - 1]["walk"]
+					(p["node"] as Node3D).position = stand
+					p["i"] = i
+					p["t"] = 0.0
+					(steps[i] as Dictionary)["dur"] = 600.0
+					break
+		wait = minf(wait, 2.0)
 	await _wait(wait)
 	await _grab("people_0_plant")
 	var people := []
@@ -133,13 +146,29 @@ func _run_people() -> void:
 		for a in person.find_children("*", "AnimationPlayer", true, false):
 			ap = a
 		log["people"].append({"real": PlantPeople.is_real(person), "cloth": str(person.get_meta("cloth", "")),
-			"anim": ap.current_animation if ap != null else "", "scale": snappedf(person.scale.x, 0.001)})
+			"anim": ap.current_animation if ap != null else "", "scale": snappedf(person.scale.x, 0.001),
+			"at": [snappedf(person.global_position.x, 0.01), snappedf(person.global_position.y, 0.01), snappedf(person.global_position.z, 0.01)],
+			"turn": [snappedf(person.rotation_degrees.x, 0.1), snappedf(person.rotation_degrees.y, 0.1), snappedf(person.rotation_degrees.z, 0.1)]})
 		var front := person.global_basis.z.normalized()
 		cam.global_position = person.global_position + front * 3.0 + front.cross(Vector3.UP) * 1.2 + Vector3(0, 1.4, 0)
 		cam.look_at(person.global_position + Vector3(0, 0.95, 0))
 		cam.make_current()
 		await _wait(0.3)
 		await _grab("people_%d" % k)
+		# whoever stands at a unit faces it, so the unit hides them from the front: one from the
+		# side as well, a little from above, with the unit in the picture
+		if person.get_meta("reading", false):
+			var gp := person.global_position
+			log["people"].back()["clear"] = PlantCrew._clear(Vector2(gp.x, gp.z), main.crew._blocks(gp.y))
+			var side := front.cross(Vector3.UP)
+			cam.global_position = person.global_position + side * 2.6 - front * 0.6 + Vector3(0, 1.9, 0)
+			cam.look_at(person.global_position + front * 0.4 + Vector3(0, 1.1, 0))
+			await _wait(0.2)
+			await _grab("people_%d_side" % k)
+			cam.global_position = person.global_position - side * 2.6 - front * 0.6 + Vector3(0, 1.9, 0)
+			cam.look_at(person.global_position + front * 0.4 + Vector3(0, 1.1, 0))
+			await _wait(0.2)
+			await _grab("people_%d_other" % k)
 		k += 1
 	main.rig.camera.make_current()
 	var f := FileAccess.open(out_dir.path_join("selftest_people.json"), FileAccess.WRITE)

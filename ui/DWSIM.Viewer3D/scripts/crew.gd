@@ -11,6 +11,9 @@ const ENGINEERS := ["character-male-a", "character-female-a", "character-male-b"
 const MAX_OUT := 4
 const SPEED := 1.3
 const LOG_LINES := 7
+## A person's half width and the height of a head (m): what stands lower than that is in the way.
+const BODY := 0.35
+const HEAD := 2.0
 ## Where the clipboard sits from the fist of a realistic character (the grip points along +z), in metres.
 const CLIP_GRIP := Vector3(0.0, 0.0, 0.12)
 const CLIP_TILT := Vector3(-90.0, 0.0, 0.0)
@@ -210,6 +213,7 @@ func _spawn() -> void:
 		picks.append(rest.pop_at(_rng.randi() % rest.size()))
 
 	var r := _ring()
+	var blocks := _blocks(y)
 	var steps := []
 	var outside := at + out.normalized() * 2.0
 	steps.append({"walk": outside})
@@ -221,8 +225,7 @@ func _spawn() -> void:
 		for p in _walk_along(r, s, s1):
 			steps.append({"walk": Vector3(p.x, y, p.y)})
 		var gate: Vector2 = _point(r, s1)
-		# the nearest point of the unit's footprint, a metre out from it
-		var stand := Vector3(clampf(gate.x, b.position.x, b.end.x), y, clampf(gate.y, b.position.z, b.end.z))
+		var stand := _stand(main._node_bounds(main.entries[id]["node"]), gate, y, blocks)
 		steps.append({"walk": stand})
 		steps.append({"look": id, "face": b.get_center(), "dur": _rng.randf_range(5.0, 8.0)})
 		steps.append({"walk": Vector3(gate.x, y, gate.y)})
@@ -234,6 +237,72 @@ func _spawn() -> void:
 	steps.append({"enter": true})
 	_people.append({"node": n, "clip": clip, "bubble": bubble, "steps": steps, "i": 0, "t": 0.0,
 		"name": "%s %d" % [role, _count[role]], "anim": ""})
+
+
+## The ground plans of what a person cannot stand in: the items of the scene and the pieces of the
+## lines that come lower than a head, on the ground at height y.
+func _blocks(y: float) -> Array:
+	var out := []
+	for id in main.entries.keys():
+		var e: Dictionary = main.entries[id]
+		var node: Node3D = e.get("node")
+		if node == null or not is_instance_valid(node) or not node.is_visible_in_tree():
+			continue
+		var d: Dictionary = e.get("data", {})
+		if e.get("kind", "") == "item":
+			if bool(d.get("badge", false)) or d.has("site"):
+				continue
+			var box: AABB = main._node_bounds(node)
+			if box.size != Vector3.ZERO and box.position.y < y + HEAD:
+				out.append(Rect2(box.position.x, box.position.z, box.size.x, box.size.z))
+		elif e.get("kind", "") == "line":
+			for m in node.find_children("*", "MeshInstance3D", true, false):
+				var mi := m as MeshInstance3D
+				if mi.mesh == null or not mi.is_visible_in_tree():
+					continue
+				var pb: AABB = mi.global_transform * mi.get_aabb()
+				if pb.position.y < y + HEAD:
+					out.append(Rect2(pb.position.x, pb.position.z, pb.size.x, pb.size.z))
+	return out
+
+
+## Where a round stands to look a unit over: the point nearest to the path, a metre or more out
+## from the unit's footprint, where a person does not stand in another unit or under a low pipe;
+## a metre out on the side of the path if there is not such a point within a few metres.
+func _stand(b: AABB, gate: Vector2, y: float, blocks: Array) -> Vector3:
+	var foot := Rect2(b.position.x, b.position.z, b.size.x, b.size.z)
+	for out in [1.0, 1.5, 2.2, 3.0, 4.0]:
+		var ring := foot.grow(out)
+		var best := Vector2.INF
+		for q in _around(ring, 0.4):
+			if not _clear(q, blocks):
+				continue
+			if best == Vector2.INF or q.distance_to(gate) < best.distance_to(gate):
+				best = q
+		if best != Vector2.INF:
+			return Vector3(best.x, y, best.y)
+	var g := foot.grow(1.0)
+	return Vector3(clampf(gate.x, g.position.x, g.end.x), y, clampf(gate.y, g.position.y, g.end.y))
+
+
+static func _around(r: Rect2, step: float) -> Array:
+	var pts := []
+	var c := _corners(r)
+	for k in 4:
+		var a: Vector2 = c[k]
+		var e: Vector2 = c[(k + 1) % 4]
+		var n := maxi(1, int(ceil(a.distance_to(e) / step)))
+		for i in n:
+			pts.append(a.lerp(e, float(i) / n))
+	return pts
+
+
+static func _clear(q: Vector2, blocks: Array) -> bool:
+	var body := Rect2(q.x - BODY, q.y - BODY, 2.0 * BODY, 2.0 * BODY)
+	for r in blocks:
+		if (r as Rect2).intersects(body):
+			return false
+	return true
 
 
 func _play(p: Dictionary, anim: String) -> void:
@@ -279,6 +348,7 @@ func _step(p: Dictionary, delta: float) -> void:
 			var f: Vector3 = st["face"]
 			n.rotation.y = atan2(f.x - n.position.x, f.z - n.position.z)
 			_play(p, "holding-right")
+			n.set_meta("reading", true)
 			p["clip"].visible = true
 			var note := _note(id)
 			p["bubble"].text = p["name"] + "\n" + note
@@ -290,6 +360,7 @@ func _step(p: Dictionary, delta: float) -> void:
 			p["t"] = 0.0
 			p["clip"].visible = false
 			p["bubble"].visible = false
+			n.set_meta("reading", false)
 			p["i"] += 1
 	else:
 		p["bubble"].queue_free()
