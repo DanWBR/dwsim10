@@ -35,6 +35,10 @@ func _ready() -> void:
 		_run_capture()
 	elif item_id == "cube":
 		_run_cube()
+	elif item_id == "people":
+		_run_people()
+	elif item_id == "vehicles":
+		_run_vehicles()
 	elif item_id.begins_with("edit:"):
 		_run_edit(item_id.substr(5))
 	elif item_id.begins_with("review:"):
@@ -81,6 +85,111 @@ func _run_cube() -> void:
 	log["panels_after"] = count.call()
 	log["button_after"] = main.panels_button.text
 	var f := FileAccess.open(out_dir.path_join("selftest_cube.json"), FileAccess.WRITE)
+	f.store_string(JSON.stringify(log))
+	f.close()
+	get_tree().quit()
+
+
+## The people self-test ("--selftest-item=people", with "--style=realistic" or "--style=stylized"):
+## sends out three rounds and two maintenance jobs at once and lets them walk to their units. It
+## saves a picture of the plant and one close to each person who is out, and writes what each one
+## is (realistic or not, the colour of the coverall, the animation it plays) to selftest_people.json.
+func _run_people() -> void:
+	OS.low_processor_usage_mode = false
+	for i in 600:
+		if not main.entries.is_empty():
+			break
+		await _wait(0.1)
+	await _wait(1.0)
+	for i in 3:
+		main.crew._spawn()
+	for i in 2:
+		main.maintenance._start()
+	# "--people-wait=<s>": how long they walk before the pictures (16 s: still walking; 45 s: at work)
+	var wait := 16.0
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--people-wait="):
+			wait = float(arg.get_slice("=", 1))
+	await _wait(wait)
+	await _grab("people_0_plant")
+	var people := []
+	for p in main.crew._people:
+		people.append(p["node"])
+	for j in main.maintenance._jobs:
+		for p in j["people"]:
+			people.append(p["node"])
+	var log := {"style": main.surroundings.style, "people": []}
+	var cam := Camera3D.new()
+	cam.fov = 35.0
+	main.add_child(cam)
+	var k := 1
+	for n in people:
+		if not is_instance_valid(n) or not (n as Node3D).visible:
+			continue
+		var person := n as Node3D
+		var ap: AnimationPlayer = null
+		for a in person.find_children("*", "AnimationPlayer", true, false):
+			ap = a
+		log["people"].append({"real": PlantPeople.is_real(person), "cloth": str(person.get_meta("cloth", "")),
+			"anim": ap.current_animation if ap != null else "", "scale": snappedf(person.scale.x, 0.001)})
+		var front := person.global_basis.z.normalized()
+		cam.global_position = person.global_position + front * 3.0 + front.cross(Vector3.UP) * 1.2 + Vector3(0, 1.4, 0)
+		cam.look_at(person.global_position + Vector3(0, 0.95, 0))
+		cam.make_current()
+		await _wait(0.3)
+		await _grab("people_%d" % k)
+		k += 1
+	main.rig.camera.make_current()
+	var f := FileAccess.open(out_dir.path_join("selftest_people.json"), FileAccess.WRITE)
+	f.store_string(JSON.stringify(log))
+	f.close()
+	get_tree().quit()
+
+
+## The vehicles self-test ("--selftest-item=vehicles", with a style): saves a picture close to each
+## vehicle of the site, in the site the window draws by itself and in the flowsheet's own site, and
+## writes their kinds and sizes to selftest_vehicles.json.
+func _run_vehicles() -> void:
+	OS.low_processor_usage_mode = false
+	for i in 600:
+		if not main.entries.is_empty():
+			break
+		await _wait(0.1)
+	await _wait(1.5)
+	var kinds := ["suv", "delivery", "truck", "firetruck", "loader", "pickup", "forklift", "tanker"]
+	var found := []
+	for n in main.props.get_children():
+		if kinds.has(str(n.get_meta("site", ""))):
+			found.append(n)
+	for id in main.entries.keys():
+		var e: Dictionary = main.entries[id]
+		if kinds.has(str(e["data"].get("site", ""))):
+			found.append(e["node"])
+	var cam := Camera3D.new()
+	cam.fov = 40.0
+	main.add_child(cam)
+	var log := {"style": main.surroundings.style, "vehicles": []}
+	var k := 1
+	var seen := {}
+	for n in found:
+		var node := n as Node3D
+		var kind := str(node.get_meta("site", ""))
+		if seen.has(kind):
+			continue
+		seen[kind] = true
+		var b: AABB = SiteObjects._bounds_of(node)
+		log["vehicles"].append({"kind": kind, "size": [snappedf(b.size.x, 0.01), snappedf(b.size.y, 0.01), snappedf(b.size.z, 0.01)]})
+		var c := node.global_transform * b.get_center()
+		var reach := maxf(b.size.length() * 1.1, 4.0)
+		var dir := (node.global_basis * Vector3(0.8, 0.0, 1.0)).normalized()
+		cam.global_position = c + dir * reach + Vector3(0, reach * 0.35, 0)
+		cam.look_at(c)
+		cam.make_current()
+		await _wait(0.4)
+		await _grab("vehicles_%d_%s" % [k, kind])
+		k += 1
+	main.rig.camera.make_current()
+	var f := FileAccess.open(out_dir.path_join("selftest_vehicles.json"), FileAccess.WRITE)
 	f.store_string(JSON.stringify(log))
 	f.close()
 	get_tree().quit()

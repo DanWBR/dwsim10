@@ -112,6 +112,9 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             P("truck", "Flatbed Truck", Vehicles, 8, 2.5, 3, 120000),
             P("firetruck", "Fire Truck", Vehicles, 9, 2.5, 3.2, 550000),
             P("loader", "Front Loader", Vehicles, 6, 2.6, 3.2, 280000),
+            P("pickup", "Service Pickup", Vehicles, 6.4, 2.45, 2.1, 75000),
+            P("forklift", "Forklift", Vehicles, 3.6, 1.25, 2.2, 40000),
+            P("tanker", "Tanker Truck", Vehicles, 16.5, 2.6, 3.9, 220000),
 
             P("hydrant", "Fire Hydrant", Safety, 0.5, 0.5, 0.9, 3500),
             P("extinguisher", "Fire Extinguisher", Safety, 0.4, 0.4, 0.7, 250),
@@ -215,6 +218,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             ["barrier"] = new[] { 0.7, 0.02, 0 }, ["bund"] = new[] { 0.2, 0.01, 0 },
             ["suv"] = new[] { 0.0, 1.5, 0 }, ["delivery"] = new[] { 0.0, 2, 0 }, ["truck"] = new[] { 0.0, 5, 0 },
             ["firetruck"] = new[] { 0.0, 10, 0 }, ["loader"] = new[] { 0.0, 15, 0 },
+            ["pickup"] = new[] { 0.0, 2.5, 0 }, ["forklift"] = new[] { 0.0, 4.5, 0 }, ["tanker"] = new[] { 0.0, 14, 0 },
             ["hydrant"] = new[] { 0.1, 0.15, 0 }, ["extinguisher"] = new[] { 0.0, 0.01, 0 }, ["shower"] = new[] { 0.1, 0.05, 0 },
             ["assembly"] = new[] { 0.05, 0.02, 0 }, ["windsock"] = new[] { 0.3, 0.1, 0 },
             ["lamp"] = new[] { 0.5, 0.3, 0 }, ["flag"] = new[] { 0.3, 0.1, 0 }, ["lpgtank"] = new[] { 0.5, 0.6, 0 },

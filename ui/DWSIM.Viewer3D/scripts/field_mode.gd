@@ -149,7 +149,12 @@ func _make_body() -> void:
 	shape.position.y = HEIGHT / 2.0
 	body.add_child(shape)
 	add_child(body)
-	person = PlantPeople.make("character-worker", RandomNumberGenerator.new())
+	_make_person()
+
+
+## The person in the body, in the style of the window (a capsule when the model is missing).
+func _make_person() -> void:
+	person = PlantPeople.make("character-worker", RandomNumberGenerator.new(), "operator")
 	if person != null:
 		body.add_child(person)
 		PlantPeople.dress(person, "operator")
@@ -161,7 +166,25 @@ func _make_body() -> void:
 		mi.mesh = cm
 		mi.position.y = HEIGHT / 2.0
 		body.add_child(mi)
+	_anim = ""
 	_play("idle")
+
+
+## The style of the window changed: the field operator is made again in the new one, facing the
+## same way.
+func restyle() -> void:
+	if body == null:
+		return
+	var face := person.rotation.y if person != null else 0.0
+	var shown := person.visible if person != null else true
+	for c in body.get_children():
+		if not (c is CollisionShape3D):
+			c.queue_free()
+	person = null
+	_make_person()
+	if person != null:
+		person.rotation.y = face
+		person.visible = shown
 
 
 ## Out of the door of a control room, or in front of the plant when there is none.

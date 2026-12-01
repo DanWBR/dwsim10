@@ -11,6 +11,9 @@ const ENGINEERS := ["character-male-a", "character-female-a", "character-male-b"
 const MAX_OUT := 4
 const SPEED := 1.3
 const LOG_LINES := 7
+## Where the clipboard sits from the fist of a realistic character (the grip points along +z), in metres.
+const CLIP_GRIP := Vector3(0.0, 0.0, 0.12)
+const CLIP_TILT := Vector3(-90.0, 0.0, 0.0)
 
 var main: Node3D
 var panel: PanelContainer
@@ -145,7 +148,7 @@ func _spawn() -> void:
 	var role := "Engineer" if engineer else "Operator"
 	_count[role] += 1
 	var model: String = (ENGINEERS[_rng.randi() % ENGINEERS.size()] if engineer else OPERATORS[0])
-	var n := PlantPeople.make(model, _rng)
+	var n := PlantPeople.make(model, _rng, "engineer" if engineer else "operator")
 	if n == null:
 		return
 	var door: Array = doors[_rng.randi() % doors.size()]
@@ -157,18 +160,31 @@ func _spawn() -> void:
 	PlantPeople.dress(n, "engineer" if engineer else "operator")
 	var k: float = n.get_meta("k")
 	n.position = at
-	var clip := MeshInstance3D.new()
 	var cm := BoxMesh.new()
 	cm.size = Vector3(0.24, 0.32, 0.02)
-	clip.mesh = cm
 	var cmat := StandardMaterial3D.new()
 	cmat.albedo_color = Color(0.62, 0.48, 0.3)
-	clip.material_override = cmat
-	clip.scale = Vector3.ONE / k
-	clip.position = Vector3(0.1, 1.12, 0.3) / k
-	clip.rotation.x = deg_to_rad(-35.0)
+	var clip: Node3D
+	if PlantPeople.is_real(n):
+		# a realistic character holds up the clipboard in the left hand, by its lower edge
+		clip = Node3D.new()
+		var board := MeshInstance3D.new()
+		board.mesh = cm
+		board.material_override = cmat
+		board.position = CLIP_GRIP
+		board.rotation_degrees = CLIP_TILT
+		clip.add_child(board)
+		PlantPeople.hold(n, clip, true)
+	else:
+		var flat := MeshInstance3D.new()
+		flat.mesh = cm
+		flat.material_override = cmat
+		flat.scale = Vector3.ONE / k
+		flat.position = Vector3(0.1, 1.12, 0.3) / k
+		flat.rotation.x = deg_to_rad(-35.0)
+		n.add_child(flat)
+		clip = flat
 	clip.visible = false
-	n.add_child(clip)
 	var bubble := Label3D.new()
 	bubble.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	bubble.fixed_size = true
@@ -224,12 +240,7 @@ func _play(p: Dictionary, anim: String) -> void:
 	if p["anim"] == anim:
 		return
 	p["anim"] = anim
-	for ap in (p["node"] as Node).find_children("*", "AnimationPlayer", true, false):
-		var player := ap as AnimationPlayer
-		var name := anim if player.has_animation(anim) else "idle"
-		if player.has_animation(name):
-			player.get_animation(name).loop_mode = Animation.LOOP_LINEAR
-			player.play(name)
+	PlantPeople.play(p["node"], anim)
 
 
 func _process(delta: float) -> void:

@@ -126,15 +126,25 @@ W steps through the weather and M turns the sound off and on.
 - The ambient sounds follow the hour and the weather: wind, birds by day, crickets by night, rain
   and storm.
 - Quality: Low (no ambient occlusion or glow, small shadows, fewer drops; the start setting with
-  the OpenGL renderer), Medium, High (4x MSAA, indirect light, large shadows).
+  the OpenGL renderer), Medium, High (4x MSAA, indirect light, large shadows, and the high
+  resolution models of the realistic style).
 - The window draws the scene in high dynamic range and tone maps it with ACES (exposure 0.9 by day,
   1.3 at night), which keeps the sunlit concrete near white. Lamps, lit windows,
   the warning lights, flames, the welding arc and its sparks, and alarms are brighter than the lit
   ground, so they bloom (Medium and High); the sunlit concrete stays below the bloom threshold.
+- Style: Stylized draws the people and the vehicles with the low-poly Kenney models. Realistic draws
+  the people with realistic characters (see "Realistic people" below) and the fire truck, the front
+  loader and the delivery van with realistic models, and the rest of the site keeps its models until
+  realistic ones come. In the realistic style the site the window draws by itself also parks a
+  service pickup by the road and a forklift by the storage corner. When you change the style, the
+  people out on the plant go back in, the next ones come out in the new style, and the field
+  operator and the vehicles change at once. The Service Pickup, the Forklift and the Tanker Truck of
+  the build bar only have realistic models, so they look the same in both styles.
 - HDR display: if the system can show the window in HDR (Windows with HDR turned on, for example),
   this box sends the picture to the display in high dynamic range. Otherwise the box is greyed out.
 
-`--time=<hour> --weather=<name> --quality=<name> --mute` set them for one run (pictures, tests).
+`--time=<hour> --weather=<name> --quality=<name> --style=<stylized|realistic> --mute` set them for
+one run (pictures, tests).
 The textures and sounds, all CC0, are listed in `assets/CREDITS.md`.
 
 ## A living plant
@@ -327,12 +337,61 @@ grinds wears a face shield over the glasses; whoever grinds or hammers wears ear
 come in seven skin tones, from very light to very dark, dealt in turn so that every group of seven
 has one of each.
 
+In the realistic style the characters already wear their hard hats, glasses and coveralls (one of
+them also wears gloves, goggles, a radio and a tool belt), so the window adds only what a task
+needs: the welding mask, the face shield and the ear muffs. Operators wear orange, red or royal
+blue coveralls, maintenance wears navy, grey or green, and engineers wear khaki, grey or royal blue.
+The people come in seven skin tones there too.
+
 K shows the Rounds and maintenance panel with the last notes and jobs. `--rounds` opens that panel
 at start, `--capture-after=<s>` waits s seconds before the pictures so that the rounds and the jobs
 have started, and `--capture-focus=<tag>` centres the pictures on a unit.
+
+## Realistic people
+
+The realistic people are characters made with Meshy (meshy.ai), standing in an A-pose, that
+`tools/rig_person.py` puts on the skeleton of the mannequin of the Quaternius Universal Animation
+Library, so they play that library's animations (walk, jog, idle, kneeling at a repair, interact,
+a swing, a torch held up). The tool needs Python with numpy and Pillow:
+
+    python -I tools/rig_person.py UAL1_Standard.glb character.glb assets/models/realistic/people/<name>.glb
+
+It turns the mannequin's arms and legs to the character's pose and gives every vertex the bone
+weights of the nearest parts of the mannequin. It also writes `<name>_mask.png` (red on the
+coverall, green on the bare skin), which the shader `shaders/person.gdshader` uses to recolour the
+coverall and the skin. It writes the measures the window reads to `<name>.json`: the mean colours of the coverall and of
+the skin, the tip of the nose and the half width of the head. `REAL_PEOPLE` in `scripts/people.gd`
+lists the characters with their roles, the protective equipment they wear and their height.
+For the normal file, use the remeshed character of about 10 000 triangles. The original of a
+million triangles goes through `tools/simplify.gd` first (see the `-hi` files below).
+
+The realistic vehicles come from Meshy with 2 to 4 million triangles. `tools/simplify.gd` brings a
+model down to about 20 000 triangles with the LOD generator of Godot, and `tools/pack_model.py`
+turns it to face +z, puts it on the ground and scales it to its real length, width and height:
+
+    godot --headless --path . -s tools/simplify.gd -- model.glb model.bin 20000
+    python -I tools/pack_model.py model.glb model.bin assets/models/realistic/vehicles/<name>.glb --front -x --length 9 --width 2.9 --height 3.5
+
+`--selftest-item=vehicles` saves a picture close to each kind of vehicle of the site.
+
+Each realistic model has a `-hi` file next to it: the same character or vehicle with more triangles
+(about 60 000 for a person, 100 000 for a vehicle) and textures of 2048 x 2048. The window loads
+them when the Quality is High, and Godot's automatic LODs keep the far ones light. The tools write
+the textures as JPEG files next to the model (`<name>_color.jpg`, `_mr.jpg`, `_normal.jpg`), so the
+repository holds each image once. For a `-hi` person, simplify the original Meshy model (not the
+remeshed one) to 60 000 triangles, pack it with `--front +z --length <its depth> --tex 2048 --embed`
+and rig that with `--tex 2048`.
+
+`tools/ual_animations.py` keeps the animations the window uses in
+`assets/models/realistic/people/animations.glb`, which all the characters share.
+
+`--selftest-item=people` sends out three rounds and two maintenance jobs, waits
+`--people-wait=<s>` seconds (16 by default) and saves a picture close to each person.
 
 ## Licences
 
 The window is part of DWSIM (GPL 3). The Godot Engine is MIT licensed; `licenses/` holds its
 licence and the notices of the third-party code it includes, and every export carries them.
-Only CC0 assets go into this project (see `assets/CREDITS.md`).
+Only CC0 assets go into this project (see `assets/CREDITS.md`). The realistic characters and
+vehicles were made for DWSIM with a paid Meshy plan, which gives their ownership to the maker, and
+they are released here under CC0 as well.

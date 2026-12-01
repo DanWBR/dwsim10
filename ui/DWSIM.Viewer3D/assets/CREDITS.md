@@ -47,3 +47,11 @@ Mono Ogg Vorbis; the long recordings were cut to 60 s with a 2 s crossfade at th
 | `sounds/crickets_night.ogg` | "Crickets ambient noise (loopable)" by Wolfgang_, https://opengameart.org/content/crickets-ambient-noise-loopable |
 | `sounds/rain.ogg` | "Rain (loopable)" by Ylmir (1.ogg), https://opengameart.org/content/rain-loopable |
 | `sounds/storm.ogg` | "Rain and thunders" by kindland (Dark_Rainy_Night), https://opengameart.org/content/rain-and-thunders |
+
+## Realistic people and vehicles (CC0)
+
+| File | Source |
+|---|---|
+| `models/realistic/people/operator-a*`, `operator-b*` | Characters generated for DWSIM with Meshy (https://www.meshy.ai) on a paid plan, which gives their ownership to the maker; released under CC0. Rigged to the mannequin of the Universal Animation Library by `tools/rig_person.py`, with textures of 1024 x 1024 (2048 x 2048 in the `-hi` files); the masks and the `.json` measures are made by the same tool |
+| `models/realistic/vehicles/*` | Fire truck, wheel loader, delivery van, service pickup, forklift and tanker truck generated for DWSIM with Meshy on a paid plan; released under CC0. Simplified from about 3 million triangles to 18 000 to 27 000 (80 000 to 113 000 in the `-hi` files) by `tools/simplify.gd` and brought to their real size by `tools/pack_model.py`, with textures of 1024 x 1024 (2048 x 2048 in the `-hi` files). The maker's emblems and the lettering of the tyres that the generator copied from real vehicles are painted out |
+| `models/realistic/people/animations.glb` | Universal Animation Library (Standard) by Quaternius, CC0, https://quaternius.com/packs/universalanimationlibrary.html: 12 of its animations on its mannequin skeleton, kept by `tools/ual_animations.py` |

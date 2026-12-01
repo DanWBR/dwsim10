@@ -109,13 +109,14 @@ func _start() -> void:
 		team.append([stand + side * 1.3 - fwd * 0.6, _extinguisher(), "firewatch"])
 	var delay := 0.0
 	for m in team:
-		var n := PlantPeople.make("character-worker", _rng)
+		var n := PlantPeople.make("character-worker", _rng, "mechanic")
 		if n == null:
 			continue
 		add_child(n)
 		n.position = at
 		n.visible = false
-		PlantPeople.hold(n, m[1])
+		# the realistic people hold up a grinder or an extinguisher in the left hand
+		PlantPeople.hold(n, m[1], m[2] == "grinding" or m[2] == "firewatch")
 		PlantPeople.dress(n, m[2])
 		var steps := [{"wait": delay}, {"walk": outside}]
 		for p in PlantCrew._walk_along(r, s0, s1):

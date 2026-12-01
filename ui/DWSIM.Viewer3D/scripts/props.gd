@@ -232,6 +232,9 @@ func auto_items(campus := false) -> Array:
 	out.append(_point("utilitybox", at + Vector3(-w / 2.0 - 0.8, 0, 1.0), 90.0))
 	# parked vehicles along the road, the fire truck by the gate, a loader
 	var cars := [["suv", ""], ["delivery", ""], ["truck", "box"], ["suv", ""], ["truck", ""]]
+	if SiteObjects.realistic:
+		# the realistic style has a service pickup for the plant
+		cars[3] = ["pickup", ""]
 	for i in cars.size():
 		out.append(_point(cars[i][0], Vector3(gate_x + 8.0 + i * 3.6, y, z1 - 5.0), 0.0, cars[i][1]))
 	out.append(_point("firetruck", Vector3(gate_x - 9.0, y, z1 + 10.0), 90.0))
@@ -240,6 +243,8 @@ func auto_items(campus := false) -> Array:
 	var sx := at.x + w / 2.0 + 2.5
 	for i in 6:
 		out.append(_point("barrel", Vector3(sx + (i % 3) * 0.75, y, at.z + 2.0 + (i / 3) * 0.75), _rng.randf_range(0, 360)))
+	if SiteObjects.realistic:
+		out.append(_point("forklift", Vector3(sx + 1.0, y, at.z + 5.5), 180.0))
 	for i in 3:
 		out.append(_point("crate", Vector3(sx + 3.0 + i * 1.1, y, at.z + 2.4), _rng.randf_range(-10, 10)))
 	for i in 4:

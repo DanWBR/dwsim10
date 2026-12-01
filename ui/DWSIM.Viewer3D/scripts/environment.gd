@@ -10,6 +10,10 @@ enum Weather { CLEAR, CLOUDY, RAIN, STORM, SNOW, FOG }
 const WEATHER_NAMES := ["Clear", "Cloudy", "Rain", "Storm", "Snow", "Fog"]
 enum Quality { LOW, MEDIUM, HIGH }
 const QUALITY_NAMES := ["Low", "Medium", "High"]
+## The look of what the window draws from its own models: the Kenney low-poly kits, or realistic
+## models where the window has them (the people and some vehicles), with the Kenney ones elsewhere.
+enum Style { STYLIZED, REALISTIC }
+const STYLE_NAMES := ["Stylized", "Realistic"]
 
 ## Southern latitude of a Brazilian plant, degrees; the plot plan's Y is north.
 const LATITUDE := -22.9
@@ -28,6 +32,7 @@ var cycle_speed := 0.0
 var weather := Weather.CLEAR
 var wind := 3.0
 var quality := Quality.MEDIUM
+var style := Style.STYLIZED
 ## Whether the window asks the system for HDR output, on a display that has it.
 var hdr_display := false
 ## Whether every item shows its tag, or only the selected ones (L, or All labels in the panel).
@@ -113,6 +118,8 @@ func _ready() -> void:
 		_players[layer] = p
 	_load_settings()
 	_apply_args()
+	PlantPeople.realistic = style == Style.REALISTIC
+	SiteObjects.realistic = style == Style.REALISTIC
 	SceneBuilder.set_flow_opacity(flow_opacity)
 	set_quality(quality)
 	set_hdr_display(hdr_display)
@@ -131,6 +138,7 @@ func _load_settings() -> void:
 	cycle_speed = float(cfg.get_value("env", "cycle_speed", cycle_speed))
 	weather = int(cfg.get_value("env", "weather", weather))
 	quality = int(cfg.get_value("env", "quality", quality))
+	style = clampi(int(cfg.get_value("env", "style", style)), 0, STYLE_NAMES.size() - 1)
 	sound_on = bool(cfg.get_value("env", "sound", sound_on))
 	volume = float(cfg.get_value("env", "volume", volume))
 	flyby_hold = clampf(float(cfg.get_value("env", "flyby_hold", flyby_hold)), 1.0, 30.0)
@@ -146,6 +154,7 @@ func save_settings() -> void:
 	cfg.set_value("env", "cycle_speed", cycle_speed)
 	cfg.set_value("env", "weather", weather)
 	cfg.set_value("env", "quality", quality)
+	cfg.set_value("env", "style", style)
 	cfg.set_value("env", "sound", sound_on)
 	cfg.set_value("env", "volume", volume)
 	cfg.set_value("env", "flyby_hold", flyby_hold)
@@ -156,7 +165,8 @@ func save_settings() -> void:
 	cfg.save(SETTINGS)
 
 
-## "--time=21.5 --weather=rain --quality=high --flow=0.8" (for pictures) win over the saved settings.
+## "--time=21.5 --weather=rain --quality=high --flow=0.8 --style=realistic" (for pictures) win over
+## the saved settings.
 func _apply_args() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--time="):
@@ -172,6 +182,10 @@ func _apply_args() -> void:
 			show_flow = fv != "off"
 			if fv.is_valid_float():
 				flow_opacity = clampf(float(fv), 0.1, 1.0)
+		elif arg.begins_with("--style="):
+			var st := STYLE_NAMES.find(arg.get_slice("=", 1).capitalize())
+			if st >= 0:
+				style = st
 		elif arg.begins_with("--quality="):
 			var q := QUALITY_NAMES.find(arg.get_slice("=", 1).capitalize())
 			if q >= 0:
@@ -349,8 +363,45 @@ func set_hdr_display(on: bool) -> void:
 		main.get_window().hdr_output_requested = on
 
 
+## The look of the people and of the vehicles that have realistic models: the people out on the
+## plant go back in and the next ones come out in the new style, while the field operator and the
+## vehicles change at once. The High quality uses the high resolution realistic models.
+func set_style(s: int) -> void:
+	if s == style:
+		return
+	style = s
+	_redraw_models()
+
+
+## Draws again what depends on the style and on the quality: the people (the ones out go back in),
+## the field operator and the vehicles of the site.
+func _redraw_models() -> void:
+	PlantPeople.realistic = style == Style.REALISTIC
+	SiteObjects.realistic = style == Style.REALISTIC
+	PlantPeople.high = quality == Quality.HIGH
+	SiteObjects.high = quality == Quality.HIGH
+	# before the first scene there is nothing to draw again
+	if main.props == null or main.entries.is_empty():
+		return
+	# the site: the one the window draws by itself, and the objects of the flowsheet's own site
+	main.props.refresh()
+	for id in main.entries.keys():
+		var e: Dictionary = main.entries[id]
+		if (e["data"] as Dictionary).has("site"):
+			SiteObjects.restyle(e["node"], e["data"])
+	if main.crew != null:
+		main.crew.clear()
+	if main.maintenance != null:
+		main.maintenance.clear()
+	if main.field_mode != null:
+		main.field_mode.restyle()
+
+
 func set_quality(q: int) -> void:
 	quality = q
+	# High also loads the high resolution models of the realistic style
+	if (q == Quality.HIGH) != SiteObjects.high:
+		_redraw_models()
 	var vp := main.get_viewport()
 	match q:
 		Quality.LOW:
@@ -592,6 +643,12 @@ func build_panel(style: StyleBox) -> PanelContainer:
 	g.add_child(_options(QUALITY_NAMES, quality, func(i):
 		set_quality(i)
 		save_settings()))
+	_label(g, "Style")
+	var so := _options(STYLE_NAMES, self.style, func(i):
+		set_style(i)
+		save_settings())
+	so.tooltip_text = "Stylized draws the people and the site with low-poly models; Realistic draws the people with realistic models."
+	g.add_child(so)
 	_label(g, "Labels")
 	_labels_box = CheckBox.new()
 	_labels_box.focus_mode = Control.FOCUS_NONE

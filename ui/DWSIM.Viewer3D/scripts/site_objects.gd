@@ -1,7 +1,8 @@
 ## How each object of the site looks (the kinds of the catalog DWSIM sends, SiteCatalog.cs): a
 ## point object stands at its node and turns with it; a line follows its points and an area fills
 ## its outline, both given in the DWSIM frame (mm) and drawn relative to the node's place. The
-## models are CC0 (Kenney, Poly Haven; see assets/CREDITS.md); the rest is made here. Used for the
+## models are CC0 (Kenney, Poly Haven, and realistic vehicles made with Meshy; see assets/CREDITS.md);
+## the rest is made here. Used for the
 ## objects in the scene, for the site the window draws by itself before it is adopted, for the
 ## ghost of the build tool and for the pictures of the build bar.
 class_name SiteObjects
@@ -9,6 +10,7 @@ extends RefCounted
 
 const KENNEY := "res://assets/models/kenney/"
 const HAVEN := "res://assets/models/polyhaven/"
+const REAL := "res://assets/models/realistic/"
 const MM := 0.001
 
 ## The models of the point kinds, "kind" or "kind:variant": path, and the size to scale them to
@@ -129,6 +131,10 @@ const MODELS := {
 	"truck:box": [KENNEY + "vehicles/truck.glb", 6.5, false],
 	"firetruck": [KENNEY + "vehicles/firetruck.glb", 8.0, false],
 	"loader": [KENNEY + "vehicles/tractor-shovel.glb", 6.0, false],
+	# kinds that only have a realistic model, drawn with it in both styles
+	"pickup": [REAL + "vehicles/pickup.glb", 0.0, false],
+	"forklift": [REAL + "vehicles/forklift.glb", 0.0, false],
+	"tanker": [REAL + "vehicles/tanker.glb", 0.0, false],
 	"cone": [KENNEY + "vehicles/cone.glb", 0.7, true],
 	"hydrant": [HAVEN + "fire_hydrant/fire_hydrant.gltf", 0.0, false],
 	"extinguisher": [HAVEN + "korean_fire_extinguisher_01/korean_fire_extinguisher_01.gltf", 0.0, false],
@@ -138,6 +144,22 @@ const MODELS := {
 	"utilitybox": [HAVEN + "utility_box_01/utility_box_01.gltf", 0.0, false],
 	"barrier": [HAVEN + "concrete_road_barrier/concrete_road_barrier.gltf", 0.0, false],
 }
+
+## The realistic models that replace the Kenney ones in the realistic style (made with
+## tools/simplify.gd and tools/pack_model.py at their real size, facing +z).
+const REAL_MODELS := {
+	"firetruck": [REAL + "vehicles/firetruck.glb", 0.0, false],
+	"loader": [REAL + "vehicles/loader.glb", 0.0, false],
+	"delivery": [REAL + "vehicles/van.glb", 0.0, false],
+}
+
+## Whether the kinds of REAL_MODELS are drawn with their realistic models (the style of the window,
+## see PlantEnvironment).
+static var realistic := false
+## Whether the realistic models are drawn from their high resolution files (<name>-hi.glb), the
+## High quality of the window.
+static var high := false
+
 
 ## The looks of the kinds that have several: the build bar deals one at each placement, and an
 ## object saved without one gets one from its id.
@@ -199,6 +221,7 @@ const FALLBACK := {
 	"hedge": ["line", 1, 0, 1.2], "woods": ["area", 0, 0, 0], "grass": ["area", 0, 0, 0], "rock": ["point", 1.5, 1.5, 1],
 	"suv": ["point", 4.8, 2, 1.8], "delivery": ["point", 5.5, 2.1, 2.4], "truck": ["point", 8, 2.5, 3],
 	"firetruck": ["point", 9, 2.5, 3.2], "loader": ["point", 6, 2.6, 3.2], "hydrant": ["point", 0.5, 0.5, 0.9],
+	"pickup": ["point", 6.4, 2.45, 2.1], "forklift": ["point", 3.6, 1.25, 2.2], "tanker": ["point", 16.5, 2.6, 3.9],
 	"extinguisher": ["point", 0.4, 0.4, 0.7], "shower": ["point", 1.2, 1.2, 2.4], "assembly": ["point", 1, 0.2, 2.5],
 	"windsock": ["point", 1, 1, 8], "cone": ["point", 0.4, 0.4, 0.7], "lamp": ["point", 0.4, 0.4, 9],
 	"flag": ["point", 0.3, 0.3, 10], "lpgtank": ["point", 3, 1.2, 1.4], "utilitybox": ["point", 1, 0.5, 1.5],
@@ -437,13 +460,35 @@ static func build(node: Node3D, it: Dictionary) -> void:
 		return
 	node.rotation.y = deg_to_rad(float(it.get("rot", 0)))
 	node.position.y += ground_at(node.position.x, node.position.z)
+	_body(node, it, kind, scale)
+
+
+## The style or the quality of the window changed: a point object whose kind has a realistic model
+## is drawn again.
+static func restyle(node: Node3D, it: Dictionary) -> void:
+	var kind := str(it.get("site", it.get("kind", "")))
+	var real_only := MODELS.has(kind) and str(MODELS[kind][0]).begins_with(REAL)
+	if not (REAL_MODELS.has(kind) or real_only) or str(it.get("shape", shape_of(kind))) != "point":
+		return
+	for c in node.get_children():
+		if c.name == "body":
+			node.remove_child(c)
+			c.queue_free()
+	_body(node, it, kind, float(it.get("scale", 1.0)))
+
+
+## What a point object is made of, under its node.
+static func _body(node: Node3D, it: Dictionary, kind: String, scale: float) -> void:
 	var body := Node3D.new()
+	body.name = "body"
 	if kind in VARIED:
 		scale *= 0.85 + 0.3 * float(absi(_seed(it)) % 1000) / 1000.0
 	body.scale = Vector3.ONE * scale
 	node.add_child(body)
 	var look := kind + ":" + variant_of(it, kind)
-	if kind == "controlroom":
+	if realistic and REAL_MODELS.has(kind):
+		_model(body, REAL_MODELS[kind])
+	elif kind == "controlroom":
 		ControlRoomModel.build(body)
 		node.set_meta("door", ControlRoomModel.DOOR * scale)
 	elif kind.begins_with("user:"):
@@ -477,7 +522,10 @@ static func build(node: Node3D, it: Dictionary) -> void:
 
 
 static func _model(parent: Node3D, spec: Array) -> void:
-	var ps := _scene(spec[0])
+	var path := str(spec[0])
+	if high and path.begins_with(REAL) and ResourceLoader.exists(path.replace(".glb", "-hi.glb")):
+		path = path.replace(".glb", "-hi.glb")
+	var ps := _scene(path)
 	if ps == null:
 		_box(parent, Vector3(1, 1, 1), Vector3(0, 0.5, 0), _mat("#b0b4b8"))
 		return
