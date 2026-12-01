@@ -1,6 +1,6 @@
 ==================================================
 DWSIM - Open Source Process Simulator
-Version 10.4.0
+Version 11.0.0
 Copyright (c) 2017-2026 Daniel Wagner and contributors
 Copyright (c) 2008-2016 Daniel Wagner, Gregor Reichert, Gustavo Leon
 ==================================================
@@ -39,8 +39,18 @@ VERSION HISTORY / CHANGELOG
 
 The full changelog including souce code changes can be viewed at https://github.com/DanWBR/dwsim10/commits/windows
 
-Version 10.4.0
+Version 11.0.0
 
+- [NEW] DWSIM 3D (CAD Tools > 3D Designer/Viewer): the flowsheet as a 3D plant that stays in step with the simulation, in both interfaces and on Windows, Linux and macOS, sized from the equipment results, with day and night, weather, operators on rounds, maintenance crews, flyby videos and a person who walks the plant, turns hand valves and reads local gauges
+- [NEW] DWSIM 3D site builder: buildings, roads, fences, trees, vehicles, safety items and utilities around the plant, whose costs and materials can feed the Techno-Economic Analysis and the Life Cycle Assessment
+- [NEW] DWSIM 3D plant model import: a 3D model of the plant from a plant design program (3D DWF or DWFX), IFC, glTF, OBJ, STL, PLY or FBX, or STEP, IGES, Rhino and FreeCAD through SolidCraft, shown in the place of the equipment
+- [NEW] DWSIM 3D in dynamic mode: liquid levels, valve openings, running machines and burner glow on the equipment, and with a digital twin the plant and model values of each object with their residuals
+- [NEW] Plant View, Plant Designer and Flare in 3D (Plus): the pipe network shown and drawn on the plant in 3D, and the flare stack at its real size in the DWSIM 3D window with its flame and the radiation over the plant
+- [NEW] Field operator in the Operator Training Simulator (Plus): a second trainee walks the plant in the DWSIM 3D window, turns hand valves, reads local gauges and talks to the board operator on a radio
+- [NEW] Digital Twin (Plus): a dynamic flowsheet that follows a running plant over OPC UA, with equipment health, a historian, forecasts and writes within limits, and a service that serves read-only 3D screens to the control room
+- [NEW] Process Safety menu (Plus): a HAZOP study that takes its nodes, causes and safeguards from the flowsheet, and a Preliminary Hazard Analysis of releases, fires, explosions and clouds shown over the plant in the DWSIM 3D window
+- [NEW] Export 3D Plant Model: a general arrangement drawing (plan and two elevations, item tags, title block) is drawn in SolidCraft and saved as PDF
+- [NEW] Export 3D Plant Model: optional glTF model of the plant (.glb)
 - [NEW] Download and install of new versions (Options in the classic interface, Preferences in the cross-platform one): when the startup check finds a newer version, DWSIM offers to download the installer of its edition and platform, checks it against the checksum of the release and installs it when DWSIM closes; the installer wizard on Windows, the new DWSIM.app over the installed one on macOS, the Debian package with the system password dialog on Linux, and DWSIM starts again on macOS and Linux; a portable copy opens the release page
 - [NEW] Sulfuric Acid (H2O-H2SO4-SO3) property package: water, sulfuric acid and sulfur trioxide from dilute acid to oleum, with H2SO4, H2O and SO3 in the vapour at their equilibrium and the heats of absorption and dilution in the enthalpy
 - [NEW] Strong Acid Tower (Plus): drying tower and SO3 absorbers on theoretical stages with adiabatic flashes, reporting the SO3 absorbed, the acid strengths, the acid cooler duty and the dew point of the gas
@@ -77,8 +87,6 @@ Version 10.4.0
 - [NEW] Cement and lime compounds in the additional compounds folder: limestone, magnesite, dolomite, periclase, the clinker phases C3S, C2S, C3A, C4AF and C2F, and petroleum coke
 - [NEW] Cyclone Preheater, Calciner, Rotary Kiln and Grate Cooler (Plus): the kiln line of a dry-process cement plant, with the stage temperatures of the preheater, the calcination of the hot meal, the clinker phases by Bogue with LSF, SM and AM, the secondary and tertiary air, and fuel flows from the heat balance
 - [NEW] Dry-process cement clinker plant in the Case Library, tutorial A20 on a cement kiln line and a User Guide part on the cement and lime tools
-- [NEW] Export 3D Plant Model: a general arrangement drawing (plan and two elevations, item tags, title block) is drawn in SolidCraft and saved as PDF
-- [NEW] Export 3D Plant Model: optional glTF model of the plant (.glb)
 - [NEW] Wastewater compounds in the additional compounds folder: the fractions of the IWA activated sludge models and of the BSM2 digester interfaces, the nitrogen species and bacteria of the nitrous oxide and deammonification models, and the ions, minerals and ferric oxides of the plant-wide physico-chemistry, in the units a laboratory reports
 - [NEW] Wastewater Stream Analysis (Plus): COD, BOD5, the nitrogen and phosphorus forms, TSS, alkalinity, pH, the saturation indices and the fecal coliforms of any stream, checked against CONAMA 430/2011 and the BSM1 limits
 - [NEW] Wastewater Influent, Activated Sludge Bioreactor, Secondary and Primary Clarifiers, Sludge Thickener, Sludge Dewatering and Sludge Digester (ADM1) (Plus): the BSM1 and BSM2 plants with ASM1, ASM2d, ASM3 and the NDHA nitrous oxide model, DO and nitrate PI loops with the BSM sensor classes, MBR and oxidation ditch options, the pH of every tank, iron dosing, and the BSM influent files and generator in dynamic mode
@@ -95,7 +103,7 @@ Version 10.4.0
 - [CHG] Classic version on Windows: doesn't install the native libraries left over from the earlier cross-platform interface (GTK runtime with OpenSSL 1.1.1g and 3.4.0, zlib 1.2.11, Python 3.8 and 3.12) nor 7-Zip 16.00, which DWSIM didn't use and security scanners reported as outdated
 - [CHG] OPC client and Operator Training OPC UA server: OPC Foundation stack 1.5.378 in place of 1.4.363; the classic version doesn't install ASP.NET Core 2.2 anymore, and the OPC client connects over opc.tcp only
 - [CHG] Bayer, Pulp, Sugar and Soybean Stream Analysis: flows of 100,000 and more show as whole numbers instead of exponent notation
-- [CHG] Update 3D Plant Model Data: the labels in the 3D model show the new temperatures and pressures (models exported from 10.4.0 on)
+- [CHG] Update 3D Plant Model Data: the labels in the 3D model show the new temperatures and pressures (models exported from 11.0.0 on)
 - [CHG] Sugar Solutions package: the yeast biomass compounds are insoluble solids instead of NRTL liquids
 - [CHG] Export 3D Plant Model: the labels are flat lettering, which takes a second to build where solid lettering took over a minute, and halves the design file
 - [CHG] 3D plant model: each line carries the composition of its stream in mol %, in SolidCraft, the web viewer and the line list
