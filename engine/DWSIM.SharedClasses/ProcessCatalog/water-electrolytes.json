@@ -38,6 +38,47 @@
         {
           "title": "BNR plant with chemical phosphorus and UV for reuse",
           "case": "bioprocesses/bnr-plant-chemical-phosphorus-uv"
+        },
+        {
+          "title": "BSM2 with phosphorus removal and iron dosing",
+          "case": "bioprocesses/bsm2-phosphorus-and-iron-dosing"
+        },
+        {
+          "title": "Sequencing batch reactor plant",
+          "case": "bioprocesses/sequencing-batch-reactor-plant"
+        },
+        {
+          "title": "Membrane bioreactor plant",
+          "case": "bioprocesses/membrane-bioreactor-plant"
+        },
+        {
+          "title": "MBBR plant with sidestream deammonification",
+          "case": "bioprocesses/mbbr-plant-with-sidestream-deammonification"
+        }
+      ],
+      "requiredLevel": 2
+    },
+    {
+      "id": "wastewater-plant-control-energy",
+      "name": "Wastewater plant control, energy and emissions",
+      "industry": "Water and Electrolytes",
+      "description": "Activated sludge plants with control loops, online sensors and an effluent quality monitor for dynamic runs, a long-term evaluation driven by an influent generator, and a plant-wide plant with a nitrous oxide model and the biogas used in a CHP engine. Open one of the ready-made simulations to start from it.",
+      "processType": "Transformation",
+      "propertyPackage": {
+        "name": ""
+      },
+      "examples": [
+        {
+          "title": "BSM1 with the default control strategy",
+          "case": "bioprocesses/bsm1-closed-loop-control"
+        },
+        {
+          "title": "BSM1 long-term evaluation (BSM1_LT)",
+          "case": "bioprocesses/bsm1-long-term-evaluation"
+        },
+        {
+          "title": "BSM2 with greenhouse gases and energy recovery",
+          "case": "bioprocesses/bsm2-greenhouse-gases-and-energy"
         }
       ],
       "requiredLevel": 2
