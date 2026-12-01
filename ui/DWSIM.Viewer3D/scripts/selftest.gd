@@ -281,6 +281,26 @@ func _run_mascot() -> void:
 		cam.look_at(at_run + Vector3(0, 0.12, 0))
 		await _wait(0.17)
 		await _grab("mascot_run_%d" % k)
+	# walking on the spot, seen from ahead and from above, and how far the head turns aside of
+	# the body (degrees about the vertical, against the rest pose)
+	m._play("walk", 1.3)
+	var yaws := []
+	for k in 4:
+		await _wait(0.21)
+		var at_w: Vector3 = m.dog.global_position
+		var hi: int = m._skel.find_bone(str(m._sk["head"]))
+		var rel: Basis = m._skel.get_bone_global_pose(hi).basis.orthonormalized() * m._skel.get_bone_global_rest(hi).basis.orthonormalized().inverse()
+		var f0: Vector3 = rel * m._fwd
+		yaws.append(snappedf(rad_to_deg(atan2(f0.cross(m._fwd).dot(m._up), f0.dot(m._fwd))), 0.1))
+		cam.global_position = at_w + m.dog.global_basis * Vector3(0.0, 0.3, 1.3)
+		cam.look_at(at_w + Vector3(0, 0.12, 0))
+		await _wait(0.02)
+		await _grab("mascot_walk_ahead_%d" % k)
+		cam.global_position = at_w + Vector3(0, 1.5, 0.01)
+		cam.look_at(at_w)
+		await _wait(0.02)
+		await _grab("mascot_walk_above_%d" % k)
+	log["walk_head_yaw"] = yaws
 	# a walk round the house
 	m._target = m._home + m._out.cross(Vector3.UP).normalized() * 3.0
 	m._state = "wander"

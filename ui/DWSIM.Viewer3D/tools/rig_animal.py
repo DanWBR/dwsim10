@@ -3,7 +3,7 @@
 # Ultimate Animated Animal Pack, say, so that animal's animations play on it.
 #
 #   python -I rig_animal.py <ShibaInu.glb> <pet.glb> <out.glb> --front -x --skeleton-front +z [--height 0.28]
-#                           [--head-turn -81]
+#                           [--head-turn auto]
 #
 # Both animals are turned to face +x for the work, and the pet is brought to the skeleton's
 # height. The two animals differ most along the body (a long dog with its legs well in, a short one
@@ -17,7 +17,8 @@
 # scale to metres.
 #
 # If Meshy made the pet looking aside (as in the photo it came from), --head-turn turns its head
-# straight first. The file also gets the pet's high-visibility vest, the node "Vest": a band
+# straight first, by the degrees given or, with "auto", by as much as puts the tips of the ears
+# across the body, the snout ahead. The file also gets the pet's high-visibility vest, the node "Vest": a band
 # fitted round the trunk, a little out from the fur, with two reflective stripes, skinned to the
 # same bones as the body so that it bends with the dog.
 import argparse
@@ -48,11 +49,38 @@ def smoothstep(a, b, x):
     return t * t * (3 - 2 * t)
 
 
+def head_yaw(P):
+    """How far the head of a pet facing +x looks aside, in degrees, as a turn of turn_head would
+    undo it: the line between the tips of the ears must lie across the body, and the snout (the
+    points of the head farthest out from the middle of the skull, at the height of the eyes) must
+    point ahead."""
+    lo, hi = P.min(0), P.max(0)
+    h = hi[1] - lo[1]
+    front = P[:, 0] > (lo[0] + hi[0]) / 2
+    top = P[front & (P[:, 1] > lo[1] + 0.86 * h)][:, [0, 2]]
+    xz = top - top.mean(0)
+    along = np.linalg.svd(xz, full_matrices=False)[2][0]
+    side = xz @ along
+    v = top[side >= 0].mean(0) - top[side < 0].mean(0)
+    ears = np.degrees(np.arctan2(v[0], v[1]))
+    c = P[front & (P[:, 1] > lo[1] + 0.62 * h)].mean(0)
+    band = P[front & (P[:, 1] > lo[1] + 0.58 * h) & (P[:, 1] < lo[1] + 0.74 * h)]
+    r = np.hypot(band[:, 0] - c[0], band[:, 2] - c[2])
+    tip = band[r >= np.percentile(r, 97)].mean(0)
+    snout = np.degrees(np.arctan2(tip[0] - c[0], tip[2] - c[2]))
+
+    def wrap(a):
+        return (a + 180.0) % 360.0 - 180.0
+    # a turn adds itself to these angles: the ear line must end at 0 (or 180), the snout at 90
+    turns = [wrap(-ears), wrap(180.0 - ears)]
+    return min(turns, key=lambda a: abs(wrap(snout + a - 90.0)))
+
+
 def turn_head(P, N, deg):
     """Turns the head of a pet facing +x by deg about the vertical through the middle of its skull
     (as the turns of TURN: positive takes +x towards -z), and brings it over the chest. The neck
     blends from the chest, which stays, to the head, which turns all the way; the back and the tail,
-    away from the skull, stay as they are."""
+    behind the skull, stay as they are."""
     lo, hi = P.min(0), P.max(0)
     h = hi[1] - lo[1]
     front = P[:, 0] > (lo[0] + hi[0]) / 2
@@ -61,8 +89,9 @@ def turn_head(P, N, deg):
     reach = float(np.percentile(np.hypot(skull[:, 0] - c[0], skull[:, 2] - c[2]), 95))
     chest = P[front & (np.abs(P[:, 1] - (lo[1] + 0.4 * h)) < 0.03 * h)]
     zc = (chest[:, 2].min() + chest[:, 2].max()) / 2
-    r = np.hypot(P[:, 0] - c[0], P[:, 2] - c[2])
-    w = smoothstep(lo[1] + 0.42 * h, lo[1] + 0.6 * h, P[:, 1]) * (1 - smoothstep(reach, reach * 1.35, r))
+    # the whole head turns, the snout included (it reaches farthest from the skull); only what lies
+    # behind the skull, the back, stays
+    w = smoothstep(lo[1] + 0.42 * h, lo[1] + 0.6 * h, P[:, 1]) * smoothstep(c[0] - reach * 1.35, c[0] - reach, P[:, 0])
     a = np.radians(deg) * w
     ca, sa = np.cos(a), np.sin(a)
     X = P.copy()
@@ -160,7 +189,7 @@ def main():
     ap.add_argument('--front', choices=sorted(TURN), required=True, help='where the pet faces')
     ap.add_argument('--skeleton-front', choices=sorted(TURN), default='+x', help='where the animal of the skeleton faces')
     ap.add_argument('--height', type=float, help='the height of the pet in metres, ears included')
-    ap.add_argument('--head-turn', type=float, default=0.0, help='degrees to turn the head straight')
+    ap.add_argument('--head-turn', default='0', help='degrees to turn the head straight, or auto')
     ap.add_argument('--tex', type=int, default=1024)
     ap.add_argument('--k', type=int, default=6)
     ap.add_argument('--smooth', type=int, default=4)
@@ -220,8 +249,9 @@ def main():
     R = np.array([[np.cos(t), 0, np.sin(t)], [0, 1, 0], [-np.sin(t), 0, np.cos(t)]])
     CP = CP @ R.T
     CN = CN @ R.T
-    if a.head_turn:
-        CP, CN = turn_head(CP, CN, a.head_turn)
+    head_turn = head_yaw(CP) if a.head_turn == 'auto' else float(a.head_turn)
+    if head_turn:
+        CP, CN = turn_head(CP, CN, head_turn)
     # the pet at the skeleton's height, standing where the skeleton's mesh stands
     plo, phi = CP.min(0), CP.max(0)
     qlo, qhi = MP.min(0), MP.max(0)
@@ -405,7 +435,7 @@ def main():
                            float((trunk[:, 2].max() - trunk[:, 2].min()) / 2)]}
     with open(a.out[:-4] + '.json', 'w') as f:
         json.dump(info, f, indent=1)
-    print(json.dumps({'vertices': len(CP), 'triangles': len(CI), 'scale': info['scale'],
+    print(json.dumps({'vertices': len(CP), 'triangles': len(CI), 'scale': info['scale'], 'head_turn': round(float(head_turn), 1),
                       'feet': [info['feet_pet'], info['feet_skeleton']], 'bytes': size}))
 
 
