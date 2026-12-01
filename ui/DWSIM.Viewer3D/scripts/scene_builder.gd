@@ -418,6 +418,14 @@ func line(ln: Dictionary, insulation: Node3D) -> Node3D:
 
 static var _flow_mat: ShaderMaterial
 static var _flow_opacity := 0.6
+## How fast the fastest flow of the plant moves on the screen, m/s; the other phases move in
+## proportion to their velocities.
+static var flow_speed := 2.0
+static var _flow_time := 0.0
+## The largest velocity of any phase in any line, m/s, found again when a line takes new values.
+static var _vmax := 0.0
+static var _vmax_dirty := true
+static var _vmax_age := 0.0
 
 
 ## How strong the flow shows over the pipes (0 to 1), on the material every line shares.
@@ -425,6 +433,29 @@ static func set_flow_opacity(o: float) -> void:
 	_flow_opacity = clampf(o, 0.0, 1.0)
 	if _flow_mat != null:
 		_flow_mat.set_shader_parameter("opacity", _flow_opacity)
+
+
+## Advances the clock of the flow (called every frame while the animation is on). The shader moves
+## each phase at its velocity times this clock, so the clock runs at flow_speed / _vmax: the fastest
+## phase of the plant moves at flow_speed on the screen and the others in proportion. The clock runs
+## on its own, so a change of speed doesn't make the pattern jump.
+static func advance_flow(delta: float) -> void:
+	# found again after new values, and every two seconds (lines of a scene built again go away
+	# only at the end of the frame)
+	_vmax_age += delta
+	if _vmax_dirty or _vmax_age > 2.0:
+		_vmax_dirty = false
+		_vmax_age = 0.0
+		_vmax = 0.0
+		var tree := Engine.get_main_loop() as SceneTree
+		if tree != null:
+			for n in tree.get_nodes_in_group("flow"):
+				_vmax = maxf(_vmax, float(n.get_meta("vmax", 0.0)))
+	if _vmax <= 1e-6:
+		return
+	_flow_time = fmod(_flow_time + delta * flow_speed / _vmax, 100000.0)
+	if _flow_mat != null:
+		_flow_mat.set_shader_parameter("flow_time", _flow_time)
 
 
 ## The flow of a line for the shader, from the scene: the in-situ fractions ("pf": gas, lighter
@@ -485,6 +516,8 @@ static func level(a: float) -> float:
 static func _set_flow_params(mi: GeometryInstance3D, p: Dictionary) -> void:
 	for k in p.keys():
 		mi.set_instance_shader_parameter(k, p[k])
+	mi.set_meta("vmax", maxf(float(p["v_g"]), maxf(float(p["v_l"]), float(p["v_s"]))))
+	_vmax_dirty = true
 
 
 ## The flow along the line, on a thin sleeve over the pipe (the "flow" group, which the window

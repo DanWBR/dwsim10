@@ -22,6 +22,8 @@ uniform vec3 solid_color : source_color = vec3(0.24, 0.17, 0.1);
 uniform vec3 solid_halo : source_color = vec3(0.95, 0.88, 0.72);
 // how strong the whole flow shows over the pipes, set in the environment panel
 uniform float opacity : hint_range(0.0, 1.0) = 0.6;
+// the clock of the flow, s: the window advances it at the speed set in the environment panel
+uniform float flow_time = 0.0;
 
 instance uniform float seg_len = 1.0;
 instance uniform float start = 0.0;
@@ -104,7 +106,7 @@ void grains(inout vec3 col, inout float a, float s, float u, float t, float wher
 }
 
 void fragment() {
-	float t = TIME;
+	float t = flow_time;
 	float s = start + along;
 	float u = UV.x;
 	float liquid = f_l + f_h;

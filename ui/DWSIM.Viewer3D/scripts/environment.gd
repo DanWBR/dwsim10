@@ -52,6 +52,9 @@ var sound_on := true
 ## The flow drawn along the lines: off until the user turns it on, and how strong it shows (0.1 to 1).
 var show_flow := false
 var flow_opacity := 0.6
+## How fast the fastest flow of the plant moves on the screen, from 0.1 to 10 m/s; the other
+## phases move in proportion to their velocities (SceneBuilder.advance_flow).
+var flow_speed := 2.0
 var volume := 0.6
 ## How bright the picture is, over the exposure the hour and the weather give (1: as they give).
 var brightness := 1.0
@@ -135,6 +138,7 @@ func _ready() -> void:
 	PlantPeople.realistic = style == Style.REALISTIC
 	SiteObjects.realistic = style == Style.REALISTIC
 	SceneBuilder.set_flow_opacity(flow_opacity)
+	SceneBuilder.flow_speed = flow_speed
 	set_quality(quality)
 	set_hdr_display(hdr_display)
 	_apply()
@@ -162,6 +166,7 @@ func _load_settings() -> void:
 	all_labels = bool(cfg.get_value("env", "all_labels", all_labels))
 	show_flow = bool(cfg.get_value("env", "flow", show_flow))
 	flow_opacity = clampf(float(cfg.get_value("env", "flow_opacity", flow_opacity)), 0.1, 1.0)
+	flow_speed = clampf(float(cfg.get_value("env", "flow_speed", flow_speed)), 0.1, 10.0)
 
 
 func save_settings() -> void:
@@ -180,6 +185,7 @@ func save_settings() -> void:
 	cfg.set_value("env", "all_labels", all_labels)
 	cfg.set_value("env", "flow", show_flow)
 	cfg.set_value("env", "flow_opacity", flow_opacity)
+	cfg.set_value("env", "flow_speed", flow_speed)
 	cfg.save(SETTINGS)
 
 
@@ -200,6 +206,8 @@ func _apply_args() -> void:
 			show_flow = fv != "off"
 			if fv.is_valid_float():
 				flow_opacity = clampf(float(fv), 0.1, 1.0)
+		elif arg.begins_with("--flow-speed="):
+			flow_speed = clampf(float(arg.get_slice("=", 1)), 0.1, 10.0)
 		elif arg.begins_with("--mascot="):
 			# "--mascot=luna" puts that pet out, "--mascot=none" none
 			var mid := arg.get_slice("=", 1)
@@ -876,6 +884,33 @@ func build_panel(style: StyleBox) -> PanelContainer:
 		SceneBuilder.set_flow_opacity(v)
 		save_settings())
 	flrow.add_child(fop)
+	_label(g, "Flow speed")
+	var fsrow := HBoxContainer.new()
+	fsrow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	g.add_child(fsrow)
+	# the slider runs on the logarithm of the speed, so 1 m/s sits in the middle of 0.1 and 10
+	var fsp := HSlider.new()
+	fsp.min_value = -1.0
+	fsp.max_value = 1.0
+	fsp.step = 0.05
+	fsp.value = log(flow_speed) / log(10.0)
+	fsp.custom_minimum_size = Vector2(90, 0)
+	fsp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	fsp.focus_mode = Control.FOCUS_NONE
+	fsp.tooltip_text = "How fast the fastest flow of the plant moves on the screen. The other phases move in proportion to their velocities."
+	var fsp_label := Label.new()
+	fsp_label.add_theme_color_override("font_color", Color(0.11, 0.15, 0.2))
+	fsp_label.custom_minimum_size = Vector2(56, 0)
+	var speed_text := func(sp: float) -> String:
+		return ("%.1f m/s" % sp) if sp < 9.95 else "10 m/s"
+	fsp_label.text = speed_text.call(flow_speed)
+	fsp.value_changed.connect(func(v):
+		flow_speed = clampf(pow(10.0, v), 0.1, 10.0)
+		SceneBuilder.flow_speed = flow_speed
+		fsp_label.text = speed_text.call(flow_speed)
+		save_settings())
+	fsrow.add_child(fsp)
+	fsrow.add_child(fsp_label)
 	_label(g, "Flyby stop")
 	var frow := HBoxContainer.new()
 	frow.size_flags_horizontal = Control.SIZE_EXPAND_FILL

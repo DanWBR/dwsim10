@@ -2012,6 +2012,8 @@ func _keyboard_view(delta: float) -> void:
 func _process(delta: float) -> void:
 	_report_ui_state(delta)
 	_keyboard_view(delta)
+	if animate:
+		SceneBuilder.advance_flow(delta)
 	_prop_impostors(delta)
 	_declutter_labels(delta)
 	var size := _viewport_size()
