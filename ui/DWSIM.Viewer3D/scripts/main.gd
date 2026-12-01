@@ -96,6 +96,7 @@ var crew: PlantCrew
 var maintenance: PlantMaintenance
 ## The mascot of the plant, if one is chosen (mascot.gd).
 var mascot: PlantMascot
+var grass: PlantGrass
 var flyby_record := false
 ## Seconds per unit given on the command line (a recording); 0 takes the panel's setting.
 var flyby_hold := 0.0
@@ -256,6 +257,8 @@ func _ready() -> void:
 	add_child(maintenance)
 	mascot = PlantMascot.new(self)
 	add_child(mascot)
+	grass = PlantGrass.new(self)
+	add_child(grass)
 	var rounds := crew.build_panel(_panel_style())
 	_glass(rounds, PANEL_W * 1.6)
 	hud.add_child(rounds)

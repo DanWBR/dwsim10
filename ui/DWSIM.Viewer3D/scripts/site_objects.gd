@@ -157,6 +157,8 @@ const REAL_MODELS := {
 	"tree": [REAL + "trees/mango.glb", 0.0, false],
 	"autumntree": [REAL + "trees/ipe.glb", 0.0, false],
 	"smalltree": [REAL + "trees/oiti.glb", 0.0, false],
+	# a shrub on cards too, drawn from its full model by tools/bake_cards.gd
+	"bush": [REAL + "plants/shrub.glb", 0.0, false],
 }
 
 ## Whether the kinds of REAL_MODELS are drawn with their realistic models (the style of the window,
@@ -560,7 +562,7 @@ static func _model(parent: Node3D, spec: Array) -> void:
 				(mi as GeometryInstance3D).visibility_range_begin = HI_RANGE
 				(mi as GeometryInstance3D).visibility_range_begin_margin = 4.0
 				(mi as GeometryInstance3D).visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
-			if "/trees/" in path:
+			if "/trees/" in path or "/plants/" in path:
 				_cards_unshaded(a)
 				_cards_unshaded(b)
 			return
@@ -570,7 +572,7 @@ static func _model(parent: Node3D, spec: Array) -> void:
 		return
 	var n: Node3D = ps.instantiate()
 	parent.add_child(n)
-	if "/trees/" in path:
+	if "/trees/" in path or "/plants/" in path:
 		_cards_unshaded(n)
 	if "/nature/" in str(spec[0]):
 		_tone_node(n, "/nature/rock_" in str(spec[0]))

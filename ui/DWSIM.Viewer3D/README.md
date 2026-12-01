@@ -138,8 +138,11 @@ W steps through the weather and M turns the sound off and on.
   realistic ones come. In the realistic style the site the window draws by itself also parks a
   service pickup by the road and a forklift by the storage corner, the woods and the rows of trees
   become eucalyptus plantations, the Tree is a mango tree, the Autumn Tree a yellow ipê in bloom and the Small Tree an oiti. The site
-  the window draws by itself then also lines the road in with oitis and puts a mango tree and an ipê
-  by the control room. When you change the style, the
+  the window draws by itself then also lines the road in with oitis, puts a mango tree and an ipê
+  by the control room and shrubs along its side, and the Bush becomes a dense green shrub. Clumps
+  of grass grow on the lawn round the plant (`scripts/grass.gd`), from the gravel band to 70 m out,
+  kept off the equipment, the site's objects, the roads and the paved areas; the window stops
+  drawing them far from the camera. When you change the style, the
   people out on the plant go back in, the next ones come out in the new style, and the field
   operator, the vehicles and the trees change at once. The Service Pickup, the Forklift, the Tanker
   Truck and the Eucalyptus of the build bar only have realistic models, so they look the same in
@@ -364,9 +367,9 @@ belongs to the plant: DWSIM keeps it in the flowsheet's site, and undo takes a c
 `--mascot=<id|none>` sets it for one run, and `--selftest-item=mascot` takes pictures of the pet
 standing, sitting, lying, galloping and walking (`--mascot-sit=` tries other measures for sitting).
 
-The cat does not have a house: it roams the whole plant, now and then dashes off at a run, naps
-wherever it is at night and in the rain, and when an operator or an engineer of the rounds comes by
-it walks right in front of them for a while. With PPE on it wears the collar and the badge, and a
+The cat lives in a cat house, but by day it roams the whole plant, now and then dashes off at a run,
+and when an operator or an engineer of the rounds comes by it walks right in front of them for a
+while; at night and in the rain it goes back to its house. With PPE on it wears the collar and the badge, and a
 hard hat that falls off the first time it runs and stays on the ground where it fell. The cat is
 "Rigged and animated Cat" by JonasDichelle (Blend Swap #86110, CC-BY 3.0), exported from its .blend
 by `tools/cat_export.py`, run inside Blender, which keeps the walk and the run and adds an idle with
@@ -378,8 +381,12 @@ and the collar go. Its rig has no master bone, so the cat does not sit or lie do
     blender -b cat.blend --python tools/cat_export.py -- cat_raw.glb
     python -I tools/cat_gear.py cat_raw.glb assets/models/realistic/pets/cat.glb
 
-The doghouse (`doghouse.glb`) was made with Meshy and reduced by `tools/simplify.gd` and
-`tools/pack_model.py` like the vehicles; without it the window draws a plain one.
+The doghouse (`doghouse.glb`) and the cat house (`cathouse.glb`, with a cat's ears on its roof and
+a cat's face for a door, on legs) were made with Meshy and reduced by `tools/simplify.gd` and
+`tools/pack_model.py` like the vehicles; without the doghouse the window draws a plain one. Each
+house goes beside the door of the control room, the dog's on one side and the cat's on the other, at
+the first place there that is clear of the site's objects and of the equipment, with the pet's name
+on it.
 
 The Shiba Inu is the dog of the Quaternius Ultimate Animated Animal Pack, with its own mesh, weights
 and animations (walk, gallop, sniffing, looking about). `tools/pet_gear.py` gives it the vest (the
@@ -444,6 +451,16 @@ vehicles switch the same way from their -hi files to their light ones.
     godot --headless --path . -s tools/simplify.gd -- tree.glb tree.bin 30000
     python -I tools/pack_model.py tree.glb tree.bin assets/models/realistic/trees/<name>-hi.glb --front +z --height 25 --width 11 --length 9 --tex 2048
     python -I tools/tree_cards.py assets/models/realistic/trees/<name>-hi.glb assets/models/realistic/trees/<name>.glb
+
+A plant of millions of triangles is too much for the simplifier and for drawing in Python, so
+`tools/bake_cards.gd` draws its full model on the graphics card (it needs a window): the side views
+and the view from above, against a clear background. `tree_cards.py --pictures` then makes the cards
+from those pictures, no taller than `--px`, their colours scaled by `--tone` (the window lights the
+cards again). The shrub was made so; the grass clump, simplified to 480 000 triangles, was drawn by
+`tree_cards.py` itself on three cards.
+
+    godot --path . -s tools/bake_cards.gd -- shrub.glb pic 1.0 4 768
+    python -I tools/tree_cards.py --pictures pic assets/models/realistic/plants/shrub.glb --px 400 --tone 0.62
 
 Each realistic model has a `-hi` file next to it: the same character or vehicle with more triangles
 (about 60 000 for a person, 100 000 for a vehicle) and textures of 2048 x 2048. The window loads

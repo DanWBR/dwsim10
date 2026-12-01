@@ -160,7 +160,7 @@ func _run_vehicles() -> void:
 		await _wait(0.1)
 	await _wait(1.5)
 	var kinds := ["suv", "delivery", "truck", "firetruck", "loader", "pickup", "forklift", "tanker",
-		"tree", "autumntree", "smalltree", "eucalyptus"]
+		"tree", "autumntree", "smalltree", "eucalyptus", "bush"]
 	var found := []
 	for n in main.props.get_children():
 		if kinds.has(str(n.get_meta("site", ""))):

@@ -86,6 +86,9 @@ func refresh() -> void:
 			var n: Node3D = e["node"]
 			doors.append([n.transform * Vector3(n.get_meta("door", ControlRoomModel.DOOR)), n.transform.basis * Vector3(0, 0, 1)])
 	_send_doors()
+	# the grass of the realistic style keeps off what was just drawn
+	if main.grass != null:
+		main.grass.request()
 
 
 var _doors_sent := ""
@@ -251,6 +254,9 @@ func auto_items(campus := false) -> Array:
 				out.append(_point("smalltree", Vector3(gate_x + side * 6.0, y, z1 + 18.0 + i * 12.0), _rng.randf_range(0, 360)))
 		out.append(_point("tree", Vector3(at.x - w / 2.0 - 7.0, y, at.z - 2.0), _rng.randf_range(0, 360)))
 		out.append(_point("autumntree", Vector3(at.x - w / 2.0 - 7.0, y, at.z + 8.0), _rng.randf_range(0, 360)))
+		# and shrubs along the side of the control room
+		for i in 3:
+			out.append(_point("bush", Vector3(at.x - w / 2.0 - 2.5, y, at.z - 3.0 + i * 3.5), _rng.randf_range(0, 360)))
 	for i in 3:
 		out.append(_point("crate", Vector3(sx + 3.0 + i * 1.1, y, at.z + 2.4), _rng.randf_range(-10, 10)))
 	for i in 4:

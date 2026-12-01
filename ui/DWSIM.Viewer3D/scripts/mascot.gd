@@ -6,10 +6,11 @@
 ## keeps it in the flowsheet's site (site.mascot). With the protective equipment on, it wears a small
 ## hard hat, a high-visibility vest and a collar with its badge (its name and "MASCOTE").
 ##
-## The cat is another matter: it has no house and roams the whole plant, now and then dashing off at
-## a run, and when an operator or an engineer comes by it walks right in front of them. It wears
-## only the collar and the badge, and a hard hat that falls off the first time it runs and stays on
-## the ground where it fell.
+## The cat is another matter: it lives in a cat house on the other side of the door, but by day it
+## roams the whole plant, now and then dashing off at a run, and when an operator or an engineer
+## comes by it walks right in front of them; at night and in the rain it goes back to its house. It
+## wears only the collar and the badge, and a hard hat that falls off the first time it runs and
+## stays on the ground where it fell.
 ##
 ## The dog is the Shiba Inu of the Quaternius Ultimate Animated Animal Pack (tools/pet_gear.py), or a
 ## dog made with Meshy on its skeleton (tools/rig_animal.py), and plays that pack's animations: it
@@ -159,15 +160,26 @@ func rebuild() -> void:
 		_out.y = 0.0
 		_out = _out.normalized()
 		var side := _out.cross(Vector3.UP).normalized()
-		_home = (doors[0][0] as Vector3) + _out * 3.0 + side * 5.0
+		# the dog's house on one side of the door, the cat's on the other, at the first place
+		# round the door that is clear of the site's objects and of the equipment
+		var k := -1.0 if str(_spec(pet_id).get("kind", "dog")) == "cat" else 1.0
+		var door: Vector3 = doors[0][0]
+		_home = door + _out * 3.0 + side * 5.0 * k
+		var done := false
+		for s in [k, -k]:
+			for across in [5.0, 3.5, 7.0, 9.0]:
+				for out in [3.0, 4.5, 6.0]:
+					var at: Vector3 = door + _out * out + side * across * s
+					if not done and _clear(at, 0.8):
+						_home = at
+						done = true
 		_home.y = y
 	_kind = str(spec.get("kind", "dog"))
 	_gear = float(spec.get("gear", 1.0))
-	if _kind != "cat":
-		house = _doghouse()
-		add_child(house)
-		house.position = _home
-		house.rotation.y = atan2(_out.x, _out.z)
+	house = _cathouse() if _kind == "cat" else _doghouse()
+	add_child(house)
+	house.position = _home
+	house.rotation.y = atan2(_out.x, _out.z)
 	dog = _make_dog(spec)
 	if dog == null:
 		return
@@ -178,6 +190,29 @@ func rebuild() -> void:
 	_t = 0.0
 
 
+## Whether nothing of the site or the equipment stands within r of a place (in plan). Outlines that
+## span the plant (the fence, the woods) are left out, as the house goes inside them.
+func _clear(at: Vector3, r: float) -> bool:
+	var spot := Rect2(Vector2(at.x - r, at.z - r), Vector2(2.0 * r, 2.0 * r))
+	var nodes: Array = [main.props]
+	for id in main.entries.keys():
+		var n = main.entries[id]["node"]
+		if is_instance_valid(n):
+			nodes.append(n)
+	for root in nodes:
+		for m in (root as Node).find_children("*", "GeometryInstance3D", true, false):
+			if not (m is MeshInstance3D or m is MultiMeshInstance3D) or not (m as Node3D).is_visible_in_tree():
+				continue
+			var b: AABB = (m as VisualInstance3D).global_transform * (m as VisualInstance3D).get_aabb()
+			if b.size.x > 30.0 and b.size.z > 30.0:
+				continue
+			if b.end.y < at.y + 0.05:
+				continue
+			if spot.intersects(Rect2(Vector2(b.position.x, b.position.z), Vector2(b.size.x, b.size.z))):
+				return false
+	return true
+
+
 static func _spec(id: String) -> Dictionary:
 	for p in PETS:
 		if p["id"] == id:
@@ -185,9 +220,9 @@ static func _spec(id: String) -> Dictionary:
 	return {}
 
 
-## Where the dog lies by day: in front of the door of its house.
+## Where the pet stands at its door: in front of the door of its house.
 func _door() -> Vector3:
-	return _home + _out * 0.9
+	return _home + _out * (0.6 if _kind == "cat" else 0.9)
 
 
 # --- the dog --------------------------------------------------------------------------------
@@ -557,10 +592,22 @@ func _process(delta: float) -> void:
 
 
 ## The cat: it rests a little where it is, then sets off to some place of the plant, now and then
-## at a run; at night and in the rain it naps where it is. When an operator or an engineer of the
-## rounds comes by, it walks right in front of them for a while.
+## at a run; at night and in the rain it goes back into its house. When an operator or an engineer
+## of the rounds comes by, it walks right in front of them for a while.
 func _process_cat(delta: float, shelter: bool) -> void:
+	if shelter and _state != "inside" and _state != "going in" and _state != "posing":
+		_state = "going in"
 	match _state:
+		"going in":
+			if _walk_to(_home + _out * 0.15, delta, 1.2):
+				dog.visible = false
+				_state = "inside"
+		"inside":
+			if not shelter:
+				dog.visible = true
+				dog.position = _door()
+				_state = "rest"
+				_t = 0.0
 		"rest":
 			_play("idle")
 			var who := _someone_near()
@@ -640,18 +687,30 @@ func _someone_near() -> Node3D:
 ## The doghouse, facing +z: the wooden house made with Meshy (doghouse.glb, 0.9 m tall) with the
 ## dog's name on the bone over its door, or, without it, a simple one drawn here.
 func _doghouse() -> Node3D:
-	if ResourceLoader.exists(PETS_DIR + "doghouse.glb"):
-		var m: Node3D = (load(PETS_DIR + "doghouse.glb") as PackedScene).instantiate()
-		var name_plate := Label3D.new()
-		name_plate.text = pet_name
-		name_plate.font_size = 40
-		name_plate.pixel_size = 0.0011
-		name_plate.modulate = Color(0.22, 0.12, 0.05)
-		name_plate.outline_size = 0
-		name_plate.position = Vector3(0, 0.62, 0.468)
-		m.add_child(name_plate)
-		return m
-	return _plain_doghouse()
+	var m := _house_model("doghouse.glb", Vector3(0, 0.62, 0.468), 40)
+	return m if m != null else _plain_doghouse()
+
+
+## The cat house, facing +z: a wooden house on legs with a cat's ears on the roof and a cat's face
+## for a door (cathouse.glb, made with Meshy, 0.6 m tall), the cat's name on the plate under the door.
+func _cathouse() -> Node3D:
+	var m := _house_model("cathouse.glb", Vector3(0, 0.17, 0.262), 26)
+	return m if m != null else Node3D.new()
+
+
+func _house_model(file: String, plate_at: Vector3, size: int) -> Node3D:
+	if not ResourceLoader.exists(PETS_DIR + file):
+		return null
+	var m: Node3D = (load(PETS_DIR + file) as PackedScene).instantiate()
+	var name_plate := Label3D.new()
+	name_plate.text = pet_name
+	name_plate.font_size = size
+	name_plate.pixel_size = 0.0011
+	name_plate.modulate = Color(0.22, 0.12, 0.05)
+	name_plate.outline_size = 0
+	name_plate.position = plate_at
+	m.add_child(name_plate)
+	return m
 
 
 ## A doghouse drawn here: white plank walls, a red pitched roof, an arched door, the name over it.

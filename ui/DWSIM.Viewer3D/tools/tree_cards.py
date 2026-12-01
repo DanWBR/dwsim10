@@ -7,6 +7,10 @@
 # the round shadow of its crown and not the cross of its cards.
 #
 #   python -I tree_cards.py <tree-full.glb> <tree.glb> [--views 2] [--px 1024]
+#   python -I tree_cards.py --pictures <prefix> <tree.glb>
+#
+# A model too big to draw here (millions of triangles) is drawn by tools/bake_cards.gd on the
+# graphics card: --pictures takes its <prefix>_<k>.png, <prefix>_top.png and <prefix>.json.
 import argparse
 import io
 import json
@@ -132,26 +136,46 @@ def bleed(img, alpha, passes=24):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('full')
+    ap.add_argument('full', help='the full model, or with --pictures the prefix of the pictures')
     ap.add_argument('out')
+    ap.add_argument('--pictures', action='store_true', help='take the pictures of tools/bake_cards.gd')
+    ap.add_argument('--tone', type=float, default=1.0, help='scales the colours of the pictures (the window lights the cards again)')
     ap.add_argument('--views', type=int, default=2, help='cards, spread over half a turn')
     ap.add_argument('--px', type=int, default=1024, help='height of the atlas')
     a = ap.parse_args()
-    P, N, UV, I, tex = load(a.full)
-    height = float(P[:, 1].max())
-    half_w = float(np.sqrt(P[:, 0] ** 2 + P[:, 2] ** 2).max()) * 1.02
-    angles = [np.pi * k / a.views for k in range(a.views)]
-    ch = a.px
-    cw = max(16, int(round(ch * 2 * half_w / height)))
-    pics = []
-    for ang in angles:
-        img, al = draw(P, N, UV, I, tex, ang, cw * 2, ch * 2, half_w, height)
-        img = bleed(img, al)
-        rgba = np.dstack([np.clip(img, 0, 1), al])
-        pics.append(Image.fromarray((rgba * 255).astype(np.uint8), 'RGBA').resize((cw, ch), Image.LANCZOS))
-    # the crown from above, in a square cell after the cards (only its alpha is used)
-    top = draw_top(P, UV, I, tex, cw * 2, half_w)
-    top_pic = Image.fromarray(np.dstack([np.full(top.shape + (3,), 40.0), top * 255]).astype(np.uint8), 'RGBA').resize((cw, cw), Image.LANCZOS)
+    if a.pictures:
+        with open(a.full + '.json') as f:
+            meta = json.load(f)
+        height, half_w, views = float(meta['height']), float(meta['half_width']), int(meta['views'])
+        angles = [np.pi * k / views for k in range(views)]
+        pics = []
+        for k in range(views):
+            im = np.asarray(Image.open('%s_%d.png' % (a.full, k)).convert('RGBA'), np.float64) / 255
+            al = (im[..., 3] > 0.5).astype(np.float64)
+            img = bleed(im[..., :3] * a.tone, al)
+            pics.append(Image.fromarray((np.dstack([np.clip(img, 0, 1), im[..., 3]]) * 255).astype(np.uint8), 'RGBA'))
+        # no taller than --px
+        f = min(1.0, a.px / pics[0].size[1])
+        cw, ch = max(16, int(round(pics[0].size[0] * f))), max(16, int(round(pics[0].size[1] * f)))
+        pics = [p.resize((cw, ch), Image.LANCZOS) for p in pics]
+        top_a = np.asarray(Image.open(a.full + '_top.png').convert('RGBA'))[..., 3]
+        top_pic = Image.fromarray(np.dstack([np.full(top_a.shape + (3,), 40, np.uint8), top_a]), 'RGBA').resize((cw, cw), Image.LANCZOS)
+    else:
+        P, N, UV, I, tex = load(a.full)
+        height = float(P[:, 1].max())
+        half_w = float(np.sqrt(P[:, 0] ** 2 + P[:, 2] ** 2).max()) * 1.02
+        angles = [np.pi * k / a.views for k in range(a.views)]
+        ch = a.px
+        cw = max(16, int(round(ch * 2 * half_w / height)))
+        pics = []
+        for ang in angles:
+            img, al = draw(P, N, UV, I, tex, ang, cw * 2, ch * 2, half_w, height)
+            img = bleed(img, al)
+            rgba = np.dstack([np.clip(img, 0, 1), al])
+            pics.append(Image.fromarray((rgba * 255).astype(np.uint8), 'RGBA').resize((cw, ch), Image.LANCZOS))
+        # the crown from above, in a square cell after the cards (only its alpha is used)
+        top = draw_top(P, UV, I, tex, cw * 2, half_w)
+        top_pic = Image.fromarray(np.dstack([np.full(top.shape + (3,), 40.0), top * 255]).astype(np.uint8), 'RGBA').resize((cw, cw), Image.LANCZOS)
     aw, ah = cw * (len(pics) + 1), max(ch, cw)
     atlas = Image.new('RGBA', (aw, ah))
     for k, pic in enumerate(pics):
