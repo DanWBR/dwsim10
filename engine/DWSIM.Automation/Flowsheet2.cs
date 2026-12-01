@@ -604,6 +604,15 @@ namespace DWSIM.Automation
                 if (File.Exists(xmlfile))
                     i_Files.Add(xmlfile);
 
+                // the files stored inside the simulation (File Explorer, scripts, recordings)
+                string dbfile = "";
+                if (FileDatabaseProvider != null && FileDatabaseProvider.IsDatabaseLoaded && FileDatabaseProvider.GetFiles().Count > 0)
+                {
+                    dbfile = Path.ChangeExtension(GetTempFileName(), ".db");
+                    FileDatabaseProvider.ExportDatabase(dbfile);
+                    if (File.Exists(dbfile)) i_Files.Add(dbfile);
+                }
+
                 var strmZipOutputStream = new ZipOutputStream(File.Create(path));
 
                 strmZipOutputStream.SetLevel(9);
@@ -654,11 +663,11 @@ namespace DWSIM.Automation
                     File.Delete(xmlfile);
                 }
                 catch { }
-                //try
-                //{
-                //    File.Delete(dbfile);
-                //}
-                //catch { }
+                try
+                {
+                    if (dbfile != "") File.Delete(dbfile);
+                }
+                catch { }
             }
             else if (System.IO.Path.GetExtension(path).ToLower() == ".dwxml")
             {

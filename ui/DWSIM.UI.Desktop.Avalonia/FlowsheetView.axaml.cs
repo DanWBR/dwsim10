@@ -1057,6 +1057,26 @@ public partial class FlowsheetView : UserControl
         }
     }
 
+    /// <summary>
+    /// Puts the files stored inside the simulation (File Explorer, scripts, recordings) into the saved
+    /// archive as the .db entry that LoadZippedXML reads back.
+    /// </summary>
+    private void AddStoredFiles(ZipArchive zip)
+    {
+        var db = _flowsheet?.FileDatabaseProvider;
+        if (db == null || !db.IsDatabaseLoaded || db.GetFiles().Count == 0) return;
+        var dbfile = Path.ChangeExtension(Path.GetTempFileName(), "db");
+        try
+        {
+            db.ExportDatabase(dbfile);
+            if (File.Exists(dbfile)) zip.CreateEntryFromFile(dbfile, Path.GetFileName(dbfile), CompressionLevel.Optimal);
+        }
+        finally
+        {
+            try { File.Delete(dbfile); } catch { }
+        }
+    }
+
     private async Task SaveSimulationAsync(string path)
     {
         if (_flowsheet == null) return;
@@ -1089,6 +1109,7 @@ public partial class FlowsheetView : UserControl
                         using var zip = new ZipArchive(File.Create(path), ZipArchiveMode.Create);
                         zip.CreateEntryFromFile(xmlfile, Path.GetFileName(xmlfile),
                             CompressionLevel.Optimal);
+                        AddStoredFiles(zip);
                         if (preview != null)
                         {
                             // PNG is compressed already
@@ -1929,6 +1950,7 @@ public partial class FlowsheetView : UserControl
                 xdoc.Save(xmlfile);
                 using var zip = new ZipArchive(File.Create(path), ZipArchiveMode.Create);
                 zip.CreateEntryFromFile(xmlfile, Path.GetFileName(xmlfile), CompressionLevel.Optimal);
+                AddStoredFiles(zip);
             }
             finally
             {
