@@ -62,6 +62,14 @@ def main():
     # the normals of a mesh scaled unevenly take the inverse scale
     N = N / k
     N /= np.linalg.norm(N, axis=1, keepdims=True)
+    # The arrays of simplify.gd come from the mesh as Godot imported it, and Godot winds its front
+    # faces the other way from glTF. If the triangles went out as they come, they would face inward,
+    # and Godot, which culls the back faces, would draw the object inside out. So the winding is
+    # turned to agree with the normals.
+    T = I.reshape(-1, 3).astype(np.int64)
+    g = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]])
+    if (np.einsum('ij,ij->i', g, N[T].sum(1)) < 0).mean() > 0.5:
+        I = T[:, [0, 2, 1]].astype(np.uint32).reshape(-1)
 
     g, gb = glb.read(a.original)
     prim = g['meshes'][0]['primitives'][0]
