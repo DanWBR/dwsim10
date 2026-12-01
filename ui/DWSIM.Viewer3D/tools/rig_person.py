@@ -92,6 +92,13 @@ def main():
         CP = CP @ M[:3, :3].T + M[:3, 3]
         CN = CN @ np.linalg.inv(M[:3, :3])
         CN /= np.linalg.norm(CN, axis=1, keepdims=True)
+    # When the character's node is mirrored, or its exporter winds the triangles the other way,
+    # the triangles face inward. Godot culls the back faces, so the character would be drawn
+    # inside out (seen from the front, the inside of its back shows); the winding is turned to
+    # agree with the normals.
+    g = np.cross(CP[CI[:, 1]] - CP[CI[:, 0]], CP[CI[:, 2]] - CP[CI[:, 0]])
+    if (np.einsum('ij,ij->i', g, CN[CI].sum(1)) < 0).mean() > 0.5:
+        CI = CI[:, [0, 2, 1]]
 
     m_floor = MP[:, 1].min()
     c_floor = CP[:, 1].min()

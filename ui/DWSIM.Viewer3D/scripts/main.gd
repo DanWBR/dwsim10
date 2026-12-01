@@ -204,7 +204,7 @@ func _ready() -> void:
 		set_process_unhandled_input(false)
 		get_tree().quit(_ModelConvert.run(convert[0], convert[1]))
 		return
-	get_window().title = "DWSIM 3D"
+	get_window().title = "DWSIM 3D Designer/Viewer"
 	_build_world()
 	terrain = SiteTerrain.new(self)
 	world.add_child(terrain)
@@ -225,7 +225,7 @@ func _ready() -> void:
 		elif arg.begins_with("--flyby-hold="):
 			flyby_hold = float(arg.get_slice("=", 1))
 	if flyby_record:
-		get_window().title = "DWSIM 3D - recording a flyby"
+		get_window().title = "DWSIM 3D Designer/Viewer - recording a flyby"
 	else:
 		# the project starts at 1920 x 1080, the size of the flyby videos (Movie Maker records at the
 		# size the window starts with); the window people work in opens smaller, in points of the screen
