@@ -1,9 +1,12 @@
-# Makes the light version of a tree: two crossed cards (8 triangles, front and back) with pictures of the full model
-# seen from the front and from the side, cut out by their alpha, as games draw trees in numbers.
+# Makes the light version of a tree: crossed cards (2 by default, or 4 for a fuller crown), each a
+# picture of the full model seen across it, cut out by its alpha, as games draw trees in numbers.
 # The pictures are drawn here from the full model (a packed glb in metres, standing on y = 0), with
-# a soft light from above, into one RGBA atlas next to the card: <name>_card.png.
+# a soft light from above, into one RGBA atlas next to the cards: <name>_card.webp, the pictures
+# side by side. Each card has a back face of its own. A last picture, the crown seen from above, goes
+# on a level card (the node "Shadow") that the window draws only into the shadows, so a tree casts
+# the round shadow of its crown and not the cross of its cards.
 #
-#   python -I tree_cards.py <tree-hi.glb> <tree.glb> [--px 1024]
+#   python -I tree_cards.py <tree-full.glb> <tree.glb> [--views 2] [--px 1024]
 import argparse
 import io
 import json
@@ -30,13 +33,13 @@ def load(path):
     return P, N, UV, I, np.asarray(tex, np.float64) / 255
 
 
-def draw(P, N, UV, I, tex, axis, W, H, half_w, height):
-    """The model seen along -z (axis 0, the front) or along -x (axis 1, the side), the ground at the
-    bottom of the picture: colour with a soft light, and the alpha where the model is."""
-    if axis == 0:
-        X, Z = P[:, 0], P[:, 2]
-    else:
-        X, Z = -P[:, 2], P[:, 0]
+def draw(P, N, UV, I, tex, angle, W, H, half_w, height):
+    """The model seen across the card at an angle about the vertical (0: from +z, the front; 90 deg:
+    from +x, the side), the ground at the bottom of the picture: colour with a soft light, and the
+    alpha where the model is."""
+    c, s = np.cos(angle), np.sin(angle)
+    X = P[:, 0] * c - P[:, 2] * s
+    Z = P[:, 0] * s + P[:, 2] * c
     sx = W / (2 * half_w)
     sy = H / height
     X = (X + half_w) * sx
@@ -80,6 +83,29 @@ def draw(P, N, UV, I, tex, axis, W, H, half_w, height):
     return img, alpha
 
 
+def draw_top(P, UV, I, tex, W, half_w):
+    """The model seen from above (x to the right, -z up the picture): only its outline matters."""
+    X = (P[:, 0] + half_w) * W / (2 * half_w)
+    Y = (P[:, 2] + half_w) * W / (2 * half_w)
+    alpha = np.zeros((W, W))
+    for a, b, d in I:
+        xs_ = (X[a], X[b], X[d])
+        ys_ = (Y[a], Y[b], Y[d])
+        x0, x1 = int(max(0, np.floor(min(xs_)))), int(min(W - 1, np.ceil(max(xs_))))
+        y0, y1 = int(max(0, np.floor(min(ys_)))), int(min(W - 1, np.ceil(max(ys_))))
+        if x0 > x1 or y0 > y1:
+            continue
+        den = (Y[b] - Y[d]) * (X[a] - X[d]) + (X[d] - X[b]) * (Y[a] - Y[d])
+        if abs(den) < 1e-12:
+            continue
+        xs, ys = np.meshgrid(np.arange(x0, x1 + 1) + 0.5, np.arange(y0, y1 + 1) + 0.5)
+        w0 = ((Y[b] - Y[d]) * (xs - X[d]) + (X[d] - X[b]) * (ys - Y[d])) / den
+        w1 = ((Y[d] - Y[a]) * (xs - X[d]) + (X[a] - X[d]) * (ys - Y[d])) / den
+        inside = (w0 >= 0) & (w1 >= 0) & (1 - w0 - w1 >= 0)
+        alpha[y0:y1 + 1, x0:x1 + 1][inside] = 1.0
+    return alpha
+
+
 def bleed(img, alpha, passes=24):
     """Spreads the colour of the cut-out into the empty texels round it, so the mipmaps of the card
     do not darken its edges."""
@@ -108,40 +134,54 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('full')
     ap.add_argument('out')
-    ap.add_argument('--px', type=int, default=1024, help='height of the atlas; each card is half its width')
+    ap.add_argument('--views', type=int, default=2, help='cards, spread over half a turn')
+    ap.add_argument('--px', type=int, default=1024, help='height of the atlas')
     a = ap.parse_args()
     P, N, UV, I, tex = load(a.full)
     height = float(P[:, 1].max())
-    half_w = float(max(np.abs(P[:, 0]).max(), np.abs(P[:, 2]).max())) * 1.02
-    H = a.px * 2
-    W = a.px
+    half_w = float(np.sqrt(P[:, 0] ** 2 + P[:, 2] ** 2).max()) * 1.02
+    angles = [np.pi * k / a.views for k in range(a.views)]
+    ch = a.px
+    cw = max(16, int(round(ch * 2 * half_w / height)))
     pics = []
-    for axis in (0, 1):
-        img, al = draw(P, N, UV, I, tex, axis, W, H, half_w, height)
+    for ang in angles:
+        img, al = draw(P, N, UV, I, tex, ang, cw * 2, ch * 2, half_w, height)
         img = bleed(img, al)
         rgba = np.dstack([np.clip(img, 0, 1), al])
-        pics.append(Image.fromarray((rgba * 255).astype(np.uint8), 'RGBA').resize((a.px // 2, a.px), Image.LANCZOS))
-    atlas = Image.new('RGBA', (a.px, a.px))
-    atlas.paste(pics[0], (0, 0))
-    atlas.paste(pics[1], (a.px // 2, 0))
+        pics.append(Image.fromarray((rgba * 255).astype(np.uint8), 'RGBA').resize((cw, ch), Image.LANCZOS))
+    # the crown from above, in a square cell after the cards (only its alpha is used)
+    top = draw_top(P, UV, I, tex, cw * 2, half_w)
+    top_pic = Image.fromarray(np.dstack([np.full(top.shape + (3,), 40.0), top * 255]).astype(np.uint8), 'RGBA').resize((cw, cw), Image.LANCZOS)
+    aw, ah = cw * (len(pics) + 1), max(ch, cw)
+    atlas = Image.new('RGBA', (aw, ah))
+    for k, pic in enumerate(pics):
+        atlas.paste(pic, (k * cw, 0))
+    atlas.paste(top_pic, (len(pics) * cw, 0))
     stem = os.path.splitext(a.out)[0]
-    atlas.save(stem + '_card.png', optimize=True)
+    # lossy WebP keeps the alpha at a tenth of the size of a PNG of these pictures
+    atlas.save(stem + '_card.webp', 'WEBP', quality=90, method=6, alpha_quality=90)
 
-    # the two cards: the front one in the xy plane, the side one in the zy plane
+    # one card per picture, through the trunk, across the direction it was seen from
     hw, h = half_w, height
-    pos = np.array([[-hw, 0, 0], [hw, 0, 0], [hw, h, 0], [-hw, h, 0],
-                    [0, 0, hw], [0, 0, -hw], [0, h, -hw], [0, h, hw]], np.float32)
-    uv = np.array([[0, 1], [0.5, 1], [0.5, 0], [0, 0], [0.5, 1], [1, 1], [1, 0], [0.5, 0]], np.float32)
-    nor = np.tile(np.array([0, 1, 0], np.float32), (8, 1))
-    # each card has a back face of its own with the same upward normal: a double-sided material
-    # would turn the normal down on the back and leave that side of the tree dark
-    front = np.array([0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7], np.uint32)
-    idx = np.concatenate([front, front.reshape(-1, 3)[:, ::-1].reshape(-1)])
+    pos, uv, idx = [], [], []
+    for k, ang in enumerate(angles):
+        d = np.array([np.cos(ang), 0.0, -np.sin(ang)])
+        u0, u1 = k * cw / aw, (k + 1) * cw / aw
+        base = len(pos)
+        pos += [-hw * d, hw * d, hw * d + [0, h, 0], -hw * d + [0, h, 0]]
+        uv += [[u0, ch / ah], [u1, ch / ah], [u1, 0], [u0, 0]]
+        idx += [base, base + 1, base + 2, base, base + 2, base + 3,
+                base, base + 2, base + 1, base, base + 3, base + 2]
+    pos = np.array(pos, np.float32)
+    uv = np.array(uv, np.float32)
+    idx = np.array(idx, np.uint32)
+    # the normals point up on both faces: a double-sided material would turn them down on the back
+    nor = np.tile(np.array([0, 1, 0], np.float32), (len(pos), 1))
     out = {'asset': {'version': '2.0', 'generator': 'DWSIM 3D tools/tree_cards.py'}, 'scene': 0,
-           'scenes': [{'nodes': [0]}], 'nodes': [{'name': 'Cards', 'mesh': 0}], 'samplers': [{}],
-           'textures': [], 'materials': []}
+           'scenes': [{'nodes': [0, 1]}], 'nodes': [{'name': 'Cards', 'mesh': 0}, {'name': 'Shadow', 'mesh': 1}],
+           'samplers': [{}], 'textures': [], 'materials': []}
     w = glb.Writer(out)
-    out['textures'].append({'source': w.image_file(os.path.basename(stem + '_card.png')), 'sampler': 0})
+    out['textures'].append({'source': w.image_file(os.path.basename(stem + '_card.webp')), 'sampler': 0})
     out['materials'].append({'name': 'Cards', 'alphaMode': 'MASK', 'alphaCutoff': 0.5,
                              'pbrMetallicRoughness': {'baseColorTexture': {'index': 0}, 'metallicFactor': 0.0,
                                                       'roughnessFactor': 0.9}})
@@ -149,7 +189,19 @@ def main():
         'POSITION': w.accessor(pos, 5126, 'VEC3', 34962, True), 'NORMAL': w.accessor(nor, 5126, 'VEC3', 34962),
         'TEXCOORD_0': w.accessor(uv, 5126, 'VEC2', 34962)}, 'material': 0,
         'indices': w.accessor(idx, 5125, 'SCALAR', 34963)}]}]
-    print(json.dumps({'height_m': round(height, 2), 'half_width_m': round(hw, 2), 'bytes': w.save(a.out)}))
+    # the level card of the shadow, at the middle of the crown, facing down and up
+    ys = 0.6 * h
+    spos = np.array([[-hw, ys, -hw], [hw, ys, -hw], [hw, ys, hw], [-hw, ys, hw]], np.float32)
+    t0 = len(pics) * cw / aw
+    suv = np.array([[t0, 0], [1, 0], [1, cw / ah], [t0, cw / ah]], np.float32)
+    sidx = np.array([0, 2, 1, 0, 3, 2, 0, 1, 2, 0, 2, 3], np.uint32)
+    out['meshes'].append({'name': 'Shadow', 'primitives': [{'attributes': {
+        'POSITION': w.accessor(spos, 5126, 'VEC3', 34962, True),
+        'NORMAL': w.accessor(np.tile(np.array([0, 1, 0], np.float32), (4, 1)), 5126, 'VEC3', 34962),
+        'TEXCOORD_0': w.accessor(suv, 5126, 'VEC2', 34962)}, 'material': 0,
+        'indices': w.accessor(sidx, 5125, 'SCALAR', 34963)}]})
+    print(json.dumps({'height_m': round(height, 2), 'half_width_m': round(hw, 2), 'atlas': atlas.size,
+                      'bytes': w.save(a.out)}))
 
 
 if __name__ == '__main__':

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c5cf23rd57byy"
-path="res://.godot/imported/eucalyptus_card.png-e4ddd7e6384b5fd7c85daa2e00c09d7a.ctex"
+uid="uid://bkvr3qnaq516k"
+path="res://.godot/imported/ipe_card.webp-3d9348a14c99d869ca69fa16a37a24e4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/models/realistic/trees/eucalyptus_card.png"
-dest_files=["res://.godot/imported/eucalyptus_card.png-e4ddd7e6384b5fd7c85daa2e00c09d7a.ctex"]
+source_file="res://assets/models/realistic/trees/ipe_card.webp"
+dest_files=["res://.godot/imported/ipe_card.webp-3d9348a14c99d869ca69fa16a37a24e4.ctex"]
 
 [params]
 

@@ -147,7 +147,7 @@ func _run_people() -> void:
 
 
 ## The vehicles self-test ("--selftest-item=vehicles", with a style): saves a picture close to each
-## vehicle of the site, in the site the window draws by itself and in the flowsheet's own site, then
+## vehicle and each kind of realistic tree of the site, in the site the window draws by itself and in the flowsheet's own site, then
 ## one of the whole site from high up and one of the edge of the woods, and writes the kinds and
 ## sizes of the vehicles to selftest_vehicles.json.
 func _run_vehicles() -> void:
@@ -157,7 +157,8 @@ func _run_vehicles() -> void:
 			break
 		await _wait(0.1)
 	await _wait(1.5)
-	var kinds := ["suv", "delivery", "truck", "firetruck", "loader", "pickup", "forklift", "tanker"]
+	var kinds := ["suv", "delivery", "truck", "firetruck", "loader", "pickup", "forklift", "tanker",
+		"tree", "autumntree", "smalltree", "eucalyptus"]
 	var found := []
 	for n in main.props.get_children():
 		if kinds.has(str(n.get_meta("site", ""))):

@@ -136,8 +136,10 @@ W steps through the weather and M turns the sound off and on.
   the people with realistic characters (see "Realistic people" below) and the fire truck, the front
   loader and the delivery van with realistic models, and the rest of the site keeps its models until
   realistic ones come. In the realistic style the site the window draws by itself also parks a
-  service pickup by the road and a forklift by the storage corner, and the woods and the rows of
-  trees become eucalyptus plantations. When you change the style, the
+  service pickup by the road and a forklift by the storage corner, the woods and the rows of trees
+  become eucalyptus plantations, the Tree is a mango tree, the Autumn Tree a yellow ipê in bloom and the Small Tree an oiti. The site
+  the window draws by itself then also lines the road in with oitis and puts a mango tree and an ipê
+  by the control room. When you change the style, the
   people out on the plant go back in, the next ones come out in the new style, and the field
   operator, the vehicles and the trees change at once. The Service Pickup, the Forklift, the Tanker
   Truck and the Eucalyptus of the build bar only have realistic models, so they look the same in
@@ -378,9 +380,13 @@ turns it to face +z, puts it on the ground and scales it to its real length, wid
 whole site from high up and one of the edge of the woods.
 
 A tree from Meshy has a crown of thousands of loose pieces, and `tools/simplify.gd` stops at about
-80 000 triangles for it. That mesh becomes the `-hi` tree, and `tools/tree_cards.py` draws it from
-the front and from the side into the light version: two crossed cards cut out by their alpha, 8
-triangles in all. The woods and the rows draw hundreds of these cards in one MultiMesh. A single
+80 000 triangles for it (a dense crown, like the mango tree's, stops at over 300 000). The eucalyptus
+keeps that mesh as its `-hi` file. `tools/tree_cards.py` draws the full model from the front and
+from the side into the light version: two crossed cards cut out by their alpha, 8 triangles in all.
+A dense crown gets 4 cards at 45 degrees and 2048 px (`--views 4 --px 2048`) as its `-hi` file
+instead of the heavy mesh. The tool also draws the crown from above on a level card, "Shadow", which
+the window draws only into the shadows: a tree on cards casts the round shadow of its crown and not
+the cross of its cards. The pictures are saved as lossy WebP, a tenth of the size of a PNG. The woods and the rows draw hundreds of these cards in one MultiMesh. A single
 tree in the High quality shows the full mesh up to 60 m away and the cards beyond, and the
 vehicles switch the same way from their -hi files to their light ones.
 

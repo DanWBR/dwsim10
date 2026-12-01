@@ -153,6 +153,10 @@ const REAL_MODELS := {
 	"firetruck": [REAL + "vehicles/firetruck.glb", 0.0, false],
 	"loader": [REAL + "vehicles/loader.glb", 0.0, false],
 	"delivery": [REAL + "vehicles/van.glb", 0.0, false],
+	# trees drawn as crossed cards (2, or 4 in the -hi file)
+	"tree": [REAL + "trees/mango.glb", 0.0, false],
+	"autumntree": [REAL + "trees/ipe.glb", 0.0, false],
+	"smalltree": [REAL + "trees/oiti.glb", 0.0, false],
 }
 
 ## Whether the kinds of REAL_MODELS are drawn with their realistic models (the style of the window,
@@ -539,8 +543,6 @@ static func _body(node: Node3D, it: Dictionary, kind: String, scale: float) -> v
 
 static func _model(parent: Node3D, spec: Array) -> void:
 	var path := str(spec[0])
-	if path == str(REAL_WOODS[0]):
-		real_trees()
 	if high and path.begins_with(REAL) and ResourceLoader.exists(path.replace(".glb", "-hi.glb")):
 		# the -hi model up close, the light one beyond HI_RANGE
 		var near := _scene(path.replace(".glb", "-hi.glb"))
@@ -558,6 +560,9 @@ static func _model(parent: Node3D, spec: Array) -> void:
 				(mi as GeometryInstance3D).visibility_range_begin = HI_RANGE
 				(mi as GeometryInstance3D).visibility_range_begin_margin = 4.0
 				(mi as GeometryInstance3D).visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+			if "/trees/" in path:
+				_cards_unshaded(a)
+				_cards_unshaded(b)
 			return
 	var ps := _scene(path)
 	if ps == null:
@@ -565,6 +570,8 @@ static func _model(parent: Node3D, spec: Array) -> void:
 		return
 	var n: Node3D = ps.instantiate()
 	parent.add_child(n)
+	if "/trees/" in path:
+		_cards_unshaded(n)
 	if "/nature/" in str(spec[0]):
 		_tone_node(n, "/nature/rock_" in str(spec[0]))
 	var size: float = spec[1]
@@ -784,8 +791,31 @@ static func _tone_node(n: Node, rocky := false) -> void:
 
 
 ## The meshes of the Nature Kit trees for woods and rows: [mesh, its transform in the model, height].
-## The mesh of the realistic woods (the cards of REAL_WOODS), its transform in its scene and its
-## height, read once.
+## The shadows of a tree drawn on cards (tools/tree_cards.py): the cards take no shadows (in a
+## crowd they shade one another black) and cast none (they would cast a cross), and the level card
+## "Shadow", the crown seen from above, is drawn only into the shadows.
+static func _cards_unshaded(n: Node) -> void:
+	var list := n.find_children("*", "MeshInstance3D", true, false)
+	if n is MeshInstance3D:
+		list.append(n)
+	for m in list:
+		var mi := m as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		var shadow := mi.name == "Shadow"
+		var has_shadow_card := mi.get_parent() != null and mi.get_parent().has_node("Shadow")
+		if shadow:
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		elif has_shadow_card:
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		for s in mi.mesh.get_surface_count():
+			var cm := mi.mesh.surface_get_material(s) as BaseMaterial3D
+			if cm != null:
+				cm.disable_receive_shadows = true
+
+
+## The mesh of the realistic woods (the cards of REAL_WOODS), its transform in its scene, its
+## height and the mesh of its shadow card (or null), read once.
 static func real_trees() -> Array:
 	if not _real_trees.is_empty():
 		return _real_trees
@@ -793,15 +823,17 @@ static func real_trees() -> Array:
 	if ps == null:
 		return _real_trees
 	var n: Node3D = ps.instantiate()
+	var cards: MeshInstance3D = null
+	var shadow: MeshInstance3D = null
 	for m in n.find_children("*", "MeshInstance3D", true, false):
-		var mi := m as MeshInstance3D
-		var aabb := mi.get_aabb()
-		# cards in a crowd shade one another black: they cast shadows but take none
-		var cm := mi.mesh.surface_get_material(0) as BaseMaterial3D
-		if cm != null:
-			cm.disable_receive_shadows = true
-		_real_trees = [mi.mesh, mi.transform, maxf(aabb.end.y, 1.0)]
-		break
+		if m.name == "Shadow":
+			shadow = m
+		elif cards == null:
+			cards = m
+	if cards != null:
+		_cards_unshaded(n)
+		_real_trees = [cards.mesh, cards.transform, maxf(cards.get_aabb().end.y, 1.0),
+			shadow.mesh if shadow != null else null]
 	n.free()
 	return _real_trees
 
@@ -839,16 +871,25 @@ static func _forest(parent: Node3D, spots: PackedVector3Array, rng: RandomNumber
 		return
 	if realistic and not real_trees().is_empty():
 		var rt := real_trees()
-		var mm_r := MultiMesh.new()
-		mm_r.transform_format = MultiMesh.TRANSFORM_3D
-		mm_r.mesh = rt[0]
-		mm_r.instance_count = spots.size()
+		var xf := []
 		for i in spots.size():
 			var s: float = rng.randf_range(float(REAL_WOODS[1]), float(REAL_WOODS[2])) / float(rt[2])
-			mm_r.set_instance_transform(i, Transform3D(Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3.ONE * s), spots[i]) * (rt[1] as Transform3D))
-		var mmi_r := MultiMeshInstance3D.new()
-		mmi_r.multimesh = mm_r
-		parent.add_child(mmi_r)
+			xf.append(Transform3D(Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3.ONE * s), spots[i]) * (rt[1] as Transform3D))
+		# the cards, and their level shadow cards drawn only into the shadows
+		for part in [0, 3]:
+			if rt[part] == null:
+				continue
+			var mm_r := MultiMesh.new()
+			mm_r.transform_format = MultiMesh.TRANSFORM_3D
+			mm_r.mesh = rt[part]
+			mm_r.instance_count = xf.size()
+			for i in xf.size():
+				mm_r.set_instance_transform(i, xf[i])
+			var mmi_r := MultiMeshInstance3D.new()
+			mmi_r.multimesh = mm_r
+			if rt[3] != null:
+				mmi_r.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if part == 3 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			parent.add_child(mmi_r)
 		return
 	var kinds := nature_trees()
 	if not kinds.is_empty():
