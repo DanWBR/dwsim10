@@ -261,6 +261,11 @@ func _run_mascot() -> void:
 		cam.look_at(at + Vector3(0, 0.12, 0))
 		await _wait(0.1)
 		await _grab("mascot_" + pose)
+		# and from ahead and aside, where the legs show
+		cam.global_position = at + m.dog.global_basis * Vector3(1.0, 0.35, 1.2)
+		cam.look_at(at + Vector3(0, 0.1, 0))
+		await _wait(0.1)
+		await _grab("mascot_" + pose + "_front")
 	m._pose = ""
 	m._pose_w = 0.0
 	m._play("run")

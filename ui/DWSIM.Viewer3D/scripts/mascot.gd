@@ -19,12 +19,14 @@ const PETS := [
 ]
 ## The skeletons the pets are rigged to: the file with their animations, where the animal faces,
 ## the bones the poses and the gear use (the hind legs from the hip down, the front legs from the
-## shoulder down), and the animations for each thing the pet does.
+## shoulder down, and the bones that mark the tips of the paws), and the animations for each thing
+## the pet does.
 const SKELETONS := {
 	"shiba": {"file": "shiba-animations.glb", "faces": "+z", "root": "Body", "hips": "Back", "trunk": "Torso", "spine": "Torso2", "neck": "Neck1", "head": "Head",
 		"tail": ["Tail1", "Tail2", "Tail3"],
 		"hind": [["BackLeg.L", "BackUpperLeg.L", "BackLowerLeg.L"], ["BackLeg.R", "BackUpperLeg.R", "BackLowerLeg.R"]],
 		"front": [["FrontUpperLeg.L", "FrontLowerLeg.L", ""], ["FrontUpperLeg.R", "FrontLowerLeg.R", ""]],
+		"hind_tip": ["FFB.L", "FFB.R"], "front_tip": ["FF.L", "FF.R"],
 		"anims": {"idle": "Idle", "walk": "Walk", "run": "Gallop", "sniff": "Idle_2_HeadLow", "look": "Idle_2"}},
 }
 const WALK_SPEED := 0.9
@@ -32,12 +34,15 @@ const WALK_SPEED := 0.9
 const HOME_RANGE := 3.5
 const NOTICE := 9.0
 const FOLLOW_FOR := 14.0
-## The poses made on top of the animations, as turns (degrees) about the dog's side axis (positive
-## lifts the nose, and swings a leg that hangs down forward) of the trunk at the hips, the neck and
-## the legs, and how far the whole dog goes down (a share of the height of its hips). Sitting: the trunk up, the hind legs folded under, the front legs straight; lying:
-## low on the ground with the front legs stretched forward and the hind legs folded alongside.
+## The poses made on top of the animations. Lying: how far the whole dog goes down (a share of
+## the height of its hips), and turns (degrees) about the dog's side axis (positive lifts the nose,
+## and swings a leg that hangs down forward) of the trunk at the hips, the neck and the legs: low on
+## the ground with the front legs stretched forward and the hind legs folded alongside. Sitting is
+## worked out from the dog's own measures (_sit): the hips go down by "drop", the trunk rises until
+## the straight front legs reach the ground, the head turns back by "level" of that, and the hind
+## legs fold with the hocks on the ground "back" (a share of the shin) behind the hips.
 const POSES := {
-	"sit": {"drop": 0.6, "trunk": 38.0, "neck": -24.0, "hind": [40.0, -120.0, 60.0], "front": [-20.0, 0.0, 0.0]},
+	"sit": {"drop": 0.5, "level": 0.75, "back": 0.15},
 	"lie": {"drop": 0.62, "trunk": 0.0, "neck": 5.0, "hind": [80.0, -140.0, 60.0], "front": [75.0, -10.0, 0.0]},
 }
 ## How much of the pack's stride the dog keeps (a small dog takes shorter steps).
@@ -72,6 +77,14 @@ var _last_pose := "sit"
 var _side := Vector3.FORWARD
 var _up := Vector3.UP
 var _hip_h := 1.0
+var _fwd := Vector3.BACK
+## What sitting needs, measured on the rest pose: the turn of the trunk, the height of the ground,
+## the tips of the paws in the frames of the bones they hang on, and the lengths of the hind legs.
+var _sit_turn := 0.0
+var _ground := 0.0
+var _tips := {}
+var _thigh := 1.0
+var _shin := 1.0
 var _neutral := {}
 var _clock := 0.0
 var _rng := RandomNumberGenerator.new()
@@ -233,10 +246,12 @@ func _frame_axes(n: Node3D) -> void:
 	var inv := to_root.basis.inverse()
 	_side = (inv * (_canon * Vector3(0, 0, 1))).normalized()
 	_up = (inv * Vector3.UP).normalized()
+	_fwd = _up.cross(_side).normalized()
 	var hips := _skel.find_bone(str(_sk.get("hips", _sk.get("root", ""))))
 	if hips >= 0:
 		# the height of the hips in the skeleton's units (the armature node scales the skeleton)
 		_hip_h = (to_root * _skel.get_bone_global_rest(hips)).origin.y * (inv * Vector3.UP).length()
+	_measure_sit()
 	var idle := str(_sk["anims"]["idle"])
 	if _ap != null and _ap.has_animation(idle):
 		_ap.play(idle)
@@ -248,6 +263,92 @@ func _frame_axes(n: Node3D) -> void:
 					_neutral[i] = _skel.get_bone_pose_rotation(i)
 
 
+## The measures for sitting (see POSES): where the tips of the paws are on the lower legs, the
+## ground under them, the lengths of the hind legs, and the turn of the trunk that brings the
+## shoulders, with the hips gone down, to the height of the straight front legs.
+func _measure_sit() -> void:
+	var tips: Array = (_sk.get("front_tip", []) as Array) + (_sk.get("hind_tip", []) as Array)
+	var legs: Array = (_sk["front"] as Array) + (_sk["hind"] as Array)
+	_ground = INF
+	for k in tips.size():
+		var ti := _skel.find_bone(str(tips[k]))
+		var leg: Array = legs[k]
+		var lower := str(leg[1] if k < 2 else leg[2])
+		var li := _skel.find_bone(lower)
+		if ti < 0 or li < 0:
+			continue
+		var tip := _skel.get_bone_global_rest(ti).origin
+		_tips[lower] = _skel.get_bone_global_rest(li).affine_inverse() * tip
+		_ground = minf(_ground, tip.dot(_up))
+	if _ground == INF:
+		_ground = 0.0
+	var hind: Array = _sk["hind"][0]
+	var j: Array[Vector3] = []
+	for b in hind:
+		j.append(_skel.get_bone_global_rest(_skel.find_bone(str(b))).origin)
+	_thigh = (j[1] - j[0]).length()
+	_shin = (j[2] - j[1]).length()
+	var ti := _skel.find_bone(str(_sk["trunk"]))
+	var si := _skel.find_bone(str(_sk["front"][0][0]))
+	if ti < 0 or si < 0:
+		return
+	var pivot := _skel.get_bone_global_rest(ti).origin - _up * float(POSES["sit"]["drop"]) * _hip_h
+	var arm := _skel.get_bone_global_rest(si).origin - _skel.get_bone_global_rest(ti).origin
+	var reach := _skel.get_bone_global_rest(si).origin.dot(_up)
+	for deg in range(0, 81):
+		_sit_turn = float(deg)
+		if (pivot + Basis(_side, deg_to_rad(float(deg))) * arm).dot(_up) >= reach:
+			break
+
+
+## Where a joint is now, and the tip of the paw on a lower leg.
+func _joint(bone: String) -> Vector3:
+	return _skel.get_bone_global_pose(_skel.find_bone(bone)).origin
+
+
+func _tip(lower: String) -> Vector3:
+	return _skel.get_bone_global_pose(_skel.find_bone(lower)) * (_tips.get(lower, Vector3.ZERO) as Vector3)
+
+
+## Turns a bone about the dog's side axis so that its far end (at "end" now) points along "dir",
+## a share w of the way.
+func _aim(bone: String, end: Vector3, dir: Vector3, w: float) -> void:
+	var cur := end - _joint(bone)
+	cur -= _side * cur.dot(_side)
+	var want := dir - _side * dir.dot(_side)
+	if cur.length() < 1e-6 or want.length() < 1e-6:
+		return
+	_turn(bone, rad_to_deg(cur.signed_angle_to(want, _side)) * w)
+
+
+## Sitting (POSES "sit"), a share w of the way: the hips down, the trunk up, the head back to
+## level, the front legs straight down to the ground, and each hind leg folded so that its hock
+## rests on the ground behind the hip (the knee forward) with the paw flat ahead of it.
+func _sit(w: float) -> void:
+	var p: Dictionary = POSES["sit"]
+	var root := _skel.find_bone(str(_sk["root"]))
+	if root >= 0:
+		_skel.set_bone_pose_position(root, _skel.get_bone_pose_position(root) - _up * float(p["drop"]) * _hip_h * w)
+	_turn(str(_sk["trunk"]), _sit_turn * w)
+	_turn(str(_sk["neck"]), -_sit_turn * float(p["level"]) * w)
+	for leg in _sk["front"]:
+		_aim(str(leg[0]), _joint(str(leg[1])), -_up, w)
+		_aim(str(leg[1]), _tip(str(leg[1])), -_up, w)
+	for leg in _sk["hind"]:
+		var hip := _joint(str(leg[0]))
+		var hock := hip - _up * ((hip.dot(_up) - _ground) - 0.06 * (_thigh + _shin)) - _fwd * float(p["back"]) * _shin
+		var to := hock - hip
+		to -= _side * to.dot(_side)
+		var d := clampf(to.length(), absf(_thigh - _shin) + 1e-3, _thigh + _shin - 1e-3)
+		var bend := acos(clampf((_thigh * _thigh + d * d - _shin * _shin) / (2.0 * _thigh * d), -1.0, 1.0))
+		var k1 := Basis(_side, bend) * to.normalized()
+		var k2 := Basis(_side, -bend) * to.normalized()
+		var knee_dir := k1 if k1.dot(_fwd) > k2.dot(_fwd) else k2
+		_aim(str(leg[0]), _joint(str(leg[1])), knee_dir, w)
+		_aim(str(leg[1]), _joint(str(leg[2])), hock - _joint(str(leg[1])), w)
+		_aim(str(leg[2]), _tip(str(leg[2])), _fwd - _up * 0.15, w)
+
+
 ## On top of the animation: a shorter stride, the pose (sitting or lying), and the tail that wags
 ## while the dog is glad to see someone.
 func _after_animation() -> void:
@@ -256,7 +357,9 @@ func _after_animation() -> void:
 	if _ap != null and _ap.current_animation == str(_sk["anims"]["walk"]):
 		for i in _neutral:
 			_skel.set_bone_pose_rotation(i, _neutral[i].slerp(_skel.get_bone_pose_rotation(i), STRIDE))
-	if _pose_w > 0.001:
+	if _pose_w > 0.001 and _last_pose == "sit":
+		_sit(smoothstep(0.0, 1.0, _pose_w))
+	elif _pose_w > 0.001:
 		var p: Dictionary = POSES[_last_pose]
 		var w := smoothstep(0.0, 1.0, _pose_w)
 		var root := _skel.find_bone(str(_sk["root"]))
@@ -497,10 +600,10 @@ func _dress(n: Node3D) -> void:
 	rm.rotation.z = PI / 2.0
 	var card := StandardMaterial3D.new()
 	card.albedo_color = Color(0.96, 0.96, 0.94)
-	var c := _part(collar, _box(Vector3(0.004, 0.05, 0.035) * u), Vector3(0.045 * u, -0.035 * u, 0), card)
-	var head_band := _part(collar, _box(Vector3(0.0045, 0.012, 0.035) * u), Vector3(0.045 * u, -0.016 * u, 0), red)
+	var c := _part(collar, _box(Vector3(0.004, 0.05, 0.035) * u), Vector3(0.045 * u, -0.05 * u, 0), card)
+	var head_band := _part(collar, _box(Vector3(0.0045, 0.012, 0.035) * u), Vector3(0.045 * u, -0.031 * u, 0), red)
 	head_band.name = "badge_band"
-	for line in [[pet_name.to_upper(), -0.03, 40], ["MASCOTE", -0.045, 28]]:
+	for line in [[pet_name.to_upper(), -0.045, 40], ["MASCOTE", -0.06, 28]]:
 		var l := Label3D.new()
 		l.text = line[0]
 		l.font_size = line[2]
