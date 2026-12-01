@@ -315,6 +315,14 @@ func _run_mascot() -> void:
 		cam.look_at(at_run + Vector3(0, 0.12, 0))
 		await _wait(0.17)
 		await _grab("mascot_run_%d" % k)
+	# the cat's hard hat falls off when it runs
+	if m._kind == "cat":
+		m._drop_hat()
+		await _wait(1.2)
+		cam.global_position = at_run + m.dog.global_basis * Vector3(0.9, 0.5, -0.9)
+		cam.look_at(at_run + Vector3(0, 0.08, 0))
+		await _wait(0.05)
+		await _grab("mascot_hat")
 	# walking on the spot, seen from ahead and from above, and how far the head turns aside of
 	# the body (degrees about the vertical, against the rest pose)
 	m._play("walk", 1.3)

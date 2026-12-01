@@ -1,10 +1,15 @@
 ## The mascot of the plant, if the user picked one in the environment panel: a dog that lives in a
-## doghouse by the control room door. By day it sits at the door of its house, later lies down for
+## doghouse by the control room door, or a cat. By day it sits at the door of its house, later lies down for
 ## a nap, and now and then takes a few steps round it; when an operator or an engineer of the rounds
 ## walks by, it gets up, wags its tail and follows them for a while, galloping to catch up, then goes
 ## back. At night and in the rain it stays in its house. The choice belongs to the plant: DWSIM
-## keeps it in the flowsheet's site (site.mascot). With the protective equipment on, it wears a small hard hat, a high-visibility vest
-## and a collar with its badge (its name and "MASCOTE").
+## keeps it in the flowsheet's site (site.mascot). With the protective equipment on, it wears a small
+## hard hat, a high-visibility vest and a collar with its badge (its name and "MASCOTE").
+##
+## The cat is another matter: it has no house and roams the whole plant, now and then dashing off at
+## a run, and when an operator or an engineer comes by it walks right in front of them. It wears
+## only the collar and the badge, and a hard hat that falls off the first time it runs and stays on
+## the ground where it fell.
 ##
 ## The dog is the Shiba Inu of the Quaternius Ultimate Animated Animal Pack (tools/pet_gear.py), or a
 ## dog made with Meshy on its skeleton (tools/rig_animal.py), and plays that pack's animations: it
@@ -18,13 +23,17 @@ const PETS_DIR := "res://assets/models/realistic/pets/"
 ## PETS_DIR), its skeleton and the default name. The Shiba Inu is the pack's own dog with its vest
 ## (tools/pet_gear.py). Luna, the Yorkshire rigged to it (luna.glb, tools/rig_animal.py), stays out
 ## of the list until her sitting pose is right.
+## The cat is the cat of Blend Swap #86110 by JonasDichelle (CC-BY 3.0, tools/cat_export.py and
+## tools/cat_gear.py), with its own skeleton and animations; "gear" scales its hat and collar.
 const PETS := [
 	{"id": "shiba", "label": "Shiba Inu", "file": "shiba-animations", "skeleton": "shiba", "name": "Luna"},
+	{"id": "cat", "label": "Cat (calico)", "file": "cat", "skeleton": "cat", "name": "Bigode", "kind": "cat", "gear": 0.75},
 ]
 ## The skeletons the pets are rigged to: the file with their animations, where the animal faces,
 ## the bones the poses and the gear use (the hind legs from the hip down, the front legs from the
 ## shoulder down, and the bones that mark the tips of the paws), and the animations for each thing
-## the pet does.
+## the pet does. A skeleton of its own ("own") plays the model's own animations as they are; one
+## without "poses" does not sit or lie, and "stride" is the share of the walk's stride it keeps.
 const SKELETONS := {
 	"shiba": {"file": "shiba-animations.glb", "faces": "+z", "root": "Body", "hips": "Back", "trunk": "Torso", "spine": "Torso2", "neck": "Neck1", "head": "Head",
 		"tail": ["Tail1", "Tail2", "Tail3"],
@@ -32,6 +41,11 @@ const SKELETONS := {
 		"front": [["FrontUpperLeg.L", "FrontLowerLeg.L", ""], ["FrontUpperLeg.R", "FrontLowerLeg.R", ""]],
 		"hind_tip": ["FFB.L", "FFB.R"], "front_tip": ["FF.L", "FF.R"],
 		"anims": {"idle": "Idle", "walk": "Walk", "run": "Gallop", "sniff": "Idle_2_HeadLow", "look": "Idle_2"}},
+	"cat": {"own": true, "poses": false, "stride": 1.0, "faces": "+z", "root": "Hip", "hips": "Hip", "trunk": "Spine", "spine": "Spine.002", "neck": "Neck.001", "head": "Head",
+		"tail": ["Tail.001", "Tail.002", "Tail.003"],
+		"hind": [["Thigh_Back_L", "Calf_back_L", "Foot_Back_L"], ["Thigh_Back_R", "Calf_back_R", "Foot_Back_R"]],
+		"front": [["Thigh_front_L", "Calf_Front_L", "Foot_front_L2"], ["Thigh_front_R", "Calf_Front_R", "Foot_front_L2.002"]],
+		"anims": {"idle": "Idle", "walk": "Walk", "run": "run"}},
 }
 const WALK_SPEED := 0.9
 ## How far from its house the dog wanders, notices someone, and follows them.
@@ -94,6 +108,13 @@ var _arm := 1.0
 ## The angle (radians, ahead of straight down) of each part of the front legs as the dog stands.
 var _stand := {}
 var _neutral := {}
+## The kind of pet ("dog" or "cat"), the scale of its gear, its hard hat and whether it fell off,
+## and the pace of the walk it is on.
+var _kind := "dog"
+var _gear := 1.0
+var _hat: Node3D
+var _hat_fell := false
+var _pace := 1.0
 var _clock := 0.0
 var _rng := RandomNumberGenerator.new()
 
@@ -119,6 +140,8 @@ func rebuild() -> void:
 	dog = null
 	house = null
 	_who = null
+	_hat = null
+	_hat_fell = false
 	if pet_id == "" or main.props == null:
 		return
 	var spec := _spec(pet_id)
@@ -138,10 +161,13 @@ func rebuild() -> void:
 		var side := _out.cross(Vector3.UP).normalized()
 		_home = (doors[0][0] as Vector3) + _out * 3.0 + side * 5.0
 		_home.y = y
-	house = _doghouse()
-	add_child(house)
-	house.position = _home
-	house.rotation.y = atan2(_out.x, _out.z)
+	_kind = str(spec.get("kind", "dog"))
+	_gear = float(spec.get("gear", 1.0))
+	if _kind != "cat":
+		house = _doghouse()
+		add_child(house)
+		house.position = _home
+		house.rotation.y = atan2(_out.x, _out.z)
 	dog = _make_dog(spec)
 	if dog == null:
 		return
@@ -177,6 +203,8 @@ func _make_dog(spec: Dictionary) -> Node3D:
 	_info = info_res.data if info_res != null and info_res.data is Dictionary else {}
 	var sc: Array = _info.get("scale", [0.065, 0.065, 0.065])
 	n.scale = Vector3(sc[0], sc[1], sc[2])
+	# the feet on the ground (a model whose feet are below its origin says how far, in its units)
+	n.position.y = -float(_info.get("ground", 0.0)) * float(sc[1])
 	# the pack's animals face +x: turn the model so the dog faces +z, as the other models do
 	var body := Node3D.new()
 	body.add_child(n)
@@ -191,7 +219,15 @@ func _make_dog(spec: Dictionary) -> Node3D:
 	# its own lengths), but the root's, moved by as much as tools/rig_animal.py moved the root to
 	# the dog's body
 	var lib_path := PETS_DIR + str(_sk.get("file", ""))
-	if ResourceLoader.exists(lib_path) and _skel != null:
+	if _sk.get("own", false) and _skel != null:
+		# a skeleton of its own plays the model's animations as they come, looping
+		for x in n.find_children("*", "AnimationPlayer", true, false):
+			_ap = x
+		if _ap != null:
+			for a in _ap.get_animation_list():
+				_ap.get_animation(a).loop_mode = Animation.LOOP_LINEAR
+			_ap.mixer_applied.connect(_after_animation)
+	elif ResourceLoader.exists(lib_path) and _skel != null:
 		var holder: Node = (load(lib_path) as PackedScene).instantiate()
 		var src_list := holder.find_children("*", "AnimationPlayer", true, false)
 		var root_name := str(_sk.get("root", ""))
@@ -276,7 +312,8 @@ func _frame_axes(n: Node3D) -> void:
 	if hips >= 0:
 		# the height of the hips in the skeleton's units (the armature node scales the skeleton)
 		_hip_h = (to_root * _skel.get_bone_global_rest(hips)).origin.y * (inv * Vector3.UP).length()
-	_measure_sit()
+	if _sk.get("poses", true):
+		_measure_sit()
 	var idle := str(_sk["anims"]["idle"])
 	if _ap != null and _ap.has_animation(idle):
 		_ap.play(idle)
@@ -339,7 +376,7 @@ func _measure_sit() -> void:
 ## Uses other measures for a pose (as POSES has them), as the self-test does to compare them.
 func set_pose(kind: String, p: Dictionary) -> void:
 	poses[kind] = p
-	if _skel != null:
+	if _skel != null and _sk.get("poses", true):
 		_measure_sit()
 
 
@@ -410,10 +447,11 @@ func _rest_pose(kind: String, w: float) -> void:
 func _after_animation() -> void:
 	if _skel == null:
 		return
-	if _ap != null and _ap.current_animation == str(_sk["anims"]["walk"]):
+	var stride := float(_sk.get("stride", STRIDE))
+	if stride < 1.0 and _ap != null and _ap.current_animation == str(_sk["anims"]["walk"]):
 		for i in _neutral:
-			_skel.set_bone_pose_rotation(i, _neutral[i].slerp(_skel.get_bone_pose_rotation(i), STRIDE))
-	if _pose_w > 0.001:
+			_skel.set_bone_pose_rotation(i, _neutral[i].slerp(_skel.get_bone_pose_rotation(i), stride))
+	if _pose_w > 0.001 and _sk.get("poses", true):
 		_rest_pose(_last_pose, smoothstep(0.0, 1.0, _pose_w))
 	if _wag > 0.0:
 		var a := sin(_clock * 18.0) * 0.5 * clampf(_wag, 0.0, 1.0)
@@ -452,6 +490,9 @@ func _process(delta: float) -> void:
 	var env: PlantEnvironment = main.surroundings
 	var hour: float = env.hour if env != null else 12.0
 	var shelter := hour < 6.0 or hour > 19.0 or (env != null and (env.weather == PlantEnvironment.Weather.RAIN or env.weather == PlantEnvironment.Weather.STORM))
+	if _kind == "cat":
+		_process_cat(delta, shelter)
+		return
 	if shelter and _state != "inside":
 		_state = "going in"
 	match _state:
@@ -515,6 +556,48 @@ func _process(delta: float) -> void:
 				_t = 0.0
 
 
+## The cat: it rests a little where it is, then sets off to some place of the plant, now and then
+## at a run; at night and in the rain it naps where it is. When an operator or an engineer of the
+## rounds comes by, it walks right in front of them for a while.
+func _process_cat(delta: float, shelter: bool) -> void:
+	match _state:
+		"rest":
+			_play("idle")
+			var who := _someone_near()
+			if who != null and not shelter:
+				_who = who
+				_state = "greet"
+				_t = 0.0
+			elif not shelter and _t > _rng.randf_range(6.0, 16.0):
+				var b: AABB = main._bounds()
+				_target = Vector3(_rng.randf_range(b.position.x - 2.0, b.end.x + 2.0), _home.y, _rng.randf_range(b.position.z - 2.0, b.end.z + 2.0))
+				_pace = 2.4 if _rng.randf() < 0.3 else 0.8
+				_state = "wander"
+				_t = 0.0
+		"wander":
+			if _walk_to(_target, delta, _pace):
+				_state = "rest"
+				_t = 0.0
+		"greet":
+			if not is_instance_valid(_who) or _t > FOLLOW_FOR:
+				_who = null
+				_state = "rest"
+				_t = 0.0
+			else:
+				# right in front of them, in their way
+				var ahead: Vector3 = _who.global_position + _who.global_basis.z.normalized() * 0.7
+				ahead.y = _home.y
+				var gap := dog.position.distance_to(ahead)
+				if gap > 0.3:
+					_walk_to(ahead, delta, 2.4 if gap > 3.0 else 1.2)
+				else:
+					_play("idle")
+					_face(_who.global_position)
+		_:
+			# held where it is, as it was set (the self-test poses it)
+			pass
+
+
 ## Walks the dog towards a point; true once it is there.
 func _walk_to(p: Vector3, delta: float, pace := 1.0) -> bool:
 	var d := p - dog.position
@@ -525,6 +608,8 @@ func _walk_to(p: Vector3, delta: float, pace := 1.0) -> bool:
 		return true
 	if pace >= 1.8:
 		_play("run", 1.0)
+		if _kind == "cat":
+			_drop_hat()
 	else:
 		_play("walk", 1.3 * pace)
 	dog.position += d.normalized() * step
@@ -538,21 +623,39 @@ func _face(p: Vector3) -> void:
 		dog.rotation.y = lerp_angle(dog.rotation.y, atan2(d.x, d.z), 0.15)
 
 
-## An operator or an engineer of the rounds near the house, if any.
+## An operator or an engineer of the rounds near the house (near the cat, for the cat), if any.
 func _someone_near() -> Node3D:
 	if main.crew == null:
 		return null
 	for p in main.crew._people:
 		var n = p["node"]
-		if is_instance_valid(n) and (n as Node3D).visible and (n as Node3D).global_position.distance_to(_home) < NOTICE:
+		var from := dog.position if _kind == "cat" else _home
+		if is_instance_valid(n) and (n as Node3D).visible and (n as Node3D).global_position.distance_to(from) < NOTICE:
 			return n
 	return null
 
 
 # --- the house ------------------------------------------------------------------------------
 
-## A doghouse facing +z: white plank walls, a red pitched roof, an arched door, the dog's name over it.
+## The doghouse, facing +z: the wooden house made with Meshy (doghouse.glb, 0.9 m tall) with the
+## dog's name on the bone over its door, or, without it, a simple one drawn here.
 func _doghouse() -> Node3D:
+	if ResourceLoader.exists(PETS_DIR + "doghouse.glb"):
+		var m: Node3D = (load(PETS_DIR + "doghouse.glb") as PackedScene).instantiate()
+		var name_plate := Label3D.new()
+		name_plate.text = pet_name
+		name_plate.font_size = 40
+		name_plate.pixel_size = 0.0011
+		name_plate.modulate = Color(0.22, 0.12, 0.05)
+		name_plate.outline_size = 0
+		name_plate.position = Vector3(0, 0.62, 0.468)
+		m.add_child(name_plate)
+		return m
+	return _plain_doghouse()
+
+
+## A doghouse drawn here: white plank walls, a red pitched roof, an arched door, the name over it.
+func _plain_doghouse() -> Node3D:
 	var h := Node3D.new()
 	var wall := StandardMaterial3D.new()
 	wall.albedo_color = Color(0.93, 0.92, 0.88)
@@ -612,7 +715,7 @@ static func _part(parent: Node3D, mesh: Mesh, at: Vector3, mat: Material) -> Mes
 func _dress(n: Node3D) -> void:
 	if _skel == null or _info.is_empty():
 		return
-	var u: float = 1.0 / float((_info.get("scale", [0.065])[0]))
+	var u: float = _gear / float((_info.get("scale", [0.065])[0]))
 	var head_top: Array = _info.get("head_top", [2.1, 4.2, 0.0])
 	var neck: Array = _info.get("neck", [1.5, 3.1, 0.0])
 	# the hard hat: a dome and a brim, 7 cm across, between the ears
@@ -631,6 +734,7 @@ func _dress(n: Node3D) -> void:
 	_part(cap, dome, Vector3.ZERO, hat)
 	_part(cap, brim, Vector3(0.008 * u, 0, 0), hat)
 	_hang(str(_sk["head"]), cap, Vector3(head_top[0], head_top[1] - 0.012 * u, head_top[2]))
+	_hat = cap
 	# the collar and the badge hanging from it
 	var red := StandardMaterial3D.new()
 	red.albedo_color = Color(0.7, 0.08, 0.08)
@@ -657,6 +761,24 @@ func _dress(n: Node3D) -> void:
 		collar.add_child(l)
 	c.name = "badge"
 	_hang(str(_sk["neck"]), collar, Vector3(neck[0], neck[1], neck[2]))
+
+
+## The cat's hard hat falls off: it leaves the head, tumbles to the ground behind the cat and stays
+## there, upside up, until the mascot is made again.
+func _drop_hat() -> void:
+	if _hat == null or _hat_fell or not is_instance_valid(_hat):
+		return
+	_hat_fell = true
+	var g := _hat.global_transform
+	_hat.get_parent().remove_child(_hat)
+	add_child(_hat)
+	_hat.global_transform = g
+	var back := -dog.global_basis.z.normalized() * 0.25
+	var land := Vector3(g.origin.x + back.x, _home.y + 0.01, g.origin.z + back.z)
+	var tw := create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(_hat, "global_position", land, 0.7).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	tw.tween_property(_hat, "rotation", Vector3(0.0, _hat.rotation.y + 2.4, 0.12), 0.7)
 
 
 ## Hangs a node on a bone at a place of the rest pose. The place and the node are in the frame of

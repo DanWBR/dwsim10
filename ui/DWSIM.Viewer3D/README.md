@@ -353,16 +353,33 @@ have started, and `--capture-focus=<tag>` centres the pictures on a unit.
 
 ## The mascot
 
-The Mascot list of the environment panel puts a pet out at the plant: for now a Shiba Inu, named
-Luna by default. It lives in a doghouse beside the door of the first control room, with its name over the
-door. By day it sits at the door, later lies down for a nap, and now and then takes a few steps round
+The Mascot list of the environment panel puts a pet out at the plant: a Shiba Inu, named Luna by
+default, or a calico cat, named Bigode. The dog lives in a wooden doghouse beside the door of the
+first control room, with its name on the bone over the door. By day it sits at the door, later lies down for a nap, and now and then takes a few steps round
 the house. When an operator or an engineer of the rounds walks by, it gets up, wags its tail and
 follows them for a while, galloping to catch up, then goes back to its house. At night and in the
 rain it stays inside. The name field sets the name on the house and on the badge, and with PPE on it
 wears a small hard hat, a high-visibility vest and a collar with its badge ("MASCOTE"). The mascot
 belongs to the plant: DWSIM keeps it in the flowsheet's site, and undo takes a change back.
 `--mascot=<id|none>` sets it for one run, and `--selftest-item=mascot` takes pictures of the pet
-standing, sitting, lying, galloping and walking.
+standing, sitting, lying, galloping and walking (`--mascot-sit=` tries other measures for sitting).
+
+The cat does not have a house: it roams the whole plant, now and then dashes off at a run, naps
+wherever it is at night and in the rain, and when an operator or an engineer of the rounds comes by
+it walks right in front of them for a while. With PPE on it wears the collar and the badge, and a
+hard hat that falls off the first time it runs and stays on the ground where it fell. The cat is
+"Rigged and animated Cat" by JonasDichelle (Blend Swap #86110, CC-BY 3.0), exported from its .blend
+by `tools/cat_export.py`, run inside Blender, which keeps the walk and the run and adds an idle with
+the tail swaying, all baked from the rig's controllers. Its fur is particle hair, which glTF does not
+carry, so the body shows its painted coat. `tools/cat_gear.py` then makes the images JPEGs next to
+the model and writes `cat.json` with the scale to metres, the height of the feet and where the hat
+and the collar go. Its rig has no master bone, so the cat does not sit or lie down.
+
+    blender -b cat.blend --python tools/cat_export.py -- cat_raw.glb
+    python -I tools/cat_gear.py cat_raw.glb assets/models/realistic/pets/cat.glb
+
+The doghouse (`doghouse.glb`) was made with Meshy and reduced by `tools/simplify.gd` and
+`tools/pack_model.py` like the vehicles; without it the window draws a plain one.
 
 The Shiba Inu is the dog of the Quaternius Ultimate Animated Animal Pack, with its own mesh, weights
 and animations (walk, gallop, sniffing, looking about). `tools/pet_gear.py` gives it the vest (the
