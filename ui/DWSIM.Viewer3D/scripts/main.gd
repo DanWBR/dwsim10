@@ -1635,6 +1635,15 @@ func _focus(id: String) -> void:
 		rig.apply()
 
 
+## Shrinks a panel, all of it alike, so that it fits in a room of the window (down to half its size);
+## at its full size when it fits.
+func _fit(panel: Control, room: Vector2) -> void:
+	if panel.size.x <= 0.0 or panel.size.y <= 0.0:
+		return
+	var s := clampf(minf(room.x / panel.size.x, room.y / panel.size.y), 0.5, 1.0)
+	panel.scale = Vector2(s, s)
+
+
 func _viewport_size() -> Vector2:
 	return get_viewport().get_visible_rect().size
 
@@ -1846,14 +1855,16 @@ func _process(delta: float) -> void:
 	var size := _viewport_size()
 	if model_review != null and model_review.panel != null and model_review.panel.visible:
 		model_review.panel.position = Vector2(size.x - model_review.panel.size.x - 12, 12)
-	card.position = Vector2(size.x - card.size.x - 12, 12)
 	if panels_hidden:
 		_hold_panels()
 	view_cube.position = Vector2(size.x - view_cube.size.x - 12, size.y - view_cube.size.y - 12)
 	panels_button.position = Vector2(size.x - panels_button.size.x - 12, view_cube.position.y - panels_button.size.y - 6)
+	# the card of the shortcuts, between the top and the button over the cube
+	_fit(card, Vector2(size.x * 0.4, panels_button.position.y - 24.0))
+	card.position = Vector2(size.x - card.size.x * card.scale.x - 12, 12)
 	# the panels of the bottom right corner stand to the left of the cube
 	var corner := view_cube.size.x + 24.0
-	info_panel.position = Vector2(size.x - info_panel.size.x - 12, card.position.y + (card.size.y + 12 if card.visible else 0))
+	info_panel.position = Vector2(size.x - info_panel.size.x - 12, card.position.y + (card.size.y * card.scale.y + 12 if card.visible else 0))
 	toast.position = Vector2(14, size.y - 34)
 	_update_hover()
 	# the waves of the flow are drawn by a shader, which the low-power mode does not redraw
@@ -1880,7 +1891,12 @@ func _process(delta: float) -> void:
 		crew.panel.position = Vector2((size.x - crew.panel.size.x) / 2.0, size.y - crew.panel.size.y - above)
 	var ep := hud.get_node_or_null("environment_panel") as Control
 	if ep != null:
-		ep.position = Vector2(12, size.y - ep.size.y - 12)
+		# between the panels of the top left corner and the bottom
+		var top := title_panel.position.y + title_panel.size.y
+		if tools != null and tools.palette_panel != null and tools.palette_panel.visible:
+			top = tools.palette_panel.position.y + tools.palette_panel.size.y
+		_fit(ep, Vector2(size.x * 0.45, size.y - top - 24.0))
+		ep.position = Vector2(12, size.y - ep.size.y * ep.scale.y - 12)
 	if tools != null and tools.palette_panel != null:
 		tools.palette_panel.position = Vector2(12, title_panel.position.y + title_panel.size.y + 12)
 	if editor != null and editor.panel != null:

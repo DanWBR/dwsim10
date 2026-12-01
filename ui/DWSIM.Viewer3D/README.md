@@ -147,10 +147,12 @@ W steps through the weather and M turns the sound off and on.
   operator, the vehicles and the trees change at once. The Service Pickup, the Forklift, the Tanker
   Truck and the Eucalyptus of the build bar only have realistic models, so they look the same in
   both styles.
+- Brightness: the slider makes the whole picture brighter or darker, from 50 % to 200 % of the
+  exposure that the hour and the weather give, by day and by night.
 - HDR display: if the system can show the window in HDR (Windows with HDR turned on, for example),
   this box sends the picture to the display in high dynamic range. Otherwise the box is greyed out.
 
-`--time=<hour> --weather=<name> --quality=<name> --style=<stylized|realistic> --mute` set them for
+`--time=<hour> --weather=<name> --quality=<name> --style=<stylized|realistic> --brightness=<x> --mute` set them for
 one run (pictures, tests).
 The textures and sounds, all CC0, are listed in `assets/CREDITS.md`.
 
@@ -172,6 +174,8 @@ The textures and sounds, all CC0, are listed in `assets/CREDITS.md`.
 - When the screen has a high DPI, the panels, cards and labels grow by its DPI over 96 (the system
   scale on macOS and Wayland), so they read at the size the other programs have, and the 3D view
   keeps the full resolution. `--ui-scale=<x>` sets the scale by hand; offline pictures keep 1.
+  If the window is too small for the environment panel or for the card of the shortcuts, the
+  window shrinks that panel until it fits, down to half its size.
 - In field mode the lines that run lower than a person walks under (2.1 m) stop the operator as
   the equipment does, and a bump into a hot one warns as a hot vessel does.
 - While a dynamic simulation runs, DWSIM sends only the new values (a `values` message), without

@@ -41,6 +41,8 @@ func _ready() -> void:
 		_run_vehicles()
 	elif item_id == "mascot":
 		_run_mascot()
+	elif item_id == "panels":
+		_run_panels()
 	elif item_id.begins_with("edit:"):
 		_run_edit(item_id.substr(5))
 	elif item_id.begins_with("review:"):
@@ -88,6 +90,47 @@ func _run_cube() -> void:
 	log["button_after"] = main.panels_button.text
 	var f := FileAccess.open(out_dir.path_join("selftest_cube.json"), FileAccess.WRITE)
 	f.store_string(JSON.stringify(log))
+	f.close()
+	get_tree().quit()
+
+
+## The panels self-test ("--selftest-item=panels"): pictures of the window at a few sizes and
+## scales of the panels, and whether each panel stays inside the window and clear of the others,
+## to selftest_panels.json.
+func _run_panels() -> void:
+	OS.low_processor_usage_mode = false
+	for i in 600:
+		if not main.entries.is_empty():
+			break
+		await _wait(0.1)
+	await _wait(1.0)
+	var log := []
+	for case in [[Vector2i(1400, 900), 1.0], [Vector2i(1100, 700), 1.0], [Vector2i(1400, 900), 1.5], [Vector2i(900, 600), 1.25], [Vector2i(1920, 1080), 1.0]]:
+		get_window().size = case[0]
+		get_window().content_scale_factor = case[1]
+		await _wait(0.6)
+		var size: Vector2 = main._viewport_size()
+		var boxes := {}
+		for c in main.hud.get_children():
+			if c is Control and (c as Control).visible and (c as Control).size.x > 40.0:
+				var r := (c as Control).get_global_rect()
+				boxes[str(c.name)] = r
+		var out := []
+		for k in boxes:
+			var r: Rect2 = boxes[k]
+			if r.position.x < -1 or r.position.y < -1 or r.end.x > size.x + 1 or r.end.y > size.y + 1:
+				out.append(k)
+		var over := []
+		var keys := boxes.keys()
+		for i in keys.size():
+			for j in range(i + 1, keys.size()):
+				if (boxes[keys[i]] as Rect2).grow(-1).intersects((boxes[keys[j]] as Rect2).grow(-1)):
+					over.append("%s / %s" % [keys[i], keys[j]])
+		var name := "panels_%dx%d_%d" % [case[0].x, case[0].y, int(case[1] * 100)]
+		log.append({"case": name, "points": [size.x, size.y], "outside": out, "overlap": over})
+		await _grab(name)
+	var f := FileAccess.open(out_dir.path_join("selftest_panels.json"), FileAccess.WRITE)
+	f.store_string(JSON.stringify(log, " "))
 	f.close()
 	get_tree().quit()
 

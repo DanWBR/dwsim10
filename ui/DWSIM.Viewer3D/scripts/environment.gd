@@ -53,6 +53,8 @@ var sound_on := true
 var show_flow := false
 var flow_opacity := 0.6
 var volume := 0.6
+## How bright the picture is, over the exposure the hour and the weather give (1: as they give).
+var brightness := 1.0
 ## Seconds the flyby stays on each unit (B in the window, and the recorded videos).
 var flyby_hold := 4.0
 
@@ -151,6 +153,7 @@ func _load_settings() -> void:
 	style = clampi(int(cfg.get_value("env", "style", style)), 0, STYLE_NAMES.size() - 1)
 	sound_on = bool(cfg.get_value("env", "sound", sound_on))
 	volume = float(cfg.get_value("env", "volume", volume))
+	brightness = clampf(float(cfg.get_value("env", "brightness", brightness)), 0.5, 2.0)
 	flyby_hold = clampf(float(cfg.get_value("env", "flyby_hold", flyby_hold)), 1.0, 30.0)
 	hdr_display = bool(cfg.get_value("env", "hdr_display", hdr_display))
 	all_labels = bool(cfg.get_value("env", "all_labels", all_labels))
@@ -167,6 +170,7 @@ func save_settings() -> void:
 	cfg.set_value("env", "style", style)
 	cfg.set_value("env", "sound", sound_on)
 	cfg.set_value("env", "volume", volume)
+	cfg.set_value("env", "brightness", brightness)
 	cfg.set_value("env", "flyby_hold", flyby_hold)
 	cfg.set_value("env", "hdr_display", hdr_display)
 	cfg.set_value("env", "all_labels", all_labels)
@@ -205,6 +209,8 @@ func _apply_args() -> void:
 			var q := QUALITY_NAMES.find(arg.get_slice("=", 1).capitalize())
 			if q >= 0:
 				quality = q
+		elif arg.begins_with("--brightness="):
+			brightness = clampf(float(arg.get_slice("=", 1)), 0.5, 2.0)
 		elif arg == "--mute":
 			sound_on = false
 		elif arg == "--all-labels":
@@ -527,7 +533,7 @@ func _apply() -> void:
 	env.ambient_light_sky_contribution = lerpf(0.55, 1.0, day)
 	env.ambient_light_energy = lerpf(0.25, 0.9, day) * lerpf(1.0, 0.8, cloud)
 	# ACES keeps the sunlit concrete near white at 0.9; the night takes more exposure
-	env.tonemap_exposure = lerpf(1.3, 0.9, day)
+	env.tonemap_exposure = lerpf(1.3, 0.9, day) * brightness
 
 	env.fog_light_color = Color(0.62, 0.66, 0.7).lerp(Color(0.05, 0.06, 0.09), 1.0 - day)
 	env.fog_sky_affect = 0.5
@@ -678,6 +684,30 @@ func build_panel(style: StyleBox) -> PanelContainer:
 	_time_label = Label.new()
 	_time_label.add_theme_color_override("font_color", Color(0.11, 0.15, 0.2))
 	row.add_child(_time_label)
+	_label(g, "Brightness")
+	var brow := HBoxContainer.new()
+	brow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	g.add_child(brow)
+	var bright := HSlider.new()
+	bright.min_value = 0.5
+	bright.max_value = 2.0
+	bright.step = 0.05
+	bright.value = brightness
+	bright.custom_minimum_size = Vector2(90, 0)
+	bright.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bright.focus_mode = Control.FOCUS_NONE
+	bright.tooltip_text = "Makes the whole picture brighter or darker, by day and by night."
+	var bright_label := Label.new()
+	bright_label.add_theme_color_override("font_color", Color(0.11, 0.15, 0.2))
+	bright_label.custom_minimum_size = Vector2(40, 0)
+	bright_label.text = "%d%%" % roundi(brightness * 100.0)
+	bright.value_changed.connect(func(v):
+		brightness = v
+		bright_label.text = "%d%%" % roundi(v * 100.0)
+		_apply()
+		save_settings())
+	brow.add_child(bright)
+	brow.add_child(bright_label)
 	_label(g, "Day cycle")
 	var cyc := CheckBox.new()
 	cyc.button_pressed = cycle_speed > 0.0
