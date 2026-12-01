@@ -14,6 +14,9 @@ Namespace UnitOperations
 
         Implements DWSIM.Interfaces.IExternalUnitOperation
 
+        ''' <summary>The industries under which the object palette lists this unit operation.</summary>
+        Public ReadOnly Property PaletteIndustries As String() = {Global.DWSIM.SharedClasses.PaletteIndustry.PowerUtilities}
+
         ''' <summary>Gets or sets whether user-defined weather parameters are used instead of flowsheet-level weather.</summary>
         Public Property UseUserDefinedWeather As Boolean = False
 

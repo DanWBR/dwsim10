@@ -10,15 +10,26 @@ Public NotInheritable Class PaletteIndustry
 
     Public Const OilGasRefining As String = "Oil, Gas and Refining"
     Public Const ChemicalsPolymers As String = "Chemicals and Polymers"
+    Public Const FertilizersInorganics As String = "Fertilizers and Inorganics"
     Public Const PharmaFood As String = "Pharma and Food"
     Public Const SugarEthanol As String = "Sugar and Ethanol"
     Public Const PulpPaper As String = "Pulp and Paper"
-    Public Const AluminaMinerals As String = "Alumina and Minerals"
+    ''' <summary>Alumina, cement and the other mineral processes. It was called "Alumina and Minerals" before 11.0.</summary>
+    Public Const AluminaMinerals As String = "Minerals and Cement"
     Public Const WaterElectrolytes As String = "Water and Electrolytes"
+    Public Const WastewaterTreatment As String = "Wastewater Treatment"
     Public Const Bioprocess As String = "Bioprocess"
+    Public Const PowerUtilities As String = "Power and Utilities"
 
     ''' <summary>The order of the filter buttons. Industries that aren't listed here come after these, in alphabetical order.</summary>
-    Public Shared ReadOnly Order As String() = {OilGasRefining, ChemicalsPolymers, PharmaFood, SugarEthanol, PulpPaper, AluminaMinerals, WaterElectrolytes, Bioprocess}
+    Public Shared ReadOnly Order As String() = {OilGasRefining, ChemicalsPolymers, FertilizersInorganics, PharmaFood, SugarEthanol, PulpPaper,
+                                                AluminaMinerals, WaterElectrolytes, WastewaterTreatment, Bioprocess, PowerUtilities}
+
+    ''' <summary>Returns the current name of an industry, so that a user catalog file written with an older name joins its group.</summary>
+    Public Shared Function Normalize(name As String) As String
+        If String.Equals(name, "Alumina and Minerals", StringComparison.OrdinalIgnoreCase) Then Return AluminaMinerals
+        Return name
+    End Function
 
     Private Sub New()
     End Sub
@@ -101,7 +112,7 @@ Partial Public Class Utility
             If p IsNot Nothing Then
                 Dim v = TryCast(p.GetValue(uo), IEnumerable(Of String))
                 If v IsNot Nothing Then
-                    Dim list = v.Where(Function(s) Not String.IsNullOrWhiteSpace(s)).Select(Function(s) s.Trim()).ToArray()
+                    Dim list = v.Where(Function(s) Not String.IsNullOrWhiteSpace(s)).Select(Function(s) PaletteIndustry.Normalize(s.Trim())).ToArray()
                     If list.Length > 0 Then Return list
                 End If
             End If

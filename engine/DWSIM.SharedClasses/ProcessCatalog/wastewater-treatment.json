@@ -1,0 +1,117 @@
+{
+  "industry": "Wastewater Treatment",
+  "processes": [
+    {
+      "id": "municipal-wastewater-activated-sludge",
+      "name": "Municipal wastewater (activated sludge)",
+      "description": "Municipal wastewater treated by activated sludge with nitrogen removal (and phosphorus removal with ASM2d), the sludge thickened, digested to biogas and dewatered. Open one of the ready-made simulations to start from it.",
+      "processType": "Transformation",
+      "propertyPackage": {
+        "name": ""
+      },
+      "examples": [
+        {
+          "title": "BSM1 activated sludge plant",
+          "case": "bioprocesses/bsm1-activated-sludge-plant"
+        },
+        {
+          "title": "BSM2 plant-wide wastewater treatment",
+          "case": "bioprocesses/bsm2-plant-wide-wastewater-treatment"
+        },
+        {
+          "title": "BNR plant with chemical phosphorus and UV for reuse",
+          "case": "bioprocesses/bnr-plant-chemical-phosphorus-uv"
+        },
+        {
+          "title": "BSM2 with phosphorus removal and iron dosing",
+          "case": "bioprocesses/bsm2-phosphorus-and-iron-dosing"
+        },
+        {
+          "title": "Sequencing batch reactor plant",
+          "case": "bioprocesses/sequencing-batch-reactor-plant"
+        },
+        {
+          "title": "Membrane bioreactor plant",
+          "case": "bioprocesses/membrane-bioreactor-plant"
+        },
+        {
+          "title": "MBBR plant with sidestream deammonification",
+          "case": "bioprocesses/mbbr-plant-with-sidestream-deammonification"
+        }
+      ],
+      "requiredLevel": 2
+    },
+    {
+      "id": "wastewater-plant-control-energy",
+      "name": "Wastewater plant control, energy and emissions",
+      "description": "Activated sludge plants with control loops, online sensors and an effluent quality monitor for dynamic runs, a long-term evaluation driven by an influent generator, and a plant-wide plant with a nitrous oxide model and the biogas used in a CHP engine. Open one of the ready-made simulations to start from it.",
+      "processType": "Transformation",
+      "propertyPackage": {
+        "name": ""
+      },
+      "examples": [
+        {
+          "title": "BSM1 with the default control strategy",
+          "case": "bioprocesses/bsm1-closed-loop-control"
+        },
+        {
+          "title": "BSM1 long-term evaluation (BSM1_LT)",
+          "case": "bioprocesses/bsm1-long-term-evaluation"
+        },
+        {
+          "title": "BSM2 with greenhouse gases and energy recovery",
+          "case": "bioprocesses/bsm2-greenhouse-gases-and-energy"
+        }
+      ],
+      "requiredLevel": 2
+    },
+    {
+      "id": "sewage-uasb-post-treatment",
+      "name": "Sewage treatment by UASB",
+      "description": "Sewage treated in an upflow anaerobic sludge blanket reactor that recovers biogas, then polished by a trickling filter or by activated sludge, as most Brazilian plants do. Open one of the ready-made simulations to start from it.",
+      "processType": "Transformation",
+      "propertyPackage": {
+        "name": ""
+      },
+      "examples": [
+        {
+          "title": "UASB and trickling filter",
+          "case": "bioprocesses/uasb-trickling-filter-sewage-plant"
+        },
+        {
+          "title": "UASB and activated sludge",
+          "case": "bioprocesses/uasb-activated-sludge-sewage-plant"
+        }
+      ],
+      "requiredLevel": 2
+    },
+    {
+      "id": "industrial-wastewater-treatment",
+      "name": "Industrial wastewater treatment",
+      "description": "Industrial effluents pretreated by oil separation, equalization, neutralization, coagulation and flotation, then treated anaerobically and aerobically to the discharge limits. Open one of the ready-made simulations to start from it.",
+      "processType": "Transformation",
+      "propertyPackage": {
+        "name": ""
+      },
+      "examples": [
+        {
+          "title": "Refinery wastewater",
+          "case": "bioprocesses/refinery-wastewater-treatment-plant"
+        },
+        {
+          "title": "Kraft pulp mill effluent",
+          "case": "bioprocesses/kraft-mill-effluent-treatment-plant"
+        },
+        {
+          "title": "Dairy wastewater",
+          "case": "bioprocesses/dairy-wastewater-treatment-plant"
+        },
+        {
+          "title": "Orange juice plant effluent",
+          "case": "bioprocesses/orange-juice-effluent-treatment-plant"
+        }
+      ],
+      "requiredLevel": 2
+    }
+  ]
+}

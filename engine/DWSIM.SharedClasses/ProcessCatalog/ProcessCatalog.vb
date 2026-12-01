@@ -280,6 +280,7 @@ Namespace ProcessCatalog
             If cf Is Nothing Then Return list
             For Each p In cf.Processes
                 If String.IsNullOrWhiteSpace(p.Industry) Then p.Industry = cf.Industry
+                p.Industry = PaletteIndustry.Normalize(p.Industry)
                 p.Source = source
                 list.Add(p)
             Next

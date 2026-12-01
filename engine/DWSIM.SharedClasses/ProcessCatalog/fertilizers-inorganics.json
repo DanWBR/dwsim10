@@ -1,0 +1,336 @@
+{
+  "industry": "Fertilizers and Inorganics",
+  "processes": [
+    {
+      "id": "ammonia-synthesis",
+      "name": "Ammonia synthesis loop",
+      "description": "Make-up gas mixed with the recycle, heated and converted to ammonia at equilibrium, then chilled and flashed. The liquid is the ammonia product, and the gas returns to the reactor with a small purge that keeps the argon down.",
+      "processType": "Transformation",
+      "compounds": [
+        "Nitrogen",
+        "Hydrogen",
+        "Ammonia",
+        "Argon"
+      ],
+      "keyCompounds": [
+        "Ammonia"
+      ],
+      "reactants": [
+        "Nitrogen",
+        "Hydrogen"
+      ],
+      "products": [
+        "Ammonia"
+      ],
+      "propertyPackage": {
+        "name": "Peng-Robinson (PR)"
+      },
+      "unitSystem": "SI",
+      "reactions": [
+        {
+          "type": "Equilibrium",
+          "name": "Ammonia synthesis",
+          "stoichiometry": {
+            "Nitrogen": -1,
+            "Hydrogen": -3,
+            "Ammonia": 2
+          },
+          "baseCompound": "Nitrogen",
+          "phase": "Vapor",
+          "basis": "Fugacity",
+          "units": "Pa"
+        }
+      ],
+      "skeleton": {
+        "objects": [
+          {
+            "tag": "MAKE-UP",
+            "type": "MaterialStream",
+            "temperature": 313.15,
+            "pressure": 15000000,
+            "molarFlow": 100,
+            "composition": {
+              "Nitrogen": 0.2475,
+              "Hydrogen": 0.7425,
+              "Argon": 0.01
+            }
+          },
+          {
+            "tag": "MIX-100",
+            "type": "NodeIn"
+          },
+          {
+            "tag": "S-1",
+            "type": "MaterialStream"
+          },
+          {
+            "tag": "E-100",
+            "type": "Heater",
+            "properties": {
+              "CalcMode": "OutletTemperature",
+              "OutletTemperature": 723.15,
+              "DeltaP": 0
+            }
+          },
+          {
+            "tag": "Q-100",
+            "type": "EnergyStream"
+          },
+          {
+            "tag": "S-2",
+            "type": "MaterialStream"
+          },
+          {
+            "tag": "R-100",
+            "type": "RCT_Equilibrium",
+            "properties": {
+              "ReactorOperationMode": "Isothermic",
+              "DeltaP": 0
+            }
+          },
+          {
+            "tag": "Q-101",
+            "type": "EnergyStream"
+          },
+          {
+            "tag": "S-3",
+            "type": "MaterialStream"
+          },
+          {
+            "tag": "S-3L",
+            "type": "MaterialStream"
+          },
+          {
+            "tag": "E-101",
+            "type": "Cooler",
+            "properties": {
+              "CalcMode": "OutletTemperature",
+              "OutletTemperature": 253.15,
+              "DeltaP": 0
+            }
+          },
+          {
+            "tag": "Q-102",
+            "type": "EnergyStream"
+          },
+          {
+            "tag": "S-4",
+            "type": "MaterialStream"
+          },
+          {
+            "tag": "V-100",
+            "type": "Vessel"
+          },
+          {
+            "tag": "S-5",
+            "type": "MaterialStream"
+          },
+          {
+            "tag": "AMMONIA",
+            "type": "MaterialStream"
+          },
+          {
+            "tag": "SPL-100",
+            "type": "NodeOut",
+            "properties": {
+              "Ratios[0]": 0.97,
+              "Ratios[1]": 0.03
+            }
+          },
+          {
+            "tag": "S-6",
+            "type": "MaterialStream"
+          },
+          {
+            "tag": "PURGE",
+            "type": "MaterialStream"
+          },
+          {
+            "tag": "REC-100",
+            "type": "OT_Recycle"
+          },
+          {
+            "tag": "RECYCLE",
+            "type": "MaterialStream",
+            "temperature": 253.15,
+            "pressure": 15000000,
+            "molarFlow": 300,
+            "composition": {
+              "Nitrogen": 0.22,
+              "Hydrogen": 0.66,
+              "Argon": 0.08,
+              "Ammonia": 0.04
+            }
+          }
+        ],
+        "connections": [
+          {
+            "from": "MAKE-UP",
+            "to": "MIX-100"
+          },
+          {
+            "from": "RECYCLE",
+            "to": "MIX-100"
+          },
+          {
+            "from": "MIX-100",
+            "to": "S-1"
+          },
+          {
+            "from": "S-1",
+            "to": "E-100"
+          },
+          {
+            "from": "Q-100",
+            "to": "E-100"
+          },
+          {
+            "from": "E-100",
+            "to": "S-2"
+          },
+          {
+            "from": "S-2",
+            "to": "R-100"
+          },
+          {
+            "from": "Q-101",
+            "to": "R-100",
+            "toPort": 1
+          },
+          {
+            "from": "R-100",
+            "to": "S-3",
+            "fromPort": 0
+          },
+          {
+            "from": "R-100",
+            "to": "S-3L",
+            "fromPort": 1
+          },
+          {
+            "from": "S-3",
+            "to": "E-101"
+          },
+          {
+            "from": "E-101",
+            "to": "S-4"
+          },
+          {
+            "from": "E-101",
+            "to": "Q-102"
+          },
+          {
+            "from": "S-4",
+            "to": "V-100"
+          },
+          {
+            "from": "V-100",
+            "to": "S-5",
+            "fromPort": 0
+          },
+          {
+            "from": "V-100",
+            "to": "AMMONIA",
+            "fromPort": 1
+          },
+          {
+            "from": "S-5",
+            "to": "SPL-100"
+          },
+          {
+            "from": "SPL-100",
+            "to": "S-6",
+            "fromPort": 0
+          },
+          {
+            "from": "SPL-100",
+            "to": "PURGE",
+            "fromPort": 1
+          },
+          {
+            "from": "S-6",
+            "to": "REC-100"
+          },
+          {
+            "from": "REC-100",
+            "to": "RECYCLE"
+          }
+        ]
+      },
+      "examples": [
+        {
+          "title": "Ammonia synthesis (tutorial)",
+          "sample": "Tutorial 09 - Ammonia Synthesis.dwxmz"
+        },
+        {
+          "title": "Single-pass ammonia synthesis",
+          "case": "reaction-systems/ammonia-synthesis-single-pass"
+        }
+      ]
+    },
+    {
+      "id": "urea-co2-stripping",
+      "name": "Urea by CO2 stripping",
+      "description": "Ammonia and carbon dioxide react to ammonium carbamate and urea in a high-pressure loop with a pool condenser, a CO2 stripper and a scrubber, and the urea solution is recirculated at low pressure, concentrated under vacuum and prilled. Open the ready-made simulation to start from it.",
+      "processType": "Transformation",
+      "propertyPackage": {
+        "name": ""
+      },
+      "examples": [
+        {
+          "title": "Urea plant on the CO2 stripping loop",
+          "case": "reaction-systems/urea-co2-stripping-plant"
+        }
+      ],
+      "requiredLevel": 2
+    },
+    {
+      "id": "sulfuric-acid-double-contact",
+      "name": "Sulfuric acid by double contact",
+      "description": "Sulfur burned with dried air, the SO2 converted to SO3 over four catalyst beds with an intermediate absorption, and the SO3 absorbed in strong sulfuric acid, with the drying and absorption towers on one acid circuit. Open the ready-made simulation to start from it.",
+      "processType": "Transformation",
+      "propertyPackage": {
+        "name": ""
+      },
+      "examples": [
+        {
+          "title": "Sulfur-burning double contact sulfuric acid plant",
+          "case": "reaction-systems/sulfur-burning-double-contact-sulfuric-acid-plant"
+        }
+      ],
+      "requiredLevel": 2
+    },
+    {
+      "id": "phosphoric-acid-dihydrate",
+      "name": "Phosphoric acid by the dihydrate process",
+      "description": "Phosphate rock digested in sulfuric acid with a vacuum flash cooler, the phosphogypsum filtered and washed, and the acid concentrated under vacuum, with the fluorine recovered as fluorosilicic acid. Open the ready-made simulation to start from it.",
+      "processType": "Transformation",
+      "propertyPackage": {
+        "name": ""
+      },
+      "examples": [
+        {
+          "title": "Phosphoric acid plant, dihydrate process",
+          "case": "reaction-systems/phosphoric-acid-dihydrate-plant"
+        }
+      ],
+      "requiredLevel": 2
+    },
+    {
+      "id": "chlor-alkali-membrane",
+      "name": "Chlor-alkali by membrane electrolysis",
+      "description": "Saturated brine electrolysed in membrane cells to chlorine, hydrogen and caustic soda, with the depleted brine dechlorinated, resaturated and purified, the chlorine dried and liquefied, and the caustic evaporated to 50 %. Open the ready-made simulation to start from it.",
+      "processType": "Transformation",
+      "propertyPackage": {
+        "name": ""
+      },
+      "examples": [
+        {
+          "title": "Membrane chlor-alkali plant",
+          "case": "electrolytes-and-aqueous/membrane-chlor-alkali-plant"
+        }
+      ],
+      "requiredLevel": 2
+    }
+  ]
+}

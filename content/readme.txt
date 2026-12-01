@@ -97,6 +97,7 @@ Version 11.0.0
 - [NEW] Uncertainty and Calibration (Plus): Monte Carlo with Latin hypercube sampling, and parameter estimation against steady-state cases or dynamic time series, on any flowsheet
 - [NEW] Wastewater rows in the Techno-Economic Analysis and the Life Cycle Assessment, with the N2O and methane of the treatment and the credits for the electricity and heat of the biogas
 - [NEW] Seventeen wastewater plants in the Case Library, from BSM1 and BSM2 to UASB sewage plants, industrial effluents, MBBR with deammonification, SBR, MBR and BSM2 with phosphorus and iron, tutorials A21 to A23 and a User Guide part on the wastewater tools
+- [NEW] Simulation wizard: urea, sulfuric acid, phosphoric acid, chlor-alkali, cement clinker, green ethylene, soybean crushing and refining, orange juice concentrate and corn ethanol processes, with the Case Library plants as ready-made simulations
 - [CHG] Update check at startup: reads the latest published release of the running edition on GitHub (open edition or Patreon Edition), skips release candidates and shows its list of changes; opens the release page when download and install is off
 - [CHG] Help and Tutorials site: the forum links point to the GitHub Discussions
 - [CHG] Bayer, Pulp, Sugar and Soybean Stream Analysis: Copy table puts the table of the stream on the clipboard, Export... writes it to a CSV or tab-separated text file, and Export all streams... writes one table with a column for each material stream
@@ -138,6 +139,7 @@ Version 11.0.0
 - [FIX] Standard property packages: a compound marked as always solid went to the liquid phase in a mixture and took a liquid enthalpy (a calcite, C3S and nitrogen stream at 1000 K came out 3 % low in Peng-Robinson and 69 % low in Raoult's Law)
 - [FIX] Undo/Redo (cross-platform interface): when you undid the deletion of a connected object, only its connector lines came back and stayed on the canvas without an owner, and Undo/Redo could stop working for the rest of the session; Undo now restores the object with its connections in one step
 - [CHG] Material stream editor (classic interface): the unit lists next to the temperature, pressure, flows, enthalpy and entropy explain in a tooltip that they set the unit of the number you typed, which DWSIM converts to the units of the flowsheet
+- [CHG] Object palette and simulation wizard: new Wastewater Treatment, Fertilizers and Inorganics, and Power and Utilities industries, and Alumina and Minerals is now Minerals and Cement
 - [FIX] Phase envelope of a single compound with Peng-Robinson or SRK: near the critical point the bubble line took the enthalpy of the vapour, so on a P-h diagram it ran into the dew line some bar below the critical point (3.9 bar for propane), and the dew line went past Tc; the saturation pressure now comes from the equation of state, and both lines meet at its critical point
 
 Version 10.3.0

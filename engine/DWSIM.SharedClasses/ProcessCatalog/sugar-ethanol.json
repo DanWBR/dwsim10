@@ -148,6 +148,22 @@
         }
       ],
       "requiredLevel": 3
+    },
+    {
+      "id": "corn-ethanol-dry-grind",
+      "name": "Corn ethanol by dry grind",
+      "description": "Ground corn liquefied and fermented by simultaneous saccharification and fermentation, the beer distilled and dehydrated on molecular sieves, and the stillage separated into corn oil, high-protein distillers grains and fibre. Open the ready-made simulation to start from it.",
+      "processType": "Transformation",
+      "propertyPackage": {
+        "name": ""
+      },
+      "examples": [
+        {
+          "title": "Corn-only dry-grind ethanol plant",
+          "case": "bioprocesses/corn-ethanol-dry-grind-plant"
+        }
+      ],
+      "requiredLevel": 3
     }
   ]
 }

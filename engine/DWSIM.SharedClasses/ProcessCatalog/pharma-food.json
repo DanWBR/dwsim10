@@ -320,6 +320,38 @@
           "case": "other/uht-milk-direct-steam-injection"
         }
       ]
+    },
+    {
+      "id": "soybean-crushing-refining",
+      "name": "Soybean crushing and oil refining",
+      "description": "Soybeans dehulled and flaked, the oil extracted with hexane, the meal desolventized and toasted, the miscella distilled to crude oil, and the oil degummed, neutralized, bleached and deodorized. Open the ready-made simulation to start from it.",
+      "processType": "PhysicalSeparation",
+      "propertyPackage": {
+        "name": ""
+      },
+      "examples": [
+        {
+          "title": "Soybean crushing plant with an oil refinery",
+          "case": "other/soybean-crushing-and-refining-plant"
+        }
+      ],
+      "requiredLevel": 2
+    },
+    {
+      "id": "orange-juice-fcoj",
+      "name": "Frozen concentrated orange juice",
+      "description": "Oranges extracted to juice and peel, the juice concentrated in a TASTE evaporator with essence recovery, the peel oil pressed and the d-limonene and citrus pulp pellets recovered from the peel. Open the ready-made simulation to start from it.",
+      "processType": "PhysicalSeparation",
+      "propertyPackage": {
+        "name": ""
+      },
+      "examples": [
+        {
+          "title": "Orange juice plant (FCOJ)",
+          "case": "other/orange-juice-fcoj-plant"
+        }
+      ],
+      "requiredLevel": 3
     }
   ]
 }

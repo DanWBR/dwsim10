@@ -89,6 +89,9 @@ Namespace UnitOperations
 
         Implements DWSIM.Interfaces.IExternalUnitOperation
 
+        ''' <summary>The industries under which the object palette lists this unit operation.</summary>
+        Public ReadOnly Property PaletteIndustries As String() = {Global.DWSIM.SharedClasses.PaletteIndustry.PowerUtilities}
+
         Private ImagePath As String = ""
 
         Private Image As SKImage
