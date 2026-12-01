@@ -199,7 +199,7 @@ namespace DWSIM.UI.Desktop.Avalonia
             IncludeLiquid2Props = _liquid2.IsChecked == true,
             IncludeAqueousProps = _aqueous.IsChecked == true,
             IncludeSolidProps = _solid.IsChecked == true,
-            ProductVersion = "DWSIM 10"
+            ProductVersion = "DWSIM " + typeof(ReportConfigWindow).Assembly.GetName().Version.Major
         };
 
         private void ViewReport()
