@@ -104,11 +104,13 @@ def turn_head(P, N, deg):
     return X, M
 
 
-def vest(P, lo, hi, kp, offset, n_len=16, n_round=48, cover=118.0):
+def vest(P, lo, hi, kp, offset, n_len=16, n_round=48, cover=118.0, sector=10.0, slab=1.6, least=5):
     """A band round the trunk, between the hind and the front legs, open under the belly: rings of
     points a little out from the fur (the 90th percentile of the pet's vertices round each ring's
-    middle, in sectors, smoothed), with the stripes as bands a little further out. Returns the
-    points, normals and triangles of the vest and of the stripes."""
+    middle, in sectors, smoothed), with the stripes as bands a little further out. A coarse mesh
+    needs wider sectors (sector, in degrees each side), thicker rings (slab, in ring spacings) and
+    fewer points in each (least). Returns the points, normals and triangles of the vest and of the
+    stripes."""
     h = hi[1] - lo[1]
     span = kp[2] - kp[1]
     xs = kp[1] + np.linspace(0.06, 0.66, n_len) * span
@@ -117,7 +119,7 @@ def vest(P, lo, hi, kp, offset, n_len=16, n_round=48, cover=118.0):
     half = 0.6 * (xs[1] - xs[0])
     mids, R = [], np.zeros((n_len, n_round))
     for i, x in enumerate(xs):
-        s = body[np.abs(body[:, 0] - x) < half * 1.6]
+        s = body[np.abs(body[:, 0] - x) < half * slab]
         y0, y1 = np.percentile(s[:, 1], [2, 98])
         z0, z1 = np.percentile(s[:, 2], [2, 98])
         mids.append([(y0 + y1) / 2, (z0 + z1) / 2])
@@ -126,14 +128,14 @@ def vest(P, lo, hi, kp, offset, n_len=16, n_round=48, cover=118.0):
     for _ in range(3):
         mids[1:-1] = 0.25 * mids[:-2] + 0.5 * mids[1:-1] + 0.25 * mids[2:]
     for i, x in enumerate(xs):
-        s = body[np.abs(body[:, 0] - x) < half * 1.6]
+        s = body[np.abs(body[:, 0] - x) < half * slab]
         dy, dz = s[:, 1] - mids[i, 0], s[:, 2] - mids[i, 1]
         ang = np.arctan2(dz, dy)
         rad = np.hypot(dy, dz)
         for j, a in enumerate(th):
             d = np.abs((ang - a + np.pi) % (2 * np.pi) - np.pi)
-            sel = rad[d < np.radians(10)]
-            R[i, j] = np.percentile(sel, 90) if len(sel) > 4 else np.nan
+            sel = rad[d < np.radians(sector)]
+            R[i, j] = np.percentile(sel, 90) if len(sel) >= least else np.nan
     # fill the gaps and smooth, round and along
     for i in range(n_len):
         ok = ~np.isnan(R[i])
@@ -181,28 +183,18 @@ def vest(P, lo, hi, kp, offset, n_len=16, n_round=48, cover=118.0):
     return band, (V, N, T)
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument('skeleton')
-    ap.add_argument('pet')
-    ap.add_argument('out')
-    ap.add_argument('--front', choices=sorted(TURN), required=True, help='where the pet faces')
-    ap.add_argument('--skeleton-front', choices=sorted(TURN), default='+x', help='where the animal of the skeleton faces')
-    ap.add_argument('--height', type=float, help='the height of the pet in metres, ears included')
-    ap.add_argument('--head-turn', default='0', help='degrees to turn the head straight, or auto')
-    ap.add_argument('--tex', type=int, default=1024)
-    ap.add_argument('--k', type=int, default=6)
-    ap.add_argument('--smooth', type=int, default=4)
-    a = ap.parse_args()
-
-    Q, qb = glb.read(a.skeleton)
+def load_skeleton(path, front):
+    """The animal of a Quaternius pack: its mesh at rest (where the bones are) turned to face +x,
+    with its normals and its weights per joint (the paws, which hang on the feet of the IK chains,
+    given to the lower legs), and what the rest of the work needs of the file."""
+    Q, qb = glb.read(path)
     G = glb.global_matrices(Q)
     skin = Q['skins'][0]
     joints = skin['joints']
     names = [n.get('name') for n in Q['nodes']]
     ibm = glb.accessor(Q, qb, skin['inverseBindMatrices']).reshape(-1, 4, 4).transpose(0, 2, 1).astype(np.float64)
     mesh_node = next(i for i, n in enumerate(Q['nodes']) if 'mesh' in n and 'skin' in n)
-    MP, MN, MW = [], [], []
+    MP, MN, MW, counts = [], [], [], []
     for p in Q['meshes'][Q['nodes'][mesh_node]['mesh']]['primitives']:
         pos = glb.accessor(Q, qb, p['attributes']['POSITION']).astype(np.float64)
         nor = glb.accessor(Q, qb, p['attributes']['NORMAL']).astype(np.float64)
@@ -220,6 +212,7 @@ def main():
         MP.append(rest)
         MN.append(rn)
         MW.append(dense)
+        counts.append(len(pos))
     MP, MN, MW = np.vstack(MP), np.vstack(MN), np.vstack(MW)
     # the paws of the Ultimate pack hang on the feet of the IK chains (FF, FFB), outside the body's
     # tree: their weight goes to the lower leg of the same leg, so the paws follow the legs in any pose
@@ -234,10 +227,80 @@ def main():
             MW[:, k] = 0.0
     MW /= np.maximum(MW.sum(1, keepdims=True), 1e-9)
     # the work is done with both animals facing +x; Rs turns the skeleton's frame to that one
-    ts = TURN[a.skeleton_front]
+    ts = TURN[front]
     Rs = np.array([[np.cos(ts), 0, np.sin(ts)], [0, 1, 0], [-np.sin(ts), 0, np.cos(ts)]])
     MP = MP @ Rs.T
     MN = MN @ Rs.T
+    return {'Q': Q, 'qb': qb, 'G': G, 'joints': joints, 'names': names, 'col': col, 'ibm': ibm,
+            'MP': MP, 'MN': MN, 'MW': MW, 'Rs': Rs, 'mesh_node': mesh_node, 'counts': counts}
+
+
+
+def feet(P, lo, hi):
+    """Where the hind and the front feet are along the body (x)."""
+    low = P[P[:, 1] < lo[1] + 0.06 * (hi[1] - lo[1])]
+    mid = (lo[0] + hi[0]) / 2
+    return low[low[:, 0] < mid][:, 0].mean(), low[low[:, 0] >= mid][:, 0].mean()
+
+
+def vest_weights(P, W, col, V):
+    """The weights of the vest's points: those of the nearest points of the body, kept to the bones
+    of the trunk, so that the vest stays round the body when the legs fold."""
+    trunk = [col[n] for n in ('Body', 'Back', 'Torso', 'Torso2', 'Torso3') if n in col]
+    WV = W
+    if trunk:
+        WV = np.zeros_like(W)
+        WV[:, trunk] = W[:, trunk]
+        lost = WV.sum(1) < 1e-6
+        WV[lost, col.get('Back', trunk[0])] = 1.0
+        WV /= WV.sum(1, keepdims=True)
+    J = np.zeros((len(V), 4), np.int64)
+    Wt = np.zeros((len(V), 4))
+    for v0 in range(0, len(V), 1024):
+        d2 = ((V[v0:v0 + 1024, None, :] - P[None, :, :]) ** 2).sum(-1)
+        nn = np.argpartition(d2, 8, axis=1)[:, :8]
+        ww = 1.0 / (np.sqrt(np.take_along_axis(d2, nn, 1)) + 1e-3)
+        dense = np.einsum('vk,vkj->vj', ww / ww.sum(1, keepdims=True), WV[nn])
+        tj = np.argsort(-dense, axis=1)[:, :4]
+        J[v0:v0 + 1024] = tj
+        Wt[v0:v0 + 1024] = np.take_along_axis(dense, tj, 1)
+    Wt /= Wt.sum(1, keepdims=True)
+    return J, Wt
+
+
+VEST_MATERIALS = [
+    {'name': 'Vest', 'doubleSided': True, 'pbrMetallicRoughness': {
+        'baseColorFactor': [1.0, 0.36, 0.02, 1.0], 'metallicFactor': 0.0, 'roughnessFactor': 0.75}},
+    {'name': 'Reflective', 'doubleSided': True, 'pbrMetallicRoughness': {
+        'baseColorFactor': [0.82, 0.84, 0.86, 1.0], 'metallicFactor': 0.6, 'roughnessFactor': 0.3}}]
+
+
+def neck_place(G, joints, col, Rs):
+    """Where the collar goes: on the neck, a third of the way from its base to the joint of the head."""
+    if 'Neck1' not in col or 'Head' not in col:
+        return None
+    n0 = Rs @ G[joints[col['Neck1']]][:3, 3]
+    n1 = Rs @ G[joints[col['Head']]][:3, 3]
+    return (n0 + (n1 - n0) / 3).tolist()
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('skeleton')
+    ap.add_argument('pet')
+    ap.add_argument('out')
+    ap.add_argument('--front', choices=sorted(TURN), required=True, help='where the pet faces')
+    ap.add_argument('--skeleton-front', choices=sorted(TURN), default='+x', help='where the animal of the skeleton faces')
+    ap.add_argument('--height', type=float, help='the height of the pet in metres, ears included')
+    ap.add_argument('--head-turn', default='0', help='degrees to turn the head straight, or auto')
+    ap.add_argument('--tex', type=int, default=1024)
+    ap.add_argument('--k', type=int, default=6)
+    ap.add_argument('--smooth', type=int, default=4)
+    a = ap.parse_args()
+
+    S = load_skeleton(a.skeleton, a.skeleton_front)
+    Q, qb, G, joints, names, col = S['Q'], S['qb'], S['G'], S['joints'], S['names'], S['col']
+    MP, MN, MW, Rs, mesh_node = S['MP'], S['MN'], S['MW'], S['Rs'], S['mesh_node']
 
     C, cb = glb.read(a.pet)
     prim = C['meshes'][0]['primitives'][0]
@@ -259,11 +322,6 @@ def main():
     CP = (CP - [(plo[0] + phi[0]) / 2, plo[1], (plo[2] + phi[2]) / 2]) * s0         + [(qlo[0] + qhi[0]) / 2, qlo[1], (qlo[2] + qhi[2]) / 2]
     plo, phi = CP.min(0), CP.max(0)
 
-    def feet(P, lo, hi):
-        """Where the hind and the front feet are along the body (x)."""
-        low = P[P[:, 1] < lo[1] + 0.06 * (hi[1] - lo[1])]
-        mid = (lo[0] + hi[0]) / 2
-        return low[low[:, 0] < mid][:, 0].mean(), low[low[:, 0] >= mid][:, 0].mean()
     def levels(P, lo, hi, k):
         """The heights of the ground, the belly, the back and the top (the ears), the belly and the
         back measured midway between the hind and the front feet."""
@@ -306,6 +364,16 @@ def main():
         nn = np.argpartition(d2, a.k, axis=1)[:, :a.k]
         w = 1.0 / (np.sqrt(np.take_along_axis(d2, nn, 1)) + 1e-3) ** 2
         W[c0:c0 + 2048] = np.einsum('vk,vkj->vj', w / w.sum(1, keepdims=True), MW[nn])
+    # the rump under the root of the tail hangs on the hips, not on the tail (the tail of the
+    # skeleton's animal lies over its rump, a small dog's stands up from it)
+    if 'Tail1' in col and 'Back' in col:
+        ty = to_pet(Rs @ G[joints[col['Tail1']]][:3, 3])[1]
+        hh = phi[1] - plo[1]
+        keep = smoothstep(ty - 0.08 * hh, ty - 0.02 * hh, CP[:, 1])
+        tails = [k for nm, k in col.items() if nm.startswith('Tail')]
+        moved = W[:, tails] * (1 - keep)[:, None]
+        W[:, tails] -= moved
+        W[:, col['Back']] += moved.sum(1)
     _, grp = np.unique(np.round(CP / 1e-4).astype(np.int64), axis=0, return_inverse=True)
     grp = grp.ravel()
     ng = grp.max() + 1
@@ -324,6 +392,27 @@ def main():
         np.add.at(deg, e[:, 0], 1)
         Wg = 0.5 * Wg + 0.5 * acc / np.maximum(deg, 1)[:, None]
     W = Wg[grp]
+    # a small dog's front leg is arm nearly down to the ground, with a short paw at the tip: the
+    # lower bone of the front leg starts at the wrist, low over the ground ("wrist" of the legs
+    # below the belly), and all of the leg above it hangs on the upper bone
+    # The same holds for the hind leg, whose hock (the heel) goes inside the leg, a little higher
+    # than the wrist, so that the shin is not longer than the dog's own.
+    wrists = {}
+    for front, share in ((True, 0.18), (False, 0.28)):
+        wrist_y = hp[0] + share * (hp[1] - hp[0])
+        band = 0.25 * (wrist_y - hp[0])
+        for s in ('L', 'R'):
+            names_ = ('FrontUpperLeg.', 'FrontLowerLeg.') if front else ('BackUpperLeg.', 'BackLowerLeg.')
+            up, low = col.get(names_[0] + s), col.get(names_[1] + s)
+            if up is None or low is None:
+                continue
+            both = W[:, up] + W[:, low]
+            paw = 1.0 - smoothstep(wrist_y - band, wrist_y + band, CP[:, 1])
+            W[:, low] = both * paw
+            W[:, up] = both * (1.0 - paw)
+            ring = (both > 0.5) & (np.abs(CP[:, 1] - wrist_y) < 2 * band)
+            if ring.any():
+                wrists[joints[low]] = np.array([CP[ring, 0].mean(), wrist_y, CP[ring, 2].mean()])
     top = np.argsort(-W, axis=1)[:, :4]
     tw = np.take_along_axis(W, top, 1)
     tw /= tw.sum(1, keepdims=True)
@@ -346,27 +435,11 @@ def main():
                       'indices': w.accessor(CI.astype(np.uint32).reshape(-1), 5125, 'SCALAR', 34963)}]}]
     # the vest, a little out from the fur, with the weights of the nearest vertices of the body
     (VV, VN, VT), (SV, SN, ST) = vest(CP, plo, phi, kp, 0.03 * (phi[1] - plo[1]))
-    out['materials'].append({'name': 'Vest', 'doubleSided': True, 'pbrMetallicRoughness': {
-        'baseColorFactor': [1.0, 0.36, 0.02, 1.0], 'metallicFactor': 0.0, 'roughnessFactor': 0.75}})
-    out['materials'].append({'name': 'Reflective', 'doubleSided': True, 'pbrMetallicRoughness': {
-        'baseColorFactor': [0.82, 0.84, 0.86, 1.0], 'metallicFactor': 0.6, 'roughnessFactor': 0.3}})
+    out['materials'] += json.loads(json.dumps(VEST_MATERIALS))
 
-    def skin_of(V):
-        J = np.zeros((len(V), 4), np.int64)
-        Wt = np.zeros((len(V), 4))
-        for v0 in range(0, len(V), 1024):
-            d2 = ((V[v0:v0 + 1024, None, :] - CP[None, :, :]) ** 2).sum(-1)
-            nn = np.argpartition(d2, 8, axis=1)[:, :8]
-            ww = 1.0 / (np.sqrt(np.take_along_axis(d2, nn, 1)) + 1e-3)
-            dense = np.einsum('vk,vkj->vj', ww / ww.sum(1, keepdims=True), W[nn])
-            tj = np.argsort(-dense, axis=1)[:, :4]
-            J[v0:v0 + 1024] = tj
-            Wt[v0:v0 + 1024] = np.take_along_axis(dense, tj, 1)
-        Wt /= Wt.sum(1, keepdims=True)
-        return J, Wt
     prims = []
     for V, Nv, T, m in ((VV, VN, VT, 1), (SV, SN, ST, 2)):
-        J, Wt = skin_of(V)
+        J, Wt = vest_weights(CP, W, col, V)
         prims.append({'attributes': {
             'POSITION': w.accessor((V @ Rs).astype(np.float32), 5126, 'VEC3', 34962, True),
             'NORMAL': w.accessor((Nv @ Rs).astype(np.float32), 5126, 'VEC3', 34962),
@@ -380,6 +453,8 @@ def main():
     Gn = {i: m.copy() for i, m in G.items()}
     for j in joints:
         Gn[j][:3, 3] = Rs.T @ to_pet(Rs @ G[j][:3, 3])
+    for j, at in wrists.items():
+        Gn[j][:3, 3] = Rs.T @ at
     parent = {c: i for i, n in enumerate(Q['nodes']) for c in n.get('children', [])}
     for j in joints:
         L = np.linalg.inv(Gn[parent[j]]) @ Gn[j] if j in parent else Gn[j]
@@ -414,12 +489,7 @@ def main():
     named = 'Head' in by
     # the collar: on the neck, a third of the way from its base to the joint of the head (the
     # joints, after the map, are where the pet's own neck is; its hair hides the throat)
-    if named and 'Neck1' in by:
-        n0 = Rs @ Gn[joints[by['Neck1']]][:3, 3]
-        n1 = Rs @ Gn[joints[by['Head']]][:3, 3]
-        neck_at = (n0 + (n1 - n0) / 3).tolist()
-    else:
-        neck_at = None
+    neck_at = neck_place(Gn, joints, col, Rs) if named else None
     head = part(['Head'] if named else ['Bone_003'])
     neck = part(['Neck1', 'Neck2', 'Neck3'] if named else ['Bone_002'])
     if neck_at is None:

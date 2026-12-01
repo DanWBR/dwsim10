@@ -6,16 +6,20 @@
 ## keeps it in the flowsheet's site (site.mascot). With the protective equipment on, it wears a small hard hat, a high-visibility vest
 ## and a collar with its badge (its name and "MASCOTE").
 ##
-## The dogs are models made with Meshy on the skeleton of the Shiba Inu of the Quaternius Ultimate
-## Animated Animal Pack (tools/rig_animal.py), which plays that pack's animations: it walks, gallops
-## when it hurries, sniffs the ground and looks about; sitting and lying are poses made here on top.
+## The dog is the Shiba Inu of the Quaternius Ultimate Animated Animal Pack (tools/pet_gear.py), or a
+## dog made with Meshy on its skeleton (tools/rig_animal.py), and plays that pack's animations: it
+## walks, gallops when it hurries, sniffs the ground and looks about; sitting and lying are poses
+## made here on top.
 class_name PlantMascot
 extends Node3D
 
 const PETS_DIR := "res://assets/models/realistic/pets/"
-## The pets to choose from: id, the label of the list, its skeleton and the default name.
+## The pets to choose from: id, the label of the list, the model (<file>.glb and <file>.json in
+## PETS_DIR), its skeleton and the default name. The Shiba Inu is the pack's own dog with its vest
+## (tools/pet_gear.py). Luna, the Yorkshire rigged to it (luna.glb, tools/rig_animal.py), stays out
+## of the list until her sitting pose is right.
 const PETS := [
-	{"id": "luna", "label": "Luna (Yorkshire)", "skeleton": "shiba", "name": "Luna"},
+	{"id": "shiba", "label": "Shiba Inu", "file": "shiba-animations", "skeleton": "shiba", "name": "Luna"},
 ]
 ## The skeletons the pets are rigged to: the file with their animations, where the animal faces,
 ## the bones the poses and the gear use (the hind legs from the hip down, the front legs from the
@@ -34,19 +38,20 @@ const WALK_SPEED := 0.9
 const HOME_RANGE := 3.5
 const NOTICE := 9.0
 const FOLLOW_FOR := 14.0
-## The poses made on top of the animations. Lying: how far the whole dog goes down (a share of
-## the height of its hips), and turns (degrees) about the dog's side axis (positive lifts the nose,
-## and swings a leg that hangs down forward) of the trunk at the hips, the neck and the legs: low on
-## the ground with the front legs stretched forward and the hind legs folded alongside. Sitting is
-## worked out from the dog's own measures (_sit): the hips go down by "drop", the trunk rises until
-## the straight front legs reach the ground, the head turns back by "level" of that, and the hind
-## legs fold with the hocks on the ground "back" (a share of the shin) behind the hips.
+## The poses made on top of the animations, worked out from the dog's own measures (_rest_pose):
+## the hips go down by "drop" (a share of their height), the trunk rises (sitting) until the
+## straight front legs reach the ground, the neck leans forward by "neck" times that and the head
+## back by "head" times it, and each hind leg folds with its hock on the ground "back" (a share of
+## the shin) behind the hip. Sitting, the front legs bend forward at the elbow by "bend" degrees;
+## lying, they rest on the ground stretched forward.
 const POSES := {
-	"sit": {"drop": 0.5, "level": 0.75, "back": 0.15},
-	"lie": {"drop": 0.62, "trunk": 0.0, "neck": 5.0, "hind": [80.0, -140.0, 60.0], "front": [75.0, -10.0, 0.0]},
+	"sit": {"drop": 0.5, "neck": 1.3, "head": 0.45, "back": 0.45, "bend": 20.0},
+	"lie": {"drop": 0.55, "neck": -0.1, "head": 0.0, "back": 0.3},
 }
 ## How much of the pack's stride the dog keeps (a small dog takes shorter steps).
 const STRIDE := 0.8
+## The poses in use (POSES, unless set_pose gave others).
+var poses := POSES.duplicate(true)
 
 var main: Node3D
 var pet_id := ""
@@ -85,6 +90,9 @@ var _ground := 0.0
 var _tips := {}
 var _thigh := 1.0
 var _shin := 1.0
+var _arm := 1.0
+## The angle (radians, ahead of straight down) of each part of the front legs as the dog stands.
+var _stand := {}
 var _neutral := {}
 var _clock := 0.0
 var _rng := RandomNumberGenerator.new()
@@ -159,12 +167,13 @@ func _door() -> Vector3:
 # --- the dog --------------------------------------------------------------------------------
 
 func _make_dog(spec: Dictionary) -> Node3D:
-	var path := PETS_DIR + str(spec["id"]) + ".glb"
+	var file := str(spec.get("file", spec["id"]))
+	var path := PETS_DIR + file + ".glb"
 	if not ResourceLoader.exists(path):
 		return null
 	var n: Node3D = (load(path) as PackedScene).instantiate()
 	dog_root = n
-	var info_res := load(PETS_DIR + str(spec["id"]) + ".json") as JSON if ResourceLoader.exists(PETS_DIR + str(spec["id"]) + ".json") else null
+	var info_res := load(PETS_DIR + file + ".json") as JSON if ResourceLoader.exists(PETS_DIR + file + ".json") else null
 	_info = info_res.data if info_res != null and info_res.data is Dictionary else {}
 	var sc: Array = _info.get("scale", [0.065, 0.065, 0.065])
 	n.scale = Vector3(sc[0], sc[1], sc[2])
@@ -205,6 +214,22 @@ func _make_dog(spec: Dictionary) -> Node3D:
 					else:
 						for k in an.track_get_key_count(i):
 							an.track_set_key_value(i, k, (an.track_get_key_value(i, k) as Vector3) + shift)
+				# every bone gets a rotation track (its rest, if the animation leaves it alone), so
+				# that the turns of the poses, made after the animation each frame, start afresh
+				var keyed := {}
+				var prefix := ""
+				for i in an.get_track_count():
+					if an.track_get_type(i) == Animation.TYPE_ROTATION_3D:
+						var tp := str(an.track_get_path(i))
+						keyed[tp.get_slice(":", 1)] = true
+						prefix = tp.get_slice(":", 0)
+				if prefix != "":
+					for b in _skel.get_bone_count():
+						var bn := _skel.get_bone_name(b)
+						if not keyed.has(bn):
+							var tr := an.add_track(Animation.TYPE_ROTATION_3D)
+							an.track_set_path(tr, NodePath(prefix + ":" + bn))
+							an.rotation_track_insert_key(tr, 0.0, _skel.get_bone_rest(b).basis.get_rotation_quaternion())
 				an.loop_mode = Animation.LOOP_LINEAR
 				lib.add_animation(str(a).get_slice("|", 1) if "|" in str(a) else str(a), an)
 			_ap = AnimationPlayer.new()
@@ -288,17 +313,34 @@ func _measure_sit() -> void:
 		j.append(_skel.get_bone_global_rest(_skel.find_bone(str(b))).origin)
 	_thigh = (j[1] - j[0]).length()
 	_shin = (j[2] - j[1]).length()
+	var front: Array = _sk["front"][0]
+	for leg in _sk["front"]:
+		var s0 := _skel.get_bone_global_rest(_skel.find_bone(str(leg[0]))).origin
+		var e0 := _skel.get_bone_global_rest(_skel.find_bone(str(leg[1])))
+		var p0: Vector3 = e0 * (_tips.get(str(leg[1]), Vector3.ZERO) as Vector3)
+		_stand[str(leg[0])] = atan2((e0.origin - s0).dot(_fwd), -(e0.origin - s0).dot(_up))
+		_stand[str(leg[1])] = atan2((p0 - e0.origin).dot(_fwd), -(p0 - e0.origin).dot(_up))
+	_arm = (_skel.get_bone_global_rest(_skel.find_bone(str(front[1]))).origin - _skel.get_bone_global_rest(_skel.find_bone(str(front[0]))).origin).length()
 	var ti := _skel.find_bone(str(_sk["trunk"]))
 	var si := _skel.find_bone(str(_sk["front"][0][0]))
 	if ti < 0 or si < 0:
 		return
-	var pivot := _skel.get_bone_global_rest(ti).origin - _up * float(POSES["sit"]["drop"]) * _hip_h
+	var pivot := _skel.get_bone_global_rest(ti).origin - _up * float(poses["sit"]["drop"]) * _hip_h
 	var arm := _skel.get_bone_global_rest(si).origin - _skel.get_bone_global_rest(ti).origin
-	var reach := _skel.get_bone_global_rest(si).origin.dot(_up)
+	# the front legs bent (POSES "bend") stand lower than straight ones
+	var bend := deg_to_rad(float(poses["sit"].get("bend", 0.0)))
+	var reach := _ground + (_skel.get_bone_global_rest(si).origin.dot(_up) - _ground) * cos(bend)
 	for deg in range(0, 81):
 		_sit_turn = float(deg)
 		if (pivot + Basis(_side, deg_to_rad(float(deg))) * arm).dot(_up) >= reach:
 			break
+
+
+## Uses other measures for a pose (as POSES has them), as the self-test does to compare them.
+func set_pose(kind: String, p: Dictionary) -> void:
+	poses[kind] = p
+	if _skel != null:
+		_measure_sit()
 
 
 ## Where a joint is now, and the tip of the paw on a lower leg.
@@ -321,19 +363,33 @@ func _aim(bone: String, end: Vector3, dir: Vector3, w: float) -> void:
 	_turn(bone, rad_to_deg(cur.signed_angle_to(want, _side)) * w)
 
 
-## Sitting (POSES "sit"), a share w of the way: the hips down, the trunk up, the head back to
-## level, the front legs straight down to the ground, and each hind leg folded so that its hock
-## rests on the ground behind the hip (the knee forward) with the paw flat ahead of it.
-func _sit(w: float) -> void:
-	var p: Dictionary = POSES["sit"]
+## Sitting or lying (POSES), a share w of the way: the hips down, the trunk up (sitting), the neck
+## forward and the head back to level, the front legs straight down to the ground (sitting) or
+## resting on it stretched forward (lying), and each hind leg folded so that its hock rests on the
+## ground behind the hip (the knee forward) with the paw flat ahead of it.
+func _rest_pose(kind: String, w: float) -> void:
+	var p: Dictionary = poses[kind]
+	var turn := _sit_turn if kind == "sit" else 0.0
 	var root := _skel.find_bone(str(_sk["root"]))
 	if root >= 0:
 		_skel.set_bone_pose_position(root, _skel.get_bone_pose_position(root) - _up * float(p["drop"]) * _hip_h * w)
-	_turn(str(_sk["trunk"]), _sit_turn * w)
-	_turn(str(_sk["neck"]), -_sit_turn * float(p["level"]) * w)
+	_turn(str(_sk["trunk"]), turn * w)
+	_turn(str(_sk["neck"]), -turn * float(p["neck"]) * w)
+	_turn(str(_sk["head"]), turn * float(p["head"]) * w)
 	for leg in _sk["front"]:
-		_aim(str(leg[0]), _joint(str(leg[1])), -_up, w)
-		_aim(str(leg[1]), _tip(str(leg[1])), -_up, w)
+		if kind == "sit":
+			# each part of the leg as the dog stands, then bent forward at the elbow: the upper
+			# part a little ahead, the lower part back to the paw
+			var b := deg_to_rad(float(p.get("bend", 0.0)))
+			var au := float(_stand.get(str(leg[0]), 0.0)) + b
+			var al := float(_stand.get(str(leg[1]), 0.0)) - b
+			_aim(str(leg[0]), _joint(str(leg[1])), _fwd * sin(au) - _up * cos(au), w)
+			_aim(str(leg[1]), _tip(str(leg[1])), _fwd * sin(al) - _up * cos(al), w)
+		else:
+			# the elbow down on the ground ahead of the shoulder, the forearm flat on it
+			var drop := clampf(_joint(str(leg[0])).dot(_up) - _ground - 0.1 * _arm, 0.0, _arm)
+			_aim(str(leg[0]), _joint(str(leg[1])), _fwd * sqrt(_arm * _arm - drop * drop) - _up * drop, w)
+			_aim(str(leg[1]), _tip(str(leg[1])), _fwd - _up * 0.05, w)
 	for leg in _sk["hind"]:
 		var hip := _joint(str(leg[0]))
 		var hock := hip - _up * ((hip.dot(_up) - _ground) - 0.06 * (_thigh + _shin)) - _fwd * float(p["back"]) * _shin
@@ -357,22 +413,8 @@ func _after_animation() -> void:
 	if _ap != null and _ap.current_animation == str(_sk["anims"]["walk"]):
 		for i in _neutral:
 			_skel.set_bone_pose_rotation(i, _neutral[i].slerp(_skel.get_bone_pose_rotation(i), STRIDE))
-	if _pose_w > 0.001 and _last_pose == "sit":
-		_sit(smoothstep(0.0, 1.0, _pose_w))
-	elif _pose_w > 0.001:
-		var p: Dictionary = POSES[_last_pose]
-		var w := smoothstep(0.0, 1.0, _pose_w)
-		var root := _skel.find_bone(str(_sk["root"]))
-		if root >= 0:
-			_skel.set_bone_pose_position(root, _skel.get_bone_pose_position(root) - _up * float(p["drop"]) * _hip_h * w)
-		_turn(str(_sk.get("trunk", _sk["root"])), float(p["trunk"]) * w)
-		_turn(str(_sk["neck"]), float(p["neck"]) * w)
-		for leg in _sk["hind"]:
-			for k in 3:
-				_turn(leg[k], float(p["hind"][k]) * w)
-		for leg in _sk["front"]:
-			for k in 3:
-				_turn(leg[k], float(p["front"][k]) * w)
+	if _pose_w > 0.001:
+		_rest_pose(_last_pose, smoothstep(0.0, 1.0, _pose_w))
 	if _wag > 0.0:
 		var a := sin(_clock * 18.0) * 0.5 * clampf(_wag, 0.0, 1.0)
 		for b in _sk["tail"]:

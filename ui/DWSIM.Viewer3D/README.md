@@ -353,8 +353,8 @@ have started, and `--capture-focus=<tag>` centres the pictures on a unit.
 
 ## The mascot
 
-The Mascot list of the environment panel puts a pet out at the plant: for now Luna, a Yorkshire
-terrier. It lives in a doghouse beside the door of the first control room, with its name over the
+The Mascot list of the environment panel puts a pet out at the plant: for now a Shiba Inu, named
+Luna by default. It lives in a doghouse beside the door of the first control room, with its name over the
 door. By day it sits at the door, later lies down for a nap, and now and then takes a few steps round
 the house. When an operator or an engineer of the rounds walks by, it gets up, wags its tail and
 follows them for a while, galloping to catch up, then goes back to its house. At night and in the
@@ -364,17 +364,26 @@ belongs to the plant: DWSIM keeps it in the flowsheet's site, and undo takes a c
 `--mascot=<id|none>` sets it for one run, and `--selftest-item=mascot` takes pictures of the pet
 standing, sitting, lying, galloping and walking.
 
-The pets are models made with Meshy, standing on four legs, that `tools/rig_animal.py` puts on the
-skeleton of the Shiba Inu of the Quaternius Ultimate Animated Animal Pack, which plays that pack's
-animations (walk, gallop, sniffing, looking about). A small dog is shaped differently from the pack's
-dog, so the tool moves the skeleton's joints to the pet along the body instead of stretching the pet,
-and the window drops the position tracks of the animations, but the root's. The pack's paws hang on
-the feet of its IK chains, so the tool gives their weight to the lower legs. Sitting and lying are
-poses the window makes on top of the animation, turning the trunk, the neck and the legs about the
-dog's side axis (`POSES` in `scripts/mascot.gd`). The tool also writes `<pet>.json` with the scale to
-metres and where the gear goes (the head, the neck, the trunk).
+The Shiba Inu is the dog of the Quaternius Ultimate Animated Animal Pack, with its own mesh, weights
+and animations (walk, gallop, sniffing, looking about). `tools/pet_gear.py` gives it the vest (the
+node "Vest", a band round the trunk skinned to the bones of the trunk) and writes
+`shiba-animations.json` with the scale to metres and where the hard hat and the collar go. The
+pack's animals are low-poly and flat-shaded, so the tool rounds the body with one step of Loop
+subdivision (the weights carried along) and gives it smooth normals. The pack's paws hang on the
+feet of its IK chains, so the tool gives their weight to the lower legs.
+Sitting and lying are poses the window works out on top of the animation from the dog's own
+measures (`POSES` and `_rest_pose` in `scripts/mascot.gd`): the hips go down, the trunk rises until
+the front legs reach the ground, and the hind legs fold by two-bone IK with the hocks on the ground.
 
-    python -I tools/rig_animal.py assets/models/realistic/pets/shiba-animations.glb pet.glb assets/models/realistic/pets/<id>.glb --front -x --skeleton-front +z --height 0.28
+    python -I tools/pet_gear.py ShibaInu.glb assets/models/realistic/pets/shiba-animations.glb --front +z --height 0.45
+
+Other dogs can be made with Meshy, standing on four legs, and put on the Shiba's skeleton by
+`tools/rig_animal.py`, which moves the skeleton's joints to the pet along and up the body instead of
+stretching the pet, turns a head that looks aside straight (`--head-turn auto`) and gives the pet a
+vest of its own. Luna, a Yorkshire made that way (`luna.glb`), stays out of the list until her
+sitting pose looks right.
+
+    python -I tools/rig_animal.py ShibaInu.glb pet.glb assets/models/realistic/pets/<id>.glb --front -x --skeleton-front +z --height 0.28 --head-turn auto
 
 ## Realistic people
 

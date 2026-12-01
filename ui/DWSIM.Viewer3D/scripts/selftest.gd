@@ -266,6 +266,40 @@ func _run_mascot() -> void:
 		cam.look_at(at + Vector3(0, 0.1, 0))
 		await _wait(0.1)
 		await _grab("mascot_" + pose + "_front")
+	# "--mascot-sit=<drop>,<neck>,<head>,<back>,<bend>;...": other measures for sitting, a pair of
+	# pictures each (mascot_sit_<n>, mascot_sit_<n>_front), to compare them
+	for arg in OS.get_cmdline_user_args():
+		if not arg.begins_with("--mascot-sit="):
+			continue
+		var variants := arg.trim_prefix("--mascot-sit=").split(";", false)
+		for n in variants.size():
+			var v := variants[n].split(",")
+			m.set_pose("sit", {"drop": float(v[0]), "neck": float(v[1]), "head": float(v[2]), "back": float(v[3]), "bend": float(v[4]) if v.size() > 4 else 0.0})
+			m._pose = "sit"
+			m._pose_w = 1.0
+			await _wait(0.4)
+			var at_v: Vector3 = m.dog.global_position
+			cam.global_position = at_v + m.dog.global_basis * Vector3(1.6, 0.4, 0.0)
+			cam.look_at(at_v + Vector3(0, 0.12, 0))
+			await _wait(0.05)
+			await _grab("mascot_sit_%d" % n)
+			cam.global_position = at_v + m.dog.global_basis * Vector3(1.0, 0.35, 1.2)
+			cam.look_at(at_v + Vector3(0, 0.1, 0))
+			await _wait(0.05)
+			await _grab("mascot_sit_%d_front" % n)
+			if n == 0:
+				var dbg := {}
+				for b in ["FrontShoulder.L", "FrontUpperLeg.L", "FrontLowerLeg.L", "BackLeg.L", "BackUpperLeg.L", "BackLowerLeg.L", "Torso", "Torso3", "Neck1", "Head"]:
+					var bi: int = m._skel.find_bone(b)
+					var gp: Vector3 = m._skel.get_bone_global_pose(bi).origin
+					var gr: Vector3 = m._skel.get_bone_global_rest(bi).origin
+					dbg[b] = [snappedf(gp.dot(m._fwd), 0.01), snappedf(gp.dot(m._up), 0.01), "rest", snappedf(gr.dot(m._fwd), 0.01), snappedf(gr.dot(m._up), 0.01)]
+				dbg["tipF"] = [snappedf(m._tip("FrontLowerLeg.L").dot(m._fwd), 0.01), snappedf(m._tip("FrontLowerLeg.L").dot(m._up), 0.01)]
+				dbg["tipB"] = [snappedf(m._tip("BackLowerLeg.L").dot(m._fwd), 0.01), snappedf(m._tip("BackLowerLeg.L").dot(m._up), 0.01)]
+				dbg["turn"] = m._sit_turn
+				dbg["ground"] = m._ground
+				log["sit_dbg"] = dbg
+		m.set_pose("sit", PlantMascot.POSES["sit"])
 	m._pose = ""
 	m._pose_w = 0.0
 	m._play("run")
