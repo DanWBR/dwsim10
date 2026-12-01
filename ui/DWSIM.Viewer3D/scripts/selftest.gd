@@ -270,6 +270,12 @@ func _run_mascot() -> void:
 	cam.look_at(at_run + Vector3(0, 0.12, 0))
 	await _wait(0.1)
 	await _grab("mascot_run")
+	# the gallop seen from ahead and aside, at two moments of the stride
+	for k in 2:
+		cam.global_position = at_run + m.dog.global_basis * Vector3(1.0, 0.45, 1.3)
+		cam.look_at(at_run + Vector3(0, 0.12, 0))
+		await _wait(0.17)
+		await _grab("mascot_run_%d" % k)
 	# a walk round the house
 	m._target = m._home + m._out.cross(Vector3.UP).normalized() * 3.0
 	m._state = "wander"

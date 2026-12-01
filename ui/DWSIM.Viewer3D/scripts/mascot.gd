@@ -37,7 +37,7 @@ const FOLLOW_FOR := 14.0
 ## the legs, and how far the whole dog goes down (a share of the height of its hips). Sitting: the trunk up, the hind legs folded under, the front legs straight; lying:
 ## low on the ground with the front legs stretched forward and the hind legs folded alongside.
 const POSES := {
-	"sit": {"drop": 0.6, "trunk": 45.0, "neck": -20.0, "hind": [60.0, -145.0, 85.0], "front": [-45.0, 0.0, 0.0]},
+	"sit": {"drop": 0.6, "trunk": 38.0, "neck": -24.0, "hind": [40.0, -120.0, 60.0], "front": [-20.0, 0.0, 0.0]},
 	"lie": {"drop": 0.62, "trunk": 0.0, "neck": 5.0, "hind": [80.0, -140.0, 60.0], "front": [75.0, -10.0, 0.0]},
 }
 ## How much of the pack's stride the dog keeps (a small dog takes shorter steps).
@@ -166,19 +166,32 @@ func _make_dog(spec: Dictionary) -> Node3D:
 	for s in n.find_children("*", "Skeleton3D", true, false):
 		_skel = s
 	# the animations of the pack, without the position tracks of the bones (the dog's bones have
-	# its own lengths), but the root's
+	# its own lengths), but the root's, moved by as much as tools/rig_animal.py moved the root to
+	# the dog's body
 	var lib_path := PETS_DIR + str(_sk.get("file", ""))
 	if ResourceLoader.exists(lib_path) and _skel != null:
 		var holder: Node = (load(lib_path) as PackedScene).instantiate()
 		var src_list := holder.find_children("*", "AnimationPlayer", true, false)
+		var root_name := str(_sk.get("root", ""))
+		var shift := Vector3.ZERO
+		for s in holder.find_children("*", "Skeleton3D", true, false):
+			var from := (s as Skeleton3D).find_bone(root_name)
+			var to := _skel.find_bone(root_name)
+			if from >= 0 and to >= 0:
+				shift = _skel.get_bone_rest(to).origin - (s as Skeleton3D).get_bone_rest(from).origin
 		if not src_list.is_empty():
 			var src := src_list[0] as AnimationPlayer
 			var lib := AnimationLibrary.new()
 			for a in src.get_animation_list():
 				var an: Animation = src.get_animation(a).duplicate()
 				for i in range(an.get_track_count() - 1, -1, -1):
-					if an.track_get_type(i) == Animation.TYPE_POSITION_3D and not str(an.track_get_path(i)).ends_with(":" + str(_sk.get("root", ""))):
+					if an.track_get_type(i) != Animation.TYPE_POSITION_3D:
+						continue
+					if not str(an.track_get_path(i)).ends_with(":" + root_name):
 						an.remove_track(i)
+					else:
+						for k in an.track_get_key_count(i):
+							an.track_set_key_value(i, k, (an.track_get_key_value(i, k) as Vector3) + shift)
 				an.loop_mode = Animation.LOOP_LINEAR
 				lib.add_animation(str(a).get_slice("|", 1) if "|" in str(a) else str(a), an)
 			_ap = AnimationPlayer.new()
@@ -189,6 +202,9 @@ func _make_dog(spec: Dictionary) -> Node3D:
 		holder.free()
 	if _skel != null:
 		_frame_axes(n)
+	# the vest comes with the model (tools/rig_animal.py), skinned so it bends with the dog
+	for v in n.find_children("Vest", "MeshInstance3D", true, false):
+		(v as MeshInstance3D).visible = ppe
 	if ppe:
 		_dress(n)
 	_play("idle")
@@ -446,16 +462,14 @@ static func _part(parent: Node3D, mesh: Mesh, at: Vector3, mat: Material) -> Mes
 
 # --- the protective equipment ---------------------------------------------------------------
 
-## A hard hat on the head, a high-visibility vest round the trunk, a collar with the badge. The
-## places come from tools/rig_animal.py (<pet>.json), in the units of the dog's skeleton.
+## A hard hat on the head and a collar with the badge (the vest is part of the model). The places
+## come from tools/rig_animal.py (<pet>.json), in the units of the dog's skeleton.
 func _dress(n: Node3D) -> void:
 	if _skel == null or _info.is_empty():
 		return
 	var u: float = 1.0 / float((_info.get("scale", [0.065])[0]))
 	var head_top: Array = _info.get("head_top", [2.1, 4.2, 0.0])
 	var neck: Array = _info.get("neck", [1.5, 3.1, 0.0])
-	var mid: Array = _info.get("trunk_mid", [0.4, 1.9, 0.0])
-	var half: Array = _info.get("trunk_half", [1.3, 1.3, 1.2])
 	# the hard hat: a dome and a brim, 7 cm across, between the ears
 	var hat := StandardMaterial3D.new()
 	hat.albedo_color = Color(0.98, 0.78, 0.08)
@@ -472,34 +486,6 @@ func _dress(n: Node3D) -> void:
 	_part(cap, dome, Vector3.ZERO, hat)
 	_part(cap, brim, Vector3(0.008 * u, 0, 0), hat)
 	_hang(str(_sk["head"]), cap, Vector3(head_top[0], head_top[1] - 0.012 * u, head_top[2]))
-	# the vest: an orange band round the trunk with two silver stripes
-	var vest := StandardMaterial3D.new()
-	vest.albedo_color = Color(1.0, 0.45, 0.05)
-	var band := StandardMaterial3D.new()
-	band.albedo_color = Color(0.85, 0.87, 0.9)
-	band.metallic = 0.7
-	band.roughness = 0.3
-	# round the trunk (tools/rig_animal.py "vest": middle x, y, z, half height, half width, length)
-	var v: Array = _info.get("vest", [float(mid[0]), float(mid[1]), float(mid[2]), float(half[1]) * 0.6, float(half[2]) * 0.6, float(half[0])])
-	var ry := float(v[3]) * 1.08
-	var rz := float(v[4]) * 1.08
-	var shell := Node3D.new()
-	var tube := CylinderMesh.new()
-	tube.top_radius = ry
-	tube.bottom_radius = ry
-	tube.height = float(v[5])
-	var t1 := _part(shell, tube, Vector3.ZERO, vest)
-	t1.rotation.z = PI / 2.0
-	t1.scale = Vector3(1.0, 1.0, rz / ry)
-	for dx in [-0.28, 0.28]:
-		var stripe := CylinderMesh.new()
-		stripe.top_radius = ry * 1.02
-		stripe.bottom_radius = ry * 1.02
-		stripe.height = float(v[5]) * 0.09
-		var s := _part(shell, stripe, Vector3(dx * float(v[5]), 0, 0), band)
-		s.rotation.z = PI / 2.0
-		s.scale = Vector3(1.0, 1.0, rz / ry)
-	_hang(str(_sk["spine"]), shell, Vector3(v[0], v[1], v[2]))
 	# the collar and the badge hanging from it
 	var red := StandardMaterial3D.new()
 	red.albedo_color = Color(0.7, 0.08, 0.08)
