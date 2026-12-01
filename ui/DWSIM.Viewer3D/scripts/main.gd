@@ -39,7 +39,9 @@ const SHORTCUTS := [
 	["C", "Connect nozzles"],
 	["Del", "Delete the selection"],
 	["Drag", "Move on a 0.5 m grid (Alt: free)"],
-	["Arrows", "Nudge 0.5 m (Shift: 0.1 m)"],
+	["Arrows", "Nudge the selection 0.5 m (Shift: 0.1 m)"],
+	["← → / ↑ ↓", "Move the plant / zoom, when the selection stays put (Shift: turn and tilt, Ctrl+↑↓: up and down)"],
+	["Drag the ground", "Move the view (Shift or Alt: turn it)"],
 	["PgUp / PgDn", "Raise / lower 0.5 m"],
 	["T / Shift+T", "Turn the selection"],
 	["Ctrl+Z / Y", "Undo / redo"],
@@ -50,6 +52,7 @@ const SHORTCUTS := [
 	["H", "Live gauges, twin labels and trends"],
 	["B", "Flyby of the plant (Esc stops)"],
 	["F2", "Walk the plant (field operator)"],
+	["J / Shift+J", "Follow a person / first or third person (Esc: back)"],
 	["O", "The site around the plant"],
 	["U", "Build bar of the site"],
 	["K", "Rounds and maintenance log"],
@@ -94,6 +97,8 @@ var flyby: Flyby
 var props: PlantProps
 var crew: PlantCrew
 var maintenance: PlantMaintenance
+## The camera that follows a person of the plant (J), in third or first person.
+var follow: PersonFollow
 ## The mascot of the plant, if one is chosen (mascot.gd).
 var mascot: PlantMascot
 var grass: PlantGrass
@@ -260,6 +265,9 @@ func _ready() -> void:
 	add_child(crew)
 	maintenance = PlantMaintenance.new(self)
 	add_child(maintenance)
+	follow = PersonFollow.new(self)
+	follow.name = "follow"
+	add_child(follow)
 	mascot = PlantMascot.new(self)
 	add_child(mascot)
 	grass = PlantGrass.new(self)
@@ -1381,6 +1389,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event is InputEventKey and event.pressed and (event.keycode == KEY_B or event.keycode == KEY_ESCAPE):
 			flyby.stop()
 		return
+	if follow != null and follow.handle(event):
+		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_B and not event.ctrl_pressed:
 		_ask_flyby()
 		return
@@ -1405,12 +1415,23 @@ func _unhandled_input(event: InputEvent) -> void:
 		var mb := event as InputEventMouseButton
 		if mb.pressed:
 			match mb.button_index:
+				# a touchpad sends many small steps (factor below 1), a mouse wheel whole ones
 				MOUSE_BUTTON_WHEEL_UP:
-					rig.zoom_at(0.85, mb.position, _viewport_size())
+					rig.zoom_at(pow(0.85, _wheel_steps(mb)), mb.position, _viewport_size())
 				MOUSE_BUTTON_WHEEL_DOWN:
-					rig.zoom_at(1.0 / 0.85, mb.position, _viewport_size())
+					rig.zoom_at(pow(1.0 / 0.85, _wheel_steps(mb)), mb.position, _viewport_size())
+				# the sideways scroll of a touchpad turns the view
+				MOUSE_BUTTON_WHEEL_LEFT:
+					rig.orbit(-12.0 * _wheel_steps(mb), 0.0)
+				MOUSE_BUTTON_WHEEL_RIGHT:
+					rig.orbit(12.0 * _wheel_steps(mb), 0.0)
 				MOUSE_BUTTON_LEFT:
 					_press_at = mb.position
+					# a drag that starts on the ground moves the view (with a touchpad, the click
+					# and drag of one finger); a click without a drag still clears the selection
+					if not mb.double_click and _pick(mb.position) == "":
+						_drag_button = MOUSE_BUTTON_LEFT
+						_drag_from = mb.position
 					if mb.double_click:
 						var id := _pick(mb.position)
 						if id != "":
@@ -1438,10 +1459,21 @@ func _unhandled_input(event: InputEvent) -> void:
 		var mm := event as InputEventMouseMotion
 		var d := mm.position - _drag_from
 		_drag_from = mm.position
-		if _drag_button == MOUSE_BUTTON_MIDDLE or mm.shift_pressed:
-			rig.pan(d.x, d.y, _viewport_size().y)
-		else:
+		# the left button moves the view and turns it with Shift or Alt; the right one turns it and
+		# moves it with Shift; the middle one moves it
+		var turn := mm.shift_pressed or mm.alt_pressed if _drag_button == MOUSE_BUTTON_LEFT 			else _drag_button == MOUSE_BUTTON_RIGHT and not mm.shift_pressed
+		if turn:
 			rig.orbit(d.x, d.y)
+		else:
+			rig.pan(d.x, d.y, _viewport_size().y)
+	elif event is InputEventPanGesture:
+		# the two-finger drag of a touchpad, where the system sends it as a gesture
+		var pg := event as InputEventPanGesture
+		rig.pan(-pg.delta.x * 8.0, -pg.delta.y * 8.0, _viewport_size().y)
+	elif event is InputEventMagnifyGesture:
+		var mg := event as InputEventMagnifyGesture
+		if mg.factor > 0.0:
+			rig.zoom_at(1.0 / mg.factor, mg.position, _viewport_size())
 	elif event is InputEventKey and event.pressed and not event.echo:
 		var k := (event as InputEventKey).keycode
 		if surroundings != null and surroundings.handle_key(k):
@@ -1595,6 +1627,8 @@ func _ask_flyby() -> void:
 
 
 func _start_flyby(ids: Array) -> void:
+	if follow != null:
+		follow.stop()
 	if ids.is_empty():
 		_show_toast("There is no unit to fly over.")
 		if flyby_record:
@@ -1941,8 +1975,43 @@ func _ask_close() -> void:
 	_close_dialog.popup_centered()
 
 
+## The steps of a wheel event: its factor when the device gives one (a touchpad), else one.
+func _wheel_steps(mb: InputEventMouseButton) -> float:
+	return clampf(mb.factor, 0.05, 4.0) if mb.factor > 0.0 else 1.0
+
+
+## The view from the keyboard, while the arrows are held: Left and Right move the plant sideways,
+## Up and Down zoom in and out, Ctrl+Up and Ctrl+Down move it up and down, and with Shift the
+## arrows turn and tilt the view. When the selection can move, the arrows nudge it instead
+## (LayoutEditor), and a text field with the focus keeps its arrows.
+func _keyboard_view(delta: float) -> void:
+	if (field_mode != null and field_mode.active) or (follow != null and follow.active) or (flyby != null and flyby.active):
+		return
+	if get_viewport().gui_get_focus_owner() != null:
+		return
+	var x := float(Input.is_key_pressed(KEY_RIGHT)) - float(Input.is_key_pressed(KEY_LEFT))
+	var y := float(Input.is_key_pressed(KEY_DOWN)) - float(Input.is_key_pressed(KEY_UP))
+	if x == 0.0 and y == 0.0:
+		return
+	if editor != null and not editor.movable().is_empty():
+		return
+	var h := _viewport_size().y
+	if Input.is_key_pressed(KEY_SHIFT):
+		# 60 degrees a second round, 30 up or down
+		rig.orbit(-x * 200.0 * delta, -y * 100.0 * delta)
+	elif Input.is_key_pressed(KEY_CTRL):
+		rig.pan(0.0, y * 0.6 * h * delta, h)
+	else:
+		# 60 % of the view a second sideways; the zoom doubles or halves in a second
+		if x != 0.0:
+			rig.pan(-x * 0.6 * h * delta, 0.0, h)
+		if y != 0.0:
+			rig.zoom_at(pow(2.0, y * delta), _viewport_size() / 2.0, _viewport_size())
+
+
 func _process(delta: float) -> void:
 	_report_ui_state(delta)
+	_keyboard_view(delta)
 	_prop_impostors(delta)
 	_declutter_labels(delta)
 	var size := _viewport_size()
