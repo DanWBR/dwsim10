@@ -135,6 +135,10 @@ var _surf_sig := ""
 var _path: Array = []
 var _trip_to := Vector3.INF
 var _stuck := 0.0
+## The nearest the pet has come to the point it walks to, and how long since it came nearer: a pet
+## that goes back and forth at an edge moves every frame but gets no nearer.
+var _best := INF
+var _since_best := 0.0
 ## The height the pet stands at (on the ground or on top of something), and the hop under way.
 var _stand_y := 0.0
 var _hop_from := 0.0
@@ -693,6 +697,8 @@ func _go(p: Vector3, delta: float, pace := 1.0) -> bool:
 	if p.distance_to(_trip_to) > 0.05:
 		_trip_to = p
 		_stuck = 0.0
+		_best = INF
+		_since_best = 0.0
 		var here := dog.global_position
 		var b: AABB = main._bounds()
 		var area := Rect2(b.position.x, b.position.z, b.size.x, b.size.z).grow(8.0)
@@ -704,8 +710,16 @@ func _go(p: Vector3, delta: float, pace := 1.0) -> bool:
 	if _walk_to(_path[0], delta, pace):
 		_path.pop_front()
 		_stuck = 0.0
+		_best = INF
+		_since_best = 0.0
 		return _path.is_empty()
-	if _stuck > 2.5:
+	var gap := Vector2(dog.global_position.x - (_path[0] as Vector3).x, dog.global_position.z - (_path[0] as Vector3).z).length()
+	if gap < _best - 0.1:
+		_best = gap
+		_since_best = 0.0
+	else:
+		_since_best += delta
+	if _stuck > 2.5 or _since_best > 3.0:
 		# a way that doesn't open: the pet gives this trip up
 		_path.clear()
 		_trip_to = Vector3.INF
@@ -831,7 +845,7 @@ func _perch() -> Vector3:
 		var r: Rect2 = sf[0]
 		var h := float(sf[2]) - _home.y
 		# a part that stands on the ground (one up on legs, the cat walks under)
-		if bool(sf[3]) and float(sf[1]) - _home.y <= CAT_HEIGHT and h > 0.4 and h <= CAT_JUMP and minf(r.size.x, r.size.y) > 0.35:
+		if bool(sf[3]) and float(sf[1]) - _home.y <= CAT_HEIGHT and h > 0.4 and h <= CAT_JUMP and minf(r.size.x, r.size.y) > 0.35 				and _surface_at(r.get_center(), _home.y) < INF:
 			spots.append(Vector3(r.get_center().x, _home.y, r.get_center().y))
 	if spots.is_empty():
 		return Vector3.INF
@@ -853,10 +867,22 @@ func _refresh_surfaces() -> void:
 			continue
 		var d: Dictionary = e.get("data", {})
 		var item: bool = e.get("kind", "") == "item"
-		if item and (bool(d.get("badge", false)) or bool(d.get("inst", false)) or d.has("site")):
+		if item and (bool(d.get("badge", false)) or bool(d.get("inst", false))):
 			continue
 		if not item and e.get("kind", "") != "line":
 			continue
+		if d.has("site"):
+			# the objects of the site that stand at a point (drums, crates, a parked loader): the dog
+			# goes round them and the cat gets up on them; the fences and walls stay out
+			var kind := str(d.get("site", ""))
+			if str(d.get("shape", SiteObjects.shape_of(kind))) != "point" or kind == "gate":
+				continue
+			if str(d.get("cat", "")) == "Nature":
+				# a tree: its trunk, which the pet goes round
+				var tb: AABB = main._node_bounds(node)
+				var c := tb.get_center()
+				_surfaces.append([Rect2(c.x - 0.3, c.z - 0.3, 0.6, 0.6), tb.position.y, tb.end.y, false])
+				continue
 		# each part on its own (the skid, the motor, the casing of a compressor), so the cat goes up
 		# a package a level at a time
 		for m in node.find_children("*", "MeshInstance3D", true, false):

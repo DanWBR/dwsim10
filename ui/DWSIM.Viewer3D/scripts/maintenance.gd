@@ -92,6 +92,7 @@ func _start() -> void:
 	# a clear spot beside the unit, out of the other units and from under the low pipes
 	var blocks := crew._blocks(y)
 	var units_only := crew._blocks(y, false)
+	var equipment := crew._blocks(y, false, false)
 	var stand := crew._stand(main._node_bounds(main.entries[id]["node"]), gate, y, blocks)
 	var face := Vector3(b.get_center().x, y, b.get_center().z)
 	var fwd := (face - stand).normalized() if face.distance_to(stand) > 0.01 else Vector3.FORWARD
@@ -128,10 +129,10 @@ func _start() -> void:
 		var steps := [{"wait": delay}, {"walk": outside}]
 		# from the door to the job and back, round the equipment in between
 		var spot := Vector2((m[0] as Vector3).x, (m[0] as Vector3).z)
-		for q in PlantCrew.route(gate, spot, units_only, r, blocks):
+		for q in PlantCrew.route(gate, spot, units_only, r, blocks, equipment):
 			steps.append({"walk": Vector3(q.x, y, q.y)})
 		steps.append({"work": face})
-		for q in PlantCrew.route(spot, gate, units_only, r, blocks):
+		for q in PlantCrew.route(spot, gate, units_only, r, blocks, equipment):
 			steps.append({"walk": Vector3(q.x, y, q.y)})
 		steps.append({"walk": outside})
 		steps.append({"walk": at})

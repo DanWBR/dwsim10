@@ -215,6 +215,7 @@ func _spawn() -> void:
 	var r := _ring()
 	var blocks := _blocks(y)
 	var units_only := _blocks(y, false)
+	var equipment := _blocks(y, false, false)
 	var steps := []
 	var outside := at + out.normalized() * 2.0
 	steps.append({"walk": outside})
@@ -225,11 +226,11 @@ func _spawn() -> void:
 		var b: AABB = (main._node_bounds(main.entries[id]["node"]) as AABB).grow(1.0)
 		var stand := _stand(main._node_bounds(main.entries[id]["node"]), here, y, blocks)
 		var spot := Vector2(stand.x, stand.z)
-		for q in route(here, spot, units_only, r, blocks):
+		for q in route(here, spot, units_only, r, blocks, equipment):
 			steps.append({"walk": Vector3(q.x, y, q.y)})
 		steps.append({"look": id, "face": b.get_center(), "dur": _rng.randf_range(5.0, 8.0), "at": spot})
 		here = spot
-	for q in route(here, Vector2(outside.x, outside.z), units_only, r, blocks):
+	for q in route(here, Vector2(outside.x, outside.z), units_only, r, blocks, equipment):
 		steps.append({"walk": Vector3(q.x, y, q.y)})
 	steps.append({"walk": at})
 	steps.append({"enter": true})
@@ -238,8 +239,9 @@ func _spawn() -> void:
 
 
 ## The ground plans of what a person cannot stand in: the items of the scene and the pieces of the
-## lines that come lower than a head, on the ground at height y. With lines false, the items alone.
-func _blocks(y: float, lines := true) -> Array:
+## lines that come lower than a head, on the ground at height y. With lines false, the items alone;
+## with site false, the equipment without the objects of the site.
+func _blocks(y: float, lines := true, site := true) -> Array:
 	var out := []
 	for id in main.entries.keys():
 		var e: Dictionary = main.entries[id]
@@ -248,10 +250,22 @@ func _blocks(y: float, lines := true) -> Array:
 			continue
 		var d: Dictionary = e.get("data", {})
 		if e.get("kind", "") == "item":
-			if bool(d.get("badge", false)) or d.has("site"):
+			if bool(d.get("badge", false)):
 				continue
 			var box: AABB = main._node_bounds(node)
-			if box.size != Vector3.ZERO and box.position.y < y + HEAD:
+			if d.has("site") and not site:
+				continue
+			if d.has("site"):
+				# the objects of the site that stand at a point (a parked loader, drums, a building),
+				# as the field operator meets them; the fences and walls are left to the gates
+				var kind := str(d.get("site", ""))
+				if str(d.get("shape", SiteObjects.shape_of(kind))) != "point" or kind == "gate":
+					continue
+				if str(d.get("cat", "")) == "Nature":
+					# a tree stops someone at its trunk
+					var c := box.get_center()
+					box = AABB(Vector3(c.x - 0.3, box.position.y, c.z - 0.3), Vector3(0.6, box.size.y, 0.6))
+			if box.size != Vector3.ZERO and box.position.y < y + HEAD and (box.size.x > 0.15 or box.size.z > 0.15):
 				out.append(Rect2(box.position.x, box.position.z, box.size.x, box.size.z))
 		elif lines and e.get("kind", "") == "line":
 			for m in node.find_children("*", "MeshInstance3D", true, false):
@@ -269,17 +283,18 @@ func _blocks(y: float, lines := true) -> Array:
 ## a metre out on the side of the path if there is not such a point within a few metres.
 func _stand(b: AABB, gate: Vector2, y: float, blocks: Array) -> Vector3:
 	var foot := Rect2(b.position.x, b.position.z, b.size.x, b.size.z)
-	var taken := _taken()
-	for out in [1.0, 1.5, 2.2, 3.0, 4.0]:
-		var ring := foot.grow(out)
-		var best := Vector2.INF
-		for q in _around(ring, 0.4):
-			if not _clear(q, blocks) or taken.any(func(t): return (t as Vector2).distance_to(q) < 1.0):
-				continue
-			if best == Vector2.INF or q.distance_to(gate) < best.distance_to(gate):
-				best = q
-		if best != Vector2.INF:
-			return Vector3(best.x, y, best.y)
+	# a spot no one else stands on first; then any clear one, even one a colleague stands on
+	for taken in [_taken(), []]:
+		for out in [1.0, 1.5, 2.2, 3.0, 4.0, 6.0, 8.0]:
+			var ring := foot.grow(out)
+			var best := Vector2.INF
+			for q in _around(ring, 0.4):
+				if not _clear(q, blocks) or taken.any(func(t): return (t as Vector2).distance_to(q) < 1.0):
+					continue
+				if best == Vector2.INF or q.distance_to(gate) < best.distance_to(gate):
+					best = q
+			if best != Vector2.INF:
+				return Vector3(best.x, y, best.y)
 	var g := foot.grow(1.0)
 	return Vector3(clampf(gate.x, g.position.x, g.end.x), y, clampf(gate.y, g.position.y, g.end.y))
 
@@ -289,7 +304,7 @@ func _stand(b: AABB, gate: Vector2, y: float, blocks: Array) -> Vector3:
 ## when the way round is much longer, with the corners cut wherever a straight line is clear. The
 ## points come after the start, the last one is the end. A straight line when the equipment closes
 ## every way.
-static func route(from: Vector2, to: Vector2, hard: Array, area: Rect2, soft: Array = []) -> Array:
+static func route(from: Vector2, to: Vector2, hard: Array, area: Rect2, soft: Array = [], fallback = null) -> Array:
 	const CELL := 0.5
 	var box := area.grow(1.0).expand(from).expand(to).grow(1.0)
 	var g := AStarGrid2D.new()
@@ -312,11 +327,18 @@ static func route(from: Vector2, to: Vector2, hard: Array, area: Rect2, soft: Ar
 		g.fill_solid_region(cells_of.call(blk), true)
 	var a := Vector2i(roundi((from.x - box.position.x) / CELL), roundi((from.y - box.position.y) / CELL)).clamp(Vector2i.ZERO, top)
 	var e := Vector2i(roundi((to.x - box.position.x) / CELL), roundi((to.y - box.position.y) / CELL)).clamp(Vector2i.ZERO, top)
-	# the ends stand where the round stands, even under the edge of a block
-	g.set_point_solid(a, false)
-	g.set_point_solid(e, false)
+	# the ends stand where the round stands, even under the edge of a block, and the cells right round
+	# them stay open: a person standing in a narrow gap would be shut in by the rounding to cells
+	for c: Vector2i in [a, e]:
+		for dx in range(-1, 2):
+			for dy in range(-1, 2):
+				var q := (c + Vector2i(dx, dy)).clamp(Vector2i.ZERO, top)
+				g.set_point_solid(q, false)
 	var cells := g.get_id_path(a, e)
 	if cells.size() < 2:
+		# closed in: again with only the equipment hard (fallback), before a straight line
+		if fallback is Array:
+			return route(from, to, fallback, area, soft)
 		return [to]
 	var pts := []
 	for c in cells:
