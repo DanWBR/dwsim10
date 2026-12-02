@@ -71,7 +71,7 @@ namespace DWSIM.Reports
                 Logo = b.Logo,
                 HeaderLeft = string.Join("  |  ", new[] { b.Company, b.Project }.Where(s => !string.IsNullOrEmpty(s))),
                 HeaderRight = string.Join("  |  ", new[] { b.DocumentNumber, string.IsNullOrEmpty(b.Revision) ? "" : "Rev. " + b.Revision }.Where(s => !string.IsNullOrEmpty(s))),
-                Style = ReportStyle.FromAccent(b.AccentColor),
+                Style = ReportStyle.FromAccent(b.AccentColor).WithFont(b.FontFamily),
                 FooterLeft = string.IsNullOrWhiteSpace(b.FooterNote) ? "{date}" : "{date}  |  " + b.FooterNote.Trim(),
                 FooterRight = "{title}, page {page} of {pages}",
                 WordHeaderAndFooter = true

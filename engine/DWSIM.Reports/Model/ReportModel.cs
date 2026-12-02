@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using SkiaSharp;
 
 namespace DWSIM.Reports
@@ -72,7 +73,12 @@ namespace DWSIM.Reports
             if (chart == null || !chart.HasData) return this;
             Blocks.Add(new VectorPicture
             {
-                Draw = chart.Draw, Aspect = aspect, WidthFraction = widthFraction, Caption = caption,
+                Draw = (canvas, width, height) =>
+                {
+                    if (string.IsNullOrEmpty(chart.FontFamily)) chart.FontFamily = Style?.FontFamily ?? "";
+                    chart.Draw(canvas, width, height);
+                },
+                Aspect = aspect, WidthFraction = widthFraction, Caption = caption,
                 Data = chart.ToTable(), DataName = string.IsNullOrEmpty(chart.Title) ? caption : chart.Title
             });
             return this;
@@ -109,8 +115,35 @@ namespace DWSIM.Reports
         public string Soft = "#4A6278";
         public string HeaderFill = "#DDE3EA";
         public string GroupFill = "#EEF1F5";
+        /// <summary>The font family of the text. When it is empty, the report uses its own font (Calibri, or the closest one that the system has).</summary>
+        public string FontFamily = "";
 
         public ReportStyle() { }
+
+        /// <summary>The same style with the text in the given font family.</summary>
+        public ReportStyle WithFont(string family)
+        {
+            FontFamily = CleanFont(family);
+            return this;
+        }
+
+        /// <summary>The name of a font family without the characters that a style sheet or a document part cannot carry.</summary>
+        public static string CleanFont(string family)
+        {
+            var s = new string((family ?? "").Where(c => char.IsLetterOrDigit(c) || c == ' ' || c == '-' || c == '_' || c == '.').ToArray()).Trim();
+            return s.Length > 64 ? s.Substring(0, 64) : s;
+        }
+
+        /// <summary>The font families that this computer has, in alphabetical order.</summary>
+        public static System.Collections.Generic.List<string> InstalledFonts()
+        {
+            try
+            {
+                return SkiaSharp.SKFontManager.Default.FontFamilies.Where(f => !string.IsNullOrWhiteSpace(f) && CleanFont(f) == f)
+                    .Distinct(System.StringComparer.OrdinalIgnoreCase).OrderBy(f => f, System.StringComparer.OrdinalIgnoreCase).ToList();
+            }
+            catch { return new System.Collections.Generic.List<string>(); }
+        }
 
         /// <summary>The style of an accent colour written as #RRGGBB. Anything else gives the default style.</summary>
         public static ReportStyle FromAccent(string accent)

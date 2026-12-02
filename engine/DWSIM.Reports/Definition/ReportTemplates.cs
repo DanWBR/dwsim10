@@ -168,7 +168,7 @@ namespace DWSIM.Reports
         public static void SaveDefaultBranding(ReportBranding branding)
         {
             var b = branding ?? new ReportBranding();
-            var kept = new ReportBranding { Company = b.Company, Author = b.Author, AccentColor = b.AccentColor, FooterNote = b.FooterNote, Logo = b.Logo };
+            var kept = new ReportBranding { Company = b.Company, Author = b.Author, AccentColor = b.AccentColor, FontFamily = b.FontFamily, FooterNote = b.FooterNote, Logo = b.Logo };
             Directory.CreateDirectory(UserFolder);
             File.WriteAllText(BrandingFile, JsonConvert.SerializeObject(kept, Formatting.Indented));
         }
@@ -181,6 +181,7 @@ namespace DWSIM.Reports
             if (string.IsNullOrEmpty(b.Company)) b.Company = d.Company ?? "";
             if (string.IsNullOrEmpty(b.Author)) b.Author = d.Author ?? "";
             if (string.IsNullOrEmpty(b.AccentColor)) b.AccentColor = d.AccentColor ?? "";
+            if (string.IsNullOrEmpty(b.FontFamily)) b.FontFamily = d.FontFamily ?? "";
             if (string.IsNullOrEmpty(b.FooterNote)) b.FooterNote = d.FooterNote ?? "";
             if ((b.Logo == null || b.Logo.Length == 0) && d.Logo != null && d.Logo.Length > 0) b.Logo = d.Logo;
         }

@@ -47,6 +47,8 @@ namespace DWSIM.UI.Desktop.Avalonia
         private readonly ComboBox _pageSize = new() { ItemsSource = new[] { "A4", "Letter" }, HorizontalAlignment = HorizontalAlignment.Stretch };
         private readonly ComboBox _orientation = new() { ItemsSource = new[] { "Portrait", "Landscape" }, HorizontalAlignment = HorizontalAlignment.Stretch };
         private readonly ComboBox _units = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
+        private readonly ComboBox _font = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
+        private const string DefaultFont = "Default (Calibri)";
         private readonly CheckBox _cover = new() { Content = "Cover page" };
         private readonly CheckBox _contents = new() { Content = "Table of contents" };
         private readonly TextBlock _logoState = new() { VerticalAlignment = VerticalAlignment.Center };
@@ -95,6 +97,9 @@ namespace DWSIM.UI.Desktop.Avalonia
             var units = new List<string> { "Same as the simulation" };
             units.AddRange(_editor.UnitSystems());
             _units.ItemsSource = units;
+            var fonts = new List<string> { DefaultFont };
+            fonts.AddRange(R.ReportStyle.InstalledFonts());
+            _font.ItemsSource = fonts;
             _zoom.SelectedIndex = 0;
             _loading = false;
 
@@ -205,7 +210,7 @@ namespace DWSIM.UI.Desktop.Avalonia
                     ("Name", _name), ("Title", _title), ("Subtitle", _subtitle), ("Page size", _pageSize), ("Orientation", _orientation),
                     ("", _cover), ("", _contents), ("System of units", _units), ("Number format", _numberFormat), ("Fraction format", _fractionFormat),
                     ("Company", _company), ("Project", _project), ("Document number", _docNumber), ("Revision", _revision), ("Author", _author),
-                    ("Colour", Row(_accent, _accentSwatch)), ("Footer note", _footerNote),
+                    ("Colour", Row(_accent, _accentSwatch)), ("Font", _font), ("Footer note", _footerNote),
                     ("Logo", Row(btnLogo, _clearLogo, _logoState)), ("", btnDefaultBranding))
             };
 
@@ -313,7 +318,7 @@ namespace DWSIM.UI.Desktop.Avalonia
             };
             foreach (var box in new[] { _title, _subtitle, _numberFormat, _fractionFormat, _company, _project, _docNumber, _revision, _author, _accent, _footerNote })
                 box.TextChanged += (_, _) => ApplyDocument();
-            foreach (var combo in new[] { _pageSize, _orientation, _units })
+            foreach (var combo in new[] { _pageSize, _orientation, _units, _font })
                 combo.SelectionChanged += (_, _) => ApplyDocument();
             _cover.IsCheckedChanged += (_, _) => ApplyDocument();
             _contents.IsCheckedChanged += (_, _) => ApplyDocument();
@@ -448,6 +453,17 @@ namespace DWSIM.UI.Desktop.Avalonia
             _author.Text = d.Branding.Author;
             _accent.Text = d.Branding.AccentColor;
             _footerNote.Text = d.Branding.FooterNote;
+            // a font that this computer does not have stays in the list, so that the report keeps it
+            var fonts = (List<string>)_font.ItemsSource;
+            var font = R.ReportStyle.CleanFont(d.Branding.FontFamily);
+            var at = font.Length == 0 ? 0 : fonts.FindIndex(f => string.Equals(f, font, StringComparison.OrdinalIgnoreCase));
+            if (at < 0)
+            {
+                fonts = new List<string>(fonts) { font };
+                _font.ItemsSource = fonts;
+                at = fonts.Count - 1;
+            }
+            _font.SelectedIndex = at;
             ShowAccent();
             ShowLogoState();
             _loading = false;
@@ -481,6 +497,7 @@ namespace DWSIM.UI.Desktop.Avalonia
             d.Branding.Revision = _revision.Text ?? "";
             d.Branding.Author = _author.Text ?? "";
             d.Branding.FooterNote = _footerNote.Text ?? "";
+            d.Branding.FontFamily = _font.SelectedIndex <= 0 ? "" : (string)_font.SelectedItem;
             // a colour is taken when it is empty or written as #RRGGBB
             var colour = (_accent.Text ?? "").Trim();
             if (colour.Length == 0 || R.ReportStyle.TryParse(colour, out _, out _, out _))

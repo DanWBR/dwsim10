@@ -123,17 +123,23 @@ apply to this flowsheet and the objects that it doesn't have.
 
 `ReportDefinition.Branding` carries what identifies the document: `Company`, `Project`,
 `DocumentNumber`, `Revision`, `Author`, the `Logo` (the bytes of a PNG or JPEG picture), the
-`AccentColor` of the headings and of the table headers (`#RRGGBB`) and a `FooterNote` that
-goes next to the date on every page.
+`AccentColor` of the headings and of the table headers (`#RRGGBB`), the `FontFamily` of the
+text and a `FooterNote` that goes next to the date on every page.
 
 ```csharp
 d.Branding.Company = "ACME Engineering";
 d.Branding.DocumentNumber = "RP-1000-001";
 d.Branding.Revision = "B";
 d.Branding.AccentColor = "#7A1F1F";
+d.Branding.FontFamily = "Georgia";
 d.Branding.FooterNote = "Confidential";
 d.Branding.Logo = File.ReadAllBytes("logo.png");
 ```
+
+When `FontFamily` is empty, the report uses Calibri. The PDF is drawn with the font when the
+computer that writes the report has it, and with the usual font when it doesn't. The Word, Excel
+and HTML files carry the name of the font, so the computer that opens them needs to have it.
+`ReportStyle.InstalledFonts()` lists the fonts of the computer.
 
 ## Reports saved in the simulation
 

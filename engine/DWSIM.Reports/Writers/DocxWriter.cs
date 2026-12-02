@@ -349,7 +349,9 @@ namespace DWSIM.Reports
                 + (indent > 0 ? "<w:ind w:left=\"" + indent + "\"/>" : "")
                 + (id.StartsWith("Heading") ? "<w:outlineLvl w:val=\"" + (id[id.Length - 1] - '1') + "\"/>" : "") + "</w:pPr>"
                 + "<w:rPr>" + (bold ? "<w:b/>" : "") + (italic ? "<w:i/>" : "") + "<w:color w:val=\"" + color + "\"/><w:sz w:val=\"" + halfPoints + "\"/><w:szCs w:val=\"" + halfPoints + "\"/></w:rPr></w:style>";
-            return X + "<w:styles xmlns:w=\"" + W + "\"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii=\"Calibri\" w:hAnsi=\"Calibri\" w:cs=\"Calibri\"/>"
+            var font = ReportStyle.CleanFont(look.FontFamily);
+            if (font.Length == 0) font = "Calibri";
+            return X + "<w:styles xmlns:w=\"" + W + "\"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii=\"" + font + "\" w:hAnsi=\"" + font + "\" w:cs=\"" + font + "\"/>"
                 + "<w:sz w:val=\"20\"/><w:szCs w:val=\"20\"/><w:lang w:val=\"en-US\"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after=\"100\" w:line=\"264\" w:lineRule=\"auto\"/></w:pPr></w:pPrDefault></w:docDefaults>"
                 + "<w:style w:type=\"paragraph\" w:default=\"1\" w:styleId=\"Normal\"><w:name w:val=\"Normal\"/><w:qFormat/></w:style>"
                 + Style("Title", "Title", 44, true, look.Title.TrimStart('#'), 0, 120)

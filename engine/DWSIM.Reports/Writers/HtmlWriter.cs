@@ -31,7 +31,8 @@ namespace DWSIM.Reports
         static string StyleSheet(ReportStyle look)
         {
             var normal = new ReportStyle();
-            return Css.Replace(normal.Title, look.Title).Replace(normal.Heading, look.Heading).Replace(normal.Soft, look.Soft)
+            var font = ReportStyle.CleanFont(look.FontFamily);
+            return (font.Length == 0 ? Css : Css.Replace("font-family:Calibri,", "font-family:'" + font + "',Calibri,")).Replace(normal.Title, look.Title).Replace(normal.Heading, look.Heading).Replace(normal.Soft, look.Soft)
                 .Replace(normal.HeaderFill, look.HeaderFill).Replace(normal.GroupFill, look.GroupFill);
         }
 

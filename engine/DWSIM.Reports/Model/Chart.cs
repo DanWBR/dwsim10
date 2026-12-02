@@ -105,11 +105,14 @@ namespace DWSIM.Reports
 
         string Label(double v) => v.ToString(NumberFormat, Culture);
 
+        /// <summary>The font family of the texts. When it is empty, the chart takes the font of the report.</summary>
+        public string FontFamily = "";
+
         /// <summary>Draws the chart into a rectangle of the given size at the origin of the canvas.</summary>
         public void Draw(SKCanvas canvas, float width, float height)
         {
-            using (var face = PageRenderer.Face(SKFontStyle.Normal))
-            using (var bold = PageRenderer.Face(SKFontStyle.Bold))
+            using (var face = PageRenderer.Face(SKFontStyle.Normal, FontFamily))
+            using (var bold = PageRenderer.Face(SKFontStyle.Bold, FontFamily))
             using (var font = new SKFont(face, 8f))
             using (var titleFont = new SKFont(bold, 10f))
             using (var text = new SKPaint { Color = Soft, IsAntialias = true })

@@ -512,5 +512,46 @@ namespace DWSIM.Reports.Tests
             Assert.That(one.Count, Is.EqualTo(1), "the heading alone fits the first page, so it moved because of the chart");
             foreach (var p in pages.Concat(one)) p.Dispose();
         }
+
+        [Test]
+        public void The_font_of_the_style_reaches_every_format()
+        {
+            ReportDocument Doc(string family)
+            {
+                var doc = new ReportDocument { Title = "Fonts", Landscape = false, Style = new ReportStyle().WithFont(family) };
+                doc.Heading("Streams").Paragraph("The quick brown fox jumps over the lazy dog, 0123456789.");
+                doc.Table(new Table().Column("Name", 2).Column("Value", 1, CellAlign.Right).Row("Temperature", "298.15").Row("Pressure", "101325"));
+                var chart = new Chart { Kind = ChartKind.Line, Title = "Profile", XTitle = "Stage", YTitle = "Temperature" };
+                chart.Add("T", new double[] { 1, 2, 3 }, new double[] { 350, 360, 375 }, true);
+                return doc.Chart(chart, 0.4, 0.8);
+            }
+
+            Assert.That(ReportStyle.CleanFont(" Courier New' ;} "), Is.EqualTo("Courier New"));
+            Assert.That(new ReportStyle().FontFamily, Is.Empty);
+
+            var docx = Path.Combine(folder, "font.docx");
+            DocxWriter.Write(Doc("Courier New"), docx);
+            Assert.That(Unzip(docx)["word/styles.xml"], Does.Contain("w:ascii=\"Courier New\"").And.Not.Contain("Calibri"));
+            var xlsx = Path.Combine(folder, "font.xlsx");
+            XlsxWriter.Write(Doc("Courier New"), xlsx);
+            Assert.That(Unzip(xlsx)["xl/styles.xml"], Does.Contain("<name val=\"Courier New\"/>").And.Not.Contain("Calibri"));
+            Assert.That(HtmlWriter.ToHtml(Doc("Courier New")), Does.Contain("font-family:'Courier New',Calibri,"));
+            Assert.That(HtmlWriter.ToHtml(Doc("")), Does.Contain("font-family:Calibri,"));
+            DocxWriter.Write(Doc(""), docx);
+            Assert.That(Unzip(docx)["word/styles.xml"], Does.Contain("w:ascii=\"Calibri\""));
+
+            // the pages are drawn with the font when the computer has it, and with the usual one when it does not
+            byte[] Page(string family)
+            {
+                var pages = PageRenderer.Render(Doc(family));
+                try { return pages[0].ToPng(1f); }
+                finally { foreach (var p in pages) p.Dispose(); }
+            }
+            var usual = Page("");
+            Assert.That(Page("A font that nobody has"), Is.EqualTo(usual));
+            var other = ReportStyle.InstalledFonts().FirstOrDefault(f => f == "Courier New" || f == "DejaVu Sans Mono" || f == "Liberation Mono");
+            Assume.That(other, Is.Not.Null, "the computer has a monospaced font");
+            Assert.That(Page(other), Is.Not.EqualTo(usual), other);
+        }
     }
 }

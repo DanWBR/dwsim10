@@ -69,6 +69,8 @@ namespace DWSIM.Reports
         public string Author = "";
         /// <summary>The colour of the headings and of the table headers, as #RRGGBB. When it is empty, the report uses its own blue.</summary>
         public string AccentColor = "";
+        /// <summary>The font family of the text. When it is empty, the report uses its own font.</summary>
+        public string FontFamily = "";
         /// <summary>A text for the foot of every page, such as a confidentiality notice.</summary>
         public string FooterNote = "";
         /// <summary>The logo as a PNG. The JSON carries it as base64.</summary>

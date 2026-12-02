@@ -97,6 +97,8 @@ namespace DWSIM.Reports
                 return i;
             }
             look = look ?? new ReportStyle();
+            var fontName = ReportStyle.CleanFont(look.FontFamily);
+            if (fontName.Length == 0) fontName = "Calibri";
             var headerStyle = Style(look.HeaderFill, true);
             var sheetXml = new List<string>();
             foreach (var sh in sheets)
@@ -158,7 +160,7 @@ namespace DWSIM.Reports
                 Put("xl/_rels/workbook.xml.rels", X + "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">"
                     + string.Concat(sheets.Select((s, i) => "<Relationship Id=\"rId" + (i + 1) + "\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet\" Target=\"worksheets/sheet" + (i + 1) + ".xml\"/>"))
                     + "<Relationship Id=\"rId" + (sheets.Count + 1) + "\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles\" Target=\"styles.xml\"/></Relationships>");
-                var st = new StringBuilder(X + "<styleSheet xmlns=\"" + M + "\"><fonts count=\"2\"><font><sz val=\"10\"/><name val=\"Calibri\"/></font><font><b/><sz val=\"10\"/><name val=\"Calibri\"/></font></fonts>");
+                var st = new StringBuilder(X + "<styleSheet xmlns=\"" + M + "\"><fonts count=\"2\"><font><sz val=\"10\"/><name val=\"" + fontName + "\"/></font><font><b/><sz val=\"10\"/><name val=\"" + fontName + "\"/></font></fonts>");
                 st.Append("<fills count=\"" + fills.Count + "\"><fill><patternFill patternType=\"none\"/></fill><fill><patternFill patternType=\"gray125\"/></fill>");
                 foreach (var f in fills.Skip(2)) st.Append("<fill><patternFill patternType=\"solid\"><fgColor rgb=\"FF" + f + "\"/><bgColor indexed=\"64\"/></patternFill></fill>");
                 st.Append("</fills><borders count=\"2\"><border/><border><left style=\"thin\"><color rgb=\"FF999999\"/></left><right style=\"thin\"><color rgb=\"FF999999\"/></right>"

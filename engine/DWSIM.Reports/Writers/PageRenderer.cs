@@ -90,9 +90,12 @@ namespace DWSIM.Reports
             }
         }
 
-        internal static SKTypeface Face(SKFontStyle style)
+        /// <summary>The typeface of the report: the wanted family when the system has it, and otherwise the first of the usual ones.</summary>
+        internal static SKTypeface Face(SKFontStyle style, string wanted = null)
         {
-            foreach (var family in new[] { "Calibri", "Segoe UI", "Arial", "Helvetica", "DejaVu Sans", "Liberation Sans" })
+            var families = new List<string> { "Calibri", "Segoe UI", "Arial", "Helvetica", "DejaVu Sans", "Liberation Sans" };
+            if (!string.IsNullOrWhiteSpace(wanted)) families.Insert(0, wanted.Trim());
+            foreach (var family in families)
             {
                 var t = SKTypeface.FromFamilyName(family, style);
                 if (t != null && string.Equals(t.FamilyName, family, StringComparison.OrdinalIgnoreCase)) return t;
@@ -103,7 +106,7 @@ namespace DWSIM.Reports
 
         public static List<ReportPage> Render(ReportDocument doc)
         {
-            using (var st = new State { Doc = doc, Landscape = doc.Landscape, Regular = Face(SKFontStyle.Normal), Bold = Face(SKFontStyle.Bold), Italic = Face(SKFontStyle.Italic) })
+            using (var st = new State { Doc = doc, Landscape = doc.Landscape, Regular = Face(SKFontStyle.Normal, doc.Style?.FontFamily), Bold = Face(SKFontStyle.Bold, doc.Style?.FontFamily), Italic = Face(SKFontStyle.Italic, doc.Style?.FontFamily) })
             {
                 if (doc.Cover != null)
                 {

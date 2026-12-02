@@ -421,10 +421,11 @@ namespace DWSIM.FluentAPI.Tests
                     var b = editor.Current.Branding;
                     Assert.That(b.Company, Is.Empty);
                     b.Company = "ACME"; b.Author = "Process group"; b.Project = "P-100"; b.Revision = "B";
-                    b.AccentColor = "#8B1A1A"; b.FooterNote = "Confidential";
+                    b.AccentColor = "#8B1A1A"; b.FooterNote = "Confidential"; b.FontFamily = "Georgia";
                     editor.SaveBrandingAsDefault();
                     var next = editor.New().Branding;
                     Assert.That(new[] { next.Company, next.Author, next.AccentColor, next.FooterNote }, Is.EqualTo(new[] { "ACME", "Process group", "#8B1A1A", "Confidential" }));
+                    Assert.That(next.FontFamily, Is.EqualTo("Georgia"));
                     Assert.That(next.Project + next.Revision, Is.Empty, "the project and the revision belong to one report");
                     Assert.That(editor.New(ReportTemplates.Get(ReportTemplates.StreamSummary)).Branding.Company, Is.EqualTo("ACME"));
                 }
@@ -445,6 +446,9 @@ namespace DWSIM.FluentAPI.Tests
             Assert.That(doc.Style.Title, Is.EqualTo("#8B1A1A"));
             Assert.That(doc.Style.HeaderFill, Is.Not.EqualTo(new ReportStyle().HeaderFill));
             Assert.That(doc.FooterLeft, Does.EndWith("Confidential"));
+            Assert.That(doc.Style.FontFamily, Is.Empty);
+            d.Branding.FontFamily = "Georgia";
+            Assert.That(ReportGenerator.Build(fs.Inner, d, out _).Style.FontFamily, Is.EqualTo("Georgia"));
             Assert.That(HtmlWriter.ToHtml(doc), Does.Contain("#8B1A1A").And.Not.Contain(ReportStyle.DefaultAccent));
             var pages = PageRenderer.Render(doc);
             try
