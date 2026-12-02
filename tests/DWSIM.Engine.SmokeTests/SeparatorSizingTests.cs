@@ -61,7 +61,7 @@ namespace DWSIM.Engine.SmokeTests
 
         // The separator has six inlet ports and the drawing decides which one the feed lands on.
         // Reading the feed off the first port only left the utility with nothing to size whenever
-        // the stream was drawn into another port. https://github.com/DanWBR/dwsim10/issues/62
+        // the stream was drawn into another port. https://github.com/DanWBR/dwsim11/issues/62
         [TestCase(0)]
         [TestCase(1)]
         [TestCase(5)]
@@ -145,7 +145,7 @@ namespace DWSIM.Engine.SmokeTests
         // for a 100 mm diameter, and stacking five minutes of liquid on that gave a 104 m tall vessel on
         // which the aspect ratio had no effect. The diameter now comes from the liquid holdup at the
         // requested L/D when that is the larger, and every design parameter moves the result.
-        // https://github.com/DanWBR/dwsim10/issues/80
+        // https://github.com/DanWBR/dwsim11/issues/80
         [Test]
         public void TheVerticalVesselRespectsTheAspectRatioWhenTheLiquidSetsTheDiameter()
         {

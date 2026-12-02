@@ -875,7 +875,7 @@ public partial class MainWindow : Window
         MenuPrefs.Click += async (_, _) => { await new PreferencesWindow().ShowDialog(this); FlowsheetView.NotifyGlobalSettingsChanged(); };
         MenuUserGuide.Click += (_, _) => OpenUserGuide();
         MenuHelpSupport.Click += (_, _) => OpenUrl("https://dwsim.org/wiki/index.php?title=Support");
-        MenuHelpBug.Click += (_, _) => OpenUrl("https://github.com/DanWBR/dwsim10/issues");
+        MenuHelpBug.Click += (_, _) => OpenUrl("https://github.com/DanWBR/dwsim11/issues");
         MenuHelpWebsite.Click += (_, _) => OpenUrl("https://dwsim.org");
 
         RecentFilesList.DoubleTapped += (_, _) =>

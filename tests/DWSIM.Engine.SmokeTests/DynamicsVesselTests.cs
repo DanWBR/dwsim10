@@ -42,7 +42,7 @@ namespace DWSIM.Engine.SmokeTests
 
         // Feed at 37.9 bar and 1 kg/s into a 3 m3 separator whose vapour leaves through a Kv = 10
         // valve to a vent at 1 atm. The file was saved after a run, so the vessel carries its
-        // content stream. https://github.com/DanWBR/dwsim10/issues/57, /58, /59
+        // content stream. https://github.com/DanWBR/dwsim11/issues/57, /58, /59
         private static DWSIM.DynamicRunner.Flowsheet Load(Action<string, DWSIM.Interfaces.IFlowsheet.MessageType> listener = null)
         {
             var folder = TestContext.CurrentContext.TestDirectory;

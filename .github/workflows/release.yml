@@ -197,7 +197,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release download content-11.0 --repo DanWBR/dwsim10 --pattern dwsim-content.tar.gz --dir . --clobber; then
+          if gh release download content-11.0 --repo DanWBR/dwsim11 --pattern dwsim-content.tar.gz --dir . --clobber; then
             tar -xzf dwsim-content.tar.gz -C publish/${{ matrix.rid }}
             rm -f dwsim-content.tar.gz
             echo "distribution content added"

@@ -14,7 +14,7 @@ namespace DWSIM.FluentAPI.Tests
     // the step, so temperature, pressure and flow collapsed to about 0.3 of their values (the flow
     // going negative). The mass-flow residual handed to Broyden was also an unsigned sum, so it could
     // only ever push the flow one way. A water/ethanol heater loop with Broyden on must converge to
-    // the same steady state as plain successive substitution. https://github.com/DanWBR/dwsim10/issues/63
+    // the same steady state as plain successive substitution. https://github.com/DanWBR/dwsim11/issues/63
     internal static class RecycleBroydenTest
     {
         public static void Run()
@@ -81,7 +81,7 @@ namespace DWSIM.FluentAPI.Tests
         // The solver wrote every recycle's outlet from its Values after a Broyden step, and a
         // substitution recycle fills Values from the outlet BEFORE copying the inlet across, so
         // loop B's tear stream was put back as it was on every pass and never left its estimate.
-        // https://github.com/DanWBR/dwsim10/issues/83
+        // https://github.com/DanWBR/dwsim11/issues/83
         public static void RunBesideSubstitution()
         {
             // B sends half its stream back, so it closes at 100 kg/h like A does.
@@ -96,7 +96,7 @@ namespace DWSIM.FluentAPI.Tests
         // The same pair, with loop B slow enough that it keeps the solver looping long after the
         // Broyden recycle has converged. broydn was then called every pass on variables that no
         // longer move: p'Hy is exactly zero, the update divided by it and filled the Hessian with
-        // NaN, and loop A's tear stream followed. https://github.com/DanWBR/dwsim10/issues/83
+        // NaN, and loop A's tear stream followed. https://github.com/DanWBR/dwsim11/issues/83
         public static void RunBesideSlowerSubstitution()
         {
             // B sends 0.8 of its stream back: R = 0.8 (100 + R) closes at 400 kg/h, and takes

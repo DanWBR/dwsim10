@@ -12,7 +12,7 @@ namespace DWSIM.FluentAPI.Tests
     /// A variable-frequency pump carries the manufacturer's curves measured at several speeds. Between
     /// two measured speeds the operating point is read off both sets and blended; outside the measured
     /// range the nearest set is scaled with the affinity laws, which is what a pump with a single
-    /// published curve has always done. https://github.com/DanWBR/dwsim10/issues/82
+    /// published curve has always done. https://github.com/DanWBR/dwsim11/issues/82
     /// </summary>
     internal static class PumpMultiSpeedCurvesTest
     {

@@ -4,9 +4,9 @@
 
 Official Website: <https://dwsim.org>
 
-Source Code: <http://github.com/DanWBR/dwsim10>
+Source Code: <http://github.com/DanWBR/dwsim11>
 
-Support: <https://github.com/DanWBR/dwsim10/discussions>
+Support: <https://github.com/DanWBR/dwsim11/discussions>
 
 
 

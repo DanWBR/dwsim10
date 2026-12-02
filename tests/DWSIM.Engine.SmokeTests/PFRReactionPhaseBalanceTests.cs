@@ -59,7 +59,7 @@ namespace DWSIM.Engine.SmokeTests
         // sugar consumed (1.7e-3 of the mass flow), twice as much with twice the steps, and the duty carried the
         // excess (-92.6 instead of -85.9 kJ/mol). A product absent from the feed also started from 1e-10 mol/s
         // that the step never gave back.
-        // https://github.com/DanWBR/dwsim10/issues/152
+        // https://github.com/DanWBR/dwsim11/issues/152
         [Test]
         public void LiquidPhaseReactionsOnAGasLiquidFeedConserveMass()
         {

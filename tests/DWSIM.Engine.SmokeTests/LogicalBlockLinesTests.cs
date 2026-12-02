@@ -1,5 +1,5 @@
 //    The dashed lines of the logical blocks (Spec, Adjust, Information Carrier, controllers) run to the objects
-//    they link, in the flowsheet's coordinates (https://github.com/DanWBR/dwsim10/issues/116). The surface draws each
+//    they link, in the flowsheet's coordinates (https://github.com/DanWBR/dwsim11/issues/116). The surface draws each
 //    object on a canvas flipped, rotated and zoomed about the object's center; the lines are drawn after undoing that.
 
 using DWSIM.Automation.FluentAPI;

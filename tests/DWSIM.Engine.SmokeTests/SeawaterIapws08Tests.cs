@@ -1,5 +1,5 @@
 //    The Seawater IAPWS-08 package against IAPWS-08 / IAPWS-95, and seawater that boils
-//    (https://github.com/DanWBR/dwsim10/issues/122). The references are those of the issue, computed with the
+//    (https://github.com/DanWBR/dwsim11/issues/122). The references are those of the issue, computed with the
 //    package's own SIA library: IAPWS R13-08 for the saline part, IAPWS-95 for pure water and its vapour.
 
 using System;

@@ -156,7 +156,7 @@ namespace DWSIM.Engine.SmokeTests
         // When the pointer rests on a calculated stream, the surface shows a floating table of its properties.
         // On a dark canvas the table writes in light text, so its panel has to be dark as well, or the text
         // disappears on the white panel (dark theme, issue #149).
-        // https://github.com/DanWBR/dwsim10/issues/149
+        // https://github.com/DanWBR/dwsim11/issues/149
         [Test]
         public void TheHoverTableIsDarkOnADarkCanvas()
         {

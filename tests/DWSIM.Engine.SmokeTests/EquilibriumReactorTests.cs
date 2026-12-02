@@ -58,7 +58,7 @@ namespace DWSIM.Engine.SmokeTests
         // starting point drifted far enough, and a temperature sweep came out as a staircase
         // (96.0 % from 411 to 444 C, then 92.0 % to 500 C, then 84.2 % ...). The reactor now resets such
         // tolerances on load, and the sweep is smooth and monotonic.
-        // https://github.com/DanWBR/dwsim10/issues/79
+        // https://github.com/DanWBR/dwsim11/issues/79
         [Test]
         public void TheSulfurDioxideConversionFallsSmoothlyWithTemperature()
         {

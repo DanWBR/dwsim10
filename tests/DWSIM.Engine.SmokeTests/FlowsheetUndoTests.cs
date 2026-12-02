@@ -31,7 +31,7 @@ namespace DWSIM.Engine.SmokeTests
     /// rebuilt the flowsheet's dictionary of graphic objects but not the list the surface draws, and each
     /// disconnection inside the deletion registered an undo step of its own, so one Undo went back only to the
     /// middle of the deletion.
-    /// https://github.com/DanWBR/dwsim10/issues/153
+    /// https://github.com/DanWBR/dwsim11/issues/153
     /// </summary>
     [TestFixture]
     public class FlowsheetUndoTests

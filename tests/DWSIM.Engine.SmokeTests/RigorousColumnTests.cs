@@ -141,7 +141,7 @@ namespace DWSIM.Engine.SmokeTests
         // "Failed to fulfill mass balance for Methane: Relative Error = 0.99999".
         // The stage estimates saved in the file are a converged solution of the same column
         // from an independent stage-by-stage flash cascade (166 degF top, 252.6 degF bottoms).
-        // https://github.com/DanWBR/dwsim10/issues/60
+        // https://github.com/DanWBR/dwsim11/issues/60
         [TestCase(true)]
         [TestCase(false)]
         public void TheNaphthaStripperKeepsItsTraceMethane(bool useSavedEstimates)
@@ -195,7 +195,7 @@ namespace DWSIM.Engine.SmokeTests
         // methane (seeded differently, several times too much). The test now also
         // measures how far the compositions moved and refuses to call it converged
         // while they are still swinging, so the column runs on to the cascade answer.
-        // https://github.com/DanWBR/dwsim10/issues/69
+        // https://github.com/DanWBR/dwsim11/issues/69
         [Test]
         public void TheWideBoilingStripperDoesNotManufactureMethane()
         {
@@ -246,7 +246,7 @@ namespace DWSIM.Engine.SmokeTests
         // the top stages overshoot their bubble points sweep after sweep, and neither the
         // iteration budget nor the wide-boiling retry converges it. The solver has to find a
         // smaller temperature step on its own (it converges at a quarter step in 47 sweeps).
-        // https://github.com/DanWBR/dwsim10/issues/73
+        // https://github.com/DanWBR/dwsim11/issues/73
         [Test]
         public void TheColdNaphthaStabiliserConvergesOnTheRelaxedRetry()
         {
@@ -355,7 +355,7 @@ namespace DWSIM.Engine.SmokeTests
         // the specification written against the vapour product, the condenser stage carrying no
         // liquid as in the bubble-point solver, and its temperature set from the top tray, the solver
         // starts from the Wang-Henke solution its warm-up provides and converges onto the same answer.
-        // https://github.com/DanWBR/dwsim10/issues/74
+        // https://github.com/DanWBR/dwsim11/issues/74
         [Test]
         public void NaphtaliSandholmSolvesTheNaphthaStripper()
         {
@@ -395,7 +395,7 @@ namespace DWSIM.Engine.SmokeTests
         // With the duty known, the energy balance itself is the equation. The duty is the one the
         // bubble-point solution of the same file needs for its bottoms rate; specified back, the
         // same products come out, and the energy stream reports the duty as heat into the reboiler.
-        // https://github.com/DanWBR/dwsim10/issues/77
+        // https://github.com/DanWBR/dwsim11/issues/77
         [Test]
         public void NaphtaliSandholmTakesAReboilerDutySpecification()
         {
@@ -452,7 +452,7 @@ namespace DWSIM.Engine.SmokeTests
         // K values: the column separated as if every stage were at equilibrium. The reboiler is now
         // an equilibrium stage on both methods, the bubble-point balances take the Murphree vapour
         // through an effective K, and the two methods give the same column.
-        // https://github.com/DanWBR/dwsim10/issues/134
+        // https://github.com/DanWBR/dwsim11/issues/134
         [Test]
         public void BothRigorousMethodsApplyTheStageEfficiency()
         {
@@ -488,7 +488,7 @@ namespace DWSIM.Engine.SmokeTests
         // efficiency absorbed MORE: the bottom stage settled tens of kelvin above its liquid's
         // bubble point. Murphree's form now takes that gas as the vapour from below, as the Sum Rates
         // solver does, and a lower efficiency absorbs less.
-        // https://github.com/DanWBR/dwsim10/issues/134
+        // https://github.com/DanWBR/dwsim11/issues/134
         [Test]
         public void ALowerEfficiencyAbsorbsLess()
         {

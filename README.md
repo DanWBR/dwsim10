@@ -18,7 +18,7 @@ See COPYING for more information.
 ## Building
 
 ```
-git clone --recursive https://github.com/DanWBR/dwsim10
+git clone --recursive https://github.com/DanWBR/dwsim11
 ```
 
 ```

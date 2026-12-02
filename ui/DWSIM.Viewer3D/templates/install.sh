@@ -5,7 +5,7 @@
 #
 #   install.sh <template folder> [tag]
 #
-# The files come from the assets of the release <tag> of DanWBR/dwsim10 and are checked against its
+# The files come from the assets of the release <tag> of DanWBR/dwsim11 and are checked against its
 # SHA256SUMS.txt. If the release cannot be reached, the official templates stay, and the script
 # says so, because the export still works with them (only larger).
 
@@ -13,7 +13,7 @@ set -uo pipefail
 
 dest=${1:?template folder}
 tag=${2:-viewer3d-templates-4.7.2}
-base="https://github.com/DanWBR/dwsim10/releases/download/$tag"
+base="https://github.com/DanWBR/dwsim11/releases/download/$tag"
 files=(windows_release_x86_64.exe windows_release_arm64.exe linux_release.x86_64 linux_release.arm64 macos.zip)
 
 tmp=$(mktemp -d)

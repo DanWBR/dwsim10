@@ -11,7 +11,7 @@ namespace DWSIM.FluentAPI.Tests
     // The engines DWSIM hosts are embedded, so they start with sys.executable unset. site.py takes
     // the absolute path of it while it loads, and on Linux and macOS that raises "'NoneType' object
     // has no attribute 'startswith'" for every script that imports site, directly or through a
-    // module that does. https://github.com/DanWBR/dwsim10/issues/85
+    // module that does. https://github.com/DanWBR/dwsim11/issues/85
     //
     // The standard library also has to be on the search path for any of this to be reachable at all
     // (issue #46), so the same script imports a stdlib module.

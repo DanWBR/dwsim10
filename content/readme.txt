@@ -37,7 +37,7 @@ Desktop application (self-contained, no .NET runtime installation required):
 VERSION HISTORY / CHANGELOG
 ==================================================
 
-The full changelog including souce code changes can be viewed at https://github.com/DanWBR/dwsim10/commits/windows
+The full changelog including souce code changes can be viewed at https://github.com/DanWBR/dwsim11/commits/windows
 
 Version 11.0.0
 

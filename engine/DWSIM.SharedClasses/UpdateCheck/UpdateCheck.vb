@@ -41,13 +41,13 @@ Public Class UpdateInfo
 End Class
 
 ''' <summary>
-''' Checks the GitHub releases of the edition that is running (DanWBR/dwsim10 for the open edition,
+''' Checks the GitHub releases of the edition that is running (DanWBR/dwsim11 for the open edition,
 ''' DanWBR/dwsim-patreon for the Patreon edition), and downloads and starts the installer of a newer
 ''' release. Only published, final releases count: GitHub's "latest" release skips drafts and prereleases.
 ''' </summary>
 Public Class UpdateCheck
 
-    Public Const OpenRepository As String = "DanWBR/dwsim10"
+    Public Const OpenRepository As String = "DanWBR/dwsim11"
     Public Const PatreonRepository As String = "DanWBR/dwsim-patreon"
 
     ''' <summary>The installer downloaded by <see cref="DownloadUpdate"/>, which <see cref="RunPendingInstaller"/>

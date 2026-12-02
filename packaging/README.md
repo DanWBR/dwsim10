@@ -67,12 +67,12 @@ approved.
 
 5. **Store them** on the repository, the same way as any other secret:
    ```bash
-   gh secret set MACOS_CERTIFICATE          --repo DanWBR/dwsim10 < cert.p12.b64
-   gh secret set MACOS_CERTIFICATE_PASSWORD --repo DanWBR/dwsim10
-   gh secret set MACOS_SIGN_IDENTITY        --repo DanWBR/dwsim10
-   gh secret set MACOS_NOTARY_KEY           --repo DanWBR/dwsim10 < authkey.p8.b64
-   gh secret set MACOS_NOTARY_KEY_ID        --repo DanWBR/dwsim10
-   gh secret set MACOS_NOTARY_ISSUER        --repo DanWBR/dwsim10
+   gh secret set MACOS_CERTIFICATE          --repo DanWBR/dwsim11 < cert.p12.b64
+   gh secret set MACOS_CERTIFICATE_PASSWORD --repo DanWBR/dwsim11
+   gh secret set MACOS_SIGN_IDENTITY        --repo DanWBR/dwsim11
+   gh secret set MACOS_NOTARY_KEY           --repo DanWBR/dwsim11 < authkey.p8.b64
+   gh secret set MACOS_NOTARY_KEY_ID        --repo DanWBR/dwsim11
+   gh secret set MACOS_NOTARY_ISSUER        --repo DanWBR/dwsim11
    ```
    The commands with no redirection prompt for the value and hide it.
 
@@ -83,7 +83,7 @@ third-party binary and is not kept in this repository; the release workflow fetc
 provide, so a public mirror does not redistribute it. Set the URL as a secret:
 
 ```bash
-gh secret set CHEMSEP_LITE_URL --repo DanWBR/dwsim10
+gh secret set CHEMSEP_LITE_URL --repo DanWBR/dwsim11
 ```
 
 Without it, the installer is built without the ChemSep component. Locally, drop a `lite.exe` beside

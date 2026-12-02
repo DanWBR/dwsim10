@@ -41,7 +41,7 @@ plant = Plant3D.Of(fs.Inner)
 plant.Place("D-100", 0, 0)
 ```
 
-The example [`11_plant_3d.py`](https://github.com/DanWBR/dwsim10/blob/master/engine/DWSIM.FluentAPI/python/examples/11_plant_3d.py)
+The example [`11_plant_3d.py`](https://github.com/DanWBR/dwsim11/blob/master/engine/DWSIM.FluentAPI/python/examples/11_plant_3d.py)
 builds a small plant, arranges it, builds its site and terrain, declares the field items and saves the scene.
 
 ## The arrangement and the flowsheet

@@ -110,7 +110,7 @@ Public NotInheritable Class Reaktoro
             where = "There isn't a build of Reaktoro for Windows on ARM, so on this computer the Reaktoro property package and the Gibbs Reactor (Reaktoro) can't run; the other property packages and reactors can."
         Else
             where = "DWSIM ships it for Windows x64, Linux (x64 and arm64) and macOS (Intel and Apple Silicon), next to DWSIM's own libraries, as ReaktoroC.dll, libReaktoroC.so or libReaktoroC.dylib. " &
-                    "Reinstall DWSIM with its latest installer; if the file is there and the error stays, report it at https://github.com/DanWBR/dwsim10/issues."
+                    "Reinstall DWSIM with its latest installer; if the file is there and the error stays, report it at https://github.com/DanWBR/dwsim11/issues."
         End If
         Return New ReaktoroException("The Reaktoro native library (ReaktoroC) isn't in this installation, or one of the libraries it needs is missing. " & where, ex)
 

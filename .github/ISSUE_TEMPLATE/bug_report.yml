@@ -9,10 +9,10 @@ body:
         Thanks for taking the time to report a bug.
 
         This form is for **bugs only**. For usage questions ("how do I...?") please use
-        [DWSIM Discussions](https://github.com/DanWBR/dwsim10/discussions) instead: it reaches
+        [DWSIM Discussions](https://github.com/DanWBR/dwsim11/discussions) instead: it reaches
         more people and keeps the issue tracker focused on defects.
 
-        Before opening, a quick search of [existing issues](https://github.com/DanWBR/dwsim10/issues?q=is%3Aissue)
+        Before opening, a quick search of [existing issues](https://github.com/DanWBR/dwsim11/issues?q=is%3Aissue)
         may show the problem is already known.
 
   - type: dropdown
