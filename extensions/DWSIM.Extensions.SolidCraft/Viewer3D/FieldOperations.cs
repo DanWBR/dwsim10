@@ -90,7 +90,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         [JsonProperty("place", NullValueHandling = NullValueHandling.Ignore)] public double[] Place;
         /// <summary>Its radius, m.</summary>
         [JsonProperty("radius")] public double Radius = 5;
-        /// <summary>The equipment it asks for beyond the basic one: "h2s", "ears", "gloves"...</summary>
+        /// <summary>The equipment it asks for beyond the basic one (helmet, glasses, vest and gloves): "h2s", "ears"...</summary>
         [JsonProperty("ppe")] public List<string> Ppe = new List<string>();
 
         /// <summary>What the area asks for: its list, or what its kind needs.</summary>

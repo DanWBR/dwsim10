@@ -120,6 +120,9 @@ static func _make_real(role: String, rng: RandomNumberGenerator) -> Node3D:
 	var cloth: String = palette[rng.randi() % palette.size()]
 	n.set_meta("cloth", cloth)
 	_recolour(n, name, m, CLOTH[cloth], REAL_TONES[_next_tone(rng)])
+	# gloves are part of everyone's protective equipment: a model with bare hands gets them
+	if not (pick["wears"] as Array).has("gloves"):
+		_glove(n)
 	var ap := AnimationPlayer.new()
 	ap.name = "AnimationPlayer"
 	n.add_child(ap)
@@ -165,6 +168,65 @@ static func _next_tone(rng: RandomNumberGenerator) -> int:
 			_bag[i] = _bag[j]
 			_bag[j] = t
 	return _bag.pop_back()
+
+
+## The bones of the hand, whose weights mark the vertices a glove covers.
+const HAND_BONES := ["hand_", "index_", "middle_", "pinky_", "ring_", "thumb_"]
+static var _gloved := {}
+
+
+## Puts gloves on a realistic character with bare hands: its mesh again with the hands marked in
+## the vertex colour (the share of each vertex that the hand and finger bones move), made once per
+## model, and the shader paints the skin there in the colour of the glove.
+static func _glove(n: Node3D) -> void:
+	for node in n.find_children("*", "MeshInstance3D", true, false):
+		var mi := node as MeshInstance3D
+		if mi.skin == null or mi.mesh == null:
+			continue
+		var key := mi.mesh.get_instance_id()
+		if not _gloved.has(key):
+			_gloved[key] = _hands_marked(mi)
+		var gm: Mesh = _gloved[key]
+		if gm == null:
+			continue
+		mi.mesh = gm
+		var sm := mi.material_override as ShaderMaterial
+		if sm != null:
+			sm.set_shader_parameter("gloves", true)
+
+
+static func _hands_marked(mi: MeshInstance3D) -> Mesh:
+	var src := mi.mesh as ArrayMesh
+	if src == null:
+		return null
+	var hand_bind := {}
+	for b in mi.skin.get_bind_count():
+		var bn := str(mi.skin.get_bind_name(b))
+		for h in HAND_BONES:
+			if bn.begins_with(h):
+				hand_bind[b] = true
+	var out := ArrayMesh.new()
+	for s in src.get_surface_count():
+		var arrays := src.surface_get_arrays(s)
+		var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+		var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+		var count: int = (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+		if bones.is_empty() or count == 0:
+			return null
+		var per := bones.size() / count
+		var colors := PackedColorArray()
+		colors.resize(count)
+		for v in count:
+			var w := 0.0
+			for k in per:
+				if hand_bind.has(bones[v * per + k]):
+					w += weights[v * per + k]
+			colors[v] = Color(w, 0.0, 0.0)
+		arrays[Mesh.ARRAY_COLOR] = colors
+		var flags := Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS if per == 8 else 0
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, flags)
+		out.surface_set_material(s, src.surface_get_material(s))
+	return out
 
 
 ## Gives the character's body the recolouring shader with its own textures and mask, its

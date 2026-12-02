@@ -16,7 +16,18 @@ uniform vec3 cloth_to : source_color = vec3(0.885, 0.316, 0.047);
 uniform vec3 skin_base : source_color = vec3(0.72, 0.56, 0.5);
 uniform vec3 skin_to : source_color = vec3(0.72, 0.56, 0.5);
 
+// gloves on a character whose model has bare hands: the vertex colour marks the hands (red, from
+// the weights of the hand and finger bones), and the bare skin there takes the colour of the glove
+uniform bool gloves = false;
+uniform vec3 glove_color : source_color = vec3(0.12, 0.12, 0.13);
+
 const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
+
+varying float hand;
+
+void vertex() {
+	hand = gloves ? COLOR.r : 0.0;
+}
 
 void fragment() {
 	vec3 c = texture(albedo_tex, UV).rgb;
@@ -26,6 +37,11 @@ void fragment() {
 	vec3 skin = skin_to * (l / max(dot(skin_base, LUMA), 0.002));
 	c = mix(c, min(cloth, vec3(1.0)), m.r);
 	c = mix(c, min(skin, vec3(1.0)), m.g);
+	// the glove keeps the light and shade of the hand under it
+	vec3 glove = glove_color * clamp(l / max(dot(skin_base, LUMA), 0.002), 0.4, 1.4);
+	// the whole hand, whatever the mask calls each texel there (the back of the hand is partly
+	// painted as cloth on some models)
+	c = mix(c, glove, smoothstep(0.06, 0.2, hand));
 	ALBEDO = c;
 	if (has_mr) {
 		vec4 mr = texture(mr_tex, UV);
