@@ -6429,183 +6429,207 @@ Label_00CC:
 
     End Sub
 
+    ''' <summary>Copies the selected objects to the clipboard, with their data, property packages and compounds.</summary>
     Sub CopyObjects()
 
         Try
-
-            Dim xdoc As New XDocument()
-            Dim xel As XElement
-
-            Dim ppackages As New List(Of String)
-
-            Dim ci As CultureInfo = CultureInfo.InvariantCulture
-
-            xdoc.Add(New XElement("DWSIM_Simulation_Data"))
-
-            xdoc.Element("DWSIM_Simulation_Data").Add(New XElement("SimulationObjects"))
-            xel = xdoc.Element("DWSIM_Simulation_Data").Element("SimulationObjects")
-
-            For Each so As SharedClasses.UnitOperations.BaseClass In SimulationObjects.Values
-                If so.GraphicObject.Selected Then
-                    xel.Add(New XElement("SimulationObject", {so.SaveData().ToArray()}))
-                    If TypeOf so Is Streams.MaterialStream Then
-                        If Not ppackages.Contains(DirectCast(so, Streams.MaterialStream).PropertyPackage.Name) Then
-                            ppackages.Add(DirectCast(so, Streams.MaterialStream).PropertyPackage.Name)
-                        End If
-                    ElseIf TypeOf so Is UnitOpBaseClass Then
-                        If Not ppackages.Contains(DirectCast(so, UnitOpBaseClass).PropertyPackage.Name) Then
-                            ppackages.Add(DirectCast(so, UnitOpBaseClass).PropertyPackage.Name)
-                        End If
-                    End If
-                End If
-            Next
-
-            xdoc.Element("DWSIM_Simulation_Data").Add(New XElement("GraphicObjects"))
-            xel = xdoc.Element("DWSIM_Simulation_Data").Element("GraphicObjects")
-
-            For Each go As GraphicObject In FlowsheetSurface.DrawingObjects
-                If Not go.IsConnector And go.Selected Then xel.Add(New XElement("GraphicObject", go.SaveData().ToArray()))
-            Next
-
-            xdoc.Element("DWSIM_Simulation_Data").Add(New XElement("PropertyPackages"))
-            xel = xdoc.Element("DWSIM_Simulation_Data").Element("PropertyPackages")
-
-            For Each pp In Options.PropertyPackages
-                Dim createdms As Boolean = False
-                If pp.Value.CurrentMaterialStream Is Nothing Then
-                    Dim ms As New Streams.MaterialStream("", "", Me, pp.Value)
-                    AddCompoundsToMaterialStream(ms)
-                    pp.Value.CurrentMaterialStream = ms
-                    createdms = True
-                End If
-                xel.Add(New XElement("PropertyPackage", {New XElement("ID", pp.Key),
-                                                            pp.Value.SaveData().ToArray()}))
-                If createdms Then pp.Value.CurrentMaterialStream = Nothing
-            Next
-
-            xdoc.Element("DWSIM_Simulation_Data").Add(New XElement("Compounds"))
-            xel = xdoc.Element("DWSIM_Simulation_Data").Element("Compounds")
-
-            For Each cp As ConstantProperties In Options.SelectedComponents.Values
-                xel.Add(New XElement("Compound", cp.SaveData().ToArray()))
-            Next
-
-            SetClipboardText(xdoc.ToString())
-
+            SetClipboardText(GetObjectsXml())
         Catch ex As Exception
-
         End Try
 
     End Sub
 
+    ''' <summary>
+    ''' The objects as the clipboard carries them: their simulation data and drawings, the property packages and the
+    ''' compounds of the flowsheet. With names, those objects; without, the selected ones.
+    ''' </summary>
+    Public Function GetObjectsXml(Optional names As IEnumerable(Of String) = Nothing) As String
+
+        Dim chosen As HashSet(Of String) = If(names Is Nothing, Nothing, New HashSet(Of String)(names))
+        Dim Picked = Function(so As ISimulationObject) If(chosen Is Nothing, so.GraphicObject IsNot Nothing AndAlso so.GraphicObject.Selected, chosen.Contains(so.Name))
+
+        Dim xdoc As New XDocument()
+        Dim xel As XElement
+
+        xdoc.Add(New XElement("DWSIM_Simulation_Data"))
+
+        xdoc.Element("DWSIM_Simulation_Data").Add(New XElement("SimulationObjects"))
+        xel = xdoc.Element("DWSIM_Simulation_Data").Element("SimulationObjects")
+
+        Dim graphics As New HashSet(Of String)
+        For Each so As SharedClasses.UnitOperations.BaseClass In SimulationObjects.Values
+            If Picked(so) Then
+                xel.Add(New XElement("SimulationObject", {so.SaveData().ToArray()}))
+                If so.GraphicObject IsNot Nothing Then graphics.Add(so.GraphicObject.Name)
+            End If
+        Next
+
+        xdoc.Element("DWSIM_Simulation_Data").Add(New XElement("GraphicObjects"))
+        xel = xdoc.Element("DWSIM_Simulation_Data").Element("GraphicObjects")
+
+        For Each go As GraphicObject In FlowsheetSurface.DrawingObjects
+            If Not go.IsConnector AndAlso graphics.Contains(go.Name) Then xel.Add(New XElement("GraphicObject", go.SaveData().ToArray()))
+        Next
+
+        xdoc.Element("DWSIM_Simulation_Data").Add(New XElement("PropertyPackages"))
+        xel = xdoc.Element("DWSIM_Simulation_Data").Element("PropertyPackages")
+
+        For Each pp In Options.PropertyPackages
+            Dim createdms As Boolean = False
+            If pp.Value.CurrentMaterialStream Is Nothing Then
+                Dim ms As New Streams.MaterialStream("", "", Me, pp.Value)
+                AddCompoundsToMaterialStream(ms)
+                pp.Value.CurrentMaterialStream = ms
+                createdms = True
+            End If
+            xel.Add(New XElement("PropertyPackage", {New XElement("ID", pp.Key),
+                                                        pp.Value.SaveData().ToArray()}))
+            If createdms Then pp.Value.CurrentMaterialStream = Nothing
+        Next
+
+        xdoc.Element("DWSIM_Simulation_Data").Add(New XElement("Compounds"))
+        xel = xdoc.Element("DWSIM_Simulation_Data").Element("Compounds")
+
+        For Each cp As ConstantProperties In Options.SelectedComponents.Values
+            xel.Add(New XElement("Compound", cp.SaveData().ToArray()))
+        Next
+
+        Return xdoc.ToString()
+
+    End Function
+
+    ''' <summary>Pastes the objects on the clipboard (copied with <see cref="CopyObjects"/>) next to where they were.</summary>
     Sub PasteObjects(Optional ByVal addundo As Boolean = True)
+
+        Try
+            PasteObjectsXml(GetClipboardText())
+        Catch ex As Exception
+        End Try
+
+    End Sub
+
+    ''' <summary>
+    ''' Adds copies of the objects in <paramref name="xml"/> (from <see cref="GetObjectsXml"/>), moved by
+    ''' <paramref name="shift"/>, with their data, and selects them. A tag the flowsheet already has gets "_copy". A
+    ''' property package the flowsheet already has is used as it is; one from another flowsheet comes in as a copy,
+    ''' tagged "(C)". Returns the new objects.
+    ''' </summary>
+    Public Function PasteObjectsXml(xml As String, Optional shift As Integer = 40) As List(Of ISimulationObject)
+
+        Dim pasted As New List(Of ISimulationObject)
 
         Dim pkey As String = New Random().Next().ToString & "_"
 
-        Dim ci As CultureInfo = CultureInfo.InvariantCulture
-
         Dim excs As New Concurrent.ConcurrentBag(Of Exception)
 
-        Try
+        Dim xdoc As XDocument = XDocument.Parse(xml)
 
-            Dim xdoc As XDocument = XDocument.Parse(GetClipboardText())
+        Dim data As List(Of XElement) = xdoc.Element("DWSIM_Simulation_Data").Element("GraphicObjects").Elements.ToList
 
-            Dim data As List(Of XElement) = xdoc.Element("DWSIM_Simulation_Data").Element("GraphicObjects").Elements.ToList
+        AddGraphicObjects(data, excs, pkey, shift, True)
 
-            AddGraphicObjects(data, excs, pkey, 40, True)
+        Dim pp As New PropertyPackages.RaoultPropertyPackage()
 
-            Dim pp As New PropertyPackages.RaoultPropertyPackage()
+        data = xdoc.Element("DWSIM_Simulation_Data").Element("Compounds").Elements.ToList
 
-            data = xdoc.Element("DWSIM_Simulation_Data").Element("Compounds").Elements.ToList
+        Dim complist As New List(Of ConstantProperties)
 
-            Dim complist As New List(Of ConstantProperties)
+        For Each xel As XElement In data
+            Dim obj As New ConstantProperties
+            obj.LoadData(xel.Elements.ToList)
+            complist.Add(obj)
+        Next
 
-            For Each xel As XElement In data
-                Dim obj As New ConstantProperties
+        For Each comp In complist
+            If Not AvailableCompounds.ContainsKey(comp.Name) Then
+                AvailableCompounds.Add(comp.Name, comp)
+                AddCompound(comp.Name)
+            End If
+        Next
+
+        ' the property package of each pasted object: the flowsheet's own when it has it (a paste within the same
+        ' flowsheet), else a copy of the one that came with the objects
+        Dim ppmap As New Dictionary(Of String, String)
+
+        data = xdoc.Element("DWSIM_Simulation_Data").Element("PropertyPackages").Elements.ToList
+
+        For Each xel As XElement In data
+            Try
+                Dim id = xel.Element("ID")?.Value
+                If id IsNot Nothing AndAlso Options.PropertyPackages.ContainsKey(id) Then
+                    ppmap(id) = id
+                    Continue For
+                End If
+                Dim obj As Thermodynamics.PropertyPackages.PropertyPackage = pp.ReturnInstance(xel.Element("Type").Value)
                 obj.LoadData(xel.Elements.ToList)
-                complist.Add(obj)
-            Next
+                Dim original = obj.UniqueID
+                obj.UniqueID = pkey & obj.UniqueID
+                obj.Tag = obj.Tag & " (C)"
+                obj.Flowsheet = Me
+                Me.Options.PropertyPackages.Add(obj.UniqueID, obj)
+                ppmap(original) = obj.UniqueID
+                If id IsNot Nothing Then ppmap(id) = obj.UniqueID
+            Catch ex As Exception
+                excs.Add(New Exception("Error Loading Property Package Information", ex))
+            End Try
+        Next
 
-            For Each comp In complist
-                If Not AvailableCompounds.ContainsKey(comp.Name) Then
-                    AvailableCompounds.Add(comp.Name, comp)
-                    AddCompound(comp.Name)
-                End If
-            Next
+        data = xdoc.Element("DWSIM_Simulation_Data").Element("SimulationObjects").Elements.ToList
 
-            data = xdoc.Element("DWSIM_Simulation_Data").Element("PropertyPackages").Elements.ToList
+        FlowsheetSurface.SelectedObject = Nothing
+        FlowsheetSurface.SelectedObjects.Clear()
 
-            For Each xel As XElement In data
-                Try
-                    Dim obj As Thermodynamics.PropertyPackages.PropertyPackage = pp.ReturnInstance(xel.Element("Type").Value)
-                    obj.LoadData(xel.Elements.ToList)
-                    obj.UniqueID = pkey & obj.UniqueID
-                    obj.Tag = obj.Tag & " (C)"
-                    obj.Flowsheet = Me
-                    Me.Options.PropertyPackages.Add(obj.UniqueID, obj)
-                Catch ex As Exception
-                    excs.Add(New Exception("Error Loading Property Package Information", ex))
-                End Try
-            Next
+        Dim objlist As New Concurrent.ConcurrentBag(Of ISimulationObject)
 
-            data = xdoc.Element("DWSIM_Simulation_Data").Element("SimulationObjects").Elements.ToList
+        For Each xel As XElement In data
+            Dim id As String = pkey & xel.<Name>.Value
+            Dim obj As SharedClasses.UnitOperations.BaseClass = Nothing
+            If xel.Element("Type").Value.Contains("MaterialStream") Then
+                obj = pp.ReturnInstance(xel.Element("Type").Value)
+            Else
+                obj = UnitOperations.Resolver.ReturnInstance(xel.Element("Type").Value)
+            End If
+            Dim gobj As GraphicObject = (From go As GraphicObject In
+                                FlowsheetSurface.DrawingObjects Where go.Name = id).SingleOrDefault
+            If gobj Is Nothing Then Continue For
+            obj.GraphicObject = gobj
+            gobj.Owner = obj
+            obj.SetFlowsheet(Me)
+            obj.LoadData(xel.Elements.ToList)
+            If TypeOf obj Is Streams.MaterialStream Then
+                For Each phase As BaseClasses.Phase In DirectCast(obj, Streams.MaterialStream).Phases.Values
+                    For Each c As ConstantProperties In Options.SelectedComponents.Values
+                        If Not phase.Compounds.ContainsKey(c.Name) Then phase.Compounds.Add(c.Name, New Compound(c.Name, "") With {.ConstantProperties = c})
+                        phase.Compounds(c.Name).ConstantProperties = c
+                    Next
+                Next
+            End If
+            Dim mapped As String = Nothing
+            If TypeOf obj Is Streams.MaterialStream Then
+                Dim ms = DirectCast(obj, Streams.MaterialStream)
+                If ppmap.TryGetValue(ms._ppid, mapped) Then ms.PropertyPackage = Me.Options.PropertyPackages(mapped)
+            ElseIf TypeOf obj Is UnitOpBaseClass Then
+                Dim uo = DirectCast(obj, UnitOpBaseClass)
+                If uo._ppid <> "" AndAlso ppmap.TryGetValue(uo._ppid, mapped) Then uo.PropertyPackage = Me.Options.PropertyPackages(mapped)
+            End If
+            objlist.Add(obj)
+        Next
 
-            FlowsheetSurface.SelectedObject = Nothing
-            FlowsheetSurface.SelectedObjects.Clear()
+        pp.Dispose()
+        pp = Nothing
 
-            Dim objlist As New Concurrent.ConcurrentBag(Of ISimulationObject)
+        AddSimulationObjects(objlist, excs)
 
-            Dim compoundstoremove As New List(Of String)
+        For Each obj In objlist
+            If FlowsheetSurface.SelectedObject Is Nothing Then FlowsheetSurface.SelectedObject = obj.GraphicObject
+            FlowsheetSurface.SelectedObjects.Add(obj.Name, obj.GraphicObject)
+            pasted.Add(obj)
+        Next
 
-            For Each xel As XElement In data
-                Dim id As String = pkey & xel.<Name>.Value
-                Dim obj As SharedClasses.UnitOperations.BaseClass = Nothing
-                If xel.Element("Type").Value.Contains("MaterialStream") Then
-                    obj = pp.ReturnInstance(xel.Element("Type").Value)
-                Else
-                    obj = UnitOperations.Resolver.ReturnInstance(xel.Element("Type").Value)
-                End If
-                Dim gobj As GraphicObject = (From go As GraphicObject In
-                                    FlowsheetSurface.DrawingObjects Where go.Name = id).SingleOrDefault
-                obj.GraphicObject = gobj
-                gobj.Owner = obj
-                obj.SetFlowsheet(Me)
-                If Not gobj Is Nothing Then
-                    obj.LoadData(xel.Elements.ToList)
-                    If TypeOf obj Is Streams.MaterialStream Then
-                        For Each phase As BaseClasses.Phase In DirectCast(obj, Streams.MaterialStream).Phases.Values
-                            For Each c As ConstantProperties In Options.SelectedComponents.Values
-                                If Not phase.Compounds.ContainsKey(c.Name) Then phase.Compounds.Add(c.Name, New Compound(c.Name, "") With {.ConstantProperties = c})
-                                phase.Compounds(c.Name).ConstantProperties = c
-                            Next
-                        Next
-                    End If
-                End If
-                If TypeOf obj Is Streams.MaterialStream Then
-                    DirectCast(obj, Streams.MaterialStream).PropertyPackage = Me.Options.PropertyPackages(pkey & DirectCast(obj, Streams.MaterialStream)._ppid)
-                ElseIf TypeOf obj Is UnitOpBaseClass Then
-                    If DirectCast(obj, UnitOpBaseClass)._ppid <> "" Then
-                        DirectCast(obj, UnitOpBaseClass).PropertyPackage = Me.Options.PropertyPackages(pkey & DirectCast(obj, UnitOpBaseClass)._ppid)
-                    End If
-                End If
-                objlist.Add(obj)
-            Next
+        Return pasted
 
-            pp.Dispose()
-            pp = Nothing
+    End Function
 
-            AddSimulationObjects(objlist, excs)
-
-            For Each obj In objlist
-                If FlowsheetSurface.SelectedObject Is Nothing Then FlowsheetSurface.SelectedObject = obj.GraphicObject
-                FlowsheetSurface.SelectedObjects.Add(obj.Name, obj.GraphicObject)
-            Next
-
-        Catch ex As Exception
-
-        End Try
-
-    End Sub
 
     Public Sub RestoreLastSuccessfulSolutionState() Implements IFlowsheet.RestoreLastSuccessfulSolutionState
 

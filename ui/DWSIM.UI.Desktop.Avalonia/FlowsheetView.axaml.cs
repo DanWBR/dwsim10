@@ -411,12 +411,14 @@ public partial class FlowsheetView : UserControl
             // that bubbles up from an editor (a grid cell not being edited, a button, a check box)
             // must not delete, copy, paste or select objects on the flowsheet.
             bool fromCanvas = e.Source is Visual src && (ReferenceEquals(src, Canvas) || Canvas.IsVisualAncestorOf(src));
+            // copy, paste and select all answer Cmd on macOS as well as Ctrl
+            bool command = e.KeyModifiers.HasFlag(KeyModifiers.Control) || e.KeyModifiers.HasFlag(KeyModifiers.Meta);
 
             if ((e.Key == Key.Delete || e.Key == Key.Back) && !fromCanvas)
             {
                 return;
             }
-            else if (!fromCanvas && e.KeyModifiers.HasFlag(KeyModifiers.Control) &&
+            else if (!fromCanvas && command &&
                      (e.Key == Key.C || e.Key == Key.V || e.Key == Key.A))
             {
                 return;
@@ -431,17 +433,17 @@ public partial class FlowsheetView : UserControl
                 ExitConnectMode();
                 e.Handled = true;
             }
-            else if (e.Key == Key.C && e.KeyModifiers.HasFlag(KeyModifiers.Control))
+            else if (e.Key == Key.C && command)
             {
                 HandleCopy();
                 e.Handled = true;
             }
-            else if (e.Key == Key.V && e.KeyModifiers.HasFlag(KeyModifiers.Control))
+            else if (e.Key == Key.V && command)
             {
                 HandlePaste();
                 e.Handled = true;
             }
-            else if (e.Key == Key.A && e.KeyModifiers.HasFlag(KeyModifiers.Control))
+            else if (e.Key == Key.A && command)
             {
                 // Select All
                 if (_flowsheet != null && _surface != null)
@@ -2023,20 +2025,7 @@ public partial class FlowsheetView : UserControl
             if (obj == null) return;
             var simObj = _flowsheet.SimulationObjects.ContainsKey(obj.Name) ? _flowsheet.SimulationObjects[obj.Name] : null;
             if (simObj == null) return;
-            try
-            {
-                var cloned = (Interfaces.ISimulationObject)simObj.CloneXML();
-                cloned.Name = Guid.NewGuid().ToString();
-                cloned.GraphicObject.Tag = obj.Tag + " (Clone)";
-                cloned.GraphicObject.X += 50;
-                cloned.GraphicObject.Y += 50;
-                _flowsheet.AddGraphicObject(cloned.GraphicObject);
-                _flowsheet.SimulationObjects.Add(cloned.Name, cloned);
-                Canvas.Refresh();
-                UpdateResultsPanel();
-                AppendLog($"Cloned '{obj.Tag}'.");
-            }
-            catch (Exception ex) { AppendLog($"Clone error: {ex.Message}"); }
+            CloneObject(simObj);
         };
 
         MenuCopy.Click           += (_, _) => HandleCopy();
@@ -2493,24 +2482,65 @@ public partial class FlowsheetView : UserControl
     // Delete / connect helpers
     // -------------------------------------------------------------------------
 
+    /// <summary>
+    /// Copies the selected objects with their data (conditions, flows, compositions, settings), the property
+    /// packages and the compounds, as the Classic UI does, so that Paste makes real copies of them (issue #154).
+    /// </summary>
     private void HandleCopy()
     {
-        if (_surface == null) return;
+        if (_surface == null || _flowsheet == null) return;
         var obj = _surface.SelectedObject;
         if (obj == null) return;
-        _clipboard = (obj.ObjectType, obj.X + 30, obj.Y + 30);
-        AppendLog($"Copied '{obj.Tag}'.");
+        var names = _surface.SelectedObjects.Count > 0
+            ? _surface.SelectedObjects.Values.Select(g => g.Name).ToList()
+            : new List<string> { obj.Name };
+        try
+        {
+            DWSIM.SharedClasses.SystemClipboard.SetText(_flowsheet.GetObjectsXml(names));
+            _clipboard = (obj.ObjectType, obj.X + 30, obj.Y + 30);
+            AppendLog(names.Count == 1 ? $"Copied '{obj.Tag}'." : $"Copied {names.Count} objects.");
+        }
+        catch (Exception ex) { AppendLog($"Copy error: {ex.Message}"); }
     }
 
     private void HandlePaste()
     {
-        if (_clipboard == null || _flowsheet == null) return;
-        var (type, x, y) = _clipboard.Value;
-        _flowsheet.AddObject(type, (int)x, (int)y, type.ToString());
-        _clipboard = (_clipboard.Value.type, x + 20, y + 20);
-        Canvas.Refresh();
-        UpdateResultsPanel();
-        AppendLog("Pasted object.");
+        if (_flowsheet == null) return;
+        var text = DWSIM.SharedClasses.SystemClipboard.GetText() ?? "";
+        if (!text.TrimStart().StartsWith("<DWSIM_Simulation_Data")) return;
+        try
+        {
+            var pasted = _flowsheet.PasteObjectsXml(text, 40);
+            foreach (var o in pasted) o.GraphicObject.PositionLocked = false;
+            Canvas.Refresh();
+            UpdateResultsPanel();
+            AppendLog(pasted.Count == 1 ? $"Pasted '{pasted[0].GraphicObject.Tag}'." : $"Pasted {pasted.Count} objects.");
+        }
+        catch (Exception ex) { AppendLog($"Paste error: {ex.Message}"); }
+    }
+
+    /// <summary>
+    /// A copy of one object with its data, next to it, through the same path as copy and paste but without the
+    /// clipboard (issue #156: the clone came from CloneXML, which doesn't copy the drawing, so it failed).
+    /// </summary>
+    private void CloneObject(Interfaces.ISimulationObject simObj)
+    {
+        if (_flowsheet == null || simObj?.GraphicObject == null) return;
+        var tag = simObj.GraphicObject.Tag;
+        try
+        {
+            var pasted = _flowsheet.PasteObjectsXml(_flowsheet.GetObjectsXml(new[] { simObj.Name }), 50);
+            foreach (var o in pasted)
+            {
+                o.GraphicObject.PositionLocked = false;
+                var name = tag + " (Clone)";
+                if (!_flowsheet.GraphicObjects.Values.Any(g => g != o.GraphicObject && g.Tag == name)) o.GraphicObject.Tag = name;
+            }
+            Canvas.Refresh();
+            UpdateResultsPanel();
+            AppendLog(pasted.Count > 0 ? $"Cloned '{tag}' as '{pasted[0].GraphicObject.Tag}'." : $"'{tag}' could not be cloned.");
+        }
+        catch (Exception ex) { AppendLog($"Clone error: {ex.Message}"); }
     }
 
     private void HandleDisconnectAll()
@@ -2911,22 +2941,8 @@ public partial class FlowsheetView : UserControl
             clone.Click += (_, _) =>
             {
                 if (_flowsheet == null || simObj == null) return;
-                try
-                {
-                    var cloned = (Interfaces.ISimulationObject)simObj.CloneXML();
-                    cloned.Name = Guid.NewGuid().ToString();
-                    cloned.GraphicObject.Tag = obj.Tag + " (Clone)";
-                    // a copy starts free to move
-                    cloned.GraphicObject.PositionLocked = false;
-                    cloned.GraphicObject.X += 50;
-                    cloned.GraphicObject.Y += 50;
-                    _flowsheet.AddGraphicObject(cloned.GraphicObject);
-                    _flowsheet.SimulationObjects.Add(cloned.Name, cloned);
-                    Canvas.Refresh();
-                    UpdateResultsPanel();
-                    AppendLog($"Cloned '{obj.Tag}'.");
-                }
-                catch (Exception ex) { AppendLog($"Clone error: {ex.Message}"); }
+                // a copy starts free to move
+                CloneObject(simObj);
             };
             ctx.Items.Add(clone);
 
