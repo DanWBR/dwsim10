@@ -49,6 +49,15 @@ const SKELETONS := {
 		"anims": {"idle": "Idle", "walk": "Walk", "run": "run"}},
 }
 const WALK_SPEED := 0.9
+## How high the pet gets up onto something from where it stands: a cat jumps onto a pump or an
+## exchanger, a dog only steps over a kerb. And how tall its back is (it passes under what is higher).
+const CAT_JUMP := 1.7
+const DOG_STEP := 0.25
+const CAT_HEIGHT := 0.35
+const DOG_HEIGHT := 0.55
+## How long a hop up or down takes, s, and how high its arc goes above the higher end, m.
+const HOP_TIME := 0.35
+const HOP_ARC := 0.25
 ## How far from its house the dog wanders, notices someone, and follows them.
 const HOME_RANGE := 3.5
 const NOTICE := 9.0
@@ -118,6 +127,18 @@ var _hat_fell := false
 var _pace := 1.0
 var _clock := 0.0
 var _rng := RandomNumberGenerator.new()
+## What the pet walks round or gets up onto: the plan of each piece of equipment and of each piece of
+## pipe, with its bottom and its top ([Rect2, bottom, top]), taken again when the scene changes.
+var _surfaces: Array = []
+var _surf_sig := ""
+## The points of the trip under way (Godot frame), toward _trip_to.
+var _path: Array = []
+var _trip_to := Vector3.INF
+var _stuck := 0.0
+## The height the pet stands at (on the ground or on top of something), and the hop under way.
+var _stand_y := 0.0
+var _hop_from := 0.0
+var _hop_t := -1.0
 
 
 func _init(owner_main: Node3D) -> void:
@@ -186,6 +207,11 @@ func rebuild() -> void:
 	add_child(dog)
 	dog.position = _door()
 	dog.rotation.y = atan2(_out.x, _out.z)
+	_stand_y = _home.y
+	_hop_t = -1.0
+	_path.clear()
+	_trip_to = Vector3.INF
+	_surf_sig = ""
 	_state = "rest"
 	_t = 0.0
 
@@ -556,7 +582,7 @@ func _process(delta: float) -> void:
 			# it gets up first
 			if _pose_w > 0.05:
 				_play("idle")
-			elif _walk_to(_target, delta):
+			elif _go(_target, delta):
 				_target = _door()
 				_state = "back"
 		"greet":
@@ -575,18 +601,19 @@ func _process(delta: float) -> void:
 					_play("idle")
 					_face(_who.global_position)
 		"back":
-			if _walk_to(_door(), delta):
+			if _go(_door(), delta):
 				dog.rotation.y = atan2(_out.x, _out.z)
 				_state = "rest"
 				_t = 0.0
 		"going in":
-			if _walk_to(_home + _out * 0.2, delta):
+			if _go(_home + _out * 0.2, delta):
 				dog.visible = false
 				_state = "inside"
 		"inside":
 			if not shelter:
 				dog.visible = true
 				dog.position = _door()
+				_stand_y = _home.y
 				_state = "rest"
 				_t = 0.0
 
@@ -599,13 +626,14 @@ func _process_cat(delta: float, shelter: bool) -> void:
 		_state = "going in"
 	match _state:
 		"going in":
-			if _walk_to(_home + _out * 0.15, delta, 1.2):
+			if _go(_home + _out * 0.15, delta, 1.2):
 				dog.visible = false
 				_state = "inside"
 		"inside":
 			if not shelter:
 				dog.visible = true
 				dog.position = _door()
+				_stand_y = _home.y
 				_state = "rest"
 				_t = 0.0
 		"rest":
@@ -618,13 +646,18 @@ func _process_cat(delta: float, shelter: bool) -> void:
 			elif not shelter and _t > _rng.randf_range(6.0, 16.0):
 				var b: AABB = main._bounds()
 				_target = Vector3(_rng.randf_range(b.position.x - 2.0, b.end.x + 2.0), _home.y, _rng.randf_range(b.position.z - 2.0, b.end.z + 2.0))
+				# now and then a perch: the top of something low enough to jump onto
+				var perch := _perch()
+				if perch != Vector3.INF and _rng.randf() < 0.35:
+					_target = perch
 				_pace = 2.4 if _rng.randf() < 0.3 else 0.8
 				_state = "wander"
 				_t = 0.0
 		"wander":
-			if _walk_to(_target, delta, _pace):
+			if _go(_target, delta, _pace):
 				_state = "rest"
-				_t = 0.0
+				# up on something it stays longer, in the sun
+				_t = -_rng.randf_range(15.0, 35.0) if _stand_y > _home.y + 0.3 else 0.0
 		"greet":
 			if not is_instance_valid(_who) or _t > FOLLOW_FOR:
 				_who = null
@@ -645,13 +678,58 @@ func _process_cat(delta: float, shelter: bool) -> void:
 			pass
 
 
-## Walks the dog towards a point; true once it is there.
+## Takes the pet to a point by a way round what it can't get onto (PlantCrew.route on the ground
+## plan), a stretch at a time; true once it is there. A trip that stays stuck gives up.
+func _go(p: Vector3, delta: float, pace := 1.0) -> bool:
+	_refresh_surfaces()
+	if p.distance_to(_trip_to) > 0.05:
+		_trip_to = p
+		_stuck = 0.0
+		var here := dog.global_position
+		var b: AABB = main._bounds()
+		var area := Rect2(b.position.x, b.position.z, b.size.x, b.size.z).grow(8.0)
+		_path = []
+		for q in PlantCrew.route(Vector2(here.x, here.z), Vector2(p.x, p.z), _walls(), area):
+			_path.append(Vector3(q.x, p.y, q.y))
+	if _path.is_empty():
+		return true
+	if _walk_to(_path[0], delta, pace):
+		_path.pop_front()
+		_stuck = 0.0
+		return _path.is_empty()
+	if _stuck > 2.5:
+		# a way that doesn't open: the pet gives this trip up
+		_path.clear()
+		_trip_to = Vector3.INF
+		return true
+	return false
+
+
+## The plans of what the pet can neither pass under nor get onto from the ground, for the routes.
+func _walls() -> Array:
+	var out := []
+	var reach := CAT_JUMP if _kind == "cat" else DOG_STEP
+	var tall := CAT_HEIGHT if _kind == "cat" else DOG_HEIGHT
+	for sf in _surfaces:
+		if float(sf[1]) <= _home.y + tall and float(sf[2]) - _home.y > reach:
+			out.append(sf[0])
+	return out
+
+
+## Walks the pet a step towards a point, round what is in its way, up onto what it can get onto and
+## down again (the cat); true once it is there.
 func _walk_to(p: Vector3, delta: float, pace := 1.0) -> bool:
-	var d := p - dog.position
+	_refresh_surfaces()
+	var here := dog.global_position
+	var d := p - here
 	d.y = 0.0
 	var step := WALK_SPEED * pace * delta
 	if d.length() <= step:
-		dog.position = Vector3(p.x, dog.position.y, p.z)
+		var top := _surface_at(Vector2(p.x, p.z), _stand_y)
+		dog.global_position = Vector3(p.x, here.y, p.z)
+		if top < INF:
+			_climb(top)
+		_lift(delta)
 		return true
 	if pace >= 1.8:
 		_play("run", 1.0)
@@ -659,9 +737,115 @@ func _walk_to(p: Vector3, delta: float, pace := 1.0) -> bool:
 			_drop_hat()
 	else:
 		_play("walk", 1.3 * pace)
-	dog.position += d.normalized() * step
-	_face(p)
+	# straight on, else turned a little more each try to either side, along what blocks the way
+	var dir := d.normalized()
+	var moved := false
+	for ang in [0.0, 30.0, -30.0, 60.0, -60.0, 90.0, -90.0, 120.0, -120.0]:
+		var dd := dir.rotated(Vector3.UP, deg_to_rad(ang))
+		var q := here + dd * maxf(step, 0.06)
+		var top := _surface_at(Vector2(q.x, q.z), _stand_y)
+		if top == INF:
+			continue
+		dog.global_position = Vector3(here.x + dd.x * step, here.y, here.z + dd.z * step)
+		_climb(top)
+		_face(here + dd)
+		moved = true
+		break
+	if moved:
+		_stuck = 0.0
+	else:
+		_stuck += delta
+		_play("idle")
+	_lift(delta)
 	return false
+
+
+## Starts a hop when the height the pet stands at changes (onto a pump, down to the ground).
+func _climb(top: float) -> void:
+	if absf(top - _stand_y) < 0.04:
+		return
+	if absf(top - _stand_y) < 0.12:
+		_stand_y = top
+		return
+	_hop_from = dog.global_position.y
+	_stand_y = top
+	_hop_t = 0.0
+
+
+## The height of the pet this frame: where it stands, or on the arc of a hop.
+func _lift(delta: float) -> void:
+	var y := _stand_y
+	if _hop_t >= 0.0:
+		_hop_t += delta / HOP_TIME
+		if _hop_t >= 1.0:
+			_hop_t = -1.0
+		else:
+			y = lerpf(_hop_from, _stand_y, _hop_t) + sin(PI * _hop_t) * HOP_ARC
+	dog.global_position.y = y
+
+
+## The height the pet stands at on a point of the plan, coming from height y: the top of the highest
+## thing there it is on or can get onto, or the ground; INF when something there is too tall to
+## get onto and too low to pass under.
+func _surface_at(at: Vector2, y: float) -> float:
+	var reach := CAT_JUMP if _kind == "cat" else DOG_STEP
+	var tall := CAT_HEIGHT if _kind == "cat" else DOG_HEIGHT
+	var top := _home.y
+	for sf in _surfaces:
+		if not (sf[0] as Rect2).grow(0.15).has_point(at):
+			continue
+		if float(sf[1]) > y + tall:
+			continue
+		if float(sf[2]) - y > reach:
+			return INF
+		top = maxf(top, float(sf[2]))
+	return top
+
+
+## A place on top of a piece of equipment the cat can jump onto from the ground, if there is one.
+func _perch() -> Vector3:
+	_refresh_surfaces()
+	var spots := []
+	for sf in _surfaces:
+		var r: Rect2 = sf[0]
+		var h := float(sf[2]) - _home.y
+		# a part that stands on the ground (one up on legs, the cat walks under)
+		if bool(sf[3]) and float(sf[1]) - _home.y <= CAT_HEIGHT and h > 0.4 and h <= CAT_JUMP and minf(r.size.x, r.size.y) > 0.35:
+			spots.append(Vector3(r.get_center().x, _home.y, r.get_center().y))
+	if spots.is_empty():
+		return Vector3.INF
+	return spots[_rng.randi() % spots.size()]
+
+
+## The plans of the equipment and of the pieces of pipe, with their bottoms and tops, again when the
+## scene changes ([Rect2, bottom, top, whether it is a piece of equipment]).
+func _refresh_surfaces() -> void:
+	var sig := "%d:%d" % [main.entries.size(), main.scenes_loaded]
+	if sig == _surf_sig:
+		return
+	_surf_sig = sig
+	_surfaces.clear()
+	for id in main.entries.keys():
+		var e: Dictionary = main.entries[id]
+		var node: Node3D = e.get("node")
+		if node == null or not is_instance_valid(node) or not node.is_visible_in_tree():
+			continue
+		var d: Dictionary = e.get("data", {})
+		var item: bool = e.get("kind", "") == "item"
+		if item and (bool(d.get("badge", false)) or bool(d.get("inst", false)) or d.has("site")):
+			continue
+		if not item and e.get("kind", "") != "line":
+			continue
+		# each part on its own (the skid, the motor, the casing of a compressor), so the cat goes up
+		# a package a level at a time
+		for m in node.find_children("*", "MeshInstance3D", true, false):
+			var mi := m as MeshInstance3D
+			if mi.mesh == null or not mi.is_visible_in_tree():
+				continue
+			var pb: AABB = mi.global_transform * mi.get_aabb()
+			if pb.size.x < 0.03 and pb.size.z < 0.03:
+				continue
+			_surfaces.append([Rect2(pb.position.x, pb.position.z, pb.size.x, pb.size.z), pb.position.y, pb.end.y, item])
 
 
 func _face(p: Vector3) -> void:
