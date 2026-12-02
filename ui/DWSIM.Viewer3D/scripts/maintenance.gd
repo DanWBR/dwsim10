@@ -90,7 +90,10 @@ func _start() -> void:
 	var s0 := PlantCrew._along(r, Vector2(outside.x, outside.z))
 	var s1 := PlantCrew._along(r, Vector2(b.get_center().x, b.get_center().z))
 	var gate: Vector2 = PlantCrew._point(r, s1)
-	var stand := Vector3(clampf(gate.x, b.position.x, b.end.x), y, clampf(gate.y, b.position.z, b.end.z))
+	# a clear spot beside the unit, out of the other units and from under the low pipes
+	var blocks := crew._blocks(y)
+	var units_only := crew._blocks(y, false)
+	var stand := crew._stand(main._node_bounds(main.entries[id]["node"]), gate, y, blocks)
 	var face := Vector3(b.get_center().x, y, b.get_center().z)
 	var fwd := (face - stand).normalized() if face.distance_to(stand) > 0.01 else Vector3.FORWARD
 	var side := fwd.cross(Vector3.UP).normalized()
@@ -106,7 +109,12 @@ func _start() -> void:
 	# the one who does the job, and on a hot job a second one on fire watch, a step to the side
 	var team := [[stand, _tool(task), task]]
 	if task == "welding":
-		team.append([stand + side * 1.3 - fwd * 0.6, _extinguisher(), "firewatch"])
+		var watch := stand + side * 1.3 - fwd * 0.6
+		if not PlantCrew._clear(Vector2(watch.x, watch.z), blocks):
+			watch = stand - side * 1.3 - fwd * 0.6
+		if not PlantCrew._clear(Vector2(watch.x, watch.z), blocks):
+			watch = stand - fwd * 1.2
+		team.append([watch, _extinguisher(), "firewatch"])
 	var delay := 0.0
 	for m in team:
 		var n := PlantPeople.make("character-worker", _rng, "mechanic")
@@ -121,9 +129,13 @@ func _start() -> void:
 		var steps := [{"wait": delay}, {"walk": outside}]
 		for p in PlantCrew._walk_along(r, s0, s1):
 			steps.append({"walk": Vector3(p.x, y, p.y)})
-		steps.append({"walk": m[0]})
+		# from the path round the plant to the job and back, round the equipment in between
+		var spot := Vector2((m[0] as Vector3).x, (m[0] as Vector3).z)
+		for q in PlantCrew.route(gate, spot, units_only, r, blocks):
+			steps.append({"walk": Vector3(q.x, y, q.y)})
 		steps.append({"work": face})
-		steps.append({"walk": Vector3(gate.x, y, gate.y)})
+		for q in PlantCrew.route(spot, gate, units_only, r, blocks):
+			steps.append({"walk": Vector3(q.x, y, q.y)})
 		for p in PlantCrew._walk_along(r, s1, s0):
 			steps.append({"walk": Vector3(p.x, y, p.y)})
 		steps.append({"walk": outside})

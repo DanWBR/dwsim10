@@ -214,6 +214,7 @@ func _spawn() -> void:
 
 	var r := _ring()
 	var blocks := _blocks(y)
+	var units_only := _blocks(y, false)
 	var steps := []
 	var outside := at + out.normalized() * 2.0
 	steps.append({"walk": outside})
@@ -226,9 +227,13 @@ func _spawn() -> void:
 			steps.append({"walk": Vector3(p.x, y, p.y)})
 		var gate: Vector2 = _point(r, s1)
 		var stand := _stand(main._node_bounds(main.entries[id]["node"]), gate, y, blocks)
-		steps.append({"walk": stand})
+		var spot := Vector2(stand.x, stand.z)
+		# from the path round the plant to the unit and back, round the equipment in between
+		for q in route(gate, spot, units_only, r, blocks):
+			steps.append({"walk": Vector3(q.x, y, q.y)})
 		steps.append({"look": id, "face": b.get_center(), "dur": _rng.randf_range(5.0, 8.0)})
-		steps.append({"walk": Vector3(gate.x, y, gate.y)})
+		for q in route(spot, gate, units_only, r, blocks):
+			steps.append({"walk": Vector3(q.x, y, q.y)})
 		s = s1
 	for p in _walk_along(r, s, s_door):
 		steps.append({"walk": Vector3(p.x, y, p.y)})
@@ -240,8 +245,8 @@ func _spawn() -> void:
 
 
 ## The ground plans of what a person cannot stand in: the items of the scene and the pieces of the
-## lines that come lower than a head, on the ground at height y.
-func _blocks(y: float) -> Array:
+## lines that come lower than a head, on the ground at height y. With lines false, the items alone.
+func _blocks(y: float, lines := true) -> Array:
 	var out := []
 	for id in main.entries.keys():
 		var e: Dictionary = main.entries[id]
@@ -255,7 +260,7 @@ func _blocks(y: float) -> Array:
 			var box: AABB = main._node_bounds(node)
 			if box.size != Vector3.ZERO and box.position.y < y + HEAD:
 				out.append(Rect2(box.position.x, box.position.z, box.size.x, box.size.z))
-		elif e.get("kind", "") == "line":
+		elif lines and e.get("kind", "") == "line":
 			for m in node.find_children("*", "MeshInstance3D", true, false):
 				var mi := m as MeshInstance3D
 				if mi.mesh == null or not mi.is_visible_in_tree():
@@ -283,6 +288,66 @@ func _stand(b: AABB, gate: Vector2, y: float, blocks: Array) -> Vector3:
 			return Vector3(best.x, y, best.y)
 	var g := foot.grow(1.0)
 	return Vector3(clampf(gate.x, g.position.x, g.end.x), y, clampf(gate.y, g.position.y, g.end.y))
+
+
+## The way on the ground from one point to another: a search on a grid of half a metre over the
+## plant that never goes through the equipment (hard) and goes under or over a low pipe (soft) only
+## when the way round is much longer, with the corners cut wherever a straight line is clear. The
+## points come after the start, the last one is the end. A straight line when the equipment closes
+## every way.
+static func route(from: Vector2, to: Vector2, hard: Array, area: Rect2, soft: Array = []) -> Array:
+	const CELL := 0.5
+	var box := area.grow(1.0).expand(from).expand(to).grow(1.0)
+	var g := AStarGrid2D.new()
+	g.region = Rect2i(0, 0, int(ceil(box.size.x / CELL)) + 1, int(ceil(box.size.y / CELL)) + 1)
+	g.cell_size = Vector2.ONE
+	g.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	g.update()
+	var top := g.region.size - Vector2i.ONE
+	var cells_of := func(blk: Rect2) -> Rect2i:
+		var rb := blk.grow(BODY)
+		var c0 := Vector2i(floori((rb.position.x - box.position.x) / CELL), floori((rb.position.y - box.position.y) / CELL)).clamp(Vector2i.ZERO, top)
+		var c1 := Vector2i(ceili((rb.end.x - box.position.x) / CELL), ceili((rb.end.y - box.position.y) / CELL)).clamp(Vector2i.ZERO, top)
+		return Rect2i(c0, c1 - c0 + Vector2i.ONE)
+	for blk in soft:
+		var cr: Rect2i = cells_of.call(blk)
+		for cx in range(cr.position.x, cr.end.x):
+			for cy in range(cr.position.y, cr.end.y):
+				g.set_point_weight_scale(Vector2i(cx, cy), 8.0)
+	for blk in hard:
+		g.fill_solid_region(cells_of.call(blk), true)
+	var a := Vector2i(roundi((from.x - box.position.x) / CELL), roundi((from.y - box.position.y) / CELL)).clamp(Vector2i.ZERO, top)
+	var e := Vector2i(roundi((to.x - box.position.x) / CELL), roundi((to.y - box.position.y) / CELL)).clamp(Vector2i.ZERO, top)
+	# the ends stand where the round stands, even under the edge of a block
+	g.set_point_solid(a, false)
+	g.set_point_solid(e, false)
+	var cells := g.get_id_path(a, e)
+	if cells.size() < 2:
+		return [to]
+	var pts := []
+	for c in cells:
+		pts.append(box.position + Vector2(c) * CELL)
+	pts[0] = from
+	pts[pts.size() - 1] = to
+	# from each point, straight on to the farthest one in sight
+	var out := []
+	var i := 0
+	while i < pts.size() - 1:
+		var j := pts.size() - 1
+		while j > i + 1 and not (_clear_line(pts[i], pts[j], hard) and _clear_line(pts[i], pts[j], soft)):
+			j -= 1
+		out.append(pts[j])
+		i = j
+	return out
+
+
+## Whether a person can walk straight from a to b without touching a block.
+static func _clear_line(a: Vector2, b: Vector2, blocks: Array) -> bool:
+	var n := maxi(1, int(ceil(a.distance_to(b) / 0.25)))
+	for k in range(1, n):
+		if not _clear(a.lerp(b, float(k) / n), blocks):
+			return false
+	return true
 
 
 static func _around(r: Rect2, step: float) -> Array:
