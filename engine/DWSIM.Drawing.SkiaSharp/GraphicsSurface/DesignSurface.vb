@@ -2009,6 +2009,42 @@ Public Class GraphicsSurface
 
     End Sub
 
+    ''' <summary>
+    ''' The properties the anchored list of an object shows: those selected for its type in the flowsheet's settings,
+    ''' the user's own extra properties, and the dynamic parameters of the equipment (extra properties with a
+    ''' description and a unit type) in dynamic mode only, as the floating tables take them (issue #155). Nothing
+    ''' when the settings don't have a selection for the type.
+    ''' </summary>
+    Public Shared Function AnchoredListProperties(owner As ISimulationObject) As List(Of String)
+
+        Dim fs = owner?.GetFlowsheet
+        If fs Is Nothing OrElse Not fs.FlowsheetOptions.VisibleProperties.ContainsKey(owner.GetType.Name) Then Return Nothing
+
+        Dim props As New List(Of String)(fs.FlowsheetOptions.VisibleProperties(owner.GetType.Name))
+
+        Dim extra = TryCast(owner.ExtraProperties, IDictionary(Of String, Object))
+        Dim extraDesc = TryCast(owner.ExtraPropertiesDescriptions, IDictionary(Of String, Object))
+        Dim extraUnits = TryCast(owner.ExtraPropertiesUnitTypes, IDictionary(Of String, Object))
+        If extra IsNot Nothing Then
+            For Each p In extra
+                If extraDesc IsNot Nothing AndAlso extraUnits IsNot Nothing AndAlso extraDesc.ContainsKey(p.Key) AndAlso extraUnits.ContainsKey(p.Key) Then
+                    If fs.DynamicMode Then props.Add(p.Key)
+                Else
+                    props.Add(p.Key)
+                End If
+            Next
+        End If
+
+        If owner.GraphicObject.ObjectType = Enums.GraphicObjects.ObjectType.CapeOpenUO Then props = owner.GetProperties(PropertyType.ALL).ToList
+
+        If owner.GraphicObject.ObjectType = Enums.GraphicObjects.ObjectType.MaterialStream Then
+            props = props.Where(Function(x) Not owner.GetPropertyValue(x).Equals(Double.MinValue)).ToList
+        End If
+
+        Return props
+
+    End Function
+
     Private Sub DrawPropertyListBlock(canvas As SKCanvas, gobj As GraphicObject)
 
         Dim X, Y, Padding, Height, Width As Double
@@ -2055,31 +2091,15 @@ Public Class GraphicsSurface
 
                 Dim fs = gobj.Owner.GetFlowsheet
 
-                If Not fs.FlowsheetOptions.VisibleProperties.ContainsKey(gobj.Owner.GetType.Name) Then
-                    Exit Sub
-                End If
-
                 Dim count As Integer
 
-                Dim props As New List(Of String)(fs.FlowsheetOptions.VisibleProperties(gobj.Owner.GetType.Name))
-                props.AddRange(DirectCast(gobj.Owner.ExtraProperties, IDictionary(Of String, Object)).Keys.ToArray)
-
-                If gobj.Owner.GraphicObject.ObjectType = Enums.GraphicObjects.ObjectType.CapeOpenUO Then props = gobj.Owner.GetProperties(PropertyType.ALL).ToList
-
-                Dim propstoremove As New List(Of String)
-
-                If gobj.Owner.GraphicObject.ObjectType = Enums.GraphicObjects.ObjectType.MaterialStream Then
-                    For Each p In props
-                        If gobj.Owner.GetPropertyValue(p).Equals(Double.MinValue) Then
-                            propstoremove.Add(p)
-                        End If
-                    Next
-                    For i As Integer = 0 To propstoremove.Count - 1
-                        props.Remove(propstoremove(i))
-                    Next
-                End If
+                Dim props = AnchoredListProperties(gobj.Owner)
+                If props Is Nothing Then Exit Sub
 
                 count = props.Count
+
+                ' an empty selection draws nothing
+                If count = 0 Then Exit Sub
 
                 Dim fsize = MeasureString("MEASURE", tpaint)
 
