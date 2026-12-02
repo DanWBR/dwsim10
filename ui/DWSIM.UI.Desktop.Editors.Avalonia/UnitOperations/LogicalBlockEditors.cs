@@ -59,7 +59,9 @@ namespace DWSIM.UI.Desktop.Editors
             InfoSource,
             InfoTarget1,
             InfoTarget2,
-            InfoTarget3
+            InfoTarget3,
+            /// <summary>A variable the block only reads, without marking the object (the PID's feedforward disturbance).</summary>
+            Disturbance
         }
 
         /// <summary>
@@ -71,7 +73,7 @@ namespace DWSIM.UI.Desktop.Editors
         /// </summary>
         internal static void Add(AvaloniaEditorPanel panel, ISimulationObject block,
                                  SpecialOpObjectInfo info, Role role, string label,
-                                 bool writable, bool withUnits = false, Action changed = null)
+                                 bool writable, bool withUnits = false, Action changed = null, bool optional = false)
         {
             var flowsheet = block.GetFlowsheet();
             var su = flowsheet.FlowsheetOptions.SelectedUnitSystem;
@@ -100,15 +102,21 @@ namespace DWSIM.UI.Desktop.Editors
             ComboBox propertyPicker = null;
             TextBlock valueLabel = null;
 
+            // an optional variable starts the list with "(none)", which leaves it unset
+            if (optional) tags.Insert(0, "(none)");
+            ISimulationObject ObjectAt(int index) => optional
+                ? (index <= 0 ? null : objects.ElementAtOrDefault(index - 1))
+                : objects.ElementAtOrDefault(index);
+
             var selected = objects.FindIndex(x => x.Name == info.ID);
             var objectPicker = panel.CreateAndAddDropDownRow(label + " Object", tags,
-                Math.Max(0, selected), null);
+                optional ? selected + 1 : Math.Max(0, selected), null);
 
             void ReloadProperties()
             {
                 properties.Clear();
                 captions.Clear();
-                var obj = objects.ElementAtOrDefault(objectPicker.SelectedIndex);
+                var obj = ObjectAt(objectPicker.SelectedIndex);
                 if (obj == null) return;
                 properties.AddRange(obj.GetProperties(kind) ?? new string[0]);
                 captions.AddRange(properties.Select(p =>
@@ -122,7 +130,7 @@ namespace DWSIM.UI.Desktop.Editors
             {
                 if (valueLabel == null) return;
 
-                var obj = objects.ElementAtOrDefault(objectPicker.SelectedIndex);
+                var obj = ObjectAt(objectPicker.SelectedIndex);
                 if (obj == null || string.IsNullOrEmpty(info.PropertyName)) { valueLabel.Text = ""; return; }
 
                 try
@@ -148,7 +156,7 @@ namespace DWSIM.UI.Desktop.Editors
 
             void StoreProperty()
             {
-                var obj = objects.ElementAtOrDefault(objectPicker.SelectedIndex);
+                var obj = ObjectAt(objectPicker.SelectedIndex);
                 if (obj == null || propertyPicker == null) return;
 
                 var index = propertyPicker.SelectedIndex;
@@ -179,7 +187,20 @@ namespace DWSIM.UI.Desktop.Editors
 
             objectPicker.SelectionChanged += (s, e) =>
             {
-                var obj = objects.ElementAtOrDefault(objectPicker.SelectedIndex);
+                var obj = ObjectAt(objectPicker.SelectedIndex);
+                if (obj == null && optional)
+                {
+                    Detach(flowsheet, info, role);
+                    info.ID = "";
+                    info.Name = "";
+                    info.PropertyName = "";
+                    ReloadProperties();
+                    propertyPicker.Items.Clear();
+                    ShowValue();
+                    if (changed != null) changed();
+                    flowsheet.UpdateInterface();
+                    return;
+                }
                 if (obj == null) return;
 
                 Detach(flowsheet, info, role);
@@ -248,6 +269,7 @@ namespace DWSIM.UI.Desktop.Editors
         /// <summary>Clears the marker the block left on the object it used to point at.</summary>
         private static void Detach(IFlowsheet flowsheet, SpecialOpObjectInfo info, Role role)
         {
+            if (role == Role.Disturbance) return;
             if (string.IsNullOrEmpty(info.ID) || !flowsheet.SimulationObjects.ContainsKey(info.ID)) return;
 
             var previous = flowsheet.SimulationObjects[info.ID];
@@ -278,6 +300,7 @@ namespace DWSIM.UI.Desktop.Editors
         /// </summary>
         private static void Attach(ISimulationObject block, ISimulationObject target, Role role)
         {
+            if (role == Role.Disturbance) return;
             switch (role)
             {
                 case Role.InfoSource:

@@ -61,6 +61,14 @@ namespace DWSIM.UI.Desktop.Editors
             VariablePicker.Add(panel, pid, (SpecialOpObjectInfo)pid.ControlledObjectData,
                 VariablePicker.Role.AdjustControlled, "Controlled", writable: false, withUnits: true);
 
+            // the measured disturbance of the feedforward (Parameters tab): optional, and only read
+            if (pid.DisturbanceObjectData == null)
+                pid.DisturbanceObjectData = new SpecialOpObjectInfo();
+            panel.CreateAndAddDescriptionRow("Feedforward: the measured disturbance the feedforward gain acts on (Parameters tab). " +
+                "Leave it at (none) to run the controller without feedforward.");
+            VariablePicker.Add(panel, pid, pid.DisturbanceObjectData,
+                VariablePicker.Role.Disturbance, "Disturbance", writable: false, withUnits: true, optional: true);
+
             return panel;
         }
 
@@ -178,8 +186,21 @@ namespace DWSIM.UI.Desktop.Editors
                     pid.CascadeMasterID = masters[dd.SelectedIndex - 1].Name;
                 });
 
+            TextBlock ffWarning = null;
+            void ShowFeedforwardWarning()
+            {
+                if (ffWarning == null) return;
+                ffWarning.Text = pid.FeedforwardGain != 0 && !pid.FeedforwardActive
+                    ? "The feedforward gain doesn't act until a measured disturbance is chosen (Linked Objects, Disturbance Object and Property)."
+                    : "";
+            }
+
             panel.CreateAndAddTextBoxRow(nf, "Feedforward Gain", pid.FeedforwardGain,
-                (tb, e) => { if (UnitOpEditorRows.TryParse(tb.Text, out var v)) pid.FeedforwardGain = v; });
+                (tb, e) => { if (UnitOpEditorRows.TryParse(tb.Text, out var v)) { pid.FeedforwardGain = v; ShowFeedforwardWarning(); } });
+
+            ffWarning = panel.CreateAndAddDescriptionRow("");
+            ffWarning.Foreground = Avalonia.Media.Brushes.DarkOrange;
+            ShowFeedforwardWarning();
 
             panel.CreateAndAddTextBoxRow(nf, "FF Lead Time (s)", pid.FeedforwardLeadTime,
                 (tb, e) => { if (UnitOpEditorRows.TryParse(tb.Text, out var v)) pid.FeedforwardLeadTime = v; });

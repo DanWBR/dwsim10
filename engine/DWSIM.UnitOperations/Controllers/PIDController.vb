@@ -356,6 +356,20 @@ Namespace SpecialOps
 
         Private FeedforwardInitialized As Boolean = False
 
+        ''' <summary>The log already says that the feedforward gain is set without a measured disturbance.</summary>
+        Private FeedforwardWarned As Boolean = False
+
+        ''' <summary>
+        ''' Whether the feedforward can act: it needs a gain and a measured disturbance (object and property). A gain
+        ''' without a disturbance does nothing, and the editors and the log say so.
+        ''' </summary>
+        Public ReadOnly Property FeedforwardActive As Boolean
+            Get
+                Return FeedforwardGain <> 0 AndAlso m_DisturbanceObjectData IsNot Nothing AndAlso
+                    Not String.IsNullOrEmpty(m_DisturbanceObjectData.ID) AndAlso Not String.IsNullOrEmpty(m_DisturbanceObjectData.PropertyName)
+            End Get
+        End Property
+
         ''' <summary>
         ''' Gets or sets the controller setpoint, in the controlled variable's units. Same value as <see
         ''' cref="AdjustValue"/>.
@@ -679,6 +693,23 @@ Namespace SpecialOps
                 End With
 
             End If
+
+            ' the measured disturbance of the feedforward (files saved before it was written don't have it)
+            xel = (From xel2 As XElement In data Select xel2 Where xel2.Name = "DisturbanceObjectData").SingleOrDefault
+
+            If Not xel Is Nothing Then
+
+                If m_DisturbanceObjectData Is Nothing Then m_DisturbanceObjectData = New SpecialOps.Helpers.SpecialOpObjectInfo
+                With m_DisturbanceObjectData
+                    .ID = xel.@ID
+                    .Name = xel.@Name
+                    .PropertyName = xel.@Property
+                    .ObjectType = xel.@ObjectType
+                    .Units = xel.@PropertyUnits
+                    .UnitsType = [Enum].Parse(.UnitsType.GetType, xel.@PropertyUnitsType)
+                End With
+
+            End If
             Return True
         End Function
 
@@ -690,10 +721,12 @@ Namespace SpecialOps
             If m_ManipulatedObjectData Is Nothing Then m_ManipulatedObjectData = New SpecialOpObjectInfo()
             If m_ControlledObjectData Is Nothing Then m_ControlledObjectData = New SpecialOpObjectInfo()
             If m_ReferencedObjectData Is Nothing Then m_ReferencedObjectData = New SpecialOpObjectInfo()
+            If m_DisturbanceObjectData Is Nothing Then m_DisturbanceObjectData = New SpecialOpObjectInfo()
 
             If m_ManipulatedObjectData.ObjectType = Nothing Then m_ManipulatedObjectData.ObjectType = ""
             If m_ControlledObjectData.ObjectType = Nothing Then m_ControlledObjectData.ObjectType = ""
             If m_ReferencedObjectData.ObjectType = Nothing Then m_ReferencedObjectData.ObjectType = ""
+            If m_DisturbanceObjectData.ObjectType = Nothing Then m_DisturbanceObjectData.ObjectType = ""
 
             With elements
                 .Add(New XElement("ManipulatedObjectData", New XAttribute("ID", m_ManipulatedObjectData.ID),
@@ -714,6 +747,12 @@ Namespace SpecialOps
                                   New XAttribute("ObjectType", m_ReferencedObjectData.ObjectType),
                                   New XAttribute("PropertyUnitsType", m_ReferencedObjectData.UnitsType),
                                   New XAttribute("PropertyUnits", m_ReferencedObjectData.Units)))
+                .Add(New XElement("DisturbanceObjectData", New XAttribute("ID", If(m_DisturbanceObjectData.ID, "")),
+                                  New XAttribute("Name", If(m_DisturbanceObjectData.Name, "")),
+                                  New XAttribute("Property", If(m_DisturbanceObjectData.PropertyName, "")),
+                                  New XAttribute("ObjectType", m_DisturbanceObjectData.ObjectType),
+                                  New XAttribute("PropertyUnitsType", m_DisturbanceObjectData.UnitsType),
+                                  New XAttribute("PropertyUnits", If(m_DisturbanceObjectData.Units, ""))))
             End With
 
             Return elements
@@ -945,6 +984,7 @@ Namespace SpecialOps
             LastFeedforwardInput = 0.0
             FeedforwardReference = 0.0
             FeedforwardInitialized = False
+            FeedforwardWarned = False
 
             PVHistory.Clear()
             MVHistory.Clear()
@@ -1193,7 +1233,14 @@ Namespace SpecialOps
 
                 Dim ffOutput As Double = 0.0
 
-                If FeedforwardGain <> 0 AndAlso m_DisturbanceObjectData IsNot Nothing AndAlso m_DisturbanceObjectData.ID <> "" Then
+                If FeedforwardGain <> 0 AndAlso Not FeedforwardActive AndAlso Not FeedforwardWarned Then
+                    FeedforwardWarned = True
+                    FlowSheet?.ShowMessage(GraphicObject?.Tag & ": the feedforward gain is " & FeedforwardGain.ToString(Globalization.CultureInfo.InvariantCulture) &
+                        ", but the controller doesn't have a measured disturbance, so the feedforward doesn't act. Choose the disturbance in the controller's editor.",
+                        Interfaces.IFlowsheet.MessageType.Warning)
+                End If
+
+                If FeedforwardActive Then
                     Try
                         Dim dvObj = FlowSheet.SimulationObjects.Values.Where(
                             Function(x) x.Name = m_DisturbanceObjectData.ID).SingleOrDefault()
