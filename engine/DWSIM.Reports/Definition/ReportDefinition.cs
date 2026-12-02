@@ -67,6 +67,10 @@ namespace DWSIM.Reports
         public string Revision = "";
         /// <summary>The author. When it is empty, the report uses the author of the simulation.</summary>
         public string Author = "";
+        /// <summary>The colour of the headings and of the table headers, as #RRGGBB. When it is empty, the report uses its own blue.</summary>
+        public string AccentColor = "";
+        /// <summary>A text for the foot of every page, such as a confidentiality notice.</summary>
+        public string FooterNote = "";
         /// <summary>The logo as a PNG. The JSON carries it as base64.</summary>
         public byte[] Logo;
     }

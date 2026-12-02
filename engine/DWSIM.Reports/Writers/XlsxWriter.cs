@@ -75,9 +75,9 @@ namespace DWSIM.Reports
             return sheets;
         }
 
-        public static void Write(ReportDocument doc, string path) => Write(Sheets(doc), path);
+        public static void Write(ReportDocument doc, string path) => Write(Sheets(doc), path, doc.Style);
 
-        public static void Write(IList<Sheet> sheets, string path)
+        public static void Write(IList<Sheet> sheets, string path, ReportStyle look = null)
         {
             if (File.Exists(path)) File.Delete(path);
             // the styles: 0 default, then one per (fill, bold) pair that the cells use
@@ -96,7 +96,8 @@ namespace DWSIM.Reports
                 if (i < 0) { xfs.Add((f, bold)); i = xfs.Count - 1; }
                 return i;
             }
-            var headerStyle = Style("#DDE3EA", true);
+            look = look ?? new ReportStyle();
+            var headerStyle = Style(look.HeaderFill, true);
             var sheetXml = new List<string>();
             foreach (var sh in sheets)
             {
@@ -114,7 +115,7 @@ namespace DWSIM.Reports
                     for (var c = 0; c < all[r].Count; c++)
                     {
                         var cell = all[r][c] ?? new Cell("");
-                        var s = r == 0 ? headerStyle : group ? Style(cell.Fill ?? "#EEF1F5", true) : Style(cell.Fill, cell.Bold);
+                        var s = r == 0 ? headerStyle : group ? Style(cell.Fill ?? look.GroupFill, true) : Style(cell.Fill, cell.Bold);
                         var reference = Column(c) + (r + 1);
                         double num;
                         var text = cell.Text ?? "";

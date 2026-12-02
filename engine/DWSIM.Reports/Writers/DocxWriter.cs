@@ -52,7 +52,9 @@ namespace DWSIM.Reports
         {
             if (File.Exists(path)) File.Delete(path);
             var c = new Ctx { Doc = doc, Furniture = doc.WordHeaderAndFooter };
-            c.Orient(doc.Landscape);
+            // without a cover and without contents, the title shares its page with the first section
+            var underTitle = doc.Cover == null && !doc.TableOfContents;
+            c.Orient(underTitle && doc.Blocks.Count > 0 && doc.Blocks[0] is SectionBreak first ? first.Landscape : doc.Landscape);
             var body = c.Body;
 
             if (doc.Cover != null) Cover(c, doc.Cover);
@@ -62,7 +64,7 @@ namespace DWSIM.Reports
                 if (!string.IsNullOrEmpty(doc.Subtitle)) body.Append(P(doc.Subtitle, "Subtitle"));
             }
             if (doc.TableOfContents) Contents(c);
-            var empty = doc.Cover != null || doc.TableOfContents;
+            var empty = doc.Cover != null || doc.TableOfContents || underTitle;
             foreach (var b in doc.Blocks)
             {
                 if (b is SectionBreak s)
@@ -126,7 +128,7 @@ namespace DWSIM.Reports
                     + (c.Furniture ? "<Relationship Id=\"rHeader\" Type=\"" + R + "/header\" Target=\"header1.xml\"/><Relationship Id=\"rFooter\" Type=\"" + R + "/footer\" Target=\"footer1.xml\"/>" : "")
                     + string.Concat(c.Images.Select((img, i) => "<Relationship Id=\"rImg" + (i + 1) + "\" Type=\"" + R + "/image\" Target=\"media/image" + (i + 1) + ".png\"/>"))
                     + "</Relationships>");
-                Put("word/styles.xml", Styles());
+                Put("word/styles.xml", Styles(doc.Style));
                 Put("word/document.xml", X + "<w:document" + Namespaces + "><w:body>" + body + "</w:body></w:document>");
                 for (var i = 0; i < c.Images.Count; i++) PutBytes("word/media/image" + (i + 1) + ".png", c.Images[i]);
                 if (c.Furniture)
@@ -226,7 +228,7 @@ namespace DWSIM.Reports
                 body.Append("<w:tbl><w:tblPr><w:tblW w:w=\"" + (name + value) + "\" w:type=\"dxa\"/><w:jc w:val=\"center\"/><w:tblLayout w:type=\"fixed\"/></w:tblPr>"
                     + "<w:tblGrid><w:gridCol w:w=\"" + name + "\"/><w:gridCol w:w=\"" + value + "\"/></w:tblGrid>");
                 foreach (var f in cover.Fields)
-                    body.Append("<w:tr><w:tc><w:tcPr><w:tcW w:w=\"" + name + "\" w:type=\"dxa\"/></w:tcPr><w:p>" + Runs(f.Key, true, false, 22, "4A6278") + "</w:p></w:tc>"
+                    body.Append("<w:tr><w:tc><w:tcPr><w:tcW w:w=\"" + name + "\" w:type=\"dxa\"/></w:tcPr><w:p>" + Runs(f.Key, true, false, 22, c.Doc.Style.Soft.TrimStart('#')) + "</w:p></w:tc>"
                         + "<w:tc><w:tcPr><w:tcW w:w=\"" + value + "\" w:type=\"dxa\"/></w:tcPr><w:p>" + Runs(f.Value, false, false, 22) + "</w:p></w:tc></w:tr>");
                 body.Append("</w:tbl>");
             }
@@ -267,7 +269,7 @@ namespace DWSIM.Reports
             sb.Append("</w:tblGrid>");
             sb.Append("<w:tr><w:trPr><w:tblHeader/><w:cantSplit/></w:trPr>");
             for (var i = 0; i < t.Header.Count && i < widths.Count; i++)
-                sb.Append(CellXml(new Cell(t.Header[i], "#DDE3EA", true), widths[i], size, i < t.Alignments.Count ? t.Alignments[i] : CellAlign.Left, 1));
+                sb.Append(CellXml(new Cell(t.Header[i], c.Doc.Style.HeaderFill, true), widths[i], size, i < t.Alignments.Count ? t.Alignments[i] : CellAlign.Left, 1));
             sb.Append("</w:tr>");
             foreach (var row in t.Rows)
             {
@@ -275,7 +277,7 @@ namespace DWSIM.Reports
                 if (Table.IsGroup(row))
                 {
                     var g = row[0];
-                    sb.Append(CellXml(new Cell(g.Text, g.Fill ?? "#EEF1F5", true), widths.Sum(), size, g.Align ?? CellAlign.Left, widths.Count));
+                    sb.Append(CellXml(new Cell(g.Text, g.Fill ?? c.Doc.Style.GroupFill, true), widths.Sum(), size, g.Align ?? CellAlign.Left, widths.Count));
                 }
                 else
                 {
@@ -338,7 +340,7 @@ namespace DWSIM.Reports
             return w > 0 && h > 0;
         }
 
-        static string Styles()
+        static string Styles(ReportStyle look)
         {
             string Style(string id, string name, int halfPoints, bool bold, string color, int before, int after, bool keep = true, bool italic = false, int indent = 0) =>
                 "<w:style w:type=\"paragraph\" w:styleId=\"" + id + "\"><w:name w:val=\"" + name + "\"/><w:basedOn w:val=\"Normal\"/><w:next w:val=\"Normal\"/>"
@@ -350,13 +352,13 @@ namespace DWSIM.Reports
             return X + "<w:styles xmlns:w=\"" + W + "\"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii=\"Calibri\" w:hAnsi=\"Calibri\" w:cs=\"Calibri\"/>"
                 + "<w:sz w:val=\"20\"/><w:szCs w:val=\"20\"/><w:lang w:val=\"en-US\"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after=\"100\" w:line=\"264\" w:lineRule=\"auto\"/></w:pPr></w:pPrDefault></w:docDefaults>"
                 + "<w:style w:type=\"paragraph\" w:default=\"1\" w:styleId=\"Normal\"><w:name w:val=\"Normal\"/><w:qFormat/></w:style>"
-                + Style("Title", "Title", 44, true, "1F3B57", 0, 120)
-                + Style("Subtitle", "Subtitle", 26, false, "4A6278", 0, 240)
-                + Style("Heading1", "heading 1", 32, true, "1F3B57", 360, 120)
-                + Style("Heading2", "heading 2", 26, true, "2B5079", 240, 80)
-                + Style("Heading3", "heading 3", 22, true, "2B5079", 160, 60)
+                + Style("Title", "Title", 44, true, look.Title.TrimStart('#'), 0, 120)
+                + Style("Subtitle", "Subtitle", 26, false, look.Soft.TrimStart('#'), 0, 240)
+                + Style("Heading1", "heading 1", 32, true, look.Title.TrimStart('#'), 360, 120)
+                + Style("Heading2", "heading 2", 26, true, look.Heading.TrimStart('#'), 240, 80)
+                + Style("Heading3", "heading 3", 22, true, look.Heading.TrimStart('#'), 160, 60)
                 + Style("Caption", "caption", 18, false, "555555", 40, 200, false, true)
-                + Style("TOCHeading", "TOC Heading", 32, true, "1F3B57", 0, 160)
+                + Style("TOCHeading", "TOC Heading", 32, true, look.Title.TrimStart('#'), 0, 160)
                 + Style("TOC1", "toc 1", 20, true, "000000", 60, 20, false)
                 + Style("TOC2", "toc 2", 20, false, "000000", 0, 20, false, false, 280)
                 + "</w:styles>";

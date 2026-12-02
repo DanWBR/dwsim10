@@ -615,23 +615,42 @@ As DWSIM’s calculator does its job, messages are added to the "Information" wi
 
 ##### Results
 
-Results can be viewed in reports, generated (Figures [25](#fig:figura-relat) and [26](#fig:figura-relat2)) for printing. Report data can also be saved to ODT, ODS, XLS, TXT or XML files.
+The results of a simulation go to a report that you build in the Report window, which the Results menu opens in both interfaces (Figure [25](#fig:figura-relat)). A report is a list of sections, and each section writes one part of the document:
+
+- **Process Flow Diagram:** the picture of the whole flowsheet, fitted to the page. When a wide flowsheet fits the page better turned, the report turns it 90 degrees to the left.
+- **Simulation Basis:** the identification of the simulation, its compounds, property packages and reactions.
+- **Stream Table:** the material streams in columns and their properties in rows, followed by the energy streams.
+- **Equipment Summary:** the results of each unit operation.
+- **Mass and Energy Balance:** the feeds, the products and the difference between them, for the flowsheet and for each unit operation.
+- **Profiles and Curves:** the charts of the objects, such as the stages of a column, the length of a pipe or of a plug flow reactor and the curves of a pump or of a compressor.
+- **Utilities:** the results of the utilities attached to the objects, such as phase envelopes.
+- **Sensitivity Analysis and Optimization:** the results of the last run of each study, as tables and charts.
+- **Dynamic Simulation:** the monitored variables along the run and the events of the schedules.
+- **Diagnostics:** what the Flowsheet Check finds in the flowsheet.
+
+A section shows in the list when the flowsheet has what it reports, so a flowsheet without a sensitivity study doesn't offer the Sensitivity Analysis section. In the Patreon edition, the HAZOP, LOPA and Management of Change studies, the Techno-Economic Analysis and the Life Cycle Assessment of the flowsheet are sections too.
+
+For each section you choose its heading, its page orientation, whether it starts on a new page, the objects and the properties that it reports, and its own options. When no object is ticked, the section covers all of them. The Document tab sets the title, the page size, the cover, the table of contents, the system of units and the number formats of the report, and its branding: company, project, document number, revision, author, logo, the colour of the headings and of the table headers, and a note for the footer of every page. Use This Branding in New Reports keeps the company, the author, the colour, the footer note and the logo as the start of every new report.
+
+The New button starts a report from a template: Complete Report, Stream Summary, Heat and Material Balance, Equipment Report or Troubleshooting. Save Template saves the current report as a template of your own, and it then shows in the same list for every simulation. When a template comes from another simulation, DWSIM leaves out the sections and the objects that the current simulation doesn't have. A simulation keeps as many reports as you create, and they are saved in the simulation file.
+
+Update Preview shows the pages of the report (Figure [26](#fig:figura-relat2)), and Export writes it as PDF, Word (DOCX), Excel (XLSX), HTML, CSV or plain text. The Excel file has one worksheet per table, with the numbers as numbers.
 
 
 
 <a id="fig:figura-relat"></a>
-![<span id="fig:figura-relat" data-label="fig:figura-relat"></span>Results report configuration.](images/screens84/11.png)
+![<span id="fig:figura-relat" data-label="fig:figura-relat"></span>The Report window.](images/reports/report-window.png)
 
-*Figure 25: <span id="fig:figura-relat" data-label="fig:figura-relat"></span>Results report configuration.*
+*Figure 25: <span id="fig:figura-relat" data-label="fig:figura-relat"></span>The Report window.*
 
 
 
 
 
 <a id="fig:figura-relat2"></a>
-![<span id="fig:figura-relat2" data-label="fig:figura-relat2"></span>Results report.](images/screens66/simreport.png)
+![<span id="fig:figura-relat2" data-label="fig:figura-relat2"></span>A page of the report.](images/reports/report-page.png)
 
-*Figure 26: <span id="fig:figura-relat2" data-label="fig:figura-relat2"></span>Results report.*
+*Figure 26: <span id="fig:figura-relat2" data-label="fig:figura-relat2"></span>A page of the report.*
 
 
 

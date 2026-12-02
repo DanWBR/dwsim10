@@ -480,5 +480,37 @@ namespace DWSIM.Reports.Tests
             }
             Assert.Throws<NotSupportedException>(() => ReportGenerator.Write(doc, Path.Combine(folder, "generated.odt")));
         }
+
+        [Test]
+        public void Without_a_cover_the_first_section_starts_under_the_title()
+        {
+            var doc = new ReportDocument { Title = "Plain" };
+            doc.Section(false).Heading("First").Paragraph("Text of the first section.");
+            doc.Section(false).Heading("Second").Paragraph("Text of the second section.");
+            var pages = PageRenderer.Render(doc);
+            Assert.That(pages.Count, Is.EqualTo(2), "the title shares its page with the first section");
+            foreach (var p in pages) p.Dispose();
+        }
+
+        [Test]
+        public void A_heading_goes_to_the_next_page_with_its_chart()
+        {
+            var doc = new ReportDocument { Title = "Plain" };
+            doc.Section(false).Heading("First");
+            // text down to the last third of the page, where a heading still fits and its chart does not
+            for (var i = 0; i < 27; i++) doc.Paragraph("Line " + i);
+            var chart = new Chart { Title = "Chart" };
+            chart.Add("Series", new[] { 0.0, 1.0 }, new[] { 0.0, 1.0 });
+            doc.Heading("With a chart", 2).Chart(chart, 0.5, 0.85);
+            var pages = PageRenderer.Render(doc);
+            Assert.That(pages.Count, Is.EqualTo(2));
+            var alone = new ReportDocument { Title = "Plain" };
+            alone.Section(false).Heading("First");
+            for (var i = 0; i < 27; i++) alone.Paragraph("Line " + i);
+            alone.Heading("With a chart", 2);
+            var one = PageRenderer.Render(alone);
+            Assert.That(one.Count, Is.EqualTo(1), "the heading alone fits the first page, so it moved because of the chart");
+            foreach (var p in pages.Concat(one)) p.Dispose();
+        }
     }
 }

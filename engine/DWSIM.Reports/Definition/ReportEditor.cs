@@ -30,8 +30,16 @@ namespace DWSIM.Reports
         {
             Flowsheet = flowsheet ?? throw new ArgumentNullException(nameof(flowsheet));
             Definitions = ReportStore.Load(flowsheet);
-            if (Definitions.Count == 0) Definitions.Add(ReportGenerator.CreateDefault(flowsheet));
+            if (Definitions.Count == 0) Definitions.Add(Fresh());
             Current = Definitions[0];
+        }
+
+        /// <summary>A report with every section that applies to the flowsheet and the default branding of the user.</summary>
+        ReportDefinition Fresh()
+        {
+            var d = ReportGenerator.CreateDefault(Flowsheet);
+            ReportTemplates.ApplyDefaultBranding(d);
+            return d;
         }
 
         public void Select(int index)
@@ -42,11 +50,30 @@ namespace DWSIM.Reports
         /// <summary>A new report with every section that applies to the flowsheet.</summary>
         public ReportDefinition New(string name = "Report")
         {
-            var d = ReportGenerator.CreateDefault(Flowsheet);
+            var d = Fresh();
             d.Name = ReportStore.FreeName(Definitions, name);
             Definitions.Add(d);
             return Current = d;
         }
+
+        /// <summary>The templates that a new report may start from.</summary>
+        public List<ReportTemplate> Templates => ReportTemplates.All();
+
+        /// <summary>A new report from a template, with the default branding of the user in the fields that the template leaves empty.</summary>
+        public ReportDefinition New(ReportTemplate template)
+        {
+            var d = ReportTemplates.Create(Flowsheet, template);
+            ReportTemplates.ApplyDefaultBranding(d);
+            d.Name = ReportStore.FreeName(Definitions, string.IsNullOrWhiteSpace(d.Name) ? template.Name : d.Name);
+            Definitions.Add(d);
+            return Current = d;
+        }
+
+        /// <summary>Saves the current report as a template of the user, which the list of templates shows from then on.</summary>
+        public string SaveUserTemplate(string name) => ReportTemplates.SaveUserTemplate(Current, name);
+
+        /// <summary>Makes the company, the author, the logo, the colour and the footer note of the current report the ones of every new report.</summary>
+        public void SaveBrandingAsDefault() => ReportTemplates.SaveDefaultBranding(Current.Branding);
 
         public ReportDefinition Duplicate()
         {
@@ -61,7 +88,7 @@ namespace DWSIM.Reports
         {
             var i = Definitions.IndexOf(Current);
             Definitions.Remove(Current);
-            if (Definitions.Count == 0) Definitions.Add(ReportGenerator.CreateDefault(Flowsheet));
+            if (Definitions.Count == 0) Definitions.Add(Fresh());
             Current = Definitions[Math.Max(0, Math.Min(i, Definitions.Count - 1))];
         }
 
@@ -82,6 +109,7 @@ namespace DWSIM.Reports
         public ReportDefinition Import(string path)
         {
             var d = ReportDefinition.Load(path);
+            ReportTemplates.Fit(Flowsheet, d);
             d.Name = ReportStore.FreeName(Definitions, string.IsNullOrWhiteSpace(d.Name) ? Path.GetFileNameWithoutExtension(path) : d.Name);
             Definitions.Add(d);
             return Current = d;

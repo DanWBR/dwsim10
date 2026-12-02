@@ -19,6 +19,9 @@ namespace DWSIM.Reports
         public string Subtitle = "";
         public List<Block> Blocks = new List<Block>();
 
+        /// <summary>The colours of the headings and of the table headers.</summary>
+        public ReportStyle Style = new ReportStyle();
+
         public PageSize PageSize = PageSize.A4;
         /// <summary>The orientation of the pages until the first <see cref="SectionBreak"/>.</summary>
         public bool Landscape = true;
@@ -90,6 +93,56 @@ namespace DWSIM.Reports
     }
 
     /// <summary>The cover page: a logo, the title, the subtitle and a list of named fields (author, date, revision).</summary>
+    /// <summary>
+    /// The colours of a report. They all come from one accent colour, so that a company colour
+    /// changes the headings and the table headers together.
+    /// </summary>
+    public sealed class ReportStyle
+    {
+        public const string DefaultAccent = "#1F3B57";
+
+        /// <summary>The colour of the title and of the first level headings.</summary>
+        public string Title = DefaultAccent;
+        /// <summary>The colour of the other headings.</summary>
+        public string Heading = "#2B5079";
+        /// <summary>The colour of the subtitle and of the names on the cover.</summary>
+        public string Soft = "#4A6278";
+        public string HeaderFill = "#DDE3EA";
+        public string GroupFill = "#EEF1F5";
+
+        public ReportStyle() { }
+
+        /// <summary>The style of an accent colour written as #RRGGBB. Anything else gives the default style.</summary>
+        public static ReportStyle FromAccent(string accent)
+        {
+            var style = new ReportStyle();
+            if (!TryParse(accent, out var r, out var g, out var b)) return style;
+            if (string.Equals(Hex(r, g, b), DefaultAccent, System.StringComparison.OrdinalIgnoreCase)) return style;
+            style.Title = Hex(r, g, b);
+            style.Heading = Mix(r, g, b, 0.12);
+            style.Soft = Mix(r, g, b, 0.30);
+            style.HeaderFill = Mix(r, g, b, 0.84);
+            style.GroupFill = Mix(r, g, b, 0.93);
+            return style;
+        }
+
+        public static bool TryParse(string colour, out int r, out int g, out int b)
+        {
+            r = g = b = 0;
+            var s = (colour ?? "").Trim().TrimStart('#');
+            if (s.Length != 6) return false;
+            return int.TryParse(s.Substring(0, 2), System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture, out r)
+                && int.TryParse(s.Substring(2, 2), System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture, out g)
+                && int.TryParse(s.Substring(4, 2), System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture, out b);
+        }
+
+        static string Hex(int r, int g, int b) => "#" + r.ToString("X2") + g.ToString("X2") + b.ToString("X2");
+
+        /// <summary>The colour mixed with white: 0 keeps it and 1 gives white.</summary>
+        static string Mix(int r, int g, int b, double white) =>
+            Hex((int)System.Math.Round(r + (255 - r) * white), (int)System.Math.Round(g + (255 - g) * white), (int)System.Math.Round(b + (255 - b) * white));
+    }
+
     public sealed class ReportCover
     {
         public string Title = "";

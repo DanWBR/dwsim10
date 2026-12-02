@@ -112,9 +112,11 @@ namespace DWSIM.Reports
                 }
                 else
                 {
+                    // the title shares its page with the first section, so the page takes the orientation of that section
+                    if (!doc.TableOfContents && doc.Blocks.Count > 0 && doc.Blocks[0] is SectionBreak first) st.Landscape = first.Landscape;
                     NewPage(st);
-                    if (!string.IsNullOrEmpty(doc.Title)) Text(st, doc.Title, st.Bold, 22, SKColor.Parse("#1F3B57"), 6);
-                    if (!string.IsNullOrEmpty(doc.Subtitle)) Text(st, doc.Subtitle, st.Regular, 13, SKColor.Parse("#4A6278"), 14);
+                    if (!string.IsNullOrEmpty(doc.Title)) Text(st, doc.Title, st.Bold, 22, SKColor.Parse(st.Doc.Style.Title), 6);
+                    if (!string.IsNullOrEmpty(doc.Subtitle)) Text(st, doc.Subtitle, st.Regular, 13, SKColor.Parse(st.Doc.Style.Soft), 14);
                 }
 
                 // the pages of the table of contents are reserved now and drawn at the end, when
@@ -140,22 +142,33 @@ namespace DWSIM.Reports
                     NewPage(st);
                 }
 
-                foreach (var b in doc.Blocks)
+                // without a cover and without contents, the first section starts under the title
+                var underTitle = doc.Cover == null && !doc.TableOfContents;
+                for (var index = 0; index < doc.Blocks.Count; index++)
                 {
+                    var b = doc.Blocks[index];
                     if (b is Heading h)
                     {
                         var size = h.Level <= 1 ? 16f : h.Level == 2 ? 13f : 11.5f;
-                        if (Remaining(st) < size * 2 + 60) NewPage(st);
+                        var need = size * 2 + 60;
+                        // a heading stays with the chart that follows it
+                        if (index + 1 < doc.Blocks.Count && doc.Blocks[index + 1] is VectorPicture next)
+                        {
+                            var body = st.PageH - 2 * Margin - Foot;
+                            var height = st.TextW * (float)Math.Max(0.05, Math.Min(1.0, next.WidthFraction)) * (float)Math.Max(0.01, next.Aspect);
+                            need = Math.Max(need, size * 2 + 24 + Math.Min(height, 0.4f * body));
+                        }
+                        if (Remaining(st) < need) NewPage(st);
                         if (!st.Blank) st.Y += h.Level <= 1 ? 10 : 6;
                         else if (doc.Cover == null && !doc.TableOfContents) st.Y += h.Level <= 1 ? 10 : 6;
                         if (h.Level <= 2) st.Toc.Add(new TocEntry { Text = h.Text, Level = h.Level, Page = st.Pages.Count });
-                        Text(st, h.Text, st.Bold, size, SKColor.Parse(h.Level <= 1 ? "#1F3B57" : "#2B5079"), 4);
+                        Text(st, h.Text, st.Bold, size, SKColor.Parse(h.Level <= 1 ? st.Doc.Style.Title : st.Doc.Style.Heading), 4);
                     }
                     else if (b is Paragraph p) Text(st, p.Text, p.Italic ? st.Italic : st.Regular, 10, SKColors.Black, 6);
                     else if (b is PageBreak) NewPage(st);
                     else if (b is SectionBreak s)
                     {
-                        if (s.Landscape != st.Landscape || !st.Blank)
+                        if (s.Landscape != st.Landscape || (!st.Blank && !underTitle))
                         {
                             st.Landscape = s.Landscape;
                             if (st.Blank) Discard(st);
@@ -165,6 +178,7 @@ namespace DWSIM.Reports
                     else if (b is Picture pic) Image(st, pic);
                     else if (b is VectorPicture d) DrawingBlock(st, d);
                     else if (b is Table t) TableBlock(st, t);
+                    underTitle = false;
                 }
                 Close(st.Current);
 
@@ -300,14 +314,14 @@ namespace DWSIM.Reports
                     }
                 }
             }
-            Centered(st, cover.Title, st.Bold, 28, SKColor.Parse("#1F3B57"), 10);
-            Centered(st, cover.Subtitle, st.Regular, 15, SKColor.Parse("#4A6278"), 10);
+            Centered(st, cover.Title, st.Bold, 28, SKColor.Parse(st.Doc.Style.Title), 10);
+            Centered(st, cover.Subtitle, st.Regular, 15, SKColor.Parse(st.Doc.Style.Soft), 10);
             if (cover.Fields.Count == 0) return;
 
             st.Y = Math.Max(st.Y + 30, st.PageH * 0.58f);
             using (var name = new SKFont(st.Bold, 11))
             using (var value = new SKFont(st.Regular, 11))
-            using (var grey = new SKPaint { Color = SKColor.Parse("#4A6278"), IsAntialias = true })
+            using (var grey = new SKPaint { Color = SKColor.Parse(st.Doc.Style.Soft), IsAntialias = true })
             using (var ink = new SKPaint { Color = SKColors.Black, IsAntialias = true })
             {
                 var nameW = Math.Min(st.TextW * 0.35f, cover.Fields.Max(f => Measure(name, f.Key)) + 16);
@@ -350,7 +364,7 @@ namespace DWSIM.Reports
             using (var head = new SKFont(st.Bold, 16))
             using (var regular = new SKFont(st.Regular, 10))
             using (var bold = new SKFont(st.Bold, 10))
-            using (var title = new SKPaint { Color = SKColor.Parse("#1F3B57"), IsAntialias = true })
+            using (var title = new SKPaint { Color = SKColor.Parse(st.Doc.Style.Title), IsAntialias = true })
             using (var ink = new SKPaint { Color = SKColors.Black, IsAntialias = true })
             using (var dots = new SKPaint { Color = SKColor.Parse("#999999"), IsAntialias = true })
             {
@@ -537,7 +551,7 @@ namespace DWSIM.Reports
                     if (Table.IsGroup(row))
                     {
                         var g = row[0];
-                        DrawCell(new Cell(g.Text, g.Fill ?? "#EEF1F5", true), new SKRect(Margin, st.Y, Margin + tableW, st.Y + height), lines[0], bold, g.Align ?? CellAlign.Left);
+                        DrawCell(new Cell(g.Text, g.Fill ?? st.Doc.Style.GroupFill, true), new SKRect(Margin, st.Y, Margin + tableW, st.Y + height), lines[0], bold, g.Align ?? CellAlign.Left);
                         st.Y += height;
                         return;
                     }
@@ -552,7 +566,7 @@ namespace DWSIM.Reports
                     st.Y += height;
                 }
 
-                var head = t.Header.Select(h => new Cell(h, "#DDE3EA", true)).ToList();
+                var head = t.Header.Select(h => new Cell(h, st.Doc.Style.HeaderFill, true)).ToList();
                 var headLines = Lines(head);
                 var headH = headLines.Max(l => l.Count) * lh + 2 * pad;
                 if (Remaining(st) < headH + 3 * lh) NewPage(st);

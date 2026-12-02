@@ -14,6 +14,7 @@ using DWSIM.MCPServer.Tools.Solve;
 using DWSIM.MCPServer.Tools.Graphics;
 using DWSIM.MCPServer.Tools.Dynamics;
 using DWSIM.MCPServer.Tools.Reactions;
+using DWSIM.MCPServer.Tools.Reports;
 using DWSIM.MCPServer.Transport;
 
 namespace DWSIM.MCPServer
@@ -113,6 +114,7 @@ namespace DWSIM.MCPServer
             registry.RegisterToolsFrom(new GraphicTools(sessions));
             registry.RegisterToolsFrom(new DynamicsTools(sessions, dynamicsJobs));
             registry.RegisterToolsFrom(new ReactionTools(sessions));
+            registry.RegisterToolsFrom(new ReportTools(sessions));
 
             var dispatcher = new JsonRpcDispatcher(registry);
 

@@ -84,6 +84,7 @@ nav:
       - External Catalog: api/external-catalog.md
       - Dynamic Simulation: api/dynamics.md
       - Diagnostics: api/diagnostics.md
+      - Simulation Reports: api/reports.md
   - Examples:
       - Overview: examples/index.md
       - 01 — Mixer: examples/01-mixer.md

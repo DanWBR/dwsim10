@@ -29,6 +29,23 @@ namespace DWSIM.FluentAPI.Tests
     [TestFixture]
     public class SimulationReportTests
     {
+        string userFolder;
+
+        /// <summary>The templates and the default branding of the user go to a folder of the test, so that the machine does not change the results.</summary>
+        [OneTimeSetUp]
+        public void UseATestFolderForTheUser()
+        {
+            userFolder = Path.Combine(Path.GetTempPath(), "dwsim-report-user-" + Guid.NewGuid().ToString("N"));
+            ReportTemplates.UserFolder = userFolder;
+        }
+
+        [OneTimeTearDown]
+        public void RemoveTheTestFolder()
+        {
+            ReportTemplates.UserFolder = null;
+            try { Directory.Delete(userFolder, true); } catch { }
+        }
+
         /// <summary>A separator that splits a wet gas, and a heater on the gas with its energy stream.</summary>
         static Flowsheet Plant()
         {
@@ -331,6 +348,120 @@ namespace DWSIM.FluentAPI.Tests
         }
 
         static IEnumerable<string> Samples() => Directory.GetFiles(SamplesFolder()).Where(f => f.EndsWith(".dwxml") || f.EndsWith(".dwxmz")).Select(Path.GetFileName).OrderBy(f => f);
+
+        [Test]
+        public void ANewReportStartsFromATemplate()
+        {
+            var fs = Plant();
+            Assert.That(ReportTemplates.All().Select(t => t.Id), Is.EqualTo(new[] { ReportTemplates.Complete, ReportTemplates.StreamSummary, ReportTemplates.HeatAndMaterialBalance, ReportTemplates.Equipment, ReportTemplates.Troubleshooting }));
+            using (var editor = new ReportEditor(fs.Inner))
+            {
+                var streams = editor.New(ReportTemplates.Get(ReportTemplates.StreamSummary));
+                Assert.That(streams.Name, Is.EqualTo("Stream Summary"));
+                Assert.That(streams.Sections.Select(s => s.Section), Is.EqualTo(new[] { FlowsheetDiagramSection.SectionId, StreamTableSection.SectionId }));
+                // the plant does not have profiles or utilities, so the equipment report leaves those sections out
+                var equipment = editor.New(ReportTemplates.Get(ReportTemplates.Equipment));
+                Assert.That(equipment.Sections.Select(s => s.Section), Is.EqualTo(new[] { FlowsheetDiagramSection.SectionId, EquipmentSection.SectionId }));
+                Assert.That(equipment.Sections[1].Flag("AllProperties"), Is.True);
+                var trouble = editor.New(ReportTemplates.Get("Troubleshooting"));
+                Assert.That(trouble.IncludeCover, Is.False);
+                Assert.That(trouble.Sections.Select(s => s.Section), Is.EqualTo(new[] { DiagnosticsSection.SectionId, BalanceSection.SectionId }));
+
+                // a template of the user is listed after it is saved, and it does not carry the objects of the simulation
+                editor.Select(1);
+                editor.Current.Sections[1].Objects = new List<string> { "S-1", "S-3" };
+                editor.Current.Subtitle = "Streams of the client";
+                var file = editor.SaveUserTemplate("Client streams");
+                Assert.That(File.Exists(file));
+                var mine = editor.Templates.Last();
+                Assert.That(mine.Name, Is.EqualTo("Client streams"));
+                Assert.That(mine.BuiltIn, Is.False);
+                var again = editor.New(mine);
+                Assert.That(again.Name, Is.EqualTo("Client streams"));
+                Assert.That(again.Subtitle, Is.EqualTo("Streams of the client"));
+                Assert.That(again.Sections[1].Objects, Is.Empty);
+                File.Delete(file);
+            }
+        }
+
+        [Test]
+        public void ATemplateFromAnotherSimulationIsFittedToThisOne()
+        {
+            var fs = Plant();
+            var d = fs.CreateReportDefinition();
+            d.Name = "Other plant";
+            d.Sections.Single(s => s.Section == StreamTableSection.SectionId).Objects = new List<string> { "S-1", "FEED-77" };
+            d.Sections.Add(new ReportSectionEntry { Section = ProfilesSection.SectionId });
+            d.Sections.Add(new ReportSectionEntry { Section = "plus.unknown" });
+            var path = Path.Combine(Path.GetTempPath(), "dwsim-report-" + Guid.NewGuid().ToString("N") + ".dwrpt");
+            try
+            {
+                d.Save(path);
+                using (var editor = new ReportEditor(fs.Inner))
+                {
+                    var loaded = editor.Import(path);
+                    Assert.That(loaded.Sections.Single(s => s.Section == StreamTableSection.SectionId).Objects, Is.EqualTo(new[] { "S-1" }));
+                    Assert.That(loaded.Sections.Select(s => s.Section), Does.Not.Contain(ProfilesSection.SectionId), "the plant does not have profiles");
+                    Assert.That(loaded.Sections.Select(s => s.Section), Does.Contain("plus.unknown"), "a section of an extension stays, and the report says that it is missing");
+                    editor.Preview();
+                    Assert.That(editor.Warnings.Single(), Does.Contain("plus.unknown"));
+                }
+            }
+            finally { try { File.Delete(path); } catch { } }
+        }
+
+        [Test]
+        public void TheBrandingOfTheUserStartsTheNewReports()
+        {
+            var fs = Plant();
+            try
+            {
+                using (var editor = new ReportEditor(fs.Inner))
+                {
+                    var b = editor.Current.Branding;
+                    Assert.That(b.Company, Is.Empty);
+                    b.Company = "ACME"; b.Author = "Process group"; b.Project = "P-100"; b.Revision = "B";
+                    b.AccentColor = "#8B1A1A"; b.FooterNote = "Confidential";
+                    editor.SaveBrandingAsDefault();
+                    var next = editor.New().Branding;
+                    Assert.That(new[] { next.Company, next.Author, next.AccentColor, next.FooterNote }, Is.EqualTo(new[] { "ACME", "Process group", "#8B1A1A", "Confidential" }));
+                    Assert.That(next.Project + next.Revision, Is.Empty, "the project and the revision belong to one report");
+                    Assert.That(editor.New(ReportTemplates.Get(ReportTemplates.StreamSummary)).Branding.Company, Is.EqualTo("ACME"));
+                }
+                // the report of the automation interfaces does not depend on the user
+                Assert.That(fs.CreateReportDefinition().Branding.Company, Is.Empty);
+            }
+            finally { try { File.Delete(Path.Combine(userFolder, "branding.json")); } catch { } }
+        }
+
+        [Test]
+        public void TheAccentColourReachesEveryFormat()
+        {
+            var fs = Plant();
+            var d = fs.CreateReportDefinition();
+            d.Branding.AccentColor = "#8B1A1A";
+            d.Branding.FooterNote = "Confidential";
+            var doc = ReportGenerator.Build(fs.Inner, d, out _);
+            Assert.That(doc.Style.Title, Is.EqualTo("#8B1A1A"));
+            Assert.That(doc.Style.HeaderFill, Is.Not.EqualTo(new ReportStyle().HeaderFill));
+            Assert.That(doc.FooterLeft, Does.EndWith("Confidential"));
+            Assert.That(HtmlWriter.ToHtml(doc), Does.Contain("#8B1A1A").And.Not.Contain(ReportStyle.DefaultAccent));
+            var pages = PageRenderer.Render(doc);
+            try
+            {
+                var dump = Environment.GetEnvironmentVariable("REPORT_DUMP");
+                if (!string.IsNullOrEmpty(dump)) File.WriteAllBytes(Path.Combine(dump, "accent-page4.png"), pages[3].ToPng(1.3f));
+                using (var bitmap = SkiaSharp.SKBitmap.Decode(pages[0].ToPng(1f)))
+                {
+                    var found = false;
+                    for (var y = 0; y < bitmap.Height && !found; y++) for (var x = 0; x < bitmap.Width && !found; x++) found = bitmap.GetPixel(x, y) == SkiaSharp.SKColor.Parse("#8B1A1A");
+                    Assert.That(found, "the title of the cover is drawn in the colour");
+                }
+            }
+            finally { foreach (var p in pages) p.Dispose(); }
+            Assert.That(ReportStyle.FromAccent("not a colour").Title, Is.EqualTo(ReportStyle.DefaultAccent));
+            Assert.That(ReportStyle.FromAccent("").HeaderFill, Is.EqualTo("#DDE3EA"));
+        }
 
         static List<Block> SectionOf(ReportDocument doc, string heading)
         {

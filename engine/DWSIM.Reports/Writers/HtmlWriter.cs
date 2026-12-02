@@ -28,10 +28,17 @@ namespace DWSIM.Reports
             + "nav{margin:0 0 24px}nav a{display:block;color:#1F3B57;text-decoration:none;line-height:1.5}nav a.l2{padding-left:18px;color:#000}"
             + "@media print{body{background:#fff}main{max-width:none;padding:0}div.wide{overflow:visible}}";
 
+        static string StyleSheet(ReportStyle look)
+        {
+            var normal = new ReportStyle();
+            return Css.Replace(normal.Title, look.Title).Replace(normal.Heading, look.Heading).Replace(normal.Soft, look.Soft)
+                .Replace(normal.HeaderFill, look.HeaderFill).Replace(normal.GroupFill, look.GroupFill);
+        }
+
         public static string ToHtml(ReportDocument doc)
         {
             var sb = new StringBuilder("<!DOCTYPE html>\n<html><head><meta charset=\"utf-8\"><meta name=\"generator\" content=\"DWSIM\"><title>"
-                + E(doc.Title) + "</title><style>" + Css + "</style></head><body><main>\n");
+                + E(doc.Title) + "</title><style>" + StyleSheet(doc.Style) + "</style></head><body><main>\n");
             if (doc.Cover != null)
             {
                 var c = doc.Cover;

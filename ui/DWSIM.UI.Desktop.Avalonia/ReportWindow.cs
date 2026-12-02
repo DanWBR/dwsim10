@@ -41,7 +41,9 @@ namespace DWSIM.UI.Desktop.Avalonia
 
         // ----- document
         private readonly TextBox _name = new(), _title = new(), _subtitle = new(), _numberFormat = new(), _fractionFormat = new();
-        private readonly TextBox _company = new(), _project = new(), _docNumber = new(), _revision = new(), _author = new();
+        private readonly TextBox _company = new(), _project = new(), _docNumber = new(), _revision = new(), _author = new(), _footerNote = new();
+        private readonly TextBox _accent = new() { Width = 110, Watermark = "#RRGGBB" };
+        private readonly Border _accentSwatch = new() { Width = 28, Height = 22, BorderThickness = new Thickness(1), BorderBrush = Brushes.Gray, VerticalAlignment = VerticalAlignment.Center };
         private readonly ComboBox _pageSize = new() { ItemsSource = new[] { "A4", "Letter" }, HorizontalAlignment = HorizontalAlignment.Stretch };
         private readonly ComboBox _orientation = new() { ItemsSource = new[] { "Portrait", "Landscape" }, HorizontalAlignment = HorizontalAlignment.Stretch };
         private readonly ComboBox _units = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
@@ -164,7 +166,7 @@ namespace DWSIM.UI.Desktop.Avalonia
             var btnDuplicate = new Button { Content = "Duplicate" };
             var btnImport = new Button { Content = "Load Template..." };
             var btnTemplate = new Button { Content = "Save Template..." };
-            btnNew.Click += (_, _) => { _editor.New(); AfterListChange(); };
+            btnNew.Click += (_, _) => ShowNewMenu(btnNew);
             btnDuplicate.Click += (_, _) => { _editor.Duplicate(); AfterListChange(); };
             btnImport.Click += async (_, _) => await ImportTemplate();
             btnTemplate.Click += async (_, _) => await SaveTemplate();
@@ -187,13 +189,24 @@ namespace DWSIM.UI.Desktop.Avalonia
             var btnLogo = new Button { Content = "Choose..." };
             btnLogo.Click += async (_, _) => await ChooseLogo();
             _clearLogo.Click += (_, _) => { _editor.Current.Branding.Logo = null; ShowLogoState(); QueuePreview(); };
+            var btnDefaultBranding = new Button { Content = "Use This Branding in New Reports" };
+            btnDefaultBranding.Click += (_, _) =>
+            {
+                try
+                {
+                    _editor.SaveBrandingAsDefault();
+                    ShowWarnings(new[] { "New reports will start with this company, author, logo, colour and footer note." });
+                }
+                catch (Exception ex) { ShowWarnings(new[] { "The branding could not be saved: " + ex.Message }); }
+            };
             var document = new ScrollViewer
             {
                 Content = Form(
                     ("Name", _name), ("Title", _title), ("Subtitle", _subtitle), ("Page size", _pageSize), ("Orientation", _orientation),
                     ("", _cover), ("", _contents), ("System of units", _units), ("Number format", _numberFormat), ("Fraction format", _fractionFormat),
                     ("Company", _company), ("Project", _project), ("Document number", _docNumber), ("Revision", _revision), ("Author", _author),
-                    ("Logo", Row(btnLogo, _clearLogo, _logoState)))
+                    ("Colour", Row(_accent, _accentSwatch)), ("Footer note", _footerNote),
+                    ("Logo", Row(btnLogo, _clearLogo, _logoState)), ("", btnDefaultBranding))
             };
 
             var sectionButtons = new StackPanel { Spacing = 6, Margin = new Thickness(6, 0, 0, 0), Width = 110 };
@@ -298,7 +311,7 @@ namespace DWSIM.UI.Desktop.Avalonia
                 }
                 else _name.Background = new SolidColorBrush(Color.FromRgb(255, 228, 225));
             };
-            foreach (var box in new[] { _title, _subtitle, _numberFormat, _fractionFormat, _company, _project, _docNumber, _revision, _author })
+            foreach (var box in new[] { _title, _subtitle, _numberFormat, _fractionFormat, _company, _project, _docNumber, _revision, _author, _accent, _footerNote })
                 box.TextChanged += (_, _) => ApplyDocument();
             foreach (var combo in new[] { _pageSize, _orientation, _units })
                 combo.SelectionChanged += (_, _) => ApplyDocument();
@@ -385,11 +398,23 @@ namespace DWSIM.UI.Desktop.Avalonia
             catch (Exception ex) { ShowWarnings(new[] { "The template could not be loaded: " + ex.Message }); }
         }
 
+        /// <summary>The folder of the templates of the user. A template saved there is listed by the New button from then on.</summary>
+        private async Task<IStorageFolder> UserTemplateFolder()
+        {
+            try
+            {
+                System.IO.Directory.CreateDirectory(R.ReportTemplates.UserFolder);
+                return await StorageProvider.TryGetFolderFromPathAsync(R.ReportTemplates.UserFolder);
+            }
+            catch { return null; }
+        }
+
         private async Task SaveTemplate()
         {
             var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
             {
-                Title = "Save Report Template", SuggestedFileName = _editor.Current.Name, DefaultExtension = "dwrpt", FileTypeChoices = new[] { TemplateType }
+                Title = "Save Report Template", SuggestedFileName = _editor.Current.Name, DefaultExtension = "dwrpt", FileTypeChoices = new[] { TemplateType },
+                SuggestedStartLocation = await UserTemplateFolder()
             });
             var path = file?.TryGetLocalPath();
             if (path == null) return;
@@ -421,6 +446,9 @@ namespace DWSIM.UI.Desktop.Avalonia
             _docNumber.Text = d.Branding.DocumentNumber;
             _revision.Text = d.Branding.Revision;
             _author.Text = d.Branding.Author;
+            _accent.Text = d.Branding.AccentColor;
+            _footerNote.Text = d.Branding.FooterNote;
+            ShowAccent();
             ShowLogoState();
             _loading = false;
             FillSections(0);
@@ -452,7 +480,47 @@ namespace DWSIM.UI.Desktop.Avalonia
             d.Branding.DocumentNumber = _docNumber.Text ?? "";
             d.Branding.Revision = _revision.Text ?? "";
             d.Branding.Author = _author.Text ?? "";
+            d.Branding.FooterNote = _footerNote.Text ?? "";
+            // a colour is taken when it is empty or written as #RRGGBB
+            var colour = (_accent.Text ?? "").Trim();
+            if (colour.Length == 0 || R.ReportStyle.TryParse(colour, out _, out _, out _))
+                d.Branding.AccentColor = colour.Length == 0 || colour.StartsWith("#") ? colour : "#" + colour;
+            ShowAccent();
             QueuePreview();
+        }
+
+        private void ShowAccent()
+        {
+            var colour = (_accent.Text ?? "").Trim();
+            var valid = R.ReportStyle.TryParse(colour.Length == 0 ? R.ReportStyle.DefaultAccent : colour, out var r, out var g, out var b);
+            _accentSwatch.Background = valid ? new SolidColorBrush(Color.FromRgb((byte)r, (byte)g, (byte)b)) : Brushes.Transparent;
+            ToolTip.SetTip(_accent, valid ? null : "Write the colour as #RRGGBB, or leave it empty for the colour of the program.");
+        }
+
+        private void ShowNewMenu(Control anchor)
+        {
+            // the templates of the program come first, and then the ones that the user saved
+            var menu = new ContextMenu();
+            var own = true;
+            foreach (var template in _editor.Templates)
+            {
+                if (own && !template.BuiltIn) menu.Items.Add(new Separator());
+                own = template.BuiltIn;
+                var item = new MenuItem { Header = template.Name };
+                ToolTip.SetTip(item, template.Description);
+                var chosen = template;
+                item.Click += (_, _) =>
+                {
+                    try
+                    {
+                        _editor.New(chosen);
+                        AfterListChange();
+                    }
+                    catch (Exception ex) { ShowWarnings(new[] { "The template could not be loaded: " + ex.Message }); }
+                };
+                menu.Items.Add(item);
+            }
+            menu.Open(anchor);
         }
 
         private async Task ChooseLogo()

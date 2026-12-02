@@ -98,6 +98,9 @@ Version 11.0.0
 - [NEW] Wastewater rows in the Techno-Economic Analysis and the Life Cycle Assessment, with the N2O and methane of the treatment and the credits for the electricity and heat of the biogas
 - [NEW] Seventeen wastewater plants in the Case Library, from BSM1 and BSM2 to UASB sewage plants, industrial effluents, MBBR with deammonification, SBR, MBR and BSM2 with phosphorus and iron, tutorials A21 to A23 and a User Guide part on the wastewater tools
 - [NEW] Simulation wizard: urea, sulfuric acid, phosphoric acid, chlor-alkali, cement clinker, green ethylene, soybean crushing and refining, orange juice concentrate and corn ethanol processes, with the Case Library plants as ready-made simulations
+- [NEW] Simulation Report (Results menu, both interfaces): a report built from sections (flow diagram, basis, stream table, equipment, mass and energy balance, profiles and curves, utilities, sensitivity, optimization, dynamics and diagnostics) with cover, table of contents, preview, templates and branding, written as PDF, Word, Excel, HTML, CSV or text; it replaces the old results report
+- [NEW] Simulation Report (Patreon, Premium+): sections for the HAZOP, LOPA and MOC studies, the Techno-Economic Analysis and the Life Cycle Assessment of the flowsheet
+- [NEW] FluentAPI and MCP server: Flowsheet.GenerateReport and the dwsim_report_options and dwsim_report_generate tools write the simulation report
 - [CHG] Update check at startup: reads the latest published release of the running edition on GitHub (open edition or Patreon Edition), skips release candidates and shows its list of changes; opens the release page when download and install is off
 - [CHG] Help and Tutorials site: the forum links point to the GitHub Discussions
 - [CHG] Bayer, Pulp, Sugar and Soybean Stream Analysis: Copy table puts the table of the stream on the clipboard, Export... writes it to a CSV or tab-separated text file, and Export all streams... writes one table with a column for each material stream
@@ -116,6 +119,7 @@ Version 11.0.0
 - [CHG] Calcium Oxide, Silicon Dioxide (Quartz) and Iron(III) Oxide (Hematite): heat capacities fitted to the Robie and Hemingway tables up to 1800 K
 - [CHG] Lime Kiln: burns limestone and dolomite as well as lime mud, with lime dust and the heat rate and CO2 per tonne of lime
 - [CHG] Life Cycle Assessment: the CO2 of a mined limestone or dolomite and of the cement raw meal counts as a process emission
+- [CHG] Sensitivity Analysis and Optimization: the results of the last run are saved in the simulation file
 - [FIX] SRK and the Peng-Robinson family: a fugacity coefficient that overflowed came back as infinity and failed the flash or the Gibbs reactor
 - [FIX] PT flash: a two-phase split that didn't add up to the feed was returned with a mass balance error; it is now solved again with three phases
 - [FIX] Conversion reactor: parallel reactions that asked for more of a compound than the feed had gave it a negative outlet flow
@@ -138,6 +142,7 @@ Version 11.0.0
 - [FIX] Claus SRU, FCC, Coker, Hydrocracker, HDS, Reformer, Isomerization, Alkylation and Blender editors: the Outlet Ports grid offered only material streams, so an energy port such as Waste Heat couldn't be connected from the grid and didn't show the energy stream attached to it; an energy port now lists the energy streams, and the column is headed Stream
 - [FIX] Standard property packages: a compound marked as always solid went to the liquid phase in a mixture and took a liquid enthalpy (a calcite, C3S and nitrogen stream at 1000 K came out 3 % low in Peng-Robinson and 69 % low in Raoult's Law)
 - [FIX] Undo/Redo (cross-platform interface): when you undid the deletion of a connected object, only its connector lines came back and stayed on the canvas without an owner, and Undo/Redo could stop working for the rest of the session; Undo now restores the object with its connections in one step
+- [FIX] Life Cycle Assessment: the contribution analysis counted the raw materials twice, once in the row of their feed stream and once in an Upstream (Raw Materials) row, so the shares added up to more than 100 %; the dominant category of each row is now picked from the normalized impacts
 - [CHG] Material stream editor (classic interface): the unit lists next to the temperature, pressure, flows, enthalpy and entropy explain in a tooltip that they set the unit of the number you typed, which DWSIM converts to the units of the flowsheet
 - [CHG] Object palette and simulation wizard: new Wastewater Treatment, Fertilizers and Inorganics, and Power and Utilities industries, and Alumina and Minerals is now Minerals and Cement
 - [CHG] AI-Assisted Convergence Enhancer: the extension was removed, and flashes and reactors converge with their own methods
