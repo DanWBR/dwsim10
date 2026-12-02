@@ -341,6 +341,111 @@ static func route(from: Vector2, to: Vector2, hard: Array, area: Rect2, soft: Ar
 	return out
 
 
+# --- anti-collision -------------------------------------------------------------------------
+
+static var _body_shape: CylinderShape3D
+
+
+## One step of a person toward a point, at most move metres, without walking into the equipment,
+## the low pipes or the field operator (layer 1 of the physics, the colliders FieldMode builds) or
+## into the other people. Another person coming the same way makes both step aside, and one too
+## close pushes away. A person who can't move for a second and a half squeezes through, so a
+## narrow place never holds anyone for good. True when the person reaches the point.
+static func walk_to(p: Dictionary, to: Vector3, move: float, delta: float, main: Node) -> bool:
+	var n: Node3D = p["node"]
+	var here := n.global_position
+	var d := to - here
+	d.y = 0.0
+	if d.length() <= maxf(move, 0.05):
+		n.global_position = Vector3(to.x, here.y, to.z)
+		p["stuck"] = 0.0
+		return true
+	var dir := d.normalized()
+	var right := dir.cross(Vector3.UP)
+	var push := Vector3.ZERO
+	for o in _walkers(main):
+		if o == n:
+			continue
+		var off: Vector3 = (o as Node3D).global_position - here
+		off.y = 0.0
+		var dist := off.length()
+		if dist < 0.01 or dist > 1.8:
+			continue
+		var side := off.dot(right)
+		if off.dot(dir) > 0.0 and absf(side) < 0.8:
+			# in the lane ahead: step to the side away from the other (to the right when head on)
+			push -= right * (signf(side) if absf(side) > 0.05 else -1.0) * (1.0 - dist / 1.8)
+		if dist < 0.6:
+			push -= off / dist * (0.6 - dist) * 2.0
+	if push.length() > 0.0:
+		dir = (dir + push).normalized()
+	var motion := dir * move
+	var ok := _slide(n, motion)
+	if ok.length() < move * 0.2:
+		p["stuck"] = float(p.get("stuck", 0.0)) + delta
+		if float(p["stuck"]) > 1.5:
+			ok = d.normalized() * move
+	else:
+		p["stuck"] = 0.0
+	n.global_position = here + ok
+	if ok.length() > 1e-4:
+		n.rotation.y = atan2(ok.x, ok.z)
+	return false
+
+
+## The people walking the plant now: the rounds and the maintenance jobs.
+static func _walkers(main: Node) -> Array:
+	var out := []
+	for holder in [main.crew, main.maintenance]:
+		if holder == null:
+			continue
+		for c in (holder as Node).get_children():
+			if c is Node3D and c.has_meta("k") and (c as Node3D).visible:
+				out.append(c)
+	return out
+
+
+## The part of a step a body can take: up to the first thing in the way, then along it.
+static func _slide(n: Node3D, motion: Vector3) -> Vector3:
+	var world := n.get_world_3d()
+	if world == null:
+		return motion
+	var space := world.direct_space_state
+	if _body_shape == null:
+		_body_shape = CylinderShape3D.new()
+		_body_shape.radius = 0.28
+		_body_shape.height = 1.4
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = _body_shape
+	q.collision_mask = 1
+	var start := n.global_position + Vector3(0, 0.95, 0)
+	q.transform = Transform3D(Basis(), start)
+	# already in something (at a door, under the edge of a pipe): out the way it was going
+	if not space.intersect_shape(q, 1).is_empty():
+		return motion
+	q.motion = motion
+	var r := space.cast_motion(q)
+	if r[0] >= 1.0:
+		return motion
+	var done := motion * r[0]
+	q.transform.origin = start + motion * r[1]
+	q.motion = Vector3.ZERO
+	var info := space.get_rest_info(q)
+	if info.is_empty():
+		return done
+	var nrm: Vector3 = info["normal"]
+	nrm.y = 0.0
+	if nrm.length() < 1e-3:
+		return done
+	nrm = nrm.normalized()
+	var rest := motion * (1.0 - r[0])
+	var along := rest - nrm * rest.dot(nrm)
+	q.transform.origin = start + done
+	q.motion = along
+	var r2 := space.cast_motion(q)
+	return done + along * r2[0]
+
+
 ## Whether a person can walk straight from a to b without touching a block.
 static func _clear_line(a: Vector2, b: Vector2, blocks: Array) -> bool:
 	var n := maxi(1, int(ceil(a.distance_to(b) / 0.25)))
@@ -380,6 +485,9 @@ func _play(p: Dictionary, anim: String) -> void:
 func _process(delta: float) -> void:
 	if not main.animate:
 		return
+	# the colliders the people walk round, in step with the scene
+	if main.field_mode != null and (not _people.is_empty() or (main.maintenance != null and not main.maintenance._jobs.is_empty())):
+		main.field_mode.ensure_colliders()
 	_next -= delta
 	if _next <= 0.0:
 		_next = _rng.randf_range(20.0, 45.0)
@@ -397,16 +505,8 @@ func _step(p: Dictionary, delta: float) -> void:
 	var st: Dictionary = p["steps"][p["i"]]
 	if st.has("walk"):
 		_play(p, "walk")
-		var to: Vector3 = st["walk"]
-		var d := to - n.position
-		d.y = 0.0
-		var move := SPEED * delta
-		if d.length() <= move:
-			n.position = Vector3(to.x, n.position.y, to.z)
+		if walk_to(p, st["walk"], SPEED * delta, delta, main):
 			p["i"] += 1
-		else:
-			n.position += d.normalized() * move
-			n.rotation.y = atan2(d.x, d.z)
 	elif st.has("look"):
 		var id: String = st["look"]
 		if p["t"] == 0.0:

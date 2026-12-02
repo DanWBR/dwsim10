@@ -408,16 +408,8 @@ func _step(j: Dictionary, p: Dictionary, delta: float) -> void:
 			n.visible = true
 	elif st.has("walk"):
 		_play(p, "walk")
-		var to: Vector3 = st["walk"]
-		var d := to - n.position
-		d.y = 0.0
-		var move := SPEED * delta
-		if d.length() <= move:
-			n.position = Vector3(to.x, n.position.y, to.z)
+		if PlantCrew.walk_to(p, st["walk"], SPEED * delta, delta, main):
 			p["i"] += 1
-		else:
-			n.position += d.normalized() * move
-			n.rotation.y = atan2(d.x, d.z)
 	elif st.has("work"):
 		var f: Vector3 = st["work"]
 		n.rotation.y = atan2(f.x - n.position.x, f.z - n.position.z)
