@@ -2387,7 +2387,7 @@ public partial class FlowsheetView : UserControl
         MenuResultsReport.Click += (_, _) =>
         {
             if (_flowsheet == null) { AppendLog("A simulation isn't loaded."); return; }
-            new ReportConfigWindow(_flowsheet, SimulationName + " - Results Report").Show(HostWindow);
+            new ReportWindow(_flowsheet, SimulationName + " - Report").Show(HostWindow);
         };
         MenuMarkdownReport.Click += (_, _) =>
         {

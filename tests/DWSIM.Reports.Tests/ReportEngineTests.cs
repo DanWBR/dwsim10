@@ -340,6 +340,7 @@ namespace DWSIM.Reports.Tests
             public bool Available = true, Fails;
             public bool IsAvailable(IFlowsheet flowsheet) => Available;
             public ReportSectionEntry CreateDefaultEntry(IFlowsheet flowsheet) => new ReportSectionEntry { Landscape = Id == "test.wide" };
+            public ReportSectionSchema Describe(IFlowsheet flowsheet) => new ReportSectionSchema();
             public void Build(ReportContext context, ReportSectionEntry entry, ReportDocument document)
             {
                 if (Fails) throw new InvalidOperationException("no data");
@@ -384,7 +385,7 @@ namespace DWSIM.Reports.Tests
             {
                 var path = Path.Combine(folder, "generated" + ext);
                 ReportGenerator.Write(doc, path);
-                Assert.That(new FileInfo(path).Length, Is.GreaterThan(500), ext);
+                Assert.That(new FileInfo(path).Length, Is.GreaterThan(ext == ".csv" || ext == ".txt" ? 40 : 500), ext);
             }
             Assert.Throws<NotSupportedException>(() => ReportGenerator.Write(doc, Path.Combine(folder, "generated.odt")));
         }

@@ -30,6 +30,16 @@ namespace DWSIM.Reports.Sections
 
         public ReportSectionEntry CreateDefaultEntry(IFlowsheet flowsheet) => new ReportSectionEntry { Landscape = true };
 
+        public ReportSectionSchema Describe(IFlowsheet flowsheet)
+        {
+            var schema = new ReportSectionSchema();
+            foreach (var o in flowsheet.SimulationObjects.Values.Where(o => o != null && o.GraphicObject != null && IsEquipment(o)).OrderBy(Kind, SectionTools.NaturalOrder).ThenBy(SectionTools.Tag, SectionTools.NaturalOrder))
+                schema.Objects.Add(new ReportChoice(SectionTools.Tag(o), SectionTools.Tag(o), Kind(o)));
+            schema.Options.Add(new ReportOptionInfo("AllProperties", "Every property of each object", ReportOptionKind.Flag, "False"));
+            schema.Options.Add(new ReportOptionInfo("DynamicProperties", "Properties of the dynamic mode", ReportOptionKind.Flag, "False"));
+            return schema;
+        }
+
         static string Kind(ISimulationObject o)
         {
             try

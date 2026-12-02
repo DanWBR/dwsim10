@@ -17,6 +17,14 @@ namespace DWSIM.Reports.Sections
 
         public ReportSectionEntry CreateDefaultEntry(IFlowsheet flowsheet) => new ReportSectionEntry { Landscape = true };
 
+        public ReportSectionSchema Describe(IFlowsheet flowsheet)
+        {
+            var schema = new ReportSectionSchema();
+            schema.Options.Add(new ReportOptionInfo("Rotation", "Turn 90 degrees to the left", ReportOptionKind.Choice, "auto", "auto", "left", "none"));
+            schema.Options.Add(new ReportOptionInfo("Caption", "Caption", ReportOptionKind.Text, ""));
+            return schema;
+        }
+
         public void Build(ReportContext context, ReportSectionEntry entry, ReportDocument document)
         {
             var fs = context.Flowsheet;

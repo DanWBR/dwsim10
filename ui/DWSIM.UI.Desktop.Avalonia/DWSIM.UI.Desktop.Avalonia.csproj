@@ -61,6 +61,7 @@
     <ProjectReference Include="..\..\engine\DWSIM.PhaseEquilibriumData\src\Core\DWSIM.PhaseEquilibriumData.Core.csproj" />
     <ProjectReference Include="..\..\engine\DWSIM.PhaseEquilibriumData\src\Index\DWSIM.PhaseEquilibriumData.Index.csproj" />
     <ProjectReference Include="..\..\engine\DWSIM.PureCompoundData\src\Builder\DWSIM.PureCompoundData.Builder.csproj" />
+    <ProjectReference Include="..\..\engine\DWSIM.Reports\DWSIM.Reports.csproj" />
     <ProjectReference Include="..\..\engine\DWSIM.SharedClasses\DWSIM.SharedClasses.vbproj" />
     <ProjectReference Include="..\..\engine\DWSIM.SharedClasses.DataRegression\DWSIM.SharedClasses.DataRegression.vbproj" />
     <ProjectReference Include="..\..\engine\DWSIM.Thermodynamics\DWSIM.Thermodynamics.vbproj" />

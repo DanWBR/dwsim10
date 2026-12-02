@@ -95,6 +95,19 @@ namespace DWSIM.Reports.Sections
             }
         }
 
+        /// <summary>Every property that a stream table may show, in the order of the phases. A composition is one entry for all the compounds.</summary>
+        public static List<int> All()
+        {
+            var numbers = new List<int>();
+            foreach (StreamPhase phase in Enum.GetValues(typeof(StreamPhase)))
+            {
+                foreach (var r in Ranges.Where(r => r.phase == phase))
+                    for (var n = r.from; n <= r.to; n++) numbers.Add(n);
+                numbers.AddRange(Compound.Where(c => c.Value == phase).Select(c => c.Key).OrderBy(n => n));
+            }
+            return numbers;
+        }
+
         /// <summary>The properties of a new stream table: conditions, phase fractions, the main properties of each phase and the overall composition.</summary>
         public static List<string> Default()
         {
@@ -130,6 +143,25 @@ namespace DWSIM.Reports.Sections
         public ReportSectionEntry CreateDefaultEntry(IFlowsheet flowsheet)
         {
             return new ReportSectionEntry { Landscape = true, Properties = StreamProperties.Default() };
+        }
+
+        public ReportSectionSchema Describe(IFlowsheet flowsheet)
+        {
+            var schema = new ReportSectionSchema { DefaultProperties = StreamProperties.Default() };
+            foreach (var o in flowsheet.SimulationObjects.Values.Where(o => SectionTools.TypeOf(o) == ObjectType.MaterialStream).OrderBy(SectionTools.Tag, SectionTools.NaturalOrder))
+                schema.Objects.Add(new ReportChoice(SectionTools.Tag(o), SectionTools.Tag(o)));
+            foreach (var n in StreamProperties.All())
+            {
+                var id = StreamProperties.Id(n);
+                string name;
+                try { name = flowsheet.GetTranslatedString(id); } catch { name = id; }
+                // a number without a name is not a property of the stream
+                if (string.IsNullOrEmpty(name) || name == id) continue;
+                schema.Properties.Add(new ReportChoice(id, StreamProperties.IsPerCompound(n) ? name + ", per compound" : name, StreamProperties.Title(StreamProperties.PhaseOf(n))));
+            }
+            schema.Options.Add(new ReportOptionInfo("EnergyStreams", "Table of the energy streams", ReportOptionKind.Flag, "True"));
+            schema.Options.Add(new ReportOptionInfo("ColumnWidth", "Width of a stream column (points)", ReportOptionKind.Number, "66"));
+            return schema;
         }
 
         public void Build(ReportContext context, ReportSectionEntry entry, ReportDocument document)

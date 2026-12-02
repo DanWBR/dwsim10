@@ -2,7 +2,7 @@
 using DWSIM.GlobalSettings;
 using DWSIM.Interfaces;
 using ICSharpCode.SharpZipLib.Zip;
-using iTextSharp.text;
+using System.Linq;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -501,76 +501,45 @@ namespace DWSIM.Automation
             updateUIaction = act;
         }
 
-        /// <summary>Generates a simulation results report for the specified objects and writes it to a stream.</summary>
-        /// <param name="objects">The list of simulation objects to include in the report.</param>
-        /// <param name="format">The output format: <c>"PDF"</c> or <c>"TXT"</c>.</param>
+        /// <summary>
+        /// Writes the report of the simulation to a stream: the flowsheet diagram, the simulation basis,
+        /// the stream table and the equipment summary.
+        /// </summary>
+        /// <param name="objects">The objects that the stream table and the equipment summary cover. With null or an empty list, they cover every object.</param>
+        /// <param name="format">The output format: <c>"PDF"</c>, <c>"DOCX"</c>, <c>"XLSX"</c>, <c>"HTML"</c>, <c>"CSV"</c> or <c>"TXT"</c>.</param>
         /// <param name="ms">The destination stream to write the report to.</param>
         /// <exception cref="NotImplementedException">Thrown when an unsupported format is specified.</exception>
         public void GenerateReport(List<ISimulationObject> objects, string format, Stream ms)
         {
+            var extension = "." + (format ?? "").Trim().TrimStart('.').ToLowerInvariant();
+            if (Array.IndexOf(global::DWSIM.Reports.ReportGenerator.Formats, extension) < 0)
+                throw new NotImplementedException("The report format '" + format + "' is not available.");
 
-            string ptext = "";
-
-            switch (format)
+            var definition = global::DWSIM.Reports.ReportGenerator.CreateDefault(this);
+            if (objects != null && objects.Count > 0)
             {
-
-                case "PDF":
-
-                    iTextSharp.text.Document document = new iTextSharp.text.Document(PageSize.A4, 25, 25, 30, 30);
-                    var writer = iTextSharp.text.pdf.PdfWriter.GetInstance(document, ms);
-
-                    var bf = iTextSharp.text.pdf.BaseFont.CreateFont(iTextSharp.text.pdf.BaseFont.COURIER, iTextSharp.text.pdf.BaseFont.CP1252, true);
-
-                    var regfont = new Font(bf, 12, Font.NORMAL);
-                    var boldfont = new Font(bf, 12, Font.BOLD);
-
-                    document.Open();
-                    document.Add(new Paragraph("DWSIM Simulation Results Report", boldfont));
-                    document.Add(new Paragraph("Simulation Name: " + Options.SimulationName, boldfont));
-                    document.Add(new Paragraph("Date created: " + System.DateTime.Now.ToString() + "\n\n", boldfont));
-
-                    foreach (var obj in objects)
-                    {
-                        ptext = obj.GetDisplayName() + ": " + obj.GraphicObject.Tag + "\n\n";
-                        document.Add(new Paragraph(ptext, boldfont));
-                        ptext = obj.GetReport(Options.SelectedUnitSystem, System.Globalization.CultureInfo.CurrentCulture, Options.NumberFormat);
-                        ptext += "\n";
-                        document.Add(new Paragraph(ptext, regfont));
-                    }
-
-                    document.Close();
-
-                    writer.Close();
-
-                    break;
-
-                case "TXT":
-
-                    string report = "";
-
-                    report += "DWSIM Simulation Results Report\nSimulation Name: " + Options.SimulationName + "\nDate created: " + System.DateTime.Now.ToString() + "\n\n";
-
-                    foreach (var obj in objects)
-                    {
-                        ptext = "";
-                        ptext += obj.GetDisplayName() + ": " + obj.GraphicObject.Tag + "\n\n";
-                        ptext += obj.GetReport(Options.SelectedUnitSystem, System.Globalization.CultureInfo.CurrentCulture, Options.NumberFormat);
-                        ptext += "\n";
-                        report += ptext;
-                    }
-
-
-                    using (StreamWriter wr = new StreamWriter(ms))
-                    {
-                        wr.Write(report);
-                    }
-                    break;
-
-                default:
-
-                    throw new NotImplementedException("Sorry, this feature is not yet available.");
+                var tags = new HashSet<string>(objects.Where(o => o != null && o.GraphicObject != null).Select(o => o.GraphicObject.Tag), StringComparer.OrdinalIgnoreCase);
+                foreach (var entry in definition.Sections)
+                {
+                    var choices = global::DWSIM.Reports.ReportSectionRegistry.Get(entry.Section).Describe(this).Objects;
+                    if (choices.Count == 0) continue;
+                    entry.Objects = choices.Select(c => c.Id).Where(tags.Contains).ToList();
+                    // a section that chooses objects and has none of the given ones stays out
+                    if (entry.Objects.Count == 0) entry.Enabled = false;
+                }
             }
 
+            var path = Path.Combine(Path.GetTempPath(), "dwsim-report-" + Guid.NewGuid().ToString("N") + extension);
+            try
+            {
+                global::DWSIM.Reports.ReportGenerator.Generate(this, definition, path);
+                var bytes = File.ReadAllBytes(path);
+                ms.Write(bytes, 0, bytes.Length);
+            }
+            finally
+            {
+                try { File.Delete(path); } catch { }
+            }
         }
 
         /// <inheritdoc/>

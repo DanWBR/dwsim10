@@ -13,7 +13,7 @@ namespace DWSIM.Reports
     public static class ReportGenerator
     {
         /// <summary>The file extensions that <see cref="Write"/> accepts.</summary>
-        public static readonly string[] Formats = { ".pdf", ".docx", ".xlsx", ".html" };
+        public static readonly string[] Formats = { ".pdf", ".docx", ".xlsx", ".html", ".csv", ".txt" };
 
         /// <summary>A definition with every section that applies to the flowsheet, in the order of the registry.</summary>
         public static ReportDefinition CreateDefault(IFlowsheet flowsheet)
@@ -116,7 +116,7 @@ namespace DWSIM.Reports
             return last != null ? last.Landscape : doc.Landscape;
         }
 
-        /// <summary>Writes a document as PDF, Word, Excel or HTML, by the extension of the file name.</summary>
+        /// <summary>Writes a document as PDF, Word, Excel, HTML, CSV or plain text, by the extension of the file name.</summary>
         public static void Write(ReportDocument document, string path)
         {
             switch ((Path.GetExtension(path) ?? "").ToLowerInvariant())
@@ -126,7 +126,9 @@ namespace DWSIM.Reports
                 case ".xlsx": XlsxWriter.Write(document, path); break;
                 case ".html":
                 case ".htm": HtmlWriter.Write(document, path); break;
-                default: throw new NotSupportedException("The report format '" + Path.GetExtension(path) + "' is not supported. Use .pdf, .docx, .xlsx or .html.");
+                case ".csv": CsvWriter.Write(document, path); break;
+                case ".txt": TextWriter.Write(document, path); break;
+                default: throw new NotSupportedException("The report format '" + Path.GetExtension(path) + "' is not supported. Use .pdf, .docx, .xlsx, .html, .csv or .txt.");
             }
         }
 

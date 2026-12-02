@@ -27,6 +27,9 @@ namespace DWSIM.Reports
         /// <summary>The entry that a new report receives for this section.</summary>
         ReportSectionEntry CreateDefaultEntry(IFlowsheet flowsheet);
 
+        /// <summary>What the report window may edit in an entry of this section: the objects, the properties and the options.</summary>
+        ReportSectionSchema Describe(IFlowsheet flowsheet);
+
         /// <summary>Adds the blocks of the section to the document. The heading is already there.</summary>
         void Build(ReportContext context, ReportSectionEntry entry, ReportDocument document);
     }

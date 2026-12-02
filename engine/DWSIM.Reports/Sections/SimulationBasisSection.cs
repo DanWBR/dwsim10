@@ -20,6 +20,8 @@ namespace DWSIM.Reports.Sections
 
         public ReportSectionEntry CreateDefaultEntry(IFlowsheet flowsheet) => new ReportSectionEntry { Landscape = false };
 
+        public ReportSectionSchema Describe(IFlowsheet flowsheet) => new ReportSectionSchema();
+
         public void Build(ReportContext context, ReportSectionEntry entry, ReportDocument document)
         {
             var fs = context.Flowsheet;

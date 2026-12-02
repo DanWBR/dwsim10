@@ -240,6 +240,88 @@ namespace DWSIM.FluentAPI.Tests
             if (!string.IsNullOrEmpty(dump)) File.WriteAllBytes(Path.Combine(dump, "plant-turned.png"), Diagram(false, null).ToPng(700));
         }
 
+        [Test]
+        public void TheEditorKeepsTheReportsOfTheSimulation()
+        {
+            var fs = Plant();
+            using (var editor = new ReportEditor(fs.Inner))
+            {
+                Assert.That(editor.Definitions.Count, Is.EqualTo(1), "a simulation without reports starts with the default one");
+                Assert.That(editor.Current.Sections.Select(s => s.Section), Is.EqualTo(new[] { FlowsheetDiagramSection.SectionId, SimulationBasisSection.SectionId, StreamTableSection.SectionId, EquipmentSection.SectionId }));
+                var copy = editor.Duplicate();
+                Assert.That(copy.Name, Is.EqualTo("Report copy"));
+                Assert.That(editor.Rename("Report"), Is.False, "another report has the name");
+                Assert.That(editor.Rename("Streams"), Is.True);
+                Assert.That(editor.MoveSection(2, -1), Is.EqualTo(1));
+                Assert.That(editor.MoveSection(0, -1), Is.EqualTo(0));
+                editor.RemoveSection(0);
+                Assert.That(editor.Current.Sections[0].Section, Is.EqualTo(StreamTableSection.SectionId));
+                Assert.That(editor.AddSection(EquipmentSection.SectionId), Is.Not.Null);
+                Assert.That(editor.Current.Sections.Count, Is.EqualTo(4));
+
+                var schema = editor.SchemaOf(editor.Current.Sections[0]);
+                Assert.That(schema.Objects.Select(o => o.Id), Is.EqualTo(new[] { "S-1", "S-2", "S-3", "S-10" }));
+                Assert.That(schema.Properties.Select(x => x.Id), Is.SupersetOf(StreamProperties.Default()));
+                Assert.That(schema.Properties.Select(x => x.Id), Is.Unique);
+                Assert.That(schema.Properties.First(x => x.Id == "PROP_MS_102").Label, Does.EndWith("per compound"));
+                Assert.That(schema.Options.Select(o => o.Name), Is.EqualTo(new[] { "EnergyStreams", "ColumnWidth" }));
+                Assert.That(editor.SchemaOf(editor.Current.Sections.Last()).Objects.Select(o => o.Id), Is.EquivalentTo(new[] { "V-1", "H-1" }));
+
+                var pages = editor.Preview();
+                Assert.That(pages.Count, Is.GreaterThanOrEqualTo(5));
+                Assert.That(editor.Warnings, Is.Empty);
+                Assert.That(editor.Preview(), Is.SameAs(editor.Pages), "a new preview replaces the pages");
+
+                editor.Save();
+                Assert.That(fs.ReportDefinitions.Select(d => d.Name), Is.EqualTo(new[] { "Report", "Streams" }));
+                editor.Delete();
+                Assert.That(editor.Current.Name, Is.EqualTo("Report"));
+                editor.Delete();
+                Assert.That(editor.Definitions.Count, Is.EqualTo(1), "the list is never empty");
+
+                var template = Path.Combine(Path.GetTempPath(), "dwsim-report-" + Guid.NewGuid().ToString("N") + ".json");
+                try
+                {
+                    editor.Current.Title = "From a template";
+                    editor.ExportTemplate(template);
+                    Assert.That(editor.Import(template).Title, Is.EqualTo("From a template"));
+                    Assert.That(editor.Current.Name, Is.EqualTo("Report 2"));
+                }
+                finally { try { File.Delete(template); } catch { } }
+            }
+        }
+
+        [Test]
+        public void TheTablesAreWrittenAsCsvAndAsText()
+        {
+            var fs = Plant();
+            var doc = ReportGenerator.Build(fs.Inner, fs.CreateReportDefinition(), out _);
+            var csv = CsvWriter.Text(doc).Replace("\r", "").Split('\n');
+            Assert.That(csv, Has.Some.EqualTo("Property,Unit,S-1,S-2,S-3,S-10"));
+            Assert.That(csv, Has.Some.StartsWith("Temperature,C,40,"));
+            var text = DWSIM.Reports.TextWriter.Text(doc);
+            Assert.That(text, Does.Contain("Stream Table").And.Contain("[Vapor Phase]").And.Contain("Gas-Liquid Separator"));
+        }
+
+        [Test]
+        public void TheAutomationFlowsheetWritesTheReportToAStream()
+        {
+            var fs = Plant();
+            var automation = (DWSIM.Automation.Flowsheet2)fs.Inner;
+            using (var all = new MemoryStream())
+            using (var some = new MemoryStream())
+            {
+                automation.GenerateReport(null, "PDF", all);
+                Assert.That(System.Text.Encoding.ASCII.GetString(all.ToArray(), 0, 5), Is.EqualTo("%PDF-"));
+                var chosen = fs.Inner.SimulationObjects.Values.Where(o => o.GraphicObject.Tag == "S-1" || o.GraphicObject.Tag == "S-3").ToList();
+                automation.GenerateReport(chosen, "csv", some);
+                var csv = System.Text.Encoding.UTF8.GetString(some.ToArray());
+                Assert.That(csv, Does.Contain("Property,Unit,S-1,S-3"));
+                Assert.That(csv, Does.Not.Contain("Gas-Liquid Separator"), "the equipment summary has none of the chosen objects");
+                Assert.Throws<NotImplementedException>(() => automation.GenerateReport(null, "ODT", some));
+            }
+        }
+
         static string SamplesFolder()
         {
             var folder = TestContext.CurrentContext.TestDirectory;

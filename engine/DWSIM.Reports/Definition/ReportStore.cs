@@ -45,6 +45,22 @@ namespace DWSIM.Reports
             return Load(flowsheet).FirstOrDefault(d => string.Equals(d.Name, name, StringComparison.OrdinalIgnoreCase));
         }
 
+        /// <summary>Removes the saved definition of the given name.</summary>
+        public static void Remove(IFlowsheet flowsheet, string name)
+        {
+            var list = Load(flowsheet);
+            if (list.RemoveAll(d => string.Equals(d.Name, name, StringComparison.OrdinalIgnoreCase)) > 0) Save(flowsheet, list);
+        }
+
+        /// <summary>A name that the saved definitions do not use yet: the given one, or the given one with a number.</summary>
+        public static string FreeName(IEnumerable<ReportDefinition> definitions, string name)
+        {
+            var used = new HashSet<string>((definitions ?? Enumerable.Empty<ReportDefinition>()).Select(d => d.Name ?? ""), StringComparer.OrdinalIgnoreCase);
+            name = string.IsNullOrWhiteSpace(name) ? "Report" : name.Trim();
+            if (!used.Contains(name)) return name;
+            for (var i = 2; ; i++) if (!used.Contains(name + " " + i)) return name + " " + i;
+        }
+
         /// <summary>Saves a definition in the simulation, in place of the one with the same name.</summary>
         public static void Put(IFlowsheet flowsheet, ReportDefinition definition)
         {
