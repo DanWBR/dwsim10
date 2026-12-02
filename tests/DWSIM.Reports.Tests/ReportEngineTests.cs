@@ -221,6 +221,7 @@ namespace DWSIM.Reports.Tests
             Assert.That(tables[2].Descendants(w + "gridSpan").Select(e => (string)e.Attribute(w + "val")).Distinct(), Is.EqualTo(new[] { "8" }));
             Assert.That(tables[1].Descendants(w + "tblHeader").Count(), Is.EqualTo(1));
             Assert.That(parts["word/footer1.xml"], Does.Contain(" PAGE ").And.Contain(" NUMPAGES "));
+            Assert.That(parts["word/footer1.xml"] + parts["word/header1.xml"], Does.Not.Contain("{"), "the title and the date are written in place of their marks");
             Assert.That(parts["word/document.xml"], Does.Contain("TOC \\o"));
             // two pictures in the body, the cover logo, and the header logo in its own part
             Assert.That(parts.Keys.Count(k => k.StartsWith("word/media/image")), Is.EqualTo(3));

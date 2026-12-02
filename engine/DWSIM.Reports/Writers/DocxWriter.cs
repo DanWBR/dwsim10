@@ -134,8 +134,8 @@ namespace DWSIM.Reports
                 if (c.Furniture)
                 {
                     var logoXml = logo ? Inline("rLogo", 9000, doc.Logo, 16 * 12700L) : "";
-                    Put("word/header1.xml", X + "<w:hdr" + Namespaces + ">" + Bar(logoXml, Fields(doc.HeaderLeft), Fields(doc.HeaderRight)) + "</w:hdr>");
-                    Put("word/footer1.xml", X + "<w:ftr" + Namespaces + ">" + Bar("", Fields(doc.FooterLeft), Fields(doc.FooterRight)) + "</w:ftr>");
+                    Put("word/header1.xml", X + "<w:hdr" + Namespaces + ">" + Bar(logoXml, Fields(doc, doc.HeaderLeft), Fields(doc, doc.HeaderRight)) + "</w:hdr>");
+                    Put("word/footer1.xml", X + "<w:ftr" + Namespaces + ">" + Bar("", Fields(doc, doc.FooterLeft), Fields(doc, doc.FooterRight)) + "</w:ftr>");
                     if (logo)
                     {
                         Put("word/_rels/header1.xml.rels", X + "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">"
@@ -180,6 +180,10 @@ namespace DWSIM.Reports
         static string Field(string instruction, string shown, int halfPoints, string color) =>
             "<w:r><w:fldChar w:fldCharType=\"begin\"/></w:r><w:r><w:instrText xml:space=\"preserve\"> " + instruction + " </w:instrText></w:r>"
             + "<w:r><w:fldChar w:fldCharType=\"separate\"/></w:r>" + Runs(shown, false, false, halfPoints, color) + "<w:r><w:fldChar w:fldCharType=\"end\"/></w:r>";
+
+        /// <summary>The runs of a header or footer template of a document, with its title and the date in place.</summary>
+        static string Fields(ReportDocument doc, string template) =>
+            Fields((template ?? "").Replace("{title}", doc.Title ?? "").Replace("{date}", DateTime.Now.ToString("yyyy-MM-dd")));
 
         /// <summary>The runs of a header or footer template, with {page} and {pages} as Word fields.</summary>
         static string Fields(string template)
@@ -324,7 +328,8 @@ namespace DWSIM.Reports
             var id = c.Images.Count;
             // EMU: 914400 per inch, 635 per twentieth of a point
             var cx = (long)(c.TextW * 635L * Math.Max(0.05, Math.Min(1.0, widthFraction)));
-            var maxH = (c.PageH - 2 * Margin - 1200) * 635L;
+            // the room of a page less the heading above the picture and the caption below it, so that the three stay together
+            var maxH = (c.PageH - 2 * Margin - 2000) * 635L;
             var xml = "<w:p><w:pPr><w:jc w:val=\"center\"/></w:pPr><w:r>" + Inline("rImg" + id, id, png, height, cx, maxH) + "</w:r></w:p>";
             if (!string.IsNullOrEmpty(caption)) xml += P(caption, "Caption");
             return xml;

@@ -65,7 +65,8 @@ namespace DWSIM.MCPServer.Tools.Reports
             [McpParam("Section options as 'section.id:Option=value' pairs separated by semicolons (for example 'equipment.summary:AllProperties=true;equipment.profiles:Tables=true')", Required = false)] string options = null,
             [McpParam("Title of the report. Without it, the name of the simulation is the title", Required = false)] string title = null,
             [McpParam("Whether the report has a cover page", Required = false, JsonType = "boolean")] bool? cover = null,
-            [McpParam("Whether the report has a table of contents", Required = false, JsonType = "boolean")] bool? contents = null)
+            [McpParam("Whether the report has a table of contents", Required = false, JsonType = "boolean")] bool? contents = null,
+            [McpParam("Font family of the text of the report (for example 'Georgia'). Without it, the report uses its own font", Required = false)] string font = null)
         {
             if (string.IsNullOrWhiteSpace(filepath)) throw new ArgumentException("The report needs a file path.");
             var extension = Path.GetExtension(filepath).ToLowerInvariant();
@@ -137,6 +138,7 @@ namespace DWSIM.MCPServer.Tools.Reports
             if (!string.IsNullOrWhiteSpace(title)) definition.Title = title.Trim();
             if (cover.HasValue) definition.IncludeCover = cover.Value;
             if (contents.HasValue) definition.IncludeTableOfContents = contents.Value;
+            if (!string.IsNullOrWhiteSpace(font)) (definition.Branding ?? (definition.Branding = new ReportBranding())).FontFamily = ReportStyle.CleanFont(font);
             if (definition.Sections.Count == 0) throw new ArgumentException("The report does not have any section left to write.");
 
             var folder = Path.GetDirectoryName(Path.GetFullPath(filepath));
