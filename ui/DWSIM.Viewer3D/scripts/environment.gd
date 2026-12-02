@@ -276,6 +276,18 @@ static func toward(el_deg: float, az_deg: float) -> Vector3:
 	return CameraRig.g(Vector3(cos(el) * sin(az), cos(el) * cos(az), sin(el))).normalized()
 
 
+## The picture of a rain streak: white, opaque along its middle, fading across its width and
+## toward both ends.
+func _streak() -> ImageTexture:
+	var img := Image.create_empty(8, 64, false, Image.FORMAT_RGBA8)
+	for x in 8:
+		var across := 1.0 - absf((x + 0.5) / 4.0 - 1.0)
+		for y in 64:
+			var along := sin(PI * (y + 0.5) / 64.0)
+			img.set_pixel(x, y, Color(1, 1, 1, pow(across, 1.5) * pow(along, 0.7)))
+	return ImageTexture.create_from_image(img)
+
+
 func _particles(rain: bool) -> GPUParticles3D:
 	var p := GPUParticles3D.new()
 	var pm := ParticleProcessMaterial.new()
@@ -285,7 +297,8 @@ func _particles(rain: bool) -> GPUParticles3D:
 	pm.initial_velocity_min = 14.0 if rain else 0.8
 	pm.initial_velocity_max = 18.0 if rain else 1.6
 	pm.gravity = Vector3(0, -9.8, 0) if rain else Vector3(0, -0.6, 0)
-	pm.particle_flag_align_y = rain
+	# the streaks of the rain turn round their own length to face the camera (billboard below)
+	pm.particle_flag_align_y = false
 	if not rain:
 		pm.turbulence_enabled = true
 		pm.turbulence_noise_strength = 0.6
@@ -295,10 +308,16 @@ func _particles(rain: bool) -> GPUParticles3D:
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	if rain:
-		var box := BoxMesh.new()
-		box.size = Vector3(0.012, 0.7, 0.012)
-		mesh = box
-		mat.albedo_color = Color(0.78, 0.84, 0.92, 0.45)
+		# a thin streak, brightest along its middle and fading to its ends and edges, upright and
+		# turned to the camera
+		var quad := QuadMesh.new()
+		quad.size = Vector2(0.015, 0.55)
+		mesh = quad
+		mat.albedo_texture = _streak()
+		mat.albedo_color = Color(0.86, 0.9, 0.97, 0.5)
+		mat.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
+		mat.billboard_keep_scale = true
+		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	else:
 		var s := SphereMesh.new()
 		s.radius = 0.035
@@ -309,7 +328,8 @@ func _particles(rain: bool) -> GPUParticles3D:
 		mat.albedo_color = Color(1, 1, 1, 0.95)
 	mesh.surface_set_material(0, mat)
 	p.draw_pass_1 = mesh
-	p.lifetime = 2.6 if rain else 14.0
+	# a drop falls from the top of the box to the ground in under two seconds
+	p.lifetime = 1.9 if rain else 14.0
 	p.preprocess = p.lifetime
 	p.amount = 6000 if rain else 3000
 	p.visibility_aabb = AABB(Vector3(-400, -100, -400), Vector3(800, 200, 800))
@@ -620,18 +640,35 @@ func _fog() -> void:
 
 
 var _last_size := -1.0
+var _last_persp := false
+
+
+## Whether the window looks through a perspective camera now (a person followed, the field
+## operator) instead of the parallel view of the plant.
+func _perspective() -> bool:
+	var cam := get_viewport().get_camera_3d()
+	return cam != null and cam.projection == Camera3D.PROJECTION_PERSPECTIVE
 
 
 ## Drops and flakes a couple of pixels across at any zoom.
 func _scale_particles() -> void:
 	var size: float = main.rig.view_size
-	if absf(size - _last_size) < _last_size * 0.1:
+	var persp := _perspective()
+	if persp == _last_persp and absf(size - _last_size) < _last_size * 0.1:
 		return
 	_last_size = size
+	_last_persp = persp
 	var k := size / 900.0
-	var drop := _rain.draw_pass_1 as BoxMesh
-	drop.size = Vector3(maxf(0.02, 1.6 * k), maxf(0.8, 18.0 * k), maxf(0.02, 1.6 * k))
+	var drop := _rain.draw_pass_1 as QuadMesh
 	var flake := _snow.draw_pass_1 as SphereMesh
+	if persp:
+		# a camera among the people sees drops and flakes at their own size
+		drop.size = Vector2(0.012, 0.5)
+		flake.radius = 0.02
+		flake.height = flake.radius * 2.0
+		_fog()
+		return
+	drop.size = Vector2(maxf(0.02, 1.4 * k), maxf(0.8, 16.0 * k))
 	flake.radius = maxf(0.04, 3.6 * k)
 	flake.height = flake.radius * 2.0
 	_fog()
@@ -645,11 +682,20 @@ func _process(delta: float) -> void:
 			_updating = true
 			_time_slider.value = hour
 			_updating = false
-	# the weather follows the view
+	# the weather follows the view: round the middle of the plant view, or round a perspective
+	# camera and a little ahead of it
 	var t: Vector3 = main.rig.target
 	var span: float = main.rig.view_size * 1.3 + 20.0
+	var top := 28.0
+	if _perspective():
+		var cam := get_viewport().get_camera_3d()
+		var ahead := -cam.global_transform.basis.z
+		ahead.y = 0.0
+		t = cam.global_position + ahead.normalized() * 12.0 if ahead.length() > 1e-3 else cam.global_position
+		span = 16.0
+		top = 16.0
 	for p in [_rain, _snow]:
-		p.position = Vector3(t.x, t.y + 28.0, t.z)
+		p.position = Vector3(t.x, t.y + top, t.z)
 		(p.process_material as ParticleProcessMaterial).emission_box_extents = Vector3(span, 6.0, span)
 	_scale_particles()
 	_storm(delta)
