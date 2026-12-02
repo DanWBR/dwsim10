@@ -24,7 +24,7 @@ var env: Environment
 var sun: DirectionalLight3D
 var moon: DirectionalLight3D
 var flash: DirectionalLight3D
-var sky_mat: PhysicalSkyMaterial
+var sky_mat: ShaderMaterial
 
 var hour := 10.0
 ## Hours of plant time per second of real time; 0 keeps the hour.
@@ -88,11 +88,13 @@ func _init(owner_main: Node3D, environment: Environment, sun_light: DirectionalL
 
 
 func _ready() -> void:
-	sky_mat = PhysicalSkyMaterial.new()
-	sky_mat.night_sky = _stars()
-	sky_mat.ground_color = Color(0.32, 0.33, 0.3)
-	sky_mat.energy_multiplier = 1.0
+	sky_mat = ShaderMaterial.new()
+	sky_mat.shader = load("res://shaders/sky.gdshader")
+	sky_mat.set_shader_parameter("noise", _cloud_noise())
 	env.sky.sky_material = sky_mat
+	# the clouds drift, so the light of the sky is taken again every frame (at the size that allows)
+	env.sky.process_mode = Sky.PROCESS_MODE_REALTIME
+	env.sky.radiance_size = Sky.RADIANCE_SIZE_256
 	env.ambient_light_sky_contribution = 1.0
 
 	moon = DirectionalLight3D.new()
@@ -248,17 +250,30 @@ func _textured(name: String, tile_m: float) -> StandardMaterial3D:
 	return m
 
 
-## A sky of small stars for the night (the physical sky shows it when the sun is down).
-func _stars() -> ImageTexture:
-	var img := Image.create_empty(1024, 512, false, Image.FORMAT_RGB8)
-	img.fill(Color(0.004, 0.006, 0.014))
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 7
-	for i in 1800:
-		var b := rng.randf_range(0.25, 1.0)
-		var c := Color(b, b, b * rng.randf_range(0.9, 1.1))
-		img.set_pixel(rng.randi_range(0, 1023), rng.randi_range(0, 300), c)
-	return ImageTexture.create_from_image(img)
+## The noise the clouds are drawn from: smooth simplex noise in a few octaves, tiling, so the
+## sky repeats it without a seam as the clouds drift.
+func _cloud_noise() -> NoiseTexture2D:
+	var fn := FastNoiseLite.new()
+	fn.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	fn.seed = 11
+	fn.frequency = 0.008
+	fn.fractal_type = FastNoiseLite.FRACTAL_FBM
+	fn.fractal_octaves = 5
+	fn.fractal_gain = 0.5
+	var t := NoiseTexture2D.new()
+	t.width = 512
+	t.height = 512
+	t.seamless = true
+	t.generate_mipmaps = true
+	t.noise = fn
+	return t
+
+
+## The direction toward a light at an elevation and an azimuth (DWSIM frame: Y north, X east, Z up).
+static func toward(el_deg: float, az_deg: float) -> Vector3:
+	var el := deg_to_rad(el_deg)
+	var az := deg_to_rad(az_deg)
+	return CameraRig.g(Vector3(cos(el) * sin(az), cos(el) * cos(az), sin(el))).normalized()
 
 
 func _particles(rain: bool) -> GPUParticles3D:
@@ -538,10 +553,17 @@ func _apply() -> void:
 	moon.light_energy = (1.0 - day) * 0.22 * (1.0 - 0.6 * cloud)
 	moon.visible = moon.light_energy > 0.01
 
-	sky_mat.turbidity = lerpf(10.0, 40.0, cloud)
-	sky_mat.mie_coefficient = lerpf(0.005, 0.05, cloud)
-	sky_mat.rayleigh_coefficient = lerpf(2.0, 0.6, cloud)
-	sky_mat.energy_multiplier = lerpf(1.0, 0.55, cloud)
+	# how much of the sky the clouds cover and how heavy they are, by the weather: a clear day keeps
+	# a few fair weather clouds, rain and storms close the sky with low, dark ones
+	var cover: float = [0.38, 0.66, 1.0, 1.0, 0.92, 0.85][weather]
+	var heavy: float = [0.0, 0.15, 0.8, 1.0, 0.35, 0.45][weather]
+	sky_mat.set_shader_parameter("sun_dir", toward(el, a.y))
+	sky_mat.set_shader_parameter("moon_dir", toward(45.0, fposmod(a.y + 180.0, 360.0)))
+	sky_mat.set_shader_parameter("sun_el", el)
+	sky_mat.set_shader_parameter("day", day)
+	sky_mat.set_shader_parameter("cover", cover)
+	sky_mat.set_shader_parameter("heavy", heavy)
+	sky_mat.set_shader_parameter("wind", Vector2(0.0035, 0.0012) * (2.5 if weather == Weather.STORM else 1.0))
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.ambient_light_color = Color(0.32, 0.38, 0.55)
 	env.ambient_light_sky_contribution = lerpf(0.55, 1.0, day)
@@ -552,8 +574,10 @@ func _apply() -> void:
 	env.adjustment_enabled = not is_equal_approx(contrast, 1.0)
 	env.adjustment_contrast = contrast
 
-	env.fog_light_color = Color(0.62, 0.66, 0.7).lerp(Color(0.05, 0.06, 0.09), 1.0 - day)
-	env.fog_sky_affect = 0.5
+	# under the heavy clouds of rain the veil takes their dark grey, and lies thinner on the sky,
+	# which already shows them
+	env.fog_light_color = Color(0.62, 0.66, 0.7).lerp(Color(0.3, 0.32, 0.35), heavy).lerp(Color(0.05, 0.06, 0.09), 1.0 - day)
+	env.fog_sky_affect = 0.5 * (1.0 - 0.6 * heavy)
 	env.volumetric_fog_enabled = false
 	_fog()
 
@@ -590,7 +614,9 @@ func _fog() -> void:
 	var veil: float = [0.0, 0.0, 0.18, 0.3, 0.22, 0.62][weather]
 	env.fog_enabled = veil > 0.0
 	if veil > 0.0:
-		env.fog_density = -log(1.0 - veil) / maxf(main.rig.distance, 1.0)
+		# the camera rig may not be built yet when the window opens in rain or fog
+		var reach: float = main.rig.distance if main.rig != null else 200.0
+		env.fog_density = -log(1.0 - veil) / maxf(reach, 1.0)
 
 
 var _last_size := -1.0
