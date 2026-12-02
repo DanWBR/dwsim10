@@ -646,8 +646,16 @@ func _process_cat(delta: float, shelter: bool) -> void:
 			elif not shelter and _t > _rng.randf_range(6.0, 16.0):
 				var b: AABB = main._bounds()
 				_target = Vector3(_rng.randf_range(b.position.x - 2.0, b.end.x + 2.0), _home.y, _rng.randf_range(b.position.z - 2.0, b.end.z + 2.0))
-				# now and then a perch: the top of something low enough to jump onto
-				var perch := _perch()
+				if not ppe:
+					# without protective equipment, some place round the area, out of it
+					var a := _area()
+					for k in 12:
+						_target = Vector3(_rng.randf_range(a.position.x - 8.0, a.end.x + 8.0), _home.y, _rng.randf_range(a.position.y - 8.0, a.end.y + 8.0))
+						if not a.has_point(Vector2(_target.x, _target.z)):
+							break
+				# now and then a perch: the top of something low enough to jump onto (in the area,
+				# so only in protective equipment)
+				var perch := _perch() if ppe else Vector3.INF
 				if perch != Vector3.INF and _rng.randf() < 0.35:
 					_target = perch
 				_pace = 2.4 if _rng.randf() < 0.3 else 0.8
@@ -705,9 +713,18 @@ func _go(p: Vector3, delta: float, pace := 1.0) -> bool:
 	return false
 
 
-## The plans of what the pet can neither pass under nor get onto from the ground, for the routes.
+## The process area (the equipment and 2.5 m round it): a pet in protective equipment goes in like
+## the people of the rounds, one without it stays out.
+func _area() -> Rect2:
+	return main.crew._ring() if main.crew != null else Rect2()
+
+
+## The plans of what the pet can neither pass under nor get onto from the ground, for the routes,
+## and the whole area when the pet has no protective equipment on.
 func _walls() -> Array:
 	var out := []
+	if not ppe and _area().has_area():
+		out.append(_area())
 	var reach := CAT_JUMP if _kind == "cat" else DOG_STEP
 	var tall := CAT_HEIGHT if _kind == "cat" else DOG_HEIGHT
 	for sf in _surfaces:
@@ -740,9 +757,13 @@ func _walk_to(p: Vector3, delta: float, pace := 1.0) -> bool:
 	# straight on, else turned a little more each try to either side, along what blocks the way
 	var dir := d.normalized()
 	var moved := false
+	# without protective equipment the pet doesn't step into the area (it waits at its edge)
+	var keep_out := not ppe and _area().has_area() and not _area().has_point(Vector2(here.x, here.z))
 	for ang in [0.0, 30.0, -30.0, 60.0, -60.0, 90.0, -90.0, 120.0, -120.0]:
 		var dd := dir.rotated(Vector3.UP, deg_to_rad(ang))
 		var q := here + dd * maxf(step, 0.06)
+		if keep_out and _area().has_point(Vector2(q.x, q.z)):
+			continue
 		var top := _surface_at(Vector2(q.x, q.z), _stand_y)
 		if top == INF:
 			continue

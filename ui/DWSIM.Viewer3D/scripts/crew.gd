@@ -1,5 +1,5 @@
-## The rounds: every so often an operator or an engineer comes out of a control room, walks round
-## the plant on a path just outside the equipment, stops at two to four units, looks them over and
+## The rounds: every so often an operator or an engineer comes out of a control room in protective
+## equipment, walks through the plant round the equipment, stops at two to four units, looks them over and
 ## writes a note on a clipboard (the values the window has for the unit, or the alarm or the error
 ## it is in), and goes back in. Units in alarm are visited first. The notes appear over the head of
 ## whoever writes them and in the Rounds panel (K). At most four people are out at a time.
@@ -218,26 +218,19 @@ func _spawn() -> void:
 	var steps := []
 	var outside := at + out.normalized() * 2.0
 	steps.append({"walk": outside})
-	var s := _along(r, Vector2(outside.x, outside.z))
-	var s_door := s
+	# with their protective equipment on, the people of the rounds go through the area itself, from
+	# the door to each unit and from one unit to the next, round the equipment in between
+	var here := Vector2(outside.x, outside.z)
 	for id in picks:
 		var b: AABB = (main._node_bounds(main.entries[id]["node"]) as AABB).grow(1.0)
-		var s1 := _along(r, Vector2(b.get_center().x, b.get_center().z))
-		for p in _walk_along(r, s, s1):
-			steps.append({"walk": Vector3(p.x, y, p.y)})
-		var gate: Vector2 = _point(r, s1)
-		var stand := _stand(main._node_bounds(main.entries[id]["node"]), gate, y, blocks)
+		var stand := _stand(main._node_bounds(main.entries[id]["node"]), here, y, blocks)
 		var spot := Vector2(stand.x, stand.z)
-		# from the path round the plant to the unit and back, round the equipment in between
-		for q in route(gate, spot, units_only, r, blocks):
+		for q in route(here, spot, units_only, r, blocks):
 			steps.append({"walk": Vector3(q.x, y, q.y)})
-		steps.append({"look": id, "face": b.get_center(), "dur": _rng.randf_range(5.0, 8.0)})
-		for q in route(spot, gate, units_only, r, blocks):
-			steps.append({"walk": Vector3(q.x, y, q.y)})
-		s = s1
-	for p in _walk_along(r, s, s_door):
-		steps.append({"walk": Vector3(p.x, y, p.y)})
-	steps.append({"walk": outside})
+		steps.append({"look": id, "face": b.get_center(), "dur": _rng.randf_range(5.0, 8.0), "at": spot})
+		here = spot
+	for q in route(here, Vector2(outside.x, outside.z), units_only, r, blocks):
+		steps.append({"walk": Vector3(q.x, y, q.y)})
 	steps.append({"walk": at})
 	steps.append({"enter": true})
 	_people.append({"node": n, "clip": clip, "bubble": bubble, "steps": steps, "i": 0, "t": 0.0,
@@ -276,11 +269,12 @@ func _blocks(y: float, lines := true) -> Array:
 ## a metre out on the side of the path if there is not such a point within a few metres.
 func _stand(b: AABB, gate: Vector2, y: float, blocks: Array) -> Vector3:
 	var foot := Rect2(b.position.x, b.position.z, b.size.x, b.size.z)
+	var taken := _taken()
 	for out in [1.0, 1.5, 2.2, 3.0, 4.0]:
 		var ring := foot.grow(out)
 		var best := Vector2.INF
 		for q in _around(ring, 0.4):
-			if not _clear(q, blocks):
+			if not _clear(q, blocks) or taken.any(func(t): return (t as Vector2).distance_to(q) < 1.0):
 				continue
 			if best == Vector2.INF or q.distance_to(gate) < best.distance_to(gate):
 				best = q
@@ -453,6 +447,21 @@ static func _clear_line(a: Vector2, b: Vector2, blocks: Array) -> bool:
 		if not _clear(a.lerp(b, float(k) / n), blocks):
 			return false
 	return true
+
+
+## The spots where the people out now stand to read a unit or to work, so a new round doesn't stand
+## on someone else's.
+func _taken() -> Array:
+	var out := []
+	for p in _people:
+		for st in p["steps"]:
+			if st.has("look") and st.has("at"):
+				out.append(st["at"])
+	if main.maintenance != null:
+		for j in main.maintenance._jobs:
+			var s: Vector3 = j["stand"]
+			out.append(Vector2(s.x, s.z))
+	return out
 
 
 static func _around(r: Rect2, step: float) -> Array:
