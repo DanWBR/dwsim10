@@ -6,7 +6,7 @@
 extends Node3D
 
 const ITEMS := [["helmet", "Helmet"], ["glasses", "Safety glasses"], ["vest", "High-visibility vest"],
-	["gloves", "Gloves"], ["h2s", "H2S gas detector"], ["ears", "Ear protection"]]
+	["gloves", "Cotton gloves"], ["h2s", "H2S gas detector"], ["ears", "Ear protection"]]
 const BASIC := ["helmet", "glasses", "vest", "gloves"]
 ## How near the control room door the kit can be changed, m.
 const DOOR_RANGE := 6.0

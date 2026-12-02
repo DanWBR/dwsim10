@@ -120,9 +120,8 @@ static func _make_real(role: String, rng: RandomNumberGenerator) -> Node3D:
 	var cloth: String = palette[rng.randi() % palette.size()]
 	n.set_meta("cloth", cloth)
 	_recolour(n, name, m, CLOTH[cloth], REAL_TONES[_next_tone(rng)])
-	# gloves are part of everyone's protective equipment: a model with bare hands gets them
-	if not (pick["wears"] as Array).has("gloves"):
-		_glove(n)
+	# white cotton gloves are part of everyone's protective equipment, over the hands of the model
+	_glove(n)
 	var ap := AnimationPlayer.new()
 	ap.name = "AnimationPlayer"
 	n.add_child(ap)
@@ -175,7 +174,7 @@ const HAND_BONES := ["hand_", "index_", "middle_", "pinky_", "ring_", "thumb_"]
 static var _gloved := {}
 
 
-## Puts gloves on a realistic character with bare hands: its mesh again with the hands marked in
+## Puts white cotton gloves on a realistic character: its mesh again with the hands marked in
 ## the vertex colour (the share of each vertex that the hand and finger bones move), made once per
 ## model, and the shader paints the skin there in the colour of the glove.
 static func _glove(n: Node3D) -> void:
@@ -362,7 +361,7 @@ static func hold(person: Node3D, tool: Node3D, left := false) -> void:
 ## The personal protective equipment of a role, hung on the bones of the person, in the model's
 ## own units (the head bone is at the neck; the head is 0.34 wide, 0.33 tall and 0.33 deep, its
 ## face at +0.16; the eyes are 0.14 up). Everyone on the plant wears a hard hat, safety glasses,
-## gloves and a high-visibility vest: the worker model has its own yellow hard hat, and engineers
+## white cotton gloves and a high-visibility vest: the worker model has its own yellow hard hat, and engineers
 ## get a white one. The welder wears a welding mask over the hard hat, a leather apron and leather
 ## gloves; whoever grinds wears a face shield over the glasses; whoever grinds or hammers wears ear
 ## muffs. Roles: engineer, operator, welding, grinding, hammering, bolting, firewatch.
@@ -427,7 +426,8 @@ static func dress(person: Node3D, role: String) -> void:
 		_box(torso, Vector3(0.26, 0.016, 0.24), Vector3(0, y, 0.0), band)
 	if role == "welding":
 		_box(torso, Vector3(0.2, 0.2, 0.015), Vector3(0, 0.03, 0.125), _flat(Color(0.45, 0.3, 0.18), 0.0))
-	var glove := _flat(Color(0.55, 0.38, 0.22) if role == "welding" else Color(0.9, 0.75, 0.2), 0.0)
+	# white cotton gloves; the welder's are leather
+	var glove := _flat(Color(0.55, 0.38, 0.22) if role == "welding" else Color(0.9, 0.9, 0.87), 0.0)
 	for side in [["arm-right", -1.0], ["arm-left", 1.0]]:
 		var arm := _bone(sk, side[0])
 		_box(arm, Vector3(0.07, 0.125, 0.125), Vector3(float(side[1]) * 0.25, 0.0, 0.0), glove)
