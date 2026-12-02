@@ -69,8 +69,7 @@ a `NotSupportedException` that says so.
 - The GPU surface of the fluent API and the GPU path of the column solver
 - The spreadsheet unit operation, which drives Excel. Reading a flowsheet that contains one
   throws instead of loading it silently wrong
-- The AI assistant and the convergence enhancer panel. `IAIAssistedConvergenceManager` is still
-  in the engine, so an extension that implements it still loads
+- The AI assistant
 
 ## Numerical back-ends that need a native library
 

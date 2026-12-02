@@ -140,6 +140,7 @@ Version 11.0.0
 - [FIX] Undo/Redo (cross-platform interface): when you undid the deletion of a connected object, only its connector lines came back and stayed on the canvas without an owner, and Undo/Redo could stop working for the rest of the session; Undo now restores the object with its connections in one step
 - [CHG] Material stream editor (classic interface): the unit lists next to the temperature, pressure, flows, enthalpy and entropy explain in a tooltip that they set the unit of the number you typed, which DWSIM converts to the units of the flowsheet
 - [CHG] Object palette and simulation wizard: new Wastewater Treatment, Fertilizers and Inorganics, and Power and Utilities industries, and Alumina and Minerals is now Minerals and Cement
+- [CHG] AI-Assisted Convergence Enhancer: the extension was removed, and flashes and reactors converge with their own methods
 - [FIX] Phase envelope of a single compound with Peng-Robinson or SRK: near the critical point the bubble line took the enthalpy of the vapour, so on a P-h diagram it ran into the dew line some bar below the critical point (3.9 bar for propane), and the dew line went past Tc; the saturation pressure now comes from the equation of state, and both lines meet at its critical point
 
 Version 10.3.0

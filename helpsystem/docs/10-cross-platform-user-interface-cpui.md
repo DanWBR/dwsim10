@@ -4,5 +4,5 @@ This part of the manual describes the Cross-Platform UI: the interface DWSIM use
 
 The engine underneath is the one the Classic UI drives. A simulation file written by either interface opens in the other, the property packages, flash algorithms and unit operation models are the same, and a converged flowsheet gives the same numbers. What differs is how the screen is organised, and that is what the following sections describe.
 
-The AI Assistant and the Convergence Enhancer mentioned below belong to the Patreon edition. The open source edition of DWSIM ships the same Cross-Platform UI without them; everything else in this part applies to both.
+The AI Assistant mentioned below belongs to the Patreon edition. The open source edition of DWSIM ships the same Cross-Platform UI without it; everything else in this part applies to both.
 

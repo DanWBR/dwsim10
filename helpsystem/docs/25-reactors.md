@@ -1500,8 +1500,6 @@ DWSIM uses the IPOPT (Interior Point OPTimizer) solver, a state-of-the-art nonli
 
 - **Multiphase support:** the Gibbs energy includes contributions from vapor, liquid, and solid phases, with appropriate fugacity models for each.
 
-- **AI-assisted convergence:** for difficult cases, the model can use artificial intelligence techniques to generate better initial estimates.
-
 ###### Operating Modes {#operating-modes-4-.unnumbered}
 
 The Gibbs Reactor supports two distinct calculation approaches:
