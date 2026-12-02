@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The report engine: a document model (headings, paragraphs, tables, pictures, drawings), its
+    PDF, Word, Excel and HTML writers, and the definition of a simulation report as a list of
+    sections. It depends only on the interfaces, so that the flowsheet, the automation layer and
+    the extensions can all refer to it.
+  -->
+
+  <PropertyGroup>
+    <RootNamespace>DWSIM.Reports</RootNamespace>
+    <AssemblyName>DWSIM.Reports</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" />
+    <PackageReference Include="SkiaSharp" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DWSIM.Interfaces\DWSIM.Interfaces.vbproj" />
+  </ItemGroup>
+
+</Project>

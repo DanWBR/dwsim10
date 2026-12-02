@@ -1,0 +1,229 @@
+using System;
+using System.Collections.Generic;
+using SkiaSharp;
+
+namespace DWSIM.Reports
+{
+    public enum PageSize { A4, Letter }
+
+    public enum CellAlign { Left, Center, Right }
+
+    /// <summary>
+    /// A report as a list of blocks (headings, paragraphs, tables, pictures, drawings), written to
+    /// PDF, Word, Excel and HTML from the same content by <see cref="PdfWriter"/>,
+    /// <see cref="DocxWriter"/>, <see cref="XlsxWriter"/> and <see cref="HtmlWriter"/>.
+    /// </summary>
+    public sealed class ReportDocument
+    {
+        public string Title = "";
+        public string Subtitle = "";
+        public List<Block> Blocks = new List<Block>();
+
+        public PageSize PageSize = PageSize.A4;
+        /// <summary>The orientation of the pages until the first <see cref="SectionBreak"/>.</summary>
+        public bool Landscape = true;
+
+        /// <summary>A cover page. When it is null, the title and the subtitle open the first page.</summary>
+        public ReportCover Cover;
+
+        /// <summary>When true, a table of contents with the headings of levels 1 and 2 follows the cover.</summary>
+        public bool TableOfContents;
+        public string TableOfContentsTitle = "Contents";
+
+        /// <summary>The page header. It is drawn when the logo or one of the two texts is set.</summary>
+        public byte[] Logo;
+        public string HeaderLeft;
+        public string HeaderRight;
+
+        /// <summary>The footer texts. They accept {title}, {page}, {pages} and {date}.</summary>
+        public string FooterLeft;
+        public string FooterRight = "{title}, page {page}";
+
+        /// <summary>When true, the Word file also carries the header and the footer.</summary>
+        public bool WordHeaderAndFooter;
+
+        public bool HasHeader => (Logo != null && Logo.Length > 0) || !string.IsNullOrEmpty(HeaderLeft) || !string.IsNullOrEmpty(HeaderRight);
+
+        public ReportDocument Heading(string text, int level = 1) { Blocks.Add(new Heading { Text = text, Level = level }); return this; }
+
+        public ReportDocument Paragraph(string text, bool italic = false) { Blocks.Add(new Paragraph { Text = text, Italic = italic }); return this; }
+
+        public ReportDocument Table(Table t) { Blocks.Add(t); return this; }
+
+        public ReportDocument Picture(byte[] png, double widthFraction = 1.0, string caption = null)
+        {
+            if (png != null && png.Length > 0) Blocks.Add(new Picture { Png = png, WidthFraction = widthFraction, Caption = caption });
+            return this;
+        }
+
+        /// <summary>A vector drawing: the PDF keeps it as vectors, and the other formats receive a PNG.</summary>
+        public ReportDocument Drawing(Action<SKCanvas, float, float> draw, double aspect, double widthFraction = 1.0, string caption = null)
+        {
+            if (draw != null) Blocks.Add(new VectorPicture { Draw = draw, Aspect = aspect, WidthFraction = widthFraction, Caption = caption });
+            return this;
+        }
+
+        public ReportDocument PageBreak() { Blocks.Add(new PageBreak()); return this; }
+
+        /// <summary>Starts a new page with the given orientation, which holds until the next section.</summary>
+        public ReportDocument Section(bool landscape) { Blocks.Add(new SectionBreak { Landscape = landscape }); return this; }
+
+        /// <summary>A footer or header template with its fields replaced.</summary>
+        public string Fill(string template, int page, int pages)
+        {
+            if (string.IsNullOrEmpty(template)) return "";
+            return template.Replace("{title}", Title ?? "").Replace("{page}", page.ToString()).Replace("{pages}", pages.ToString())
+                .Replace("{date}", DateTime.Now.ToString("yyyy-MM-dd"));
+        }
+    }
+
+    /// <summary>The cover page: a logo, the title, the subtitle and a list of named fields (author, date, revision).</summary>
+    public sealed class ReportCover
+    {
+        public string Title = "";
+        public string Subtitle = "";
+        public byte[] Logo;
+        public List<KeyValuePair<string, string>> Fields = new List<KeyValuePair<string, string>>();
+
+        public ReportCover Field(string name, string value)
+        {
+            if (!string.IsNullOrEmpty(value)) Fields.Add(new KeyValuePair<string, string>(name ?? "", value));
+            return this;
+        }
+    }
+
+    public abstract class Block { }
+
+    public sealed class Heading : Block
+    {
+        public string Text = "";
+        public int Level = 1;
+    }
+
+    public sealed class Paragraph : Block
+    {
+        public string Text = "";
+        public bool Italic;
+    }
+
+    public sealed class PageBreak : Block { }
+
+    public sealed class SectionBreak : Block
+    {
+        public bool Landscape;
+    }
+
+    public sealed class Picture : Block
+    {
+        public byte[] Png;
+        /// <summary>The width on the page, as a fraction of the text width.</summary>
+        public double WidthFraction = 1.0;
+        public string Caption;
+    }
+
+    public sealed class VectorPicture : Block
+    {
+        /// <summary>Draws into a canvas whose origin is the top left corner of the drawing, given its width and height.</summary>
+        public Action<SKCanvas, float, float> Draw;
+        /// <summary>The height divided by the width.</summary>
+        public double Aspect = 0.5;
+        public double WidthFraction = 1.0;
+        public string Caption;
+
+        /// <summary>The drawing as a PNG of the given pixel width, on white.</summary>
+        public byte[] ToPng(int pixelWidth = 1600)
+        {
+            var w = Math.Max(16, pixelWidth);
+            var h = Math.Max(16, (int)Math.Round(w * Math.Max(0.01, Aspect)));
+            using (var surface = SKSurface.Create(new SKImageInfo(w, h)))
+            {
+                if (surface == null) return null;
+                surface.Canvas.Clear(SKColors.White);
+                Draw?.Invoke(surface.Canvas, w, h);
+                using (var image = surface.Snapshot())
+                using (var data = image.Encode(SKEncodedImageFormat.Png, 100))
+                    return data.ToArray();
+            }
+        }
+    }
+
+    /// <summary>A cell: its text, an optional fill (#RRGGBB), bold text, an alignment and the number behind the text.</summary>
+    public sealed class Cell
+    {
+        public string Text = "";
+        public string Fill;
+        public bool Bold;
+        /// <summary>The alignment. When it is null, the cell follows its column.</summary>
+        public CellAlign? Align;
+        /// <summary>The value behind the text. The Excel file stores it as a number.</summary>
+        public double? Number;
+        /// <summary>When true, the cell is alone in its row and spans every column (a group title).</summary>
+        public bool Span;
+
+        public Cell() { }
+        public Cell(string text, string fill = null, bool bold = false) { Text = text ?? ""; Fill = fill; Bold = bold; }
+
+        /// <summary>A numeric cell, aligned to the right, with the text that the pages show.</summary>
+        public static Cell Num(double value, string text) => new Cell(text) { Number = value, Align = CellAlign.Right };
+
+        public static implicit operator Cell(string s) => new Cell(s);
+    }
+
+    /// <summary>A table with a header row that repeats on every page, and relative or fixed column widths.</summary>
+    public sealed class Table : Block
+    {
+        public List<string> Header = new List<string>();
+        public List<double> Widths = new List<double>();
+        public List<CellAlign> Alignments = new List<CellAlign>();
+        public List<List<Cell>> Rows = new List<List<Cell>>();
+        /// <summary>A smaller type for wide tables (the worksheet).</summary>
+        public bool Small;
+        /// <summary>
+        /// When true, the widths are points. If the columns do not fit the page, the table is split
+        /// into parts and each part repeats the first <see cref="RepeatColumns"/> columns.
+        /// </summary>
+        public bool FixedWidths;
+        public int RepeatColumns = 1;
+
+        public Table Columns(params (string title, double width)[] cols)
+        {
+            foreach (var c in cols) { Header.Add(c.title); Widths.Add(c.width); }
+            return this;
+        }
+
+        public Table Column(string title, double width, CellAlign align = CellAlign.Left)
+        {
+            while (Alignments.Count < Header.Count) Alignments.Add(CellAlign.Left);
+            Header.Add(title); Widths.Add(width); Alignments.Add(align);
+            return this;
+        }
+
+        public Table Row(params Cell[] cells) { Rows.Add(new List<Cell>(cells)); return this; }
+
+        /// <summary>A row with a single title that spans every column.</summary>
+        public Table Group(string text)
+        {
+            Rows.Add(new List<Cell> { new Cell(text, null, true) { Span = true } });
+            return this;
+        }
+
+        public static bool IsGroup(IList<Cell> row) => row != null && row.Count > 0 && row[0] != null && row[0].Span;
+
+        public CellAlign AlignOf(int column, Cell cell)
+        {
+            if (cell != null && cell.Align.HasValue) return cell.Align.Value;
+            return column < Alignments.Count ? Alignments[column] : CellAlign.Left;
+        }
+    }
+
+    /// <summary>The page sizes in points.</summary>
+    public static class PageGeometry
+    {
+        public static void Size(PageSize size, bool landscape, out float width, out float height)
+        {
+            float w = size == PageSize.Letter ? 612f : 595f, h = size == PageSize.Letter ? 792f : 842f;
+            width = landscape ? h : w;
+            height = landscape ? w : h;
+        }
+    }
+}

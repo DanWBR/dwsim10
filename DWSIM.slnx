@@ -11,6 +11,7 @@
     <Project Path="engine/DWSIM.Inspector/DWSIM.Inspector.vbproj" />
     <Project Path="engine/DWSIM.GlobalSettings/DWSIM.GlobalSettings.vbproj" />
     <Project Path="engine/DWSIM.Logging/DWSIM.Logging.csproj" />
+    <Project Path="engine/DWSIM.Reports/DWSIM.Reports.csproj" />
     <Project Path="engine/DWSIM.SharedClasses/DWSIM.SharedClasses.vbproj" />
     <Project Path="engine/DWSIM.SharedClassesCSharp/DWSIM.SharedClassesCSharp.csproj" />
     <Project Path="engine/DWSIM.XMLSerializer/DWSIM.XMLSerializer.vbproj" />
@@ -78,6 +79,7 @@
     <Project Path="tests/DWSIM.Validation.Tests/DWSIM.Validation.Tests.csproj" />
     <Project Path="tests/DWSIM.GlobalSettings.Tests/DWSIM.GlobalSettings.Tests.csproj" />
     <Project Path="tests/DWSIM.MathOps.Tests/DWSIM.MathOps.Tests.csproj" />
+    <Project Path="tests/DWSIM.Reports.Tests/DWSIM.Reports.Tests.csproj" />
     <Project Path="tests/DWSIM.Numerics.Ipopt.Core.Tests/DWSIM.Numerics.Ipopt.Core.Tests.csproj" />
     <Project Path="tests/DWSIM.Numerics.Ipopt.Sparse.Tests/DWSIM.Numerics.Ipopt.Sparse.Tests.csproj" />
     <Project Path="tests/DWSIM.Thermodynamics.Derivatives.Tests/DWSIM.Thermodynamics.Derivatives.Tests.csproj" />
