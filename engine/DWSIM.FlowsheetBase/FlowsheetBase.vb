@@ -2800,6 +2800,9 @@ Imports DWSIM.ExtensionMethods
                                 Dim ptype As Type = assembly1.GetType(proptype)
                                 Dim propval = Newtonsoft.Json.JsonConvert.DeserializeObject(xel.Element("Data").Value, ptype)
                                 DirectCast(ExtraProperties, IDictionary(Of String, Object))(propname) = propval
+                            ElseIf proptype = "System.String" Then
+                                ' the runtime may keep System.String in an assembly whose name is not part of the type name
+                                DirectCast(ExtraProperties, IDictionary(Of String, Object))(propname) = Newtonsoft.Json.JsonConvert.DeserializeObject(Of String)(xel.Element("Data").Value)
                             End If
                         Catch ex As Exception
                         End Try
@@ -5837,6 +5840,9 @@ Label_00CC:
                                         Dim ptype As Type = assembly1.GetType(proptype)
                                         Dim propval = Newtonsoft.Json.JsonConvert.DeserializeObject(xel.Element("Data").Value, ptype)
                                         DirectCast(ExtraProperties, IDictionary(Of String, Object))(propname) = propval
+                                    ElseIf proptype = "System.String" Then
+                                        ' the runtime may keep System.String in an assembly whose name is not part of the type name
+                                        DirectCast(ExtraProperties, IDictionary(Of String, Object))(propname) = Newtonsoft.Json.JsonConvert.DeserializeObject(Of String)(xel.Element("Data").Value)
                                     End If
                                 Catch ex As Exception
                                 End Try

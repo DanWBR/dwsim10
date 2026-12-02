@@ -117,6 +117,40 @@ namespace DWSIM.Automation.FluentAPI
             return this;
         }
 
+        /// <summary>
+        /// Writes the report of the simulation as PDF, Word, Excel or HTML, by the extension of the
+        /// file name. Without a definition, the report has every section that applies to the
+        /// flowsheet. It returns what went wrong along the way, which is empty when all went well.
+        /// </summary>
+        public System.Collections.Generic.List<string> GenerateReport(string filepath, DWSIM.Reports.ReportDefinition definition = null)
+        {
+            return DWSIM.Reports.ReportGenerator.Generate(Inner, definition ?? CreateReportDefinition(), filepath);
+        }
+
+        /// <summary>Writes the report that the simulation saved under the given name.</summary>
+        public System.Collections.Generic.List<string> GenerateReport(string filepath, string definitionName)
+        {
+            var definition = DWSIM.Reports.ReportStore.Find(Inner, definitionName);
+            if (definition == null) throw new System.ArgumentException("The simulation does not have a report named '" + definitionName + "'.", nameof(definitionName));
+            return DWSIM.Reports.ReportGenerator.Generate(Inner, definition, filepath);
+        }
+
+        /// <summary>A report definition with every section that applies to the flowsheet, to adjust before <see cref="GenerateReport(string, DWSIM.Reports.ReportDefinition)"/>.</summary>
+        public DWSIM.Reports.ReportDefinition CreateReportDefinition()
+        {
+            return DWSIM.Reports.ReportGenerator.CreateDefault(Inner);
+        }
+
+        /// <summary>The report definitions saved in the simulation.</summary>
+        public System.Collections.Generic.List<DWSIM.Reports.ReportDefinition> ReportDefinitions => DWSIM.Reports.ReportStore.Load(Inner);
+
+        /// <summary>Saves a report definition in the simulation, in place of the one with the same name.</summary>
+        public Flowsheet SaveReportDefinition(DWSIM.Reports.ReportDefinition definition)
+        {
+            DWSIM.Reports.ReportStore.Put(Inner, definition);
+            return this;
+        }
+
         /// <summary>Performs natural layout on the flowsheet.</summary>
         public Flowsheet NaturalLayout()
         {

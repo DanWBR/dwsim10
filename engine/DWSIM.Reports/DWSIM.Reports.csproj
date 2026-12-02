@@ -3,8 +3,8 @@
   <!--
     The report engine: a document model (headings, paragraphs, tables, pictures, drawings), its
     PDF, Word, Excel and HTML writers, and the definition of a simulation report as a list of
-    sections. It depends only on the interfaces, so that the flowsheet, the automation layer and
-    the extensions can all refer to it.
+    sections, with the basic sections. It stays below the flowsheet, so that the flowsheet, the
+    automation layer and the extensions can all refer to it.
   -->
 
   <PropertyGroup>
@@ -18,7 +18,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\DWSIM.Drawing.SkiaSharp\DWSIM.Drawing.SkiaSharp.vbproj" />
     <ProjectReference Include="..\DWSIM.Interfaces\DWSIM.Interfaces.vbproj" />
+    <ProjectReference Include="..\DWSIM.SharedClasses\DWSIM.SharedClasses.vbproj" />
   </ItemGroup>
 
 </Project>

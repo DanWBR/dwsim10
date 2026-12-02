@@ -67,7 +67,14 @@ namespace DWSIM.Reports
     public static class ReportSectionRegistry
     {
         static readonly object Gate = new object();
-        static readonly List<IReportSection> Items = new List<IReportSection>();
+        // the basic sections, in the order of a new report
+        static readonly List<IReportSection> Items = new List<IReportSection>
+        {
+            new Sections.FlowsheetDiagramSection(),
+            new Sections.SimulationBasisSection(),
+            new Sections.StreamTableSection(),
+            new Sections.EquipmentSection()
+        };
 
         /// <summary>Registers a section. A section with the same identifier replaces the one already there.</summary>
         public static void Register(IReportSection section)
