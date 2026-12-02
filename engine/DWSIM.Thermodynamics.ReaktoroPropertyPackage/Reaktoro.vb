@@ -99,10 +99,32 @@ Public NotInheritable Class Reaktoro
                                              lnActivityCoefficients As Double()) As Integer
     End Function
 
+    ''' <summary>
+    ''' What a missing native library means for the user, in place of the loader's list of the paths it
+    ''' tried: which component is missing, where it ships, and what to do (issue #159).
+    ''' </summary>
+    Private Shared Function Missing(ex As DllNotFoundException) As ReaktoroException
+
+        Dim where As String
+        If RuntimeInformation.ProcessArchitecture = Architecture.Arm64 AndAlso RuntimeInformation.IsOSPlatform(OSPlatform.Windows) Then
+            where = "There isn't a build of Reaktoro for Windows on ARM, so on this computer the Reaktoro property package and the Gibbs Reactor (Reaktoro) can't run; the other property packages and reactors can."
+        Else
+            where = "DWSIM ships it for Windows x64, Linux (x64 and arm64) and macOS (Intel and Apple Silicon), next to DWSIM's own libraries, as ReaktoroC.dll, libReaktoroC.so or libReaktoroC.dylib. " &
+                    "Reinstall DWSIM with its latest installer; if the file is there and the error stays, report it at https://github.com/DanWBR/dwsim10/issues."
+        End If
+        Return New ReaktoroException("The Reaktoro native library (ReaktoroC) isn't in this installation, or one of the libraries it needs is missing. " & where, ex)
+
+    End Function
+
     ''' <summary>The version of Reaktoro behind the library.</summary>
+    ''' <exception cref="ReaktoroException">The native library isn't installed.</exception>
     Public Shared Function Version() As String
 
-        Return ReadString(Function(buffer, size) NativeVersion(buffer, size))
+        Try
+            Return ReadString(Function(buffer, size) NativeVersion(buffer, size))
+        Catch ex As DllNotFoundException
+            Throw Missing(ex)
+        End Try
 
     End Function
 
@@ -116,7 +138,12 @@ Public NotInheritable Class Reaktoro
                                         Optional database As String = "supcrt07-organics",
                                         Optional gaseousModel As String = "IdealGas") As ChemicalSystem
 
-        Dim handle = NativeCreate(database, aqueousSpecies, If(gaseousSpecies, ""), gaseousModel)
+        Dim handle As IntPtr
+        Try
+            handle = NativeCreate(database, aqueousSpecies, If(gaseousSpecies, ""), gaseousModel)
+        Catch ex As DllNotFoundException
+            Throw Missing(ex)
+        End Try
 
         If handle = IntPtr.Zero Then Throw New ReaktoroException(LastError())
 
@@ -138,9 +165,14 @@ Public NotInheritable Class Reaktoro
                                                  liquid As Boolean, mineral As Boolean,
                                                  Optional gaseousModel As String = "IdealGas") As ChemicalSystem
 
-        Dim handle = NativeCreateSpeciated(databaseKind, database, elements,
+        Dim handle As IntPtr
+        Try
+            handle = NativeCreateSpeciated(databaseKind, database, elements,
                                            If(aqueous, 1, 0), If(gaseous, 1, 0),
                                            If(liquid, 1, 0), If(mineral, 1, 0), gaseousModel)
+        Catch ex As DllNotFoundException
+            Throw Missing(ex)
+        End Try
 
         If handle = IntPtr.Zero Then Throw New ReaktoroException(LastError())
 
@@ -152,7 +184,12 @@ Public NotInheritable Class Reaktoro
     ''' <exception cref="ReaktoroException">The database could not be opened.</exception>
     Public Shared Function ListSpecies(databaseKind As String, database As String) As List(Of DatabaseSpecies)
 
-        Dim text = ReadString(Function(buffer, size) NativeDatabaseSpecies(databaseKind, database, buffer, size))
+        Dim text As String
+        Try
+            text = ReadString(Function(buffer, size) NativeDatabaseSpecies(databaseKind, database, buffer, size))
+        Catch ex As DllNotFoundException
+            Throw Missing(ex)
+        End Try
 
         If text = "" Then Throw New ReaktoroException(LastError())
 
