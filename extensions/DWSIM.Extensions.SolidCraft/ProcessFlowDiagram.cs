@@ -460,7 +460,8 @@ namespace DWSIM.Extensions.SolidCraft
                 }
             }
 
-            if (pid) DrawInstruments(fs, cmds, units, lines, routes, actuated, outline, itemBoxes, textBoxes, tight, T, k);
+            if (pid) DrawInstruments(fs, cmds, units, lines, routes, actuated, outline, itemBoxes, textBoxes, tight, T, k,
+                id => marks.FirstOrDefault(m => m.Objects.Contains(id)), labelled);
 
             // the sheet: border and zones, title block, stream table and the viewport on the diagram
             C("layout.new", new JObject { ["name"] = layout, ["viewport"] = false });

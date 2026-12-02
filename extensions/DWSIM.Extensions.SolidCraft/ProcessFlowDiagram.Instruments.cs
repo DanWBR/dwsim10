@@ -61,9 +61,15 @@ namespace DWSIM.Extensions.SolidCraft
         /// </summary>
         static void DrawInstruments(IFlowsheet fs, List<SolidCraftScript.Command> cmds, List<Unit> units, List<Line> lines,
             Dictionary<Line, List<Pt>> routes, Dictionary<string, string> actuated, Dictionary<string, Pt> outline,
-            List<Router.Box> items, List<Router.Box> texts, Router router, Func<double, double, Pt> T, double k)
+            List<Router.Box> items, List<Router.Box> texts, Router router, Func<double, double, Pt> T, double k,
+            Func<string, Highlight> markOf = null, HashSet<Highlight> labelled = null)
         {
             void C(string name, JObject p, string what) => cmds.Add(new SolidCraftScript.Command { Name = name, Params = p, Subject = what });
+            // a marked instrument draws its bubbles, its tap and its interlock in the colour of its mark; its texts and
+            // its dashed signals stay as they are, so that a signal never reads as a process line
+            var markOfWhat = new Dictionary<string, Highlight>();
+            var objectOfWhat = new Dictionary<string, string>();
+            string LayerFor(string what, string normal) => what != null && markOfWhat.TryGetValue(what, out var m) && m != null ? m.Layer : normal;
             var unitOf = units.GroupBy(u => u.Obj.Name).ToDictionary(g => g.Key, g => g.First());
             var lineOf = lines.Where(l => l.Icon?.Owner != null).GroupBy(l => l.Icon.Owner.Name).ToDictionary(g => g.Key, g => g.First());
             var onLine = new Dictionary<Line, int>();
@@ -127,7 +133,7 @@ namespace DWSIM.Extensions.SolidCraft
                 }
                 else return false;
                 bubbles.Add(bubble);
-                C("layer.current", new JObject { ["name"] = "INSTRUMENT" }, what);
+                C("layer.current", new JObject { ["name"] = LayerFor(what, "INSTRUMENT") }, what);
                 C("pline", new JObject { ["vertices"] = Math.Abs(end.Y - tap.Y) < 0.01 || Math.Abs(end.X - tap.X) < 0.01
                     ? new JArray(A(tap), A(end))
                     : new JArray(A(tap), A(new Pt(tap.X, end.Y)), A(end)) }, what);
@@ -156,6 +162,8 @@ namespace DWSIM.Extensions.SolidCraft
                 }
                 var loop = loops[obj.Name];
                 var what = "instrument " + go.Tag;
+                markOfWhat[what] = markOf?.Invoke(obj.Name);
+                objectOfWhat[what] = obj.Name;
                 if (!Measure(measured, what, out var at)) continue;
 
                 if (!isController)
@@ -231,6 +239,8 @@ namespace DWSIM.Extensions.SolidCraft
                 if (!(obj is ISwitch sw) || obj.GraphicObject == null) continue;
                 var go = obj.GraphicObject;
                 var what = "switch " + go.Tag;
+                markOfWhat[what] = markOf?.Invoke(obj.Name);
+                objectOfWhat[what] = obj.Name;
                 var number = Loop(go.Tag, ref iseq);
                 var icon = T(go.X + go.Width / 2.0, go.Y + go.Height / 2.0);
                 var hs = Place(icon, 0, -12, 8);
@@ -267,7 +277,7 @@ namespace DWSIM.Extensions.SolidCraft
             {
                 // the interlock: a diamond with I over its number
                 const double r = Bubble;
-                C("layer.current", new JObject { ["name"] = "INSTRUMENT" }, b.What);
+                C("layer.current", new JObject { ["name"] = LayerFor(b.What, "INSTRUMENT") }, b.What);
                 C("pline", new JObject { ["vertices"] = new JArray(A(new Pt(b.At.X - r, b.At.Y)), A(new Pt(b.At.X, b.At.Y + r)), A(new Pt(b.At.X + r, b.At.Y)), A(new Pt(b.At.X, b.At.Y - r))), ["closed"] = true }, b.What);
                 C("layer.current", new JObject { ["name"] = "TEXT" }, b.What);
                 C("text", new JObject { ["at"] = new JArray(b.At.X, Math.Round(b.At.Y + 1.2, 2)), ["text"] = "I", ["height"] = 1.8, ["justify"] = "MC" }, b.What);
@@ -292,8 +302,29 @@ namespace DWSIM.Extensions.SolidCraft
 
             foreach (var b in toDraw)
             {
-                DrawBubble(cmds, b.At, b.Letters, b.Loop, b.Shared, b.What);
+                DrawBubble(cmds, b.At, b.Letters, b.Loop, b.Shared, b.What, LayerFor(b.What, "INSTRUMENT"));
                 router.Block(new Router.Box(b.At.X - Bubble, b.At.Y - Bubble, b.At.X + Bubble, b.At.Y + Bubble));
+
+                // the label of a marked set whose first object is an instrument, in a circle at the top left of its bubble
+                markOfWhat.TryGetValue(b.What, out var mark);
+                objectOfWhat.TryGetValue(b.What, out var id);
+                if (mark != null && labelled != null && !string.IsNullOrEmpty(mark.Label) && mark.LabelObject == id && labelled.Add(mark))
+                {
+                    C("layer.current", new JObject { ["name"] = mark.Layer }, b.What + " mark label");
+                    if (mark.Label.Length <= 3)
+                    {
+                        // a number fits in a circle, as at the items
+                        var at = new Pt(Math.Round(b.At.X - Bubble - 3.5, 2), Math.Round(b.At.Y + Bubble + 3.5, 2));
+                        C("circle", new JObject { ["center"] = A(at), ["radius"] = 3.2 }, b.What + " mark label");
+                        C("text", new JObject { ["at"] = A(at), ["text"] = mark.Label, ["height"] = 3.0, ["justify"] = "MC" }, b.What + " mark label");
+                    }
+                    else
+                    {
+                        // a word goes above the bubble, ending at its left edge
+                        var at = new Pt(Math.Round(b.At.X - Bubble * 0.5, 2), Math.Round(b.At.Y + Bubble + 0.8, 2));
+                        C("text", new JObject { ["at"] = A(at), ["text"] = mark.Label, ["height"] = 2.5, ["justify"] = "BR" }, b.What + " mark label");
+                    }
+                }
             }
             foreach (var t in setpoints)
             {
@@ -357,10 +388,10 @@ namespace DWSIM.Extensions.SolidCraft
         }
 
         /// <summary>An ISA bubble: letters over the loop number; a shared display (control room) bubble sits in a square with a line across.</summary>
-        static void DrawBubble(List<SolidCraftScript.Command> cmds, Pt c, string letters, string loop, bool shared, string what)
+        static void DrawBubble(List<SolidCraftScript.Command> cmds, Pt c, string letters, string loop, bool shared, string what, string layer = "INSTRUMENT")
         {
             void C(string name, JObject p) => cmds.Add(new SolidCraftScript.Command { Name = name, Params = p, Subject = what });
-            C("layer.current", new JObject { ["name"] = "INSTRUMENT" });
+            C("layer.current", new JObject { ["name"] = layer ?? "INSTRUMENT" });
             C("circle", new JObject { ["center"] = A(c), ["radius"] = Bubble });
             if (shared)
             {
