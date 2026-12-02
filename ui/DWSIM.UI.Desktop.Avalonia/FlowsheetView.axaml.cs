@@ -411,7 +411,7 @@ public partial class FlowsheetView : UserControl
             // that bubbles up from an editor (a grid cell not being edited, a button, a check box)
             // must not delete, copy, paste or select objects on the flowsheet.
             bool fromCanvas = e.Source is Visual src && (ReferenceEquals(src, Canvas) || Canvas.IsVisualAncestorOf(src));
-            // copy, paste and select all answer Cmd on macOS as well as Ctrl
+            // copy, paste, select all, undo and redo answer Cmd on macOS as well as Ctrl
             bool command = e.KeyModifiers.HasFlag(KeyModifiers.Control) || e.KeyModifiers.HasFlag(KeyModifiers.Meta);
 
             if ((e.Key == Key.Delete || e.Key == Key.Back) && !fromCanvas)
@@ -496,7 +496,7 @@ public partial class FlowsheetView : UserControl
                 await OpenSimulationAsync();
                 e.Handled = true;
             }
-            else if (e.Key == Key.Z && e.KeyModifiers.HasFlag(KeyModifiers.Control))
+            else if (e.Key == Key.Z && command)
             {
                 // Ctrl+Z = Undo
                 if (_flowsheet != null)
@@ -513,7 +513,7 @@ public partial class FlowsheetView : UserControl
                 }
                 e.Handled = true;
             }
-            else if (e.Key == Key.Y && e.KeyModifiers.HasFlag(KeyModifiers.Control))
+            else if (e.Key == Key.Y && command)
             {
                 // Ctrl+Y = Redo
                 if (_flowsheet != null)
