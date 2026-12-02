@@ -277,7 +277,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                         {
                             items[obj.Name] = new JObject { ["props"] = new JObject { ["Energy flow (kW)"] = Math.Round(es.GetEnergyFlow(), 3).ToString(System.Globalization.CultureInfo.InvariantCulture) } };
                         }
-                        else if (!IsBadge(go.ObjectType))
+                        else if (!IsBadge(go.ObjectType) && !PlantModelBuilder.IsLogicalExtension(obj))
                         {
                             var item = PlantModelBuilder.CreateItem(obj, go.ObjectType, warnings);
                             item.Tag = go.Tag;
@@ -471,7 +471,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             foreach (var obj in fs.SimulationObjects.Values.OrderBy(o => o.GraphicObject?.Tag))
             {
                 var go = obj.GraphicObject;
-                if (go == null || !IsBadge(go.ObjectType)) continue;
+                if (go == null || !(IsBadge(go.ObjectType) || PlantModelBuilder.IsLogicalExtension(obj))) continue;
                 Vec3 origin;
                 Placement placed;
                 var isPlaced = layout.TryGetValue(obj.Name, out placed);
@@ -479,7 +479,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 else
                 {
                     var w = PlantModelBuilder.ToWorld(model, go.X + go.Width / 2.0, go.Y + go.Height / 2.0);
-                    origin = new Vec3(w.X, w.Y, Floats(go.ObjectType) ? BadgeHeight : 0);
+                    origin = new Vec3(w.X, w.Y, Floats(go.ObjectType) || go.ObjectType == DWSIM.Interfaces.Enums.GraphicObjects.ObjectType.External ? BadgeHeight : 0);
                 }
                 string desc;
                 try { desc = obj.GetDisplayName(); } catch (Exception) { desc = go.ObjectType.ToString(); }

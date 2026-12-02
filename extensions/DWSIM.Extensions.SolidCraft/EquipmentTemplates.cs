@@ -25,7 +25,7 @@ namespace DWSIM.Extensions.SolidCraft
     /// SolidCraft's kernel can fail to unite a sphere with the cylinder it is tangent to, and one
     /// failed step stops the whole script.
     /// </summary>
-    public static class EquipmentTemplates
+    public static partial class EquipmentTemplates
     {
         public const string Steel = "#b9c0c8";
         public const string Skirt = "#6b7075";

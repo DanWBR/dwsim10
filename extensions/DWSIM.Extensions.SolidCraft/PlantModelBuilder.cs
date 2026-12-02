@@ -33,7 +33,7 @@ namespace DWSIM.Extensions.SolidCraft
     /// on the canvas, and each material stream becomes a pipe between the nozzles of the items it
     /// connects, sized for a typical velocity of its phase.
     /// </summary>
-    public static class PlantModelBuilder
+    public static partial class PlantModelBuilder
     {
         public static PlantModel Build(IFlowsheet fs, string name, IDictionary<string, Placement> layout = null, ExportOptions options = null)
         {
@@ -46,7 +46,7 @@ namespace DWSIM.Extensions.SolidCraft
             foreach (var obj in fs.SimulationObjects.Values.OrderBy(o => o.GraphicObject?.Tag))
             {
                 var go = obj.GraphicObject;
-                if (go == null || IsSkipped(go.ObjectType)) continue;
+                if (go == null || IsSkipped(go.ObjectType) || IsLogicalExtension(obj)) continue;
 
                 EquipmentItem item;
                 try
@@ -351,10 +351,10 @@ namespace DWSIM.Extensions.SolidCraft
 
                 case ObjectType.CapeOpenUO:
                     if (IsCapeOpenColumn(obj)) return CapeOpenColumn(obj, tag, warnings);
-                    return Generic(obj, warnings);
+                    return FromFamily(obj, type, tag, warnings);
 
                 default:
-                    return SelfDrawn(obj, tag, warnings) ?? Generic(obj, warnings);
+                    return SelfDrawn(obj, tag, warnings) ?? FromFamily(obj, type, tag, warnings);
             }
         }
 
@@ -471,7 +471,8 @@ namespace DWSIM.Extensions.SolidCraft
         /// drum washer), a flat tank when its diameter is larger than its height (a thickener), a box
         /// when it gives a plan area and a height without a diameter (a boiler), a vertical vessel when
         /// it gives a diameter, a height or a volume, and otherwise a block. With a number of sections
-        /// above one, the item is a train of that many identical bodies.
+        /// above one, the item is a train of that many identical bodies. Null when it doesn't publish a
+        /// size.
         /// </summary>
         static EquipmentItem Generic(ISimulationObject obj, List<string> warnings)
         {
@@ -515,7 +516,7 @@ namespace DWSIM.Extensions.SolidCraft
                     Describe(item, "Height (mm)", h, false);
                 }
             }
-            if (item == null) return EquipmentTemplates.Block(2000, 2000, 2500);
+            if (item == null) return null;
             if (v > 0) Describe(item, "Volume (m3)", v, false);
             if (n > 1) Train(item, Math.Min(n, 64), Options?.LayoutKind == PlantLayoutKind.Compact);
             return item;
