@@ -770,6 +770,7 @@ public partial class SimulationSettingsWindow : Window
 
         TbPropListFontName.Text = Options.DisplayCornerPropertyListFontName ?? "Consolas";
         NudPropListFontSize.Value = Options.DisplayCornerPropertyListFontSize;
+        NudFloatingTableFontSize.Value = (decimal)Options.FloatingTableFontSize;
         NudPropListPadding.Value = Options.DisplayCornerPropertyListPadding;
 
         var colorNames = typeof(SkiaSharp.SKColors)
@@ -1154,6 +1155,10 @@ public partial class SimulationSettingsWindow : Window
         NudPropListFontSize.ValueChanged += (_, _) =>
         {
             if (!_loading) Options.DisplayCornerPropertyListFontSize = (int)(NudPropListFontSize.Value ?? 10);
+        };
+        NudFloatingTableFontSize.ValueChanged += (_, _) =>
+        {
+            if (!_loading) Options.FloatingTableFontSize = (double)(NudFloatingTableFontSize.Value ?? 11);
         };
         NudPropListPadding.ValueChanged += (_, _) =>
         {

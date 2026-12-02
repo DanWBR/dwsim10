@@ -378,7 +378,14 @@
 
               <StackPanel DockPanel.Dock="Top" Spacing="4">
                 <CheckBox Name="ChkShowFloatingTables" Content="Display Floating Tables" />
+                <Grid ColumnDefinitions="*,110" Margin="20,2,0,0">
+                  <TextBlock Grid.Column="0" Text="Floating Table Font Size" VerticalAlignment="Center" />
+                  <NumericUpDown Grid.Column="1" Name="NudFloatingTableFontSize" Margin="2"
+                                 Minimum="6" Maximum="24" Increment="1" />
+                </Grid>
                 <CheckBox Name="ChkShowAnchoredLists" Content="Display Anchored Property Lists" />
+                <TextBlock Margin="20,2,0,0" TextWrapping="Wrap" Opacity="0.75"
+                           Text="The font and the line padding below apply to the anchored property lists." />
                 <Grid ColumnDefinitions="*,150,*,110" RowDefinitions="Auto,Auto" Margin="20,2,0,0">
                   <TextBlock Grid.Row="0" Grid.Column="0" Text="Font Name" VerticalAlignment="Center" />
                   <TextBox   Grid.Row="0" Grid.Column="1" Name="TbPropListFontName" Margin="2" />

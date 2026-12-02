@@ -72,6 +72,9 @@ Public Interface IFlowsheetOptions
 
     Property DisplayFloatingPropertyTables As Boolean
 
+    ''' <summary>The font size of the floating property tables, in points before the display scaling (11 by default).</summary>
+    Property FloatingTableFontSize As Double
+
     Property DisplayCornerPropertyList As Boolean
 
     Property DisplayCornerPropertyListPosition As ListPosition

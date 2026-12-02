@@ -71,15 +71,21 @@ Namespace GraphicObjects.Tables
 
                 Dim canvas As SKCanvas = DirectCast(g, SKCanvas)
 
-                FontSize = 11.0
+                ' the flowsheet's font size for floating tables (Settings > Object Properties), 11 by default
+                Dim baseSize As Double = 11.0
+                Try
+                    Dim fsize = Owner?.GetFlowsheet()?.FlowsheetOptions?.FloatingTableFontSize
+                    If fsize.HasValue AndAlso fsize.Value >= 4.0 AndAlso fsize.Value <= 48.0 Then baseSize = fsize.Value
+                Catch ex As Exception
+                End Try
 
-                FontSize *= s.DpiScale * sf
+                FontSize = baseSize * s.DpiScale * sf
 
                 Dim zoom As Single = AdditionalInfo
 
                 If zoom = 0.0 Then Exit Sub
 
-                Padding = 3.0 / zoom * s.DpiScale * sf
+                Padding = 3.0 * baseSize / 11.0 / zoom * s.DpiScale * sf
 
                 Using tpaint As New SKPaint()
                 Using bpaint As New SKPaint()

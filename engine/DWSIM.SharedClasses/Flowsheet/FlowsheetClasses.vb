@@ -232,6 +232,8 @@ Namespace DWSIM.Flowsheet
 
         Public Property DisplayFloatingPropertyTables As Boolean = True Implements IFlowsheetOptions.DisplayFloatingPropertyTables
 
+        Public Property FloatingTableFontSize As Double = 11.0 Implements IFlowsheetOptions.FloatingTableFontSize
+
         Public Property DisplayCornerPropertyListFontColor As String = "DimGray" Implements IFlowsheetOptions.DisplayCornerPropertyListFontColor
 
         Public Property DisplayCornerPropertyListFontName As String = "Consolas" Implements IFlowsheetOptions.DisplayCornerPropertyListFontName
