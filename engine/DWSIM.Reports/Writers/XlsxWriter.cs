@@ -57,7 +57,9 @@ namespace DWSIM.Reports
             foreach (var b in doc.Blocks)
             {
                 if (b is Heading h) { heading = h.Text; used = 0; }
-                if (!(b is Table t) || t.Header.Count == 0) continue;
+                var t = b as Table ?? (b as VectorPicture)?.Data;
+                if (t == null || t.Header.Count == 0) continue;
+                if (b is VectorPicture chart && !string.IsNullOrEmpty(chart.DataName)) { heading = chart.DataName; used = 0; }
                 used++;
                 var total = t.Widths.Sum();
                 var sheet = new Sheet

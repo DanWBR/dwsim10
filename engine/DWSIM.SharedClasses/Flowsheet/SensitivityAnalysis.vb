@@ -37,6 +37,12 @@ Namespace Flowsheet.Optimization
 
         Public name As String = ""
         Public description As String = ""
+        ''' <summary>
+        ''' The points of the last run, which are saved with the case. Each one is a Double() with the first
+        ''' independent variable, the second one (zero when the case has one variable) and then the dependent
+        ''' variables in the order of <see cref="depvariables"/>, or the value of the expression. The values
+        ''' of the variables are in SI units.
+        ''' </summary>
         <Xml.Serialization.XmlIgnore()> Public results As ArrayList
         Public stats As String = ""
         Public numvar As Integer = 1
@@ -90,6 +96,9 @@ Namespace Flowsheet.Optimization
                 savar.LoadData(xel0.Elements.ToList)
                 depvariables.Add(xel0.@Key, savar)
             Next
+
+            results = ResultRows.Load(data)
+
             Return True
 
         End Function
@@ -110,9 +119,62 @@ Namespace Flowsheet.Optimization
                 For Each kvp As KeyValuePair(Of String, SAVariable) In depvariables
                     .Item(.Count - 1).Add(New XElement("Variable", New XAttribute("Key", kvp.Key), kvp.Value.SaveData.ToArray))
                 Next
+                .Add(ResultRows.Save(results))
             End With
 
             Return elements
+
+        End Function
+
+    End Class
+
+    ''' <summary>Saves and loads the results of a sensitivity analysis or optimization case as rows of numbers.</summary>
+    Public NotInheritable Class ResultRows
+
+        Public Shared Function Save(results As ArrayList) As XElement
+
+            Dim element As New XElement("Results")
+            If results Is Nothing Then Return element
+            Dim ci = Globalization.CultureInfo.InvariantCulture
+            For Each item In results
+                Dim values As New List(Of String)
+                If TypeOf item Is Double() Then
+                    For Each d In DirectCast(item, Double())
+                        values.Add(d.ToString("R", ci))
+                    Next
+                Else
+                    Try
+                        values.Add(Convert.ToDouble(item, ci).ToString("R", ci))
+                    Catch ex As Exception
+                        Continue For
+                    End Try
+                End If
+                element.Add(New XElement("Row", String.Join(";", values)))
+            Next
+            Return element
+
+        End Function
+
+        ''' <summary>The rows of a saved case. When scalar is true, each row is a Double; otherwise it is a Double().</summary>
+        Public Shared Function Load(data As List(Of XElement), Optional scalar As Boolean = False) As ArrayList
+
+            Dim results As New ArrayList()
+            Dim element = data.Where(Function(x) x.Name = "Results").FirstOrDefault()
+            If element Is Nothing Then Return results
+            Dim ci = Globalization.CultureInfo.InvariantCulture
+            For Each row In element.Elements("Row")
+                Dim values As New List(Of Double)
+                For Each part In row.Value.Split(";"c)
+                    Dim d As Double
+                    If Double.TryParse(part, Globalization.NumberStyles.Float, ci, d) Then values.Add(d) Else values.Add(Double.NaN)
+                Next
+                If scalar Then
+                    If values.Count > 0 Then results.Add(values(0))
+                Else
+                    results.Add(values.ToArray())
+                End If
+            Next
+            Return results
 
         End Function
 

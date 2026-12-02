@@ -272,6 +272,97 @@ namespace DWSIM.Reports.Tests
             Assert.That(html, Does.Not.Contain("src=\"http"));
         }
 
+        static ReportDocument Charts()
+        {
+            var doc = new ReportDocument { Title = "Charts", Landscape = false };
+            var stages = Enumerable.Range(1, 12).Select(i => (double)i).ToList();
+            var profile = new Chart { Title = "Temperature profile", XTitle = "Temperature (C)", YTitle = "Stage", ReverseY = true, IntegerY = true };
+            profile.Add("Temperature", stages.Select(i => 40 + 6.5 * i), stages, true);
+            profile.Add("Bubble point", stages.Select(i => 35 + 7.1 * i), stages);
+            doc.Heading("Profiles").Chart(profile, 0.6, 1.0, "Figure 1: temperature along the column");
+            var bars = new Chart { Kind = ChartKind.Bar, Title = "Duties", YTitle = "kW" };
+            bars.Categories.AddRange(new[] { "E-101", "E-102", "A very long exchanger name", "E-104" });
+            bars.Add("Design", null, new[] { 120.0, 340, -80, 15 });
+            bars.Add("Rated", null, new[] { 132.0, 310, -95, double.NaN });
+            doc.Chart(bars, 0.45, 0.8);
+            return doc;
+        }
+
+        [Test]
+        public void The_ticks_of_a_chart_are_round_and_cover_the_data()
+        {
+            double min = 3.2, max = 97.4;
+            var ticks = Chart.Ticks(ref min, ref max, 6);
+            Assert.That(min, Is.LessThanOrEqualTo(3.2));
+            Assert.That(max, Is.GreaterThanOrEqualTo(97.4));
+            Assert.That(ticks.First(), Is.EqualTo(min).Within(1e-9));
+            Assert.That(ticks.Last(), Is.EqualTo(max).Within(1e-9));
+            Assert.That(ticks.Count, Is.InRange(4, 12));
+            double a = 1, b = 12;
+            Assert.That(Chart.Ticks(ref a, ref b, 6, true).All(t => Math.Abs(t - Math.Round(t)) < 1e-9));
+            double c = 5, d = 5;
+            Assert.That(Chart.Ticks(ref c, ref d, 6).Count, Is.GreaterThan(1), "a flat series still gets an axis");
+            Assert.That(d, Is.GreaterThan(c));
+        }
+
+        [Test]
+        public void A_chart_is_drawn_on_the_page_and_gives_its_numbers_to_the_workbook()
+        {
+            var doc = Charts();
+            var pages = PageRenderer.Render(doc);
+            try
+            {
+                Assert.That(pages.Count, Is.EqualTo(1));
+                var dump = Environment.GetEnvironmentVariable("REPORT_DUMP");
+                if (!string.IsNullOrEmpty(dump)) File.WriteAllBytes(Path.Combine(dump, "charts.png"), pages[0].ToPng(2f));
+                using (var bitmap = SKBitmap.Decode(pages[0].ToPng(1f)))
+                {
+                    var colours = new HashSet<SKColor>();
+                    for (var y = 0; y < bitmap.Height; y += 2) for (var x = 0; x < bitmap.Width; x += 2) colours.Add(bitmap.GetPixel(x, y));
+                    Assert.That(colours.Contains(SKColor.Parse("#2E6DA4")), "the first series is drawn in the first colour of the palette");
+                    Assert.That(colours.Contains(SKColor.Parse("#E08A1E")), "the second series is drawn in the second colour");
+                }
+            }
+            finally { foreach (var p in pages) p.Dispose(); }
+
+            var path = Path.Combine(folder, "charts.xlsx");
+            XlsxWriter.Write(doc, path);
+            var parts = Unzip(path);
+            XNamespace m = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+            var names = XDocument.Parse(parts["xl/workbook.xml"]).Descendants(m + "sheet").Select(e => (string)e.Attribute("name")).ToList();
+            Assert.That(names, Is.EqualTo(new[] { "Temperature profile", "Duties" }));
+            var rows = XDocument.Parse(parts["xl/worksheets/sheet1.xml"]).Descendants(m + "row").ToList();
+            Assert.That(rows.Count, Is.EqualTo(13), "the header and the twelve stages");
+
+            foreach (var extension in new[] { ".pdf", ".docx", ".html", ".txt", ".csv" })
+            {
+                var file = Path.Combine(folder, "charts" + extension);
+                switch (extension)
+                {
+                    case ".pdf": PdfWriter.Write(doc, file); break;
+                    case ".docx": DocxWriter.Write(doc, file); break;
+                    case ".html": HtmlWriter.Write(doc, file); break;
+                    case ".txt": TextWriter.Write(doc, file); break;
+                    default: CsvWriter.Write(doc, file); break;
+                }
+                Assert.That(new FileInfo(file).Length, Is.GreaterThan(100), extension);
+            }
+            Assert.That(File.ReadAllText(Path.Combine(folder, "charts.txt")), Does.Contain("Bubble point"));
+        }
+
+        [Test]
+        public void A_chart_without_points_does_not_fail()
+        {
+            var doc = new ReportDocument { Title = "Empty" };
+            var chart = new Chart { Title = "Nothing" };
+            chart.Add("Empty", new double[0], new double[0]);
+            Assert.That(chart.HasData, Is.False);
+            doc.Chart(chart);
+            var pages = PageRenderer.Render(doc);
+            Assert.That(pages.Count, Is.EqualTo(1));
+            foreach (var p in pages) p.Dispose();
+        }
+
         [Test]
         public void The_text_of_a_report_is_escaped()
         {

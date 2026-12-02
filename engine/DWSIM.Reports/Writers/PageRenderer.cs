@@ -90,7 +90,7 @@ namespace DWSIM.Reports
             }
         }
 
-        static SKTypeface Face(SKFontStyle style)
+        internal static SKTypeface Face(SKFontStyle style)
         {
             foreach (var family in new[] { "Calibri", "Segoe UI", "Arial", "Helvetica", "DejaVu Sans", "Liberation Sans" })
             {
@@ -192,7 +192,7 @@ namespace DWSIM.Reports
         [ThreadStatic] static SKPaint measurer;
 
         /// <summary>The width of a text in a font (through a paint, which this SkiaSharp measures strings with).</summary>
-        static float Measure(SKFont font, string text)
+        internal static float Measure(SKFont font, string text)
         {
             var p = measurer ?? (measurer = new SKPaint());
             p.Typeface = font.Typeface;

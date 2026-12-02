@@ -516,6 +516,8 @@ namespace DWSIM.Automation
                 throw new NotImplementedException("The report format '" + format + "' is not available.");
 
             var definition = global::DWSIM.Reports.ReportGenerator.CreateDefault(this);
+            var basic = new[] { "flowsheet.diagram", "simulation.basis", "streams.table", "equipment.summary" };
+            definition.Sections.RemoveAll(entry => Array.IndexOf(basic, entry.Section) < 0);
             if (objects != null && objects.Count > 0)
             {
                 var tags = new HashSet<string>(objects.Where(o => o != null && o.GraphicObject != null).Select(o => o.GraphicObject.Tag), StringComparer.OrdinalIgnoreCase);

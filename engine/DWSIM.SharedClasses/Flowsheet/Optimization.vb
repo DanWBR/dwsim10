@@ -30,6 +30,7 @@ Namespace Flowsheet.Optimization
 
         Public name As String = ""
         Public description As String = ""
+        ''' <summary>The value of the objective function at each iteration of the last run, which is saved with the case.</summary>
         <Xml.Serialization.XmlIgnore()> Public results As ArrayList
         Public stats As String = ""
 
@@ -94,6 +95,8 @@ Namespace Flowsheet.Optimization
                 variables.Add(xel.@Key, optvar)
             Next
 
+            results = ResultRows.Load(data, True)
+
             Return True
 
         End Function
@@ -107,6 +110,7 @@ Namespace Flowsheet.Optimization
                 For Each kvp As KeyValuePair(Of String, OPTVariable) In variables
                     .Item(.Count - 1).Add(New XElement("Variable", New XAttribute("Key", kvp.Key), kvp.Value.SaveData.ToArray))
                 Next
+                .Add(ResultRows.Save(results))
             End With
 
             Return elements

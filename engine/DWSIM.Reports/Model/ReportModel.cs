@@ -63,6 +63,18 @@ namespace DWSIM.Reports
             return this;
         }
 
+        /// <summary>A chart. The formats that carry data (Excel, CSV, text) receive its numbers as a table.</summary>
+        public ReportDocument Chart(Chart chart, double aspect = 0.5, double widthFraction = 1.0, string caption = null)
+        {
+            if (chart == null || !chart.HasData) return this;
+            Blocks.Add(new VectorPicture
+            {
+                Draw = chart.Draw, Aspect = aspect, WidthFraction = widthFraction, Caption = caption,
+                Data = chart.ToTable(), DataName = string.IsNullOrEmpty(chart.Title) ? caption : chart.Title
+            });
+            return this;
+        }
+
         public ReportDocument PageBreak() { Blocks.Add(new PageBreak()); return this; }
 
         /// <summary>Starts a new page with the given orientation, which holds until the next section.</summary>
@@ -129,6 +141,9 @@ namespace DWSIM.Reports
         public double Aspect = 0.5;
         public double WidthFraction = 1.0;
         public string Caption;
+        /// <summary>The numbers behind the drawing, for the formats that carry data in place of pictures.</summary>
+        public Table Data;
+        public string DataName;
 
         /// <summary>The drawing as a PNG of the given pixel width, on white.</summary>
         public byte[] ToPng(int pixelWidth = 1600)

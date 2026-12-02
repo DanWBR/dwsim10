@@ -52,6 +52,11 @@ namespace DWSIM.Reports
                 }
                 else if (b is Paragraph p) sb.AppendLine(p.Text);
                 else if (b is Table t) Table(sb, t);
+                else if (b is VectorPicture v && v.Data != null)
+                {
+                    if (!string.IsNullOrEmpty(v.DataName)) sb.AppendLine(v.DataName);
+                    Table(sb, v.Data);
+                }
                 else if (b is VectorPicture || b is Picture) sb.AppendLine("[picture]");
             }
             return sb.ToString();

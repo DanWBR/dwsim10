@@ -76,7 +76,14 @@ namespace DWSIM.Reports
             new Sections.FlowsheetDiagramSection(),
             new Sections.SimulationBasisSection(),
             new Sections.StreamTableSection(),
-            new Sections.EquipmentSection()
+            new Sections.EquipmentSection(),
+            new Sections.BalanceSection(),
+            new Sections.ProfilesSection(),
+            new Sections.UtilitiesSection(),
+            new Sections.SensitivitySection(),
+            new Sections.OptimizationSection(),
+            new Sections.DynamicsSection(),
+            new Sections.DiagnosticsSection()
         };
 
         /// <summary>Registers a section. A section with the same identifier replaces the one already there.</summary>

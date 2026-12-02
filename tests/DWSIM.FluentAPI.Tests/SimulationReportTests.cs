@@ -71,8 +71,8 @@ namespace DWSIM.FluentAPI.Tests
             Assert.That(warnings, Is.Empty, string.Join(" / ", warnings));
             Assert.That(doc.Cover.Title, Is.EqualTo("Report plant"));
             Assert.That(doc.Blocks.OfType<Heading>().Where(h => h.Level == 1).Select(h => h.Text),
-                Is.EqualTo(new[] { "Process Flow Diagram", "Simulation Basis", "Stream Table", "Equipment Summary" }));
-            Assert.That(doc.Blocks.OfType<VectorPicture>().Count(), Is.EqualTo(1));
+                Is.EqualTo(new[] { "Process Flow Diagram", "Simulation Basis", "Stream Table", "Equipment Summary", "Mass and Energy Balance", "Diagnostics" }));
+            Assert.That(doc.Blocks.OfType<VectorPicture>().Count(), Is.EqualTo(2), "the diagram and the chart of the feeds and the products");
             Assert.That(doc.Blocks.OfType<Heading>().Select(h => h.Text), Does.Contain("Compounds").And.Contain("Property Packages").And.Contain("Energy Streams"));
         }
 
@@ -247,7 +247,7 @@ namespace DWSIM.FluentAPI.Tests
             using (var editor = new ReportEditor(fs.Inner))
             {
                 Assert.That(editor.Definitions.Count, Is.EqualTo(1), "a simulation without reports starts with the default one");
-                Assert.That(editor.Current.Sections.Select(s => s.Section), Is.EqualTo(new[] { FlowsheetDiagramSection.SectionId, SimulationBasisSection.SectionId, StreamTableSection.SectionId, EquipmentSection.SectionId }));
+                Assert.That(editor.Current.Sections.Select(s => s.Section), Is.EqualTo(new[] { FlowsheetDiagramSection.SectionId, SimulationBasisSection.SectionId, StreamTableSection.SectionId, EquipmentSection.SectionId, BalanceSection.SectionId, DiagnosticsSection.SectionId }));
                 var copy = editor.Duplicate();
                 Assert.That(copy.Name, Is.EqualTo("Report copy"));
                 Assert.That(editor.Rename("Report"), Is.False, "another report has the name");
@@ -257,7 +257,7 @@ namespace DWSIM.FluentAPI.Tests
                 editor.RemoveSection(0);
                 Assert.That(editor.Current.Sections[0].Section, Is.EqualTo(StreamTableSection.SectionId));
                 Assert.That(editor.AddSection(EquipmentSection.SectionId), Is.Not.Null);
-                Assert.That(editor.Current.Sections.Count, Is.EqualTo(4));
+                Assert.That(editor.Current.Sections.Count, Is.EqualTo(6));
 
                 var schema = editor.SchemaOf(editor.Current.Sections[0]);
                 Assert.That(schema.Objects.Select(o => o.Id), Is.EqualTo(new[] { "S-1", "S-2", "S-3", "S-10" }));
@@ -331,6 +331,244 @@ namespace DWSIM.FluentAPI.Tests
         }
 
         static IEnumerable<string> Samples() => Directory.GetFiles(SamplesFolder()).Where(f => f.EndsWith(".dwxml") || f.EndsWith(".dwxmz")).Select(Path.GetFileName).OrderBy(f => f);
+
+        static List<Block> SectionOf(ReportDocument doc, string heading)
+        {
+            var blocks = doc.Blocks.SkipWhile(b => !(b is Heading h && h.Level == 1 && h.Text == heading)).Skip(1).TakeWhile(b => !(b is Heading h && h.Level == 1)).ToList();
+            Assert.That(blocks, Is.Not.Empty, heading);
+            return blocks;
+        }
+
+        static ReportDocument Only(Flowsheet fs, string section, out List<string> warnings, Action<ReportSectionEntry> setup = null)
+        {
+            var d = fs.CreateReportDefinition();
+            d.Sections.RemoveAll(s => s.Section != section);
+            Assert.That(d.Sections.Count, Is.EqualTo(1), section + " is available");
+            setup?.Invoke(d.Sections[0]);
+            return ReportGenerator.Build(fs.Inner, d, out warnings);
+        }
+
+        static void Dump(ReportDocument doc, string name)
+        {
+            var dump = Environment.GetEnvironmentVariable("REPORT_DUMP");
+            if (string.IsNullOrEmpty(dump)) return;
+            var pages = PageRenderer.Render(doc);
+            for (var i = 0; i < pages.Count; i++) File.WriteAllBytes(Path.Combine(dump, name + "-page" + (i + 1) + ".png"), pages[i].ToPng(1.3f));
+            foreach (var p in pages) p.Dispose();
+        }
+
+        [Test]
+        public void TheBalanceClosesAroundTheFlowsheetAndItsUnits()
+        {
+            var fs = Plant();
+            var doc = Only(fs, BalanceSection.SectionId, out var warnings);
+            Assert.That(warnings, Is.Empty, string.Join(" / ", warnings));
+            Dump(doc, "balance");
+            var tables = SectionOf(doc, "Mass and Energy Balance").OfType<Table>().ToList();
+            var streams = tables[0];
+            Assert.That(streams.Rows.Where(r => !Table.IsGroup(r)).Select(r => r[0].Text), Is.EqualTo(new[] { "S-1", "Total", "S-3", "S-10", "Total" }));
+            var energy = tables[1];
+            Assert.That(energy.Rows.Select(r => r[0].Text), Does.Contain("Q-1").And.Contain("Supplied to the flowsheet"));
+            var totals = tables[2];
+            Assert.That(totals.Rows[0][1].Number.Value, Is.EqualTo(DWSIM.SharedClasses.SystemsOfUnits.Converter.ConvertFromSI(fs.Inner.FlowsheetOptions.SelectedUnitSystem.massflow, 3.0)).Within(1e-6), "the mass that enters");
+            Assert.That(Math.Abs(totals.Rows[0][4].Number.Value), Is.LessThan(1e-3), "the mass difference, in percent");
+            Assert.That(totals.Rows[1][1].Number.Value, Is.Not.EqualTo(0.0));
+            Assert.That(Math.Abs(totals.Rows[1][4].Number.Value), Is.LessThan(0.01), "the energy difference, in percent");
+            var units = tables[3];
+            Assert.That(units.Rows.Select(r => r[0].Text), Is.EqualTo(new[] { "H-1", "V-1" }));
+            Assert.That(units.Rows.All(r => r[0].Fill == null), "a closed balance is not highlighted");
+            Assert.That(doc.Blocks.OfType<VectorPicture>().Single().Data.Header, Does.Contain("Feeds").And.Contain("Products"));
+        }
+
+        [Test]
+        public void AnOpenBalanceIsHighlightedAndWarned()
+        {
+            var fs = Plant();
+            // the liquid of the separator is changed by hand, so that the mass does not close anymore
+            fs.Inner.GetFlowsheetSimulationObject("S-10").SetPropertyValue("PROP_MS_2", 1.0);
+            var doc = Only(fs, BalanceSection.SectionId, out var warnings);
+            Assert.That(warnings, Is.Empty, string.Join(" / ", warnings));
+            Assert.That(doc.Blocks.OfType<Paragraph>().Last().Text, Does.Contain("around: V-1."));
+            var units = SectionOf(doc, "Mass and Energy Balance").OfType<Table>().Last();
+            Assert.That(units.Rows.Single(r => r[0].Text == "V-1")[0].Fill, Is.Not.Null);
+            Assert.That(units.Rows.Single(r => r[0].Text == "H-1")[0].Fill, Is.Null);
+        }
+
+        [Test]
+        public void TheDiagnosticsListTheStateAndTheFindings()
+        {
+            var fs = Plant();
+            var doc = Only(fs, DiagnosticsSection.SectionId, out var warnings);
+            Assert.That(warnings, Is.Empty);
+            var blocks = SectionOf(doc, "Diagnostics");
+            var state = blocks.OfType<Table>().First();
+            Assert.That(state.Rows.Single(r => r[0].Text == "Objects")[1].Text, Is.EqualTo("7"));
+            Assert.That(state.Rows.Single(r => r[0].Text == "With errors")[1].Text, Is.EqualTo("0"));
+            Assert.That(blocks.OfType<Paragraph>().Select(p => p.Text), Does.Contain("Every active object is calculated."));
+
+            // a feed without a flow and a heater that lost its inlet are things for the check to find
+            fs.AddMaterialStream("S-20");
+            fs.AddHeater("H-2");
+            doc = Only(fs, DiagnosticsSection.SectionId, out warnings, e => e.Set("Explanations", true));
+            Dump(doc, "diagnostics");
+            blocks = SectionOf(doc, "Diagnostics");
+            var findings = blocks.OfType<Table>().Single(t => t.Header.Contains("Suggested fix"));
+            Assert.That(findings.Rows.Select(r => r[1].Text), Does.Contain("H-2"));
+            Assert.That(findings.Rows.All(r => r[2].Text.Length > 0));
+            Assert.That(findings.Rows.Any(r => r[3].Text.Length > 0), "a finding suggests its fix");
+            Assert.That(blocks.OfType<Table>().Any(t => t.Header.Contains("What it means") && t.Rows.Count > 0));
+            var blockers = Only(fs, DiagnosticsSection.SectionId, out warnings, e => e.Set("Severity", "Blockers"));
+            var fewer = SectionOf(blockers, "Diagnostics").OfType<Table>().SingleOrDefault(t => t.Header.Contains("Suggested fix"));
+            Assert.That(fewer == null || fewer.Rows.All(r => r[0].Text == "Blocker"));
+        }
+
+        static DWSIM.SharedClasses.Flowsheet.Optimization.SensitivityAnalysisCase HeaterStudy(Flowsheet fs)
+        {
+            var heater = fs.Inner.GetFlowsheetSimulationObject("H-1");
+            var duty = fs.Inner.GetFlowsheetSimulationObject("Q-1");
+            var c = new DWSIM.SharedClasses.Flowsheet.Optimization.SensitivityAnalysisCase { name = "Heater study", description = "The duty against the outlet temperature." };
+            c.iv1.objectID = heater.Name; c.iv1.objectTAG = "H-1"; c.iv1.propID = "PROP_HT_2"; c.iv1.unit = "C"; c.iv1.points = 4;
+            c.depvariables.Add("d1", new DWSIM.SharedClasses.Flowsheet.Optimization.SAVariable { objectID = duty.Name, objectTAG = "Q-1", propID = "PROP_ES_0", unit = "kW", id = "d1" });
+            // the points of a run: the two independent variables and the dependent one, in SI units
+            for (var i = 0; i < 4; i++) c.results.Add(new[] { 323.15 + 10 * i, 0.0, 100.0 + 25.5 * i });
+            return c;
+        }
+
+        [Test]
+        public void TheResultsOfTheCasesAreSavedWithTheSimulationAndReported()
+        {
+            var fs = Plant();
+            var inner = (DWSIM.FlowsheetBase.FlowsheetBase)fs.Inner;
+            Assert.That(fs.CreateReportDefinition().Sections.Select(s => s.Section), Does.Not.Contain(SensitivitySection.SectionId), "without cases, the section is not offered");
+            inner.SensAnalysisCollection.Add(HeaterStudy(fs));
+            var opt = new DWSIM.SharedClasses.Flowsheet.Optimization.OptimizationCase { name = "Least duty" };
+            opt.variables.Add("x", new DWSIM.SharedClasses.Flowsheet.Optimization.OPTVariable { name = "x", objectTAG = "H-1", objectID = fs.Inner.GetFlowsheetSimulationObject("H-1").Name, propID = "PROP_HT_2", unit = "C", lowerlimit = 323.15, upperlimit = 373.15, initialvalue = 363.15, currentvalue = 323.15 });
+            foreach (var v in new[] { 180.0, 140.0, 110.0, 101.0, 100.0 }) opt.results.Add(v);
+            inner.OptimizationCollection.Add(opt);
+
+            var path = Path.Combine(Path.GetTempPath(), "dwsim-report-" + Guid.NewGuid().ToString("N") + ".dwxmz");
+            try
+            {
+                fs.Save(path);
+                var loaded = Flowsheet.Load(path);
+                var cases = ((DWSIM.FlowsheetBase.FlowsheetBase)loaded.Inner).SensAnalysisCollection;
+                Assert.That(cases.Single().results.Count, Is.EqualTo(4));
+                Assert.That((double[])cases.Single().results[3], Is.EqualTo(new[] { 353.15, 0.0, 176.5 }));
+                Assert.That(((DWSIM.FlowsheetBase.FlowsheetBase)loaded.Inner).OptimizationCollection.Single().results.Cast<double>(), Is.EqualTo(new[] { 180.0, 140.0, 110.0, 101.0, 100.0 }));
+
+                var doc = Only(loaded, SensitivitySection.SectionId, out var warnings);
+                Assert.That(warnings, Is.Empty, string.Join(" / ", warnings));
+                Dump(doc, "sensitivity");
+                var blocks = SectionOf(doc, "Sensitivity Analysis");
+                Assert.That(blocks.OfType<Heading>().Select(h => h.Text), Is.EqualTo(new[] { "Heater study" }));
+                var points = blocks.OfType<Table>().Last();
+                Assert.That(points.Header.Count, Is.EqualTo(2), "one independent variable and one dependent");
+                Assert.That(points.Header[0], Does.StartWith("H-1 - ").And.EndWith("(C)"));
+                Assert.That(points.Rows.Select(r => r[0].Number.Value), Is.EqualTo(new[] { 50.0, 60.0, 70.0, 80.0 }).Within(1e-9));
+                Assert.That(points.Rows[3][1].Number.Value, Is.EqualTo(176.5).Within(1e-9));
+                var chart = blocks.OfType<VectorPicture>().Single();
+                Assert.That(chart.Data.Rows.Count, Is.EqualTo(4));
+
+                doc = Only(loaded, OptimizationSection.SectionId, out warnings);
+                Assert.That(warnings, Is.Empty, string.Join(" / ", warnings));
+                Dump(doc, "optimization");
+                blocks = SectionOf(doc, "Optimization");
+                var setup = blocks.OfType<Table>().First();
+                Assert.That(setup.Rows.Single(r => r[0].Text == "Iterations of the last run")[1].Text, Is.EqualTo("5"));
+                var variables = blocks.OfType<Table>().Last();
+                Assert.That(variables.Rows.Single()[4].Number.Value, Is.EqualTo(50.0).Within(1e-9), "the lower limit, in the unit of the variable");
+                Assert.That(blocks.OfType<VectorPicture>().Count(), Is.EqualTo(1));
+            }
+            finally { try { File.Delete(path); } catch { } }
+        }
+
+        [Test]
+        public void ACaseWithoutResultsSaysSo()
+        {
+            var fs = Plant();
+            var c = HeaterStudy(fs);
+            c.results.Clear();
+            ((DWSIM.FlowsheetBase.FlowsheetBase)fs.Inner).SensAnalysisCollection.Add(c);
+            var doc = Only(fs, SensitivitySection.SectionId, out _);
+            var blocks = SectionOf(doc, "Sensitivity Analysis");
+            Assert.That(blocks.OfType<Paragraph>().Last().Text, Does.StartWith("This case does not have results."));
+            Assert.That(blocks.OfType<VectorPicture>(), Is.Empty);
+        }
+
+        [Test]
+        public void TheUtilitiesOfAnObjectAreReported()
+        {
+            var fs = Plant();
+            var stream = fs.Inner.GetFlowsheetSimulationObject("S-3");
+            var utility = fs.Inner.GetUtility(DWSIM.Interfaces.Enums.FlowsheetUtility.TrueCriticalPoint);
+            utility.Name = "Critical point";
+            utility.AttachedTo = stream;
+            stream.AttachedUtilities.Add(utility);
+            var doc = Only(fs, UtilitiesSection.SectionId, out var warnings, e => e.Set("Update", true));
+            Assert.That(warnings, Is.Empty, string.Join(" / ", warnings));
+            Dump(doc, "utilities");
+            var blocks = SectionOf(doc, "Utilities");
+            Assert.That(blocks.OfType<Heading>().Single().Text, Does.StartWith("S-3: Critical point"));
+            Assert.That(blocks.OfType<Table>().First().Rows.Count, Is.GreaterThan(0));
+        }
+
+        [Test]
+        public void TheHistoryOfADynamicRunIsCharted()
+        {
+            var fs = Plant();
+            var manager = fs.Inner.DynamicsManager;
+            var integrator = new DWSIM.DynamicsManager.Integrator { Description = "Main", IntegrationStep = TimeSpan.FromSeconds(5), Duration = TimeSpan.FromMinutes(10) };
+            var stream = fs.Inner.GetFlowsheetSimulationObject("S-3");
+            integrator.MonitoredVariables.Add(new DWSIM.DynamicsManager.MonitoredVariable { Description = "", ObjectID = stream.Name, PropertyID = "PROP_MS_0", PropertyUnits = "C" });
+            for (var i = 0; i <= 120; i++)
+            {
+                var time = new DateTime().AddSeconds(5 * i);
+                integrator.MonitoredVariableValues.Add(time.Ticks, new List<DWSIM.Interfaces.IDynamicsMonitoredVariable>
+                {
+                    new DWSIM.DynamicsManager.MonitoredVariable { ObjectID = stream.Name, PropertyID = "PROP_MS_0", PropertyUnits = "C", TimeStamp = time,
+                        PropertyValue = (90 - 40 * Math.Exp(-i / 30.0)).ToString(System.Globalization.CultureInfo.InvariantCulture) }
+                });
+            }
+            manager.IntegratorList.Add(integrator.ID, integrator);
+            var doc = Only(fs, DynamicsSection.SectionId, out var warnings, e => e.Set("Tables", true).Set("TableRows", 11));
+            Assert.That(warnings, Is.Empty, string.Join(" / ", warnings));
+            Dump(doc, "dynamics");
+            var blocks = SectionOf(doc, "Dynamic Simulation");
+            var chart = blocks.OfType<VectorPicture>().Single();
+            Assert.That(chart.Data.Rows.Count, Is.EqualTo(121));
+            Assert.That(chart.Data.Header[0], Is.EqualTo("Time (min)"));
+            var table = blocks.OfType<Table>().Last();
+            Assert.That(table.Header[1], Does.StartWith("S-3 - ").And.EndWith("(C)"));
+            Assert.That(table.Rows.Count, Is.EqualTo(11));
+            Assert.That(table.Rows.First()[0].Number.Value, Is.EqualTo(0.0));
+            Assert.That(table.Rows.Last()[0].Number.Value, Is.EqualTo(10.0).Within(1e-9));
+        }
+
+        [Test]
+        public void TheProfilesOfAColumnAreCharted()
+        {
+            var sample = Samples().FirstOrDefault(f => Flowsheet.Load(Path.Combine(SamplesFolder(), f)).Inner.SimulationObjects.Values.Any(o => o.GetType().Name == "DistillationColumn"));
+            Assume.That(sample, Is.Not.Null, "a sample with a distillation column");
+            var fs = Flowsheet.Load(Path.Combine(SamplesFolder(), sample));
+            var doc = Only(fs, ProfilesSection.SectionId, out var warnings, e => e.Set("Tables", true));
+            Assert.That(warnings, Is.Empty, string.Join(" / ", warnings));
+            Dump(doc, "profiles");
+            var blocks = SectionOf(doc, "Profiles and Curves");
+            var column = fs.Inner.SimulationObjects.Values.First(o => o.GetType().Name == "DistillationColumn");
+            var charts = blocks.SkipWhile(b => !(b is Heading h && h.Text.StartsWith(column.GraphicObject.Tag + " ("))).Skip(1).TakeWhile(b => !(b is Heading)).OfType<VectorPicture>().ToList();
+            Assert.That(charts.Select(c => c.DataName), Is.EqualTo(new[] { "Temperature Profile", "Pressure Profile", "Vapor Flow Profile", "Liquid Flow Profile" }));
+            var stages = (int)Convert.ToDouble(column.GetType().GetProperty("NumberOfStages").GetValue(column));
+            Assert.That(charts[0].Data.Rows.Count, Is.EqualTo(stages));
+            // the report in another system of units draws the charts in it, and leaves the simulation as it was
+            var units = fs.Inner.FlowsheetOptions.SelectedUnitSystem;
+            var other = fs.Inner.AvailableSystemsOfUnits.First(u => u.temperature != units.temperature);
+            var d = fs.CreateReportDefinition();
+            d.Sections.RemoveAll(s => s.Section != ProfilesSection.SectionId);
+            d.UnitSystem = other.Name;
+            var converted = ReportGenerator.Build(fs.Inner, d, out _);
+            Assert.That(converted.Blocks.OfType<VectorPicture>().First().Data.Header.Any(h => h.Contains("(" + other.temperature + ")")));
+            Assert.That(fs.Inner.FlowsheetOptions.SelectedUnitSystem, Is.SameAs(units));
+        }
 
         /// <summary>The default report of every sample flowsheet, as it was saved, is built and written in every format.</summary>
         [TestCaseSource(nameof(Samples))]

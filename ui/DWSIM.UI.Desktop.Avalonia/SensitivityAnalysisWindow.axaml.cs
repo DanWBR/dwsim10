@@ -410,21 +410,25 @@ public partial class SensitivityAnalysisWindow : Window
                     _flowsheet.RequestCalculationAndWait();
                 });
 
-                var row = new double[depvars.Count];
+                // a row of the results is the two independent variables and then the dependent ones, in SI units
+                var row = new double[depvars.Count + 2];
+                row[0] = siValue;
+                var shown = new double[depvars.Count];
                 for (int k = 0; k < depvars.Count; k++)
                 {
                     var dv = depvars[k];
                     if (_flowsheet.SimulationObjects.TryGetValue(dv.objectID, out var o))
                     {
-                        dv.currentvalue = cv.ConvertFromSI(dv.unit, Convert.ToDouble(o.GetPropertyValue(dv.propID)));
-                        row[k] = dv.currentvalue;
+                        row[k + 2] = Convert.ToDouble(o.GetPropertyValue(dv.propID));
+                        dv.currentvalue = cv.ConvertFromSI(dv.unit, row[k + 2]);
+                        shown[k] = dv.currentvalue;
                     }
-                    else row[k] = double.NaN;
+                    else row[k + 2] = shown[k] = double.NaN;
                 }
                 rows.Add(row);
 
                 sb.Append($"{cv.ConvertFromSI(c.iv1.unit, siValue),-30:G6}");
-                foreach (var v in row) sb.Append($"  {v,-30:G6}");
+                foreach (var v in shown) sb.Append($"  {v,-30:G6}");
                 sb.AppendLine();
 
                 var done = i + 1;
@@ -436,8 +440,6 @@ public partial class SensitivityAnalysisWindow : Window
                 });
             }
 
-            // results is [XmlIgnore] in the engine model: it lives for this session only, while
-            // stats is persisted along with the case definition.
             c.results = new System.Collections.ArrayList();
             foreach (var row in rows) c.results.Add(row);
             c.stats = sb.ToString();
