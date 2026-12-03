@@ -150,7 +150,7 @@ namespace DWSIM.Extensions.SolidCraft
         /// point. A profile of an earlier version has neither (its legs only have lengths and rises), and its pipe
         /// segment keeps the spool it had.
         /// </summary>
-        static bool HasPlanRoute(DWSIM.UnitOperations.UnitOperations.Auxiliary.Pipe.PipeProfile profile)
+        internal static bool HasPlanRoute(DWSIM.UnitOperations.UnitOperations.Auxiliary.Pipe.PipeProfile profile)
         {
             if (profile?.Sections == null || profile.Sections.Count == 0) return false;
             if (profile.StartX != 0 || profile.StartY != 0 || profile.StartZ != 0) return true;

@@ -195,5 +195,63 @@ namespace DWSIM.Engine.SmokeTests
             Assert.That(fs.TrySolve(), Is.Empty);
             Assert.That(pipe.Object.DeltaP.GetValueOrDefault(), Is.EqualTo(dp).Within(1e-9 * Math.Abs(dp)));
         }
+        [Test]
+        public void DirectionsInWordsGiveTheirAzimuths()
+        {
+            double az; int v;
+            Assert.That(PipeRouteText.ParseDirection("E", out az, out v) && az == 0 && v == 0);
+            Assert.That(PipeRouteText.ParseDirection("north-east", out az, out v) && Math.Abs(az - 45) < 1e-9);
+            Assert.That(PipeRouteText.ParseDirection("SW", out az, out v) && Math.Abs(az - 225) < 1e-9);
+            Assert.That(PipeRouteText.ParseDirection("-Y", out az, out v) && Math.Abs(az - 270) < 1e-9);
+            Assert.That(PipeRouteText.ParseDirection("30", out az, out v) && Math.Abs(az - 30) < 1e-9);
+            Assert.That(PipeRouteText.ParseDirection("up", out az, out v) && v == 1);
+            Assert.That(PipeRouteText.ParseDirection("down", out az, out v) && v == -1);
+            Assert.That(PipeRouteText.ParseDirection("sideways", out az, out v), Is.False);
+            Assert.That(PipeRouteText.Compass(90), Is.EqualTo("north"));
+            Assert.That(PipeRouteText.Compass(-45), Is.EqualTo("south-east"));
+            Assert.That(PipeRouteText.Compass(30), Is.EqualTo("azimuth 30 deg"));
+        }
+
+        static RouteSection Leg(double length, double rise, double azimuth, int key = 0)
+        {
+            return new RouteSection { Key = key, Length = length, Rise = rise, Azimuth = azimuth, OuterDiameter = 0.1143, InnerDiameter = 0.10226 };
+        }
+
+        [Test]
+        public void ElbowsGoOnlyAtTheNewCornersWithoutABend()
+        {
+            var route = new List<RouteSection>
+            {
+                Leg(3, 0, 0), Leg(4, 4, 0), new RouteSection { Type = "Gate Valve (Open) [6]" }, Leg(20, 0, 90), Leg(5, 0, 90),
+                new RouteSection { Type = "Elbow 45 dg [1]" }, Leg(2, 0, 45), Leg(6, 0, 0),
+            };
+            Assert.That(PipeRouteText.AddElbows(route, null), Is.EqualTo(3));
+            Assert.That(string.Join(",", route.Select(s => s.IsStraight ? "S" : PipeRoute.ShortName(s.Type))),
+                Is.EqualTo("S,Elbow 90 dg,S,Gate Valve (Open),Elbow 90 dg,S,S,Elbow 45 dg,S,Elbow 45 dg,S"));
+            Assert.That(route[1].InnerDiameter, Is.EqualTo(0.10226));
+
+            // a corner the profile already had (an old profile that changes slope without a bend) stays as it was
+            var old = new List<RouteSection> { Leg(10, 0, 0, 1), Leg(5, 5, 0, 2) };
+            var again = old.Select(s => s.Clone()).ToList();
+            Assert.That(PipeRouteText.AddElbows(again, PipeRouteText.Corners(old)), Is.EqualTo(0));
+        }
+
+        [Test]
+        public void TheWalkGivesTheEndAndTheLevelRuns()
+        {
+            var route = new List<RouteSection> { Leg(3, 0, 0), Leg(4, 4, 0), Leg(10, 0, 90, 0), Leg(10, 0, 90), Leg(3, -3, 90), Leg(5, 0, 0) };
+            route[3].Quantity = 2;
+            var runs = PipeRouteText.Walk(route, new V3(10, 5, 1));
+            Assert.That(runs.Count, Is.EqualTo(7));
+            Assert.That(V3.Distance(runs.Last().To, new V3(18, 35, 2)), Is.LessThan(1e-9));
+            Assert.That(runs[1].Heading, Is.EqualTo("up"));
+            var levels = PipeRouteText.LevelRuns(runs, 1);
+            Assert.That(levels.Count, Is.EqualTo(3));
+            Assert.That(levels[1].Elevation, Is.EqualTo(4).Within(1e-9));
+            Assert.That(levels[1].Length, Is.EqualTo(30).Within(1e-9));
+            Assert.That(PipeRouteText.Check(route), Is.Empty);
+            route[0].Rise = 4;
+            Assert.That(PipeRouteText.Check(route).Single(), Does.Contain("can't be larger than the length"));
+        }
     }
 }

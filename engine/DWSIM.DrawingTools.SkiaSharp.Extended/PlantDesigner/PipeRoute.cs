@@ -75,7 +75,7 @@ namespace DWSIM.Drawing.SkiaSharp.PlantDesigner
         /// <summary>Points and lengths closer than this are the same, m.</summary>
         private const double Tol = 1e-6;
         /// <summary>Directions that differ by less than this make a straight line, degrees.</summary>
-        private const double CornerDeg = 0.5;
+        internal const double CornerDeg = 0.5;
 
         /// <summary>The names the profile has used for a straight section.</summary>
         public static bool IsStraight(string type)
@@ -149,7 +149,7 @@ namespace DWSIM.Drawing.SkiaSharp.PlantDesigner
         }
 
         /// <summary>The horizontal direction of an azimuth, degrees.</summary>
-        private static V3 Heading(double azimuthDeg)
+        internal static V3 Heading(double azimuthDeg)
         {
             double a = azimuthDeg * Math.PI / 180.0;
             double c = Math.Cos(a), s = Math.Sin(a);
@@ -322,7 +322,7 @@ namespace DWSIM.Drawing.SkiaSharp.PlantDesigner
         private static int Deg(Dictionary<int, int> m, int v) { int n; return m.TryGetValue(v, out n) ? n : 0; }
 
         /// <summary>The angle between two directions, degrees.</summary>
-        private static double Angle(V3 a, V3 b)
+        internal static double Angle(V3 a, V3 b)
         {
             double la = a.Length, lb = b.Length;
             if (la < Tol || lb < Tol) return 0.0;
