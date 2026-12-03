@@ -11,7 +11,7 @@
 - [NEW] Export 3D Plant Model: a general arrangement drawing (plan and two elevations, item tags, title block) is drawn in SolidCraft and saved as PDF
 - [NEW] Export 3D Plant Model: optional glTF model of the plant (.glb)
 - [NEW] Download and install of new versions (Options in the classic interface, Preferences in the cross-platform one): when the startup check finds a newer version, DWSIM offers to download the installer of its edition and platform, checks it against the checksum of the release and installs it when DWSIM closes; the installer wizard on Windows, the new DWSIM.app over the installed one on macOS, the Debian package with the system password dialog on Linux, and DWSIM starts again on macOS and Linux; a portable copy opens the release page
-- [NEW] Sulfuric Acid (H2O-H2SO4-SO3) property package: water, sulfuric acid and sulfur trioxide from dilute acid to oleum, with H2SO4, H2O and SO3 in the vapour at their equilibrium and the heats of absorption and dilution in the enthalpy
+- [NEW] Sulfuric Acid (H2O-H2SO4-SO3) property package (Plus): water, sulfuric acid and sulfur trioxide from dilute acid to oleum, with H2SO4, H2O and SO3 in the vapour at their equilibrium and the heats of absorption and dilution in the enthalpy
 - [NEW] Strong Acid Tower (Plus): drying tower and SO3 absorbers on theoretical stages with adiabatic flashes, reporting the SO3 absorbed, the acid strengths, the acid cooler duty and the dew point of the gas
 - [NEW] SO2 Converter Bed (Plus): adiabatic vanadium catalyst bed that converts SO2 to SO3 up to a set approach to equilibrium
 - [NEW] Sulfur-burning double contact sulfuric acid plant in the Case Library, tutorial A13 and a User Guide part on the sulfuric acid tools
@@ -58,8 +58,10 @@
 - [NEW] Seventeen wastewater plants in the Case Library, from BSM1 and BSM2 to UASB sewage plants, industrial effluents, MBBR with deammonification, SBR, MBR and BSM2 with phosphorus and iron, tutorials A21 to A23 and a User Guide part on the wastewater tools
 - [NEW] Simulation wizard: urea, sulfuric acid, phosphoric acid, chlor-alkali, cement clinker, green ethylene, soybean crushing and refining, orange juice concentrate and corn ethanol processes, with the Case Library plants as ready-made simulations
 - [NEW] Simulation Report (Results menu, both interfaces): a report built from sections (flow diagram, basis, stream table, equipment, mass and energy balance, profiles and curves, utilities, sensitivity, optimization, dynamics and diagnostics) with cover, table of contents, preview, templates, branding and a font of your choice, written as PDF, Word, Excel, HTML, CSV or text; it replaces the old results report
-- [NEW] Simulation Report (Patreon, Premium+): sections for the HAZOP, LOPA and MOC studies, the Techno-Economic Analysis and the Life Cycle Assessment of the flowsheet
+- [NEW] Simulation Report (Plus): sections for the HAZOP, LOPA and MOC studies (Premium) and for the Techno-Economic Analysis and the Life Cycle Assessment (Premium+) of the flowsheet
 - [NEW] FluentAPI and MCP server: Flowsheet.GenerateReport and the dwsim_report_options and dwsim_report_generate tools write the simulation report
+- [NEW] AI assistant in the DWSIM 3D window: the Ask button or Shift+Enter asks about the selected item, and F12 opens a chat panel that talks to the same assistant as DWSIM
+- [NEW] AI assistant: routes a pipe from directions in words, with an elbow at each new corner, lists its fittings and draws a picture of the route
 - [CHG] Update check at startup: reads the latest published release of the running edition on GitHub (open edition or Patreon Edition), skips release candidates and shows its list of changes; opens the release page when download and install is off
 - [CHG] Help and Tutorials site: the forum links point to the GitHub Discussions
 - [CHG] Bayer, Pulp, Sugar and Soybean Stream Analysis: Copy table puts the table of the stream on the clipboard, Export... writes it to a CSV or tab-separated text file, and Export all streams... writes one table with a column for each material stream
