@@ -191,6 +191,19 @@ func restyle() -> void:
 		person.visible = shown
 
 
+## Puts the operator at a place of the plant, on the ground there: where a scanner stood, to see
+## the plant as the scan saw it. Enters the field when the operator is not in it.
+func stand_at(at: Vector3) -> void:
+	if not active:
+		enter()
+	if body == null:
+		return
+	at.y = SiteObjects.ground_at(at.x, at.z)
+	body.global_position = at
+	_start_walk(at)
+	_follow()
+
+
 ## Out of the door of a control room, or in front of the plant when there is none.
 func _place_at_door() -> void:
 	var b: AABB = main._bounds()

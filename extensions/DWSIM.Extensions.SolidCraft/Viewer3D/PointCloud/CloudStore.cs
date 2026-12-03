@@ -48,6 +48,71 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
         /// </summary>
         [JsonProperty("place")] public Placement3D Place = new Placement3D { Up = UpAxis.Z };
         [JsonProperty("hidden", DefaultValueHandling = DefaultValueHandling.Ignore)] public bool Hidden;
+        /// <summary>The volumes of the cloud that are left out: what was demolished, or what is in the way.</summary>
+        [JsonProperty("hides", NullValueHandling = NullValueHandling.Ignore)] public List<CloudHide> Hides;
+
+        /// <summary>Whether a point of the file lies in one of the hidden volumes.</summary>
+        public bool IsHidden(double x, double y, double z)
+        {
+            if (Hides == null) return false;
+            foreach (var h in Hides) if (h.Holds(x, y, z)) return true;
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// A box of a cloud whose points are left out of the drawing, of the clicks, of the clash list
+    /// and of the deviation map. It is kept in the frame of the cloud's file, so it stays on the
+    /// same points when the cloud is moved in the plant.
+    /// </summary>
+    public class CloudHide
+    {
+        [JsonProperty("name", NullValueHandling = NullValueHandling.Ignore)] public string Name;
+        [JsonProperty("c")] public double[] Centre = new double[3];
+        /// <summary>Half the sizes of the box along its own X, Y and Z, in the unit of the file.</summary>
+        [JsonProperty("h")] public double[] Half = new double[3];
+        /// <summary>The turn of the box about Z, degrees.</summary>
+        [JsonProperty("rot", DefaultValueHandling = DefaultValueHandling.Ignore)] public double Rotation;
+
+        double _cos = 1, _sin;
+        double _for = double.NaN;
+
+        public bool Holds(double x, double y, double z)
+        {
+            if (Centre == null || Half == null || Centre.Length != 3 || Half.Length != 3) return false;
+            if (_for != Rotation)
+            {
+                var a = Rotation * Math.PI / 180.0;
+                _cos = Math.Cos(a); _sin = Math.Sin(a);
+                _for = Rotation;
+            }
+            z -= Centre[2];
+            if (z < -Half[2] || z > Half[2]) return false;
+            x -= Centre[0]; y -= Centre[1];
+            double u = _cos * x + _sin * y, v = -_sin * x + _cos * y;
+            return u >= -Half[0] && u <= Half[0] && v >= -Half[1] && v <= Half[1];
+        }
+
+        /// <summary>A box of the plant (its two corners, metres, sides along the axes of the plant) as a hidden volume of a cloud.</summary>
+        public static CloudHide FromPlant(Placement3D place, double[] min, double[] max, string name = null)
+        {
+            var scale = place.Scale > 0 ? place.Scale : 1;
+            var centre = CloudMeasure.FromPlant(place, new[] { (min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2 });
+            return new CloudHide
+            {
+                Name = name, Centre = centre, Rotation = -place.Rotation,
+                Half = new[] { Math.Abs(max[0] - min[0]) / 2 / scale, Math.Abs(max[1] - min[1]) / 2 / scale, Math.Abs(max[2] - min[2]) / 2 / scale }
+            };
+        }
+
+        /// <summary>The box in the plant: its centre and half its sizes in metres, and its turn about Z in degrees.</summary>
+        public void ToPlant(Placement3D place, out double[] centre, out double[] half, out double rotation)
+        {
+            var scale = place.Scale > 0 ? place.Scale : 1;
+            centre = CloudScene.ToPlant(place, Centre[0], Centre[1], Centre[2]);
+            half = new[] { Half[0] * scale, Half[1] * scale, Half[2] * scale };
+            rotation = Rotation + place.Rotation;
+        }
     }
 
     /// <summary>
@@ -121,6 +186,8 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
                 {
                     if (r.Place == null) r.Place = new Placement3D { Up = UpAxis.Z };
                     if (r.Place.Offset == null || r.Place.Offset.Length != 3) r.Place.Offset = new double[3];
+                    r.Hides?.RemoveAll(h => h == null || h.Centre == null || h.Half == null || h.Centre.Length != 3 || h.Half.Length != 3);
+                    if (r.Hides != null && r.Hides.Count == 0) r.Hides = null;
                 }
                 return c;
             }

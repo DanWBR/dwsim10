@@ -104,9 +104,15 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
                 var q = kv.Value;
                 var scale = Scale(r);
                 Func<double, double, double, bool> keep = null;
-                if (low.HasValue || high.HasValue || clip != null)
+                var hides = r.Hides != null && r.Hides.Count > 0;
+                if (low.HasValue || high.HasValue || clip != null || hides)
                     keep = (x, y, z) =>
                     {
+                        if (hides)
+                        {
+                            var f = q.ToFile(new[] { x, y, z });
+                            if (r.IsHidden(f[0], f[1], f[2])) return false;
+                        }
                         var p = Plant(r, q, new[] { x, y, z });
                         if (low.HasValue && p[2] < low.Value || high.HasValue && p[2] > high.Value) return false;
                         return clip == null || p[0] >= clip[0] && p[1] >= clip[1] && p[2] >= clip[2] && p[0] <= clip[3] && p[1] <= clip[4] && p[2] <= clip[5];

@@ -51,6 +51,8 @@ func _ready() -> void:
 		_run_cloud_extract()
 	elif item_id == "cloudbridge":
 		_run_cloud_bridge()
+	elif item_id == "cloudcheck":
+		_run_cloud_check()
 	elif item_id.begins_with("edit:"):
 		_run_edit(item_id.substr(5))
 	elif item_id.begins_with("ask:"):
@@ -2728,6 +2730,202 @@ func _run_cloud_bridge() -> void:
 	bridge.leave()
 	checks["Close leaves the comparison"] = not bridge.panel.visible and bridge._mesh.get_surface_count() == 0
 	_cloud_bridge_end(checks, notes, rows)
+
+
+## An existing plant against its scan (cloud_check.gd), with DWSIM at the other end of the link:
+## the flowsheet has a drum the scan did not see, put across a line of the cloud, and the file of
+## the cloud says two places of the scanner.
+func _run_cloud_check() -> void:
+	OS.low_processor_usage_mode = false
+	var pc = main.point_cloud
+	var check = main.cloud_check
+	for i in 900:
+		if pc.has_clouds() and pc.clouds[0].ok and main.link != null and main.link.state == "connected":
+			break
+		await _wait(0.1)
+	var checks := {}
+	var notes := {}
+	var rows: Array = []
+	var win := main.get_window()
+	win.mode = Window.MODE_WINDOWED
+	win.size = Vector2i(1400, 900)
+	await _wait(0.5)
+	checks["the cloud came"] = pc.has_clouds() and pc.clouds[0].ok
+	if not checks["the cloud came"]:
+		_cloud_check_end(checks, notes, rows)
+		return
+	var cloud = pc.clouds[0]
+	var rig = main.rig
+	rig.set_view("IsoSE", false)
+	rig.fit_points(pc.corners(), main._aspect())
+	rig.apply()
+	await _cloud_settle()
+	var seen := {"clashed": 0}
+	check.clashed.connect(func(): seen["clashed"] += 1)
+
+	# the button of the row opens the panel
+	pc._check_button.pressed.emit()
+	checks["the button opens the checks"] = check.active and check.panel.visible
+	await _wait(0.3)
+	checks["a cloud without hidden volumes says so"] = check._hide_pick.get_item_text(0) == "None" and check._restore.disabled and check._hide_button.disabled
+	checks["a cloud without a map says so"] = check._map_text.text.contains("does not have a deviation map") and check._clear.disabled
+	checks["the plant model is not offered without one"] = check._against.is_item_disabled(1)
+
+	# the places of the scanner
+	notes["stations"] = cloud.stations
+	checks["the file says two places of the scanner"] = cloud.stations.size() == 2 and check._station_pick.item_count == 2 and not check._go.disabled
+	check.go(1)
+	var station = check.station_at(1)
+	checks["Go takes the view to the scanner"] = station != null and rig.target.distance_to(station) < 0.01 and check._mesh.get_surface_count() == 1
+	await _wait(0.5)
+	await _grab("cloudcheck_station")
+
+	# the clash list: the new drum stands across a line of the scan
+	check._tolerance.value = 30.0
+	check._check.pressed.emit()
+	checks["DWSIM answers the clash check"] = await _until(func(): return seen["clashed"] >= 1, 60.0)
+	notes["clashes"] = check.clashes
+	var items: Array = check.items()
+	checks["the new drum is the clash"] = items.size() == 1 and str(items[0].get("tag", "")) == "V-9" and int(items[0].get("points", 0)) > 8
+	checks["the list shows it"] = check._clash_list.visible and check._clash_list.item_count == 1 and check._clash_list.get_item_text(0).begins_with("V-9 (equipment)")
+	checks["the panel says how many were tested"] = check._clash_text.text.begins_with("The object that was tested has points of the cloud inside it")
+	var at := Vector3.ZERO
+	if items.size() == 1:
+		check._clash_list.select(0)
+		check._clash_list.item_selected.emit(0)
+		at = check.to_window(items[0]["at"])
+		checks["a click on the clash takes the view there"] = rig.target.distance_to(at) < 0.01 and check._mesh.get_surface_count() == 1
+	rig.view_size = 14.0
+	rig.apply()
+	await _cloud_settle()
+	await _grab("cloudcheck_clash")
+
+	# a hidden volume: the stretch of the line the drum takes the place of
+	checks["without the clip box there is nothing to hide"] = not check.hide_clip()
+	pc.set_clip(true, AABB(Vector3(at.x - 1.2, 0.0, at.z - 1.2), Vector3(2.4, 0.0, 2.4)))
+	await _wait(0.3)
+	checks["the clip box makes the button ready"] = not check._hide_button.disabled
+	check._hide_button.pressed.emit()
+	checks["DWSIM keeps the hidden volume"] = await _until(func(): return cloud.hides.size() == 1, 20.0)
+	await _wait(0.3)
+	notes["hides"] = cloud.hides
+	checks["the clip box goes off"] = not pc.clip_on and not pc._clip_check.button_pressed
+	checks["the list has the volume"] = check._hide_pick.item_count == 1 and check._hide_pick.get_item_text(0).begins_with("Volume 1 (2.4 x 2.4 x") and not check._restore.disabled
+	var mat := cloud.materials[0] as ShaderMaterial
+	checks["the shader leaves the volume out"] = int(mat.get_shader_parameter("hide_count")) == 1 and (mat.get_shader_parameter("hide_centre")[0] as Vector3).distance_to(Vector3(at.x, (mat.get_shader_parameter("hide_centre")[0] as Vector3).y, at.z)) < 0.01
+	await _cloud_settle()
+	await _grab("cloudcheck_hidden")
+	var clashed: int = seen["clashed"]
+	check.check()
+	await _until(func(): return seen["clashed"] > clashed, 60.0)
+	checks["with the line hidden the drum is clear"] = check.items().is_empty() and check._clash_text.text.contains("is clear of the point cloud") and not check._clash_list.visible
+	check._restore.pressed.emit()
+	checks["Restore shows the volume again"] = await _until(func(): return cloud.hides.is_empty(), 20.0)
+	await _wait(0.3)
+	checks["the shader draws it again"] = int(mat.get_shader_parameter("hide_count")) == 0
+	main.link.send({"type": "undo"})
+	checks["the undo hides it again"] = await _until(func(): return cloud.hides.size() == 1, 20.0)
+	# a volume over the bare ground beside the plant, seen from above: the hole shows in the capture
+	main.link.send({"type": "cloud.hide", "id": cloud.id, "box": [8.0, -14.0, -1.0, 14.0, -8.0, 1.0], "name": "Ground"})
+	checks["a second volume is kept with its name"] = await _until(func(): return cloud.hides.size() == 2, 20.0) and str(cloud.hides[1].get("name", "")) == "Ground"
+	rig.set_view("Top", false)
+	rig.target = Vector3(11.0, 0.0, 11.0)
+	rig.view_size = 24.0
+	rig.apply()
+	await _cloud_settle()
+	await _grab("cloudcheck_hole")
+	check.restore(-1)
+	await _until(func(): return cloud.hides.is_empty(), 20.0)
+
+	# the deviation map
+	rig.set_view("IsoSE", false)
+	rig.fit_points(pc.corners(), main._aspect())
+	rig.view_size *= 0.5
+	rig.apply()
+	check._range.value = 50.0
+	check._compare.pressed.emit()
+	checks["DWSIM writes the deviation map"] = await _until(func(): return cloud.deviation != "0" and not pc.comparing, 120.0)
+	await _wait(0.5)
+	notes["deviation"] = [cloud.deviation, cloud.deviation_range, cloud.deviation_against, cloud.deviation_text]
+	checks["the cloud is coloured by the map"] = pc.color_mode == pc.DEVIATION and pc._color_pick.selected == pc.DEVIATION and cloud.carries.ends_with(":" + cloud.deviation)
+	checks["the panel says what the map found"] = check._map_text.text.contains("points within 50 mm of the equipment of the flowsheet") and not check._clear.disabled
+	checks["the map goes over 50 mm"] = absf(cloud.deviation_range - 0.05) < 1.0e-6 and cloud.deviation_against == "flowsheet"
+	await _cloud_settle()
+	checks["the nodes were read again with the map"] = cloud.loaded.size() > 0 and int(mat.get_shader_parameter("mode")) == pc.DEVIATION and not bool(mat.get_shader_parameter("classes"))
+	await _grab("cloudcheck_deviation")
+
+	# the rows of the panel: the centres of the controls of a row are on one line, and the panel is inside the window
+	main.hud.visible = true
+	for f in main._folds:
+		if str(f["title"]) == "Settings":
+			main._set_fold(f, true)
+	var worst := 0.0
+	var inside := true
+	for scale in [1.0, 1.5]:
+		win.size = Vector2i(1600, 1300)
+		win.content_scale_factor = scale
+		await _wait(0.8)
+		var groups := []
+		for r in check.panel.get_child(0).get_children():
+			if r is HBoxContainer and (r as Control).visible:
+				groups.append((r as HBoxContainer).get_children())
+		var field_row: Control = pc._check_button.get_parent()
+		groups.append([field_row.get_parent().get_child(field_row.get_index() - 1), pc._bridge_button, pc._check_button])
+		var clip_row: Control = pc._clip_check.get_parent()
+		groups.append([clip_row.get_parent().get_child(clip_row.get_index() - 1)] + clip_row.get_children())
+		for g in groups:
+			var centres := []
+			for c in g:
+				if c is Control and (c as Control).visible and (c as Control).size.y > 0.0 and not (c is Label and (c as Label).text == ""):
+					centres.append((c as Control).get_global_rect().get_center().y)
+			if centres.size() < 2:
+				continue
+			var spread := 0.0
+			for y in centres:
+				spread = maxf(spread, absf(y - centres[0]))
+			worst = maxf(worst, spread)
+			rows.append({"scale": scale, "centres": centres, "spread": spread})
+		var box: Rect2 = check.panel.get_global_rect()
+		var view: Vector2 = main.get_viewport().get_visible_rect().size
+		inside = inside and box.position.x >= 0.0 and box.end.x <= view.x + 0.5 and box.end.y <= view.y + 0.5
+		notes["panel at %d" % int(scale * 100)] = [box.position.x, box.position.y, box.end.x, box.end.y, view.x, view.y]
+		await _grab("cloudcheck_panel_%d" % int(scale * 100))
+	win.content_scale_factor = 1.0
+	win.size = Vector2i(1400, 900)
+	await _wait(0.5)
+	notes["rows measured"] = rows.size()
+	checks["the centres of each row of the panel are within half a pixel"] = worst <= 0.5 and rows.size() >= 16
+	checks["the panel is inside the window"] = inside
+
+	check._clear.pressed.emit()
+	checks["Clear takes the map away"] = await _until(func(): return cloud.deviation == "0", 20.0)
+	checks["the cloud has its colours back"] = pc.color_mode == 0 and cloud.carries.ends_with(":0")
+
+	# the field operator starts from the scanner
+	var first = check.station_at(1)
+	check._station_pick.select(1)
+	check._walk.pressed.emit()
+	await _wait(0.5)
+	var fm = main.field_mode
+	checks["Walk closes the panel and enters the field"] = not check.active and not check.panel.visible and fm.active and fm.body != null
+	if fm.body != null and first != null:
+		var feet: Vector3 = fm.body.global_position
+		notes["operator"] = [feet.x, feet.y, feet.z, first.x, first.y, first.z]
+		checks["the operator stands where the scanner stood"] = Vector2(feet.x - first.x, feet.z - first.z).length() < 0.05
+	await _grab("cloudcheck_walk")
+	fm.leave()
+	_cloud_check_end(checks, notes, rows)
+
+
+func _cloud_check_end(checks: Dictionary, notes: Dictionary, rows: Array) -> void:
+	var all_ok := true
+	for k in checks:
+		all_ok = all_ok and bool(checks[k])
+	var f := FileAccess.open(out_dir.path_join("selftest_cloudcheck.json"), FileAccess.WRITE)
+	f.store_string(JSON.stringify({"ok": all_ok, "driver": RenderingServer.get_current_rendering_driver_name(), "checks": checks, "notes": notes, "rows": rows}, " "))
+	f.close()
+	print("selftest cloudcheck: ", "passed" if all_ok else "FAILED")
+	get_tree().quit()
 
 
 func _cloud_bridge_end(checks: Dictionary, notes: Dictionary, rows: Array) -> void:

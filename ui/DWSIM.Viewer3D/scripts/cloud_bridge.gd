@@ -86,6 +86,8 @@ func enter() -> void:
 		main.model_review.leave()
 	if main.cloud_tools != null and main.cloud_tools.active:
 		main.cloud_tools.leave()
+	if main.get("cloud_check") != null and main.cloud_check != null and main.cloud_check.active:
+		main.cloud_check.leave()
 	active = true
 	visible = true
 	panel.visible = true

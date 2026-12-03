@@ -20,7 +20,9 @@ const SHADER := preload("res://shaders/point_cloud.gdshader")
 const SETTINGS := "user://point_cloud.cfg"
 ## The points drawn at most, by the quality of the picture (Low, Medium, High).
 const BUDGETS := [2000000, 5000000, 10000000]
-const COLOR_NAMES := ["Colour", "Intensity", "Height", "Class"]
+const COLOR_NAMES := ["Colour", "Intensity", "Height", "Class", "Deviation"]
+const DEVIATION := 4
+const MOST_HIDES := 16
 ## The record of a node in hierarchy.bin, bytes, and the grid that thins an inner node.
 const RECORD := 104
 const GRID := 128.0
@@ -74,6 +76,18 @@ class Cloud:
 	## classes.bin and the stamp it was opened with: the loader thread's own.
 	var class_file: FileAccess
 	var class_stamp := "0"
+	## The stamp of deviation.bin (the distance of each point to the equipment or to the plant model),
+	## "0" without one; its range in metres, what it was made against and what DWSIM says of it.
+	var deviation := "0"
+	var deviation_range := 0.1
+	var deviation_against := ""
+	var deviation_text := ""
+	## What the loaded nodes carry in their alpha: the stamp of the classes, and the stamp of the
+	## deviation map when the cloud is coloured by it. The nodes are read again when it changes.
+	var carries := "0:0"
+	## The hidden volumes ({name, c, h, rot}, in the plant) and the places of the scanner ({name, at, points}).
+	var hides: Array = []
+	var stations: Array = []
 
 	func level(n: int) -> int:
 		return ints[n * 26]
@@ -209,6 +223,10 @@ var _remove_button: Button
 var _measure_button: Button
 var _extract_button: Button
 var _bridge_button: Button
+var _check_button: Button
+var _clip_check: CheckBox
+## True while DWSIM writes a deviation map.
+var comparing := false
 var _replace_dialog: ConfirmationDialog
 ## True while DWSIM looks for the plant in a cloud.
 var extracting := false
@@ -279,14 +297,16 @@ func set_info(list) -> void:
 			clouds.append(cloud)
 		cloud.name = str(w.get("name", ""))
 		cloud.hidden = bool(w.get("hidden", false))
-		var stamp := str(int(w.get("classes", 0)))
-		if stamp != cloud.classes:
-			# the nodes are read again, with the class of each point
-			_mutex.lock()
-			cloud.classes = stamp
-			_mutex.unlock()
-			for n in cloud.loaded.keys():
-				cloud.release(n)
+		cloud.classes = str(int(w.get("classes", 0)))
+		cloud.deviation = str(int(w.get("deviation", 0)))
+		cloud.deviation_range = maxf(float(w.get("deviationRange", 0.1)), 0.001)
+		cloud.deviation_against = str(w.get("deviationAgainst", "")) if w.get("deviationAgainst") != null else ""
+		cloud.deviation_text = str(w.get("deviationText", "")) if w.get("deviationText") != null else ""
+		var hides = w.get("hides")
+		cloud.hides = hides if hides is Array else []
+		var stations = w.get("stations")
+		cloud.stations = stations if stations is Array else []
+		_restamp(cloud)
 		if cloud.count == 0:
 			cloud.count = int(w.get("count", 0))
 		if cloud.ok:
@@ -351,15 +371,52 @@ func _clip() -> Array:
 	return [lo, hi]
 
 
+## What the nodes of a cloud have to carry now; the loaded ones are let go when it changed, and
+## the loader reads them again with the class or the deviation of each point.
+func _restamp(cloud: Cloud) -> void:
+	var want := cloud.classes + ":" + (cloud.deviation if color_mode == DEVIATION else "0")
+	if want == cloud.carries:
+		return
+	_mutex.lock()
+	cloud.carries = want
+	_mutex.unlock()
+	for n in cloud.loaded.keys():
+		cloud.release(n)
+	_dirty = true
+
+
 func _apply_uniforms() -> void:
 	var h := heights()
 	var clip := _clip()
 	for c in clouds:
+		var centres := PackedVector3Array()
+		var halves := PackedVector3Array()
+		var turns := PackedVector2Array()
+		for hide in (c as Cloud).hides:
+			if not (hide is Dictionary) or centres.size() >= MOST_HIDES:
+				continue
+			var hc = hide.get("c")
+			var hh = hide.get("h")
+			if not (hc is Array and hh is Array and hc.size() == 3 and hh.size() == 3):
+				continue
+			# the plant's (x, y, z) is the window's (x, z, -y)
+			centres.append(Vector3(float(hc[0]), float(hc[2]), -float(hc[1])))
+			halves.append(Vector3(float(hh[0]), float(hh[2]), float(hh[1])))
+			var a := deg_to_rad(float(hide.get("rot", 0.0)))
+			turns.append(Vector2(cos(a), sin(a)))
+		var shown := centres.size()
+		centres.resize(MOST_HIDES)
+		halves.resize(MOST_HIDES)
+		turns.resize(MOST_HIDES)
 		for m in (c as Cloud).materials:
 			var mat := m as ShaderMaterial
+			mat.set_shader_parameter("hide_count", shown)
+			mat.set_shader_parameter("hide_centre", centres)
+			mat.set_shader_parameter("hide_half", halves)
+			mat.set_shader_parameter("hide_turn", turns)
 			mat.set_shader_parameter("point_size", point_size)
 			mat.set_shader_parameter("mode", color_mode)
-			mat.set_shader_parameter("classes", (c as Cloud).classes != "0")
+			mat.set_shader_parameter("classes", (c as Cloud).classes != "0" and color_mode != DEVIATION)
 			mat.set_shader_parameter("height_low", h.x)
 			mat.set_shader_parameter("height_high", h.y)
 			mat.set_shader_parameter("clip_low", clip[0])
@@ -592,11 +649,11 @@ func _work() -> void:
 				_mutex.unlock()
 				return
 			var r = null
-			var stamp := "0"
+			var carries := "0:0"
 			if not _requests.is_empty():
 				r = _requests.pop_front()
 				_taken[r[2]] = true
-				stamp = (r[0] as Cloud).classes
+				carries = (r[0] as Cloud).carries
 			_mutex.unlock()
 			if r == null:
 				break
@@ -611,10 +668,24 @@ func _work() -> void:
 				cloud.file.seek(cloud.offset(n))
 				xyz = cloud.file.get_buffer(count * 12)
 				rgba = cloud.file.get_buffer(count * 4)
+			var stamp := carries.get_slice(":", 0)
+			var dev := carries.get_slice(":", 1)
 			if stamp != cloud.class_stamp:
 				cloud.class_stamp = stamp
 				cloud.class_file = FileAccess.open(cloud.folder.path_join("classes.bin"), FileAccess.READ) if stamp != "0" else null
-			if stamp != "0" and rgba.size() == count * 4:
+			if dev != "0" and rgba.size() == count * 4:
+				# coloured by the deviation: it takes the whole alpha, and 255 says the point is far from the reference.
+				# The file is opened for this node only, so that DWSIM can write the map again or take it away.
+				var far := PackedByteArray()
+				var dev_file := FileAccess.open(cloud.folder.path_join("deviation.bin"), FileAccess.READ)
+				if dev_file != null:
+					dev_file.seek(cloud.offset(n) / 16)
+					far = dev_file.get_buffer(count)
+					dev_file.close()
+				var measured := far.size() == count
+				for i in count:
+					rgba[i * 4 + 3] = far[i] if measured else 255
+			elif stamp != "0" and rgba.size() == count * 4:
 				# the class goes in the three low bits of the alpha, and the intensity keeps the other five
 				var kinds := PackedByteArray()
 				if cloud.class_file != null:
@@ -624,7 +695,7 @@ func _work() -> void:
 				for i in count:
 					rgba[i * 4 + 3] = (rgba[i * 4 + 3] & 0xF8) | ((kinds[i] & 7) if known else 0)
 			_mutex.lock()
-			_results.append([cloud, n, xyz, rgba, r[2], stamp])
+			_results.append([cloud, n, xyz, rgba, r[2], carries])
 			_mutex.unlock()
 
 
@@ -641,7 +712,7 @@ func _take_results() -> void:
 		_dirty = true
 		var cloud: Cloud = r[0]
 		var n: int = r[1]
-		if not cloud.alive or cloud.loaded.has(n) or r[5] != cloud.classes:
+		if not cloud.alive or cloud.loaded.has(n) or r[5] != cloud.carries:
 			continue
 		var count := cloud.points(n)
 		var xyz: PackedByteArray = r[2]
@@ -686,6 +757,8 @@ func set_color_mode(m: int) -> void:
 	color_mode = clampi(m, 0, COLOR_NAMES.size() - 1)
 	if _color_pick != null:
 		_color_pick.select(color_mode)
+	for c in clouds:
+		_restamp(c)
 	_apply_uniforms()
 
 
@@ -707,7 +780,24 @@ func set_height_cut(on: bool, low: float, high: float) -> void:
 func set_clip(on: bool, box: AABB) -> void:
 	clip_on = on
 	clip_box = box
+	if _clip_check != null:
+		_clip_check.set_pressed_no_signal(on)
 	_apply_uniforms()
+
+
+## The clip box as a box of the plant (its two corners, six lengths, Z up), for DWSIM to hide what
+## is in it: the box on the ground, between the heights of the cut or over the whole height of
+## the clouds. Empty when the clip box is off.
+func clip_in_plant() -> Array:
+	if not clip_on or clip_box.size.x <= 0.0 or clip_box.size.z <= 0.0:
+		return []
+	var h := heights()
+	var low := h.x - 0.5
+	var high := h.y + 0.5
+	if height_cut:
+		low = lerpf(h.x, h.y, minf(cut_low, cut_high))
+		high = lerpf(h.x, h.y, maxf(cut_low, cut_high))
+	return [clip_box.position.x, -clip_box.end.z, low, clip_box.end.x, -clip_box.position.z, high]
 
 
 ## The cloud the rows act on: the one picked in the list.
@@ -758,6 +848,12 @@ func add_rows(g: GridContainer, owner_main: Node) -> void:
 	_bridge_button.tooltip_text = "Opens what Find plant found beside what the flowsheet has: a line of the field gives the hydraulic profile of a Pipe Segment (you choose the schedule), and a piece of equipment gives its diameter, length, orientation and elevation. DWSIM writes to an object only what you accept."
 	_bridge_button.pressed.connect(func(): main.cloud_bridge.toggle())
 	row.add_child(_bridge_button)
+	_check_button = Button.new()
+	_check_button.text = "Existing plant..."
+	_check_button.focus_mode = Control.FOCUS_NONE
+	_check_button.tooltip_text = "Opens the checks of an existing plant against its scan: volumes of the cloud to hide (what was demolished), the deviation map (each point coloured by its distance to the equipment or to the plant model), the new equipment and lines that have points of the cloud inside them, and the places where the scanner stood."
+	_check_button.pressed.connect(func(): main.cloud_check.toggle())
+	row.add_child(_check_button)
 
 	_label(g, "Cloud")
 	row = _row(g)
@@ -789,7 +885,7 @@ func add_rows(g: GridContainer, owner_main: Node) -> void:
 	for n in COLOR_NAMES:
 		_color_pick.add_item(n)
 	_color_pick.select(color_mode)
-	_color_pick.tooltip_text = "What colours the points: the colour the scanner took, the intensity of the return (grey), the height (blue at the bottom, red at the top), or the class Find plant gave each point (ground brown, walls and platforms grey, pipes green, shells blue, spheres violet, bodies orange, fittings yellow; dark grey for what it left)."
+	_color_pick.tooltip_text = "What colours the points: the colour the scanner took, the intensity of the return (grey), the height (blue at the bottom, red at the top), or the class Find plant gave each point (ground brown, walls and platforms grey, pipes green, shells blue, spheres violet, bodies orange, fittings yellow; dark grey for what it left), or the deviation map made under Existing plant (blue on the equipment, red at the range of the map, grey beyond it)."
 	_color_pick.item_selected.connect(func(i):
 		set_color_mode(i)
 		_save_settings())
@@ -819,15 +915,15 @@ func add_rows(g: GridContainer, owner_main: Node) -> void:
 
 	_label(g, "Clip box")
 	row = _row(g)
-	row.add_child(_check("on", clip_on, "Shows only the points inside a box on the ground.", func(on):
-		set_clip(on, clip_box)))
+	_clip_check = _check("on", clip_on, "Shows only the points inside a box on the ground.", func(on):
+		set_clip(on, clip_box))
+	row.add_child(_clip_check)
 	var around := Button.new()
 	around.text = "Around selection"
 	around.focus_mode = Control.FOCUS_NONE
 	around.tooltip_text = "Puts the clip box round the selected items, with 2 m to spare; with nothing selected, round the middle of the view."
 	around.pressed.connect(func():
-		set_clip(true, main.cloud_clip_box())
-		(row.get_child(0) as CheckBox).set_pressed_no_signal(true))
+		set_clip(true, main.cloud_clip_box()))
 	row.add_child(around)
 	_refresh_rows()
 
@@ -895,6 +991,7 @@ func _refresh_rows() -> void:
 	_measure_button.disabled = not any
 	_extract_button.disabled = not any
 	_bridge_button.disabled = not any
+	_check_button.disabled = not any
 	_extract_button.text = "Cancel" if extracting else "Find plant"
 	var was := _pick.selected
 	_pick.clear()
@@ -983,11 +1080,21 @@ func _ask_extract() -> void:
 func on_status(m: Dictionary) -> void:
 	var state := str(m.get("state", ""))
 	status = str(m.get("message", ""))
-	progress = float(m.get("progress", -1.0)) if state == "importing" or state == "extracting" else -1.0
+	progress = float(m.get("progress", -1.0)) if state == "importing" or state == "extracting" or state == "comparing" else -1.0
 	if progress >= 0.0:
 		status += " %d%%" % roundi(progress * 100.0)
-	if state == "failed" or state == "cancelled" or state == "extracted":
+	if state == "failed" or state == "cancelled" or state == "extracted" or state == "compared":
 		main._show_toast(status)
+	if state == "comparing":
+		comparing = true
+	elif comparing and (state == "compared" or state == "failed"):
+		comparing = false
+		if state == "compared":
+			# the map is what the user asked for: the cloud is coloured by it
+			set_color_mode(DEVIATION)
+			_save_settings()
+	if main.get("cloud_check") != null and main.cloud_check != null:
+		main.cloud_check.on_status(state, status)
 	var was := extracting
 	if state == "extracting":
 		extracting = true

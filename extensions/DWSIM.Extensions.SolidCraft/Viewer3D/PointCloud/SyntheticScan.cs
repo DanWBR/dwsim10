@@ -79,6 +79,52 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
             }
         }
 
+        /// <summary>
+        /// The distance from a point to the surface of the solid, metres: negative inside it. A
+        /// length of pipe counts as a solid bar, and the distance to a head is taken along the
+        /// line to its centre, which is within a few percent of the true one for the usual heads.
+        /// </summary>
+        public double Distance(double x, double y, double z)
+        {
+            double cx = x - Point[0], cy = y - Point[1], cz = z - Point[2];
+            switch (Kind)
+            {
+                case ScanShapeKind.Ground:
+                    return cz;
+                case ScanShapeKind.Sphere:
+                    return Math.Sqrt(cx * cx + cy * cy + cz * cz) - Radius;
+                case ScanShapeKind.Box:
+                    {
+                        double qx = Math.Abs(cx) - Half[0], qy = Math.Abs(cy) - Half[1], qz = Math.Abs(cz) - Half[2];
+                        double ox = Math.Max(qx, 0), oy = Math.Max(qy, 0), oz = Math.Max(qz, 0);
+                        return Math.Sqrt(ox * ox + oy * oy + oz * oz) + Math.Min(Math.Max(qx, Math.Max(qy, qz)), 0);
+                    }
+                case ScanShapeKind.Cylinder:
+                    {
+                        var a = cx * Axis[0] + cy * Axis[1] + cz * Axis[2];
+                        var rho = Math.Sqrt(Math.Max(0, cx * cx + cy * cy + cz * cz - a * a));
+                        double dr = rho - Radius, da = Math.Max(-a, a - Height);
+                        double or = Math.Max(dr, 0), oa = Math.Max(da, 0);
+                        return Math.Sqrt(or * or + oa * oa) + Math.Min(Math.Max(dr, da), 0);
+                    }
+                default:
+                    {
+                        var a = cx * Axis[0] + cy * Axis[1] + cz * Axis[2];
+                        var rho = Math.Sqrt(Math.Max(0, cx * cx + cy * cy + cz * cz - a * a));
+                        if (a < 0 || Height <= 0 || Radius <= 0)
+                        {
+                            var or = Math.Max(rho - Radius, 0);
+                            return Math.Sqrt(or * or + a * a);
+                        }
+                        var length = Math.Sqrt(rho * rho + a * a);
+                        if (length < 1e-9) return 0;
+                        var f = Math.Sqrt(rho * rho / (Radius * Radius) + a * a / (Height * Height));
+                        // inside, the flat base of the head may be nearer than its dome
+                        return Math.Max(length * (1 - 1 / f), -a);
+                    }
+            }
+        }
+
         /// <summary>The distance along a ray to the shape, and the surface normal there; false when the ray misses it.</summary>
         internal bool Hit(double ox, double oy, double oz, double dx, double dy, double dz, out double t, out double nx, out double ny, out double nz)
         {

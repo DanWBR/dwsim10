@@ -34,6 +34,10 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
         /// the cache is made on this computer), whether the file is found, the number of points,
         /// whether it is hidden, and its placement (scale, the turn "rot" in degrees and the move
         /// "off" in metres, in the frame of the plant, Z up). The window reads the cache itself.
+        /// A cloud with hidden volumes has them in "hides" (name, the centre "c" and half the sizes
+        /// "h" in metres, the turn "rot" in degrees, in the plant); one whose file has the places of
+        /// the scanner has them in "stations" (name, at, points); one with a deviation map has its
+        /// time in "deviation", its range in metres and what it says.
         /// </summary>
         public static JArray Info(DWSIM.Interfaces.IFlowsheet fs)
         {
@@ -47,7 +51,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
                 string folder = null, file = null;
                 try { folder = CloudStore.CacheFolder(c); if (!CloudOctree.Exists(folder)) folder = null; } catch (Exception) { folder = null; }
                 try { file = CloudStore.Locate(c, flowsheetPath); } catch (Exception) { }
-                list.Add(new JObject
+                var o = new JObject
                 {
                     ["id"] = c.Id,
                     ["name"] = Path.GetFileName(c.Path ?? ""),
@@ -59,9 +63,81 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
                     ["scale"] = c.Place.Scale,
                     ["rot"] = c.Place.Rotation,
                     ["off"] = new JArray(c.Place.Offset[0], c.Place.Offset[1], c.Place.Offset[2])
-                });
+                };
+                if (c.Hides != null && c.Hides.Count > 0)
+                {
+                    var hides = new JArray();
+                    foreach (var h in c.Hides)
+                    {
+                        double[] centre, half;
+                        double rot;
+                        h.ToPlant(c.Place, out centre, out half, out rot);
+                        hides.Add(new JObject { ["name"] = h.Name, ["c"] = CloudMeasure.Array(centre), ["h"] = CloudMeasure.Array(half), ["rot"] = Math.Round(rot, 4) });
+                    }
+                    o["hides"] = hides;
+                }
+                var extras = Extras(folder);
+                if (extras.Stations.Count > 0)
+                    o["stations"] = new JArray(extras.Stations.Select(s => new JObject
+                    {
+                        ["name"] = s.Name, ["points"] = s.Points,
+                        ["at"] = CloudMeasure.Array(ToPlant(c.Place, s.Position[0], s.Position[1], s.Position[2]))
+                    }));
+                if (extras.Deviation != 0)
+                {
+                    o["deviation"] = extras.Deviation;
+                    o["deviationRange"] = extras.Info?.Range ?? 0.1;
+                    o["deviationAgainst"] = extras.Info?.Against;
+                    o["deviationText"] = extras.Info?.Summary();
+                }
+                list.Add(o);
             }
             return list;
+        }
+
+        /// <summary>What the cache of a cloud says beside its points: the places of the scanner and the deviation map.</summary>
+        class CacheExtras
+        {
+            public long IndexTime, Deviation;
+            public List<ScanStation> Stations = new List<ScanStation>();
+            public DeviationInfo Info;
+        }
+
+        static readonly Dictionary<string, CacheExtras> extrasOf = new Dictionary<string, CacheExtras>(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>The scene is built again and again, so the files are read only when their time changes.</summary>
+        static CacheExtras Extras(string folder)
+        {
+            var none = new CacheExtras();
+            if (folder == null) return none;
+            try
+            {
+                CacheExtras e;
+                lock (extrasOf) if (!extrasOf.TryGetValue(folder, out e)) extrasOf[folder] = e = new CacheExtras();
+                lock (e)
+                {
+                    var index = CloudOctree.IndexPath(folder);
+                    var time = File.Exists(index) ? File.GetLastWriteTimeUtc(index).Ticks : 0;
+                    if (time != e.IndexTime)
+                    {
+                        e.IndexTime = time;
+                        e.Stations = new List<ScanStation>();
+                        if (time != 0)
+                        {
+                            var read = Newtonsoft.Json.JsonConvert.DeserializeObject<CloudIndex>(File.ReadAllText(index));
+                            if (read?.Stations != null) e.Stations = read.Stations.Where(s => s?.Position != null && s.Position.Length == 3).ToList();
+                        }
+                    }
+                    var stamp = CloudCheck.DeviationStamp(folder);
+                    if (stamp != e.Deviation)
+                    {
+                        e.Deviation = stamp;
+                        e.Info = stamp == 0 ? null : CloudCheck.ReadDeviation(folder);
+                    }
+                    return e;
+                }
+            }
+            catch (Exception) { return none; }
         }
 
         /// <summary>

@@ -1459,6 +1459,228 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             return null;
         }
 
+        // ---- an existing plant: hidden volumes, clashes and the deviation map ----
+
+        /// <summary>{id, box, name}: hides the points of a cloud inside a box of the plant, as one step of the window's undo.</summary>
+        JObject CloudHide(JObject m)
+        {
+            const string type = SceneProtocol.CloudHide;
+            var id = (string)m["id"];
+            var clouds = PointCloud.CloudStore.Load(fs);
+            var cloud = clouds.Clouds.FirstOrDefault(c => c.Id == id);
+            if (cloud == null) return Error("the flowsheet does not have the point cloud '" + id + "'", type);
+            var box = PointCloud.CloudMeasure.Numbers(m["box"], 6);
+            if (box == null) return Error("a hidden volume is a box: its two corners, six lengths", type);
+            var min = new[] { Math.Min(box[0], box[3]), Math.Min(box[1], box[4]), Math.Min(box[2], box[5]) };
+            var max = new[] { Math.Max(box[0], box[3]), Math.Max(box[1], box[4]), Math.Max(box[2], box[5]) };
+            if (max[0] - min[0] < 1e-3 || max[1] - min[1] < 1e-3 || max[2] - min[2] < 1e-3) return Error("the box of a hidden volume needs a size along its three axes", type);
+            if (min.Concat(max).Any(v => Math.Abs(v) > 1e7)) return Error("the box of a hidden volume is too far away", type);
+            if (cloud.Hides != null && cloud.Hides.Count >= PointCloud.CloudCheck.MostHides)
+                return Error("a point cloud takes " + PointCloud.CloudCheck.MostHides + " hidden volumes at most; restore one first", type);
+            Remember();
+            if (cloud.Hides == null) cloud.Hides = new List<PointCloud.CloudHide>();
+            var name = ((string)m["name"] ?? "").Trim();
+            if (name.Length == 0)
+            {
+                var n = cloud.Hides.Count + 1;
+                while (cloud.Hides.Any(h => h.Name == "Volume " + n)) n++;
+                name = "Volume " + n;
+            }
+            cloud.Hides.Add(PointCloud.CloudHide.FromPlant(cloud.Place, min, max, name));
+            PointCloud.CloudStore.Save(fs, clouds);
+            return null;
+        }
+
+        /// <summary>{id, index}: shows a hidden volume of a cloud again, or all of them without index, as one step of the window's undo.</summary>
+        JObject CloudRestore(JObject m)
+        {
+            const string type = SceneProtocol.CloudRestore;
+            var id = (string)m["id"];
+            var clouds = PointCloud.CloudStore.Load(fs);
+            var cloud = clouds.Clouds.FirstOrDefault(c => c.Id == id);
+            if (cloud == null) return Error("the flowsheet does not have the point cloud '" + id + "'", type);
+            if (cloud.Hides == null || cloud.Hides.Count == 0) return Error("the point cloud does not have hidden volumes", type);
+            var index = (int?)m["index"];
+            if (index.HasValue && (index.Value < 0 || index.Value >= cloud.Hides.Count)) return Error("the point cloud does not have the hidden volume " + index.Value, type);
+            Remember();
+            if (index.HasValue) cloud.Hides.RemoveAt(index.Value);
+            else cloud.Hides.Clear();
+            if (cloud.Hides.Count == 0) cloud.Hides = null;
+            PointCloud.CloudStore.Save(fs, clouds);
+            return null;
+        }
+
+        /// <summary>
+        /// Looks for the objects of the flowsheet that have points of the clouds inside them, off
+        /// the interface thread, and sends the list when it has it.
+        /// </summary>
+        JObject StartCloudClash(JObject m)
+        {
+            const string type = SceneProtocol.CloudClash;
+            double tolerance = 0.05;
+            if (m["tolerance"] != null && (!Finite(m["tolerance"], out tolerance) || tolerance < 0 || tolerance > 5))
+                return Error("the tolerance of the clash list is a length from 0 to 5 m", type);
+            var named = (m["objects"] as JArray)?.Select(t => (string)t).Where(t => !string.IsNullOrEmpty(t)).ToList();
+            var only = (string)m["id"];
+            Task.Run(() =>
+            {
+                var answer = SceneProtocol.Message(SceneProtocol.CloudClashes);
+                answer["tolerance"] = tolerance;
+                try
+                {
+                    PointCloud.PlantClouds clouds = null;
+                    List<KeyValuePair<string, PointCloud.ScanShape>> solids = null;
+                    HashSet<string> objects = null;
+                    var tags = new Dictionary<string, string>();
+                    OnUi(() =>
+                    {
+                        clouds = PointCloud.CloudStore.Load(fs);
+                        var model = SceneBuilder.Model(fs);
+                        solids = PointCloud.CloudCheck.Solids(model);
+                        objects = named != null && named.Count > 0
+                            ? new HashSet<string>(named)
+                            : PointCloud.CloudCheck.New(fs, model, PointCloud.CloudCheck.Scanned(clouds, ModelImport.ModelStore.Load(fs)?.Groups));
+                        foreach (var o in fs.SimulationObjects.Values) tags[o.Name] = o.GraphicObject?.Tag ?? o.Name;
+                    });
+                    var items = new List<PointCloud.CloudClash>();
+                    int tested = 0, read = 0;
+                    lock (cloudWork)
+                    {
+                        foreach (var c in clouds.Clouds.Where(c => !c.Hidden && (only == null || c.Id == only)))
+                        {
+                            var q = QueryOf(c);
+                            if (q == null) continue;
+                            read++;
+                            int n;
+                            items.AddRange(PointCloud.CloudCheck.Clashes(solids, c, q, new PointCloud.ClashOptions { Tolerance = tolerance, Objects = objects }, out n));
+                            tested = Math.Max(tested, n);
+                        }
+                    }
+                    if (read == 0)
+                    {
+                        answer["ok"] = false;
+                        answer["text"] = "The flowsheet does not have a point cloud that is shown and indexed on this computer.";
+                    }
+                    else
+                    {
+                        answer["ok"] = true;
+                        answer["tested"] = tested;
+                        answer["items"] = new JArray(items.OrderByDescending(i => i.Points).Select(i =>
+                        {
+                            string tag;
+                            return new JObject
+                            {
+                                ["id"] = i.Object, ["tag"] = tags.TryGetValue(i.Object, out tag) ? tag : i.Tag ?? i.Object, ["line"] = i.IsLine,
+                                ["points"] = i.Points, ["depth"] = Math.Round(i.Depth, 3), ["at"] = PointCloud.CloudMeasure.Array(i.At), ["cloud"] = i.Cloud
+                            };
+                        }));
+                        var mm = (1000 * tolerance).ToString("0", System.Globalization.CultureInfo.InvariantCulture);
+                        var found = items.Select(i => i.Object).Distinct().Count();
+                        var what = tested == 1 ? "The object that was tested" : "The " + tested + " objects that were tested";
+                        answer["text"] = tested == 0
+                            ? "The flowsheet does not have new equipment or lines to test against the point cloud."
+                            : found == 0
+                                ? what + (tested == 1 ? " is" : " are") + " clear of the point cloud (tolerance " + mm + " mm)."
+                                : tested == 1
+                                    ? what + " has points of the cloud inside it (tolerance " + mm + " mm)."
+                                    : found + " of the " + tested + " objects that were tested " + (found == 1 ? "has" : "have") + " points of the cloud inside (tolerance " + mm + " mm).";
+                    }
+                }
+                catch (Exception ex)
+                {
+                    answer["ok"] = false;
+                    answer["text"] = "DWSIM could not test the flowsheet against the point cloud: " + (ex.InnerException?.Message ?? ex.Message);
+                }
+                if (m["ref"] != null) answer["ref"] = m["ref"].DeepClone();
+                Send(answer);
+            });
+            return null;
+        }
+
+        int comparing;
+
+        /// <summary>True while a deviation map is written in the background.</summary>
+        public bool ComparingCloud => Volatile.Read(ref comparing) != 0;
+
+        /// <summary>
+        /// Writes the deviation map of a cloud off the interface thread: the distance of each of
+        /// its points to the equipment of the flowsheet or to the plant model. The window is told
+        /// how it goes, and colours the cloud by the map when it is there.
+        /// </summary>
+        JObject StartCloudDeviation(JObject m)
+        {
+            const string type = SceneProtocol.CloudDeviation;
+            var clouds = PointCloud.CloudStore.Load(fs);
+            var id = (string)m["id"];
+            var cloud = id == null && clouds.Clouds.Count == 1 ? clouds.Clouds[0] : clouds.Clouds.FirstOrDefault(c => c.Id == id);
+            if (cloud == null) return Error(id == null ? "the deviation map needs the id of a point cloud" : "the flowsheet does not have the point cloud '" + id + "'", type);
+            var folder = PointCloud.CloudStore.CacheFolder(cloud);
+            if (!PointCloud.CloudOctree.Exists(folder)) return Error("the point cloud is not indexed on this computer yet", type);
+            if ((bool?)m["clear"] ?? false)
+            {
+                if (Volatile.Read(ref comparing) != 0) return Error("a deviation map is being written", type);
+                try { PointCloud.CloudCheck.ClearDeviation(folder); }
+                catch (Exception ex) { return Error("the deviation map could not be taken away: " + ex.Message, type); }
+                Refresh();
+                return null;
+            }
+            double range = 0.1;
+            if (m["range"] != null && (!Finite(m["range"], out range) || range < 0.005 || range > 10))
+                return Error("the range of the deviation map is a length from 5 mm to 10 m", type);
+            var stored = ModelImport.ModelStore.Load(fs);
+            var hasModel = stored?.Model != null && !FromCloud(stored);
+            var against = (string)m["against"] ?? (hasModel ? "model" : "flowsheet");
+            if (against != "model" && against != "flowsheet") return Error("a deviation map is made against the flowsheet or the model", type);
+            if (against == "model" && !hasModel)
+                return Error(stored?.Model == null ? "the flowsheet does not have a plant model" : "the plant model of the flowsheet came from the cloud itself; compare with the flowsheet", type);
+            string modelFile = null;
+            if (against == "model")
+            {
+                modelFile = ModelImport.ModelImporter.Locate(stored.Model, fs.FilePath);
+                if (modelFile == null) return Error("the file of the plant model was not found", type);
+            }
+            if (Interlocked.CompareExchange(ref comparing, 1, 0) != 0) return Error("a deviation map is being written already", type);
+            var name = Path.GetFileName(cloud.Path ?? "");
+            CloudStatus("comparing", name + ": reading the " + (against == "model" ? "plant model" : "equipment of the flowsheet") + "...", 0);
+            Task.Run(() =>
+            {
+                try
+                {
+                    var reference = new PointCloud.CheckReference(range);
+                    if (against == "model") reference.Add(ModelImport.ModelImporter.ReadPlaced(modelFile, stored.Model));
+                    else
+                    {
+                        List<KeyValuePair<string, PointCloud.ScanShape>> solids = null;
+                        OnUi(() => solids = PointCloud.CloudCheck.Solids(SceneBuilder.Model(fs)));
+                        foreach (var s in solids) reference.Add(s.Value);
+                    }
+                    if (reference.Empty) throw new InvalidOperationException(against == "model" ? "the plant model does not have triangles" : "the flowsheet does not have equipment in the plant");
+                    var last = DateTime.MinValue;
+                    PointCloud.DeviationInfo info;
+                    // its own handle on the cache: the measuring keeps working meanwhile
+                    using (var tree = PointCloud.CloudOctree.Open(folder))
+                        info = PointCloud.CloudCheck.WriteDeviation(tree, cloud, reference, against, done =>
+                        {
+                            var now = DateTime.UtcNow;
+                            if ((now - last).TotalMilliseconds < 250) return;
+                            last = now;
+                            CloudStatus("comparing", name + ": measuring the distance of each point...", done);
+                        });
+                    Refresh();
+                    CloudStatus("compared", info.Summary(), 1);
+                }
+                catch (Exception ex)
+                {
+                    CloudStatus("failed", "DWSIM could not compare " + name + ": " + (ex.InnerException?.Message ?? ex.Message));
+                }
+                finally
+                {
+                    Interlocked.Exchange(ref comparing, 0);
+                }
+            });
+            return null;
+        }
+
         // ---- measuring on a cloud ----
 
         /// <summary>One search of the caches at a time: a fit reads many nodes, and the caches are shared files.</summary>
@@ -2083,6 +2305,15 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 Send(answer);
                 return answer;
             }
+            if (type == SceneProtocol.CloudClash || type == SceneProtocol.CloudDeviation)
+            {
+                // both read the cache of the cloud from end to end: they run apart
+                answer = (type == SceneProtocol.CloudClash ? StartCloudClash(message) : StartCloudDeviation(message)) ?? SceneProtocol.Message(SceneProtocol.Ack);
+                if (message["ref"] != null) answer["ref"] = message["ref"].DeepClone();
+                if (answer["for"] == null) answer["for"] = type;
+                Send(answer);
+                return answer;
+            }
             if (type == SceneProtocol.CloudPick || type == SceneProtocol.CloudFit)
             {
                 // a fit reads the cache of the cloud: it runs apart, and its answer comes when it is found
@@ -2219,6 +2450,8 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 case SceneProtocol.CloudBridge: return CloudBridgeInfo(m);
                 case SceneProtocol.CloudLineApply: return CloudLineApply(m);
                 case SceneProtocol.CloudAccept: return CloudAccept(m);
+                case SceneProtocol.CloudHide: return CloudHide(m);
+                case SceneProtocol.CloudRestore: return CloudRestore(m);
                 case SceneProtocol.SceneFull:
                     scene = null;
                     selection = null;

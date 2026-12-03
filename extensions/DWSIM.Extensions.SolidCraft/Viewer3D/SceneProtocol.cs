@@ -430,7 +430,8 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         /// <summary>
         /// {state: importing, done or failed, message, progress}: how the indexing of a point cloud
         /// goes; progress (0 to 1) is there while it runs. The extraction (<see cref="CloudExtract"/>)
-        /// tells of itself the same way, with the states extracting, extracted, failed and cancelled.
+        /// tells of itself the same way, with the states extracting, extracted, failed and cancelled,
+        /// and the deviation map (<see cref="CloudDeviation"/>) with comparing, compared and failed.
         /// </summary>
         public const string CloudStatus = "cloud.status";
 
@@ -511,6 +512,38 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
 
         /// <summary>{id, off, rot}: moves and turns a point cloud in the plant (metres and degrees).</summary>
         public const string CloudPlace = "cloud.place";
+
+        /// <summary>
+        /// {id, box, name}: hides the points of a cloud inside a box of the plant (its two corners,
+        /// six lengths in metres, Z up): what was demolished, or what is in the way. The flowsheet
+        /// keeps the box with the cloud, and the clicks, the clash list and the deviation map
+        /// leave those points out. One step of the window's undo.
+        /// </summary>
+        public const string CloudHide = "cloud.hide";
+
+        /// <summary>{id, index}: shows the points of a hidden volume of a cloud again, or of all of them without index. One step of the window's undo.</summary>
+        public const string CloudRestore = "cloud.restore";
+
+        /// <summary>
+        /// {id, tolerance, objects, ref}: looks for the objects of the flowsheet that have points of
+        /// the clouds inside them. Without objects (names) the new ones are tested: the equipment
+        /// the scan did not see, and the lines that start or end at one of them. A point counts when
+        /// it lies deeper than the tolerance (metres) under the surface. The answer is
+        /// <see cref="CloudClashes"/>. The simulation is not changed.
+        /// </summary>
+        public const string CloudClash = "cloud.clash";
+
+        /// <summary>{ref, ok, tolerance, tested, text, items}: the clashes, each with id, tag, line, points, depth and at (the middle of its points, in the plant).</summary>
+        public const string CloudClashes = "cloud.clashes";
+
+        /// <summary>
+        /// {id, range, against} or {id, clear: true}: writes the deviation map of a cloud, which is
+        /// the distance of each point to the equipment and the lines of the flowsheet (against:
+        /// flowsheet) or to the plant model (against: model), up to the range in metres; the window
+        /// colours the cloud by it. It runs in the background and tells how it goes with
+        /// <see cref="CloudStatus"/> (state comparing, then compared or failed).
+        /// </summary>
+        public const string CloudDeviation = "cloud.deviation";
 
         /// <summary>The command went through.</summary>
         public const string Ack = "ack";

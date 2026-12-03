@@ -381,6 +381,43 @@ opens the panel, checks the line and the table, changes the schedule, applies th
 writes a diameter, undoes both, checks that the rows of the panel are aligned at 100% and at
 150%, and writes the checks to `selftest_cloudbridge.json`.
 
+### An existing plant against its scan
+
+**Settings > Field data > Existing plant...** opens the checks of a plant that is already built
+against its point cloud (`PointCloud/CloudCheck.cs`). The simulation is not changed by any of them.
+
+- **Hidden volumes:** when a part of the cloud is not there any more (it was demolished) or stands
+  in the way, put the clip box round it and press **Hide the clip box**. The flowsheet keeps the
+  box with the cloud (`cloud.hide`), in the frame of the cloud's file, so that it stays on the
+  same points when the cloud is moved. The points of a hidden volume are left out of the
+  drawing, of the clicks, of the clash list and of the deviation map. **Restore** shows a volume
+  again (`cloud.restore`). A cloud takes up to 16 hidden volumes, and hiding or restoring one is
+  one step of the window's undo.
+- **Deviation map:** **Compare** asks DWSIM for the distance of every point of the cloud to the
+  solids of the equipment and the lines of the flowsheet, or to the triangles of the plant model
+  when the flowsheet has one that did not come from the cloud (`cloud.deviation`). DWSIM writes
+  one byte for each point beside the cache of the cloud (`deviation.bin`), and the window then
+  colours the cloud by it (**Cloud colour > Deviation**): blue on the reference, red at the
+  range you gave, and grey beyond it. The panel says how many points are within the range, their
+  average distance and the distance 95 % of them stay under. Because the distance does not have
+  a sign, a point inside a solid shows the same colour as one that far outside it.
+- **Clashes:** **Check clashes** tests the new objects of the flowsheet against the clouds on
+  show (`cloud.clash`). An object is new when the scan did not see it: it did not take a piece
+  of the extraction in the review, a fit, or a line of the field. A line is new when it starts
+  or ends at a new piece of equipment. DWSIM counts the points of the cloud that lie deeper than
+  the tolerance under the surface of each object, so that a support on the ground or a nozzle on
+  a shell is not a clash, and the list has the objects with at least 8 such points. A click on a
+  row takes the view to the middle of those points.
+- **Scanner positions:** when the file of the cloud says where the scanner stood (an E57 with the
+  pose of each scan, a PTX), **Go** takes the view to that place and **Walk** starts the field
+  operator from it, so that the plant is seen as the scan saw it.
+
+The self-test item `cloudcheck` runs the window against a flowsheet with a drum the scan did not
+see, put across a line of the cloud. It goes to a place of the scanner, lists the clash, hides
+the stretch of the line and checks again, writes and clears the deviation map, starts the field
+operator from the scanner, checks that the rows of the panel are aligned at 100% and at 150%,
+and writes the checks to `selftest_cloudcheck.json`.
+
 ## A living plant
 
 - When the Flow box of the environment panel is on (it starts off), the flow runs along every
