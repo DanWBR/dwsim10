@@ -74,6 +74,19 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         /// </summary>
         public Func<string, bool> EditHandler;
 
+        /// <summary>
+        /// Asks the DWSIM Assistant about an object (its id, or "" for the plant) with a question (""
+        /// for the object's own error); called on the interface thread, false when the assistant isn't
+        /// there. Null: the window can't ask it.
+        /// </summary>
+        public Func<string, string, bool> AskHandler;
+
+        /// <summary>Whether the DWSIM Assistant is there to ask; the welcome tells the window, which shows its button then.</summary>
+        public Func<bool> AskAvailable;
+
+        /// <summary>The longest question the window may send, characters.</summary>
+        public const int MaxAskLength = 2000;
+
         /// <summary>How often the link looks for changes, ms.</summary>
         public int PollInterval = 500;
 
@@ -265,6 +278,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 welcome["name"] = PlantModelExtender.ModelName(fs);
                 welcome["file"] = fs.FlowsheetOptions?.FilePath ?? "";
                 welcome["palette"] = PaletteWithExtensions();
+                welcome["assistant"] = Role == RoleWindow && CanAsk();
                 SiteLayout.Site loaded = null;
                 try { OnUi(() => loaded = SiteLayout.LoadSite(fs)); }
                 catch (Exception) { }
@@ -1929,6 +1943,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 case SceneProtocol.Rename: return Rename(m);
                 case SceneProtocol.Select: return Select(m);
                 case SceneProtocol.Edit: return Edit(m);
+                case SceneProtocol.Ask: return Ask(m);
                 case SceneProtocol.Flyby: return FlybyPlan();
                 case SceneProtocol.TrendGet: return TrendReply(m);
                 case SceneProtocol.SiteAdd: return SiteAdd(m);
@@ -2720,6 +2735,39 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             if (id == null || !fs.SimulationObjects.ContainsKey(id)) return Error("there is no object '" + id + "'", SceneProtocol.Edit);
             var handler = EditHandler;
             if (handler == null || !handler(id)) return Error("DWSIM cannot open this editor from the 3D view", SceneProtocol.Edit);
+            return null;
+        }
+
+        bool CanAsk()
+        {
+            if (AskHandler == null) return false;
+            try { return AskAvailable == null || AskAvailable(); }
+            catch (Exception) { return false; }
+        }
+
+        /// <summary>
+        /// The question of the window to the DWSIM Assistant. Without a question, the assistant is
+        /// asked about the object's error when it has one (the assistant reads it itself), or about the
+        /// object, or the plant, as the 3D window shows it.
+        /// </summary>
+        JObject Ask(JObject m)
+        {
+            if (!CanAsk()) return Error("the DWSIM Assistant isn't installed in this DWSIM", SceneProtocol.Ask);
+            var id = ((string)m["id"] ?? "").Trim();
+            ISimulationObject obj = null;
+            if (id.Length > 0 && !SiteLayout.IsSite(id)) fs.SimulationObjects.TryGetValue(id, out obj);
+            if (obj == null) id = "";
+            var text = ((string)m["text"] ?? "").Trim();
+            if (text.Length > MaxAskLength) text = text.Substring(0, MaxAskLength);
+            if (text.Length == 0)
+            {
+                if (obj == null)
+                    text = "I'm looking at the plant in the DWSIM 3D window. Give me an overview of the plant and tell me what I should check.";
+                else if (string.IsNullOrWhiteSpace(obj.ErrorMessage))
+                    text = "I'm looking at " + (obj.GraphicObject?.Tag ?? id) + " in the DWSIM 3D window. Tell me what it does in the process, "
+                        + "how it is doing in the simulation and what I should check about it.";
+            }
+            if (!AskHandler(id, text)) return Error("the DWSIM Assistant isn't installed in this DWSIM", SceneProtocol.Ask);
             return null;
         }
 

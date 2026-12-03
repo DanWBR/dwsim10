@@ -92,6 +92,13 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         public const string Edit = "edit";
 
         /// <summary>
+        /// {id, text}: asks the DWSIM Assistant about an object of the plant, or about the plant when
+        /// "id" is empty, with the question in "text" (empty for the usual one). DWSIM opens the
+        /// assistant's panel with the question. The welcome says in "assistant" whether DWSIM has it.
+        /// </summary>
+        public const string Ask = "ask";
+
+        /// <summary>
         /// {kind, x, y, z, rot, variant, scale} for a point object of the site, {kind, points: [[x, y], ...]}
         /// for a line or an area (see <see cref="SiteCatalog"/>), or {items: [those]} for several at
         /// once, which undo as one step; DWSIM answers <see cref="Added"/> with "id" and "ids".

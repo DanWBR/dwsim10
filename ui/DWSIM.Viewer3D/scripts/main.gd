@@ -50,6 +50,7 @@ const SHORTCUTS := [
 	["← → / ↑ ↓", "Move the plant / zoom, when the selection stays put (Shift: turn and tilt, Ctrl+↑↓: up and down)"],
 	["Drag the ground", "Move the view (Shift or Alt: turn it)"],
 	["Double click", "Open the editor (Enter too)"],
+	["Shift+Enter", "Ask the DWSIM Assistant about the selection (or the plant)"],
 	["Shift+F", "Frame the selection"],
 	["A", "Animation on / off"],
 	["V", "Values on the plant"],
@@ -90,6 +91,10 @@ var animate := true
 ## title) unlocks them, so that the equipment does not move by accident.
 var edit_mode := false
 var mode_button: Button
+## The button that asks the DWSIM Assistant about the selection; it shows when DWSIM has the
+## assistant (the welcome says so) and the window is the one DWSIM opened.
+var ask_button: Button
+var assistant_available := false
 var surroundings: PlantEnvironment
 var life: PlantLife
 ## the gauges, machines and twin labels that follow the running plant (live.gd)
@@ -220,6 +225,9 @@ func _apply_ui_scale() -> void:
 		elif arg.begins_with("--capture-dir=") or arg.begins_with("--selftest-item="):
 			# offline pictures and the self-tests, which click at panel positions, keep the scale 1
 			return
+	if OS.get_environment("DWSIM_VIEWER3D_SELFTEST") != "":
+		# the self-tests DWSIM starts (they come in the environment) keep the scale 1 too
+		return
 	if f <= 0.0:
 		var screen := get_window().current_screen
 		f = DisplayServer.screen_get_scale(screen)
@@ -633,6 +641,8 @@ func _on_message(m: Dictionary) -> void:
 				# the station and the screens may be running already (DWSIM keeps them when the window closes)
 				link.send({"type": "station.status"})
 				link.send({"type": "view.status"})
+			assistant_available = bool(m.get("assistant", false)) and link.role == "window"
+			_update_ask_button()
 			scene_name = str(m.get("name", ""))
 			scene_file = str(m.get("file", ""))
 			tools.set_palette(m.get("palette", []))
@@ -674,6 +684,9 @@ func _on_message(m: Dictionary) -> void:
 			_camera_from_link(m)
 		"env":
 			_env_from_link(m)
+		"ack":
+			if str(m.get("for", "")) == "ask":
+				_show_toast("The DWSIM Assistant opened in the DWSIM window with your question.")
 		"added":
 			# what the build bar builds is not selected: the tool stays for the next one
 			if str(m.get("for", "")) != "site.add":
@@ -1255,6 +1268,7 @@ func _set_selection(ids: Array, tell_dwsim: bool) -> void:
 			_tint(s, true)
 	_show_info()
 	refresh_labels()
+	_update_ask_button()
 	if tell_dwsim:
 		var real := selected.filter(func(id): return not str(id).begins_with("line#"))
 		link.send({"type": "select", "ids": real})
@@ -1601,7 +1615,9 @@ func _unhandled_input(event: InputEvent) -> void:
 					else:
 						_fit_all()
 				KEY_ENTER, KEY_KP_ENTER:
-					if not selected.is_empty():
+					if (event as InputEventKey).shift_pressed:
+						ask_assistant()
+					elif not selected.is_empty():
 						_edit(selected[0])
 				KEY_A:
 					animate = not animate
@@ -1765,6 +1781,30 @@ func _on_flyby_finished() -> void:
 	_hud_before.clear()
 	if flyby_record:
 		get_tree().quit()
+
+
+## Asks the DWSIM Assistant about the selected item, or about the plant when nothing is selected
+## (a line that belongs to its item has no object of its own, so the question is about the plant).
+## DWSIM opens the assistant's panel in its own window with the question.
+func ask_assistant() -> void:
+	if not assistant_available:
+		_show_toast("This DWSIM doesn't have the DWSIM Assistant.")
+		return
+	var id := ""
+	if not selected.is_empty() and not str(selected[0]).begins_with("line#"):
+		id = str(selected[0])
+	link.send({"type": "ask", "id": id, "text": ""})
+
+
+func _update_ask_button() -> void:
+	if ask_button == null:
+		return
+	ask_button.visible = assistant_available
+	var tag := ""
+	if not selected.is_empty() and entries.has(selected[0]) and not str(selected[0]).begins_with("line#"):
+		tag = str(entries[selected[0]]["data"].get("tag", ""))
+	ask_button.text = ("Ask the assistant about " + tag if tag != "" else "Ask the assistant about the plant") + " - Shift+Enter"
+	ask_button.tooltip_text = "Opens the DWSIM Assistant in the DWSIM window with a question about the selected item, or about the plant when nothing is selected."
 
 
 ## Asks DWSIM to open the editor of an object in a floating window.
@@ -1969,6 +2009,15 @@ func _build_hud() -> void:
 	mode_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	mode_button.pressed.connect(func(): set_edit_mode(not edit_mode))
 	vb.add_child(mode_button)
+	ask_button = Button.new()
+	ask_button.name = "ask_button"
+	ask_button.focus_mode = Control.FOCUS_NONE
+	ask_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	ask_button.visible = false
+	ask_button.add_theme_color_override("font_color", Color(0.05, 0.3, 0.6))
+	ask_button.add_theme_color_override("font_hover_color", Color(0.24, 0.5, 0.84))
+	ask_button.pressed.connect(ask_assistant)
+	vb.add_child(ask_button)
 	hud.add_child(top)
 
 	info_panel = PanelContainer.new()

@@ -120,12 +120,20 @@ A double click (or Enter) on an item asks DWSIM to open its editor in a floating
 above the 3D view: the cross-platform interface builds the same editor it docks, in a window of
 its own, and the Windows interface floats the object's editor form.
 
+When DWSIM has the DWSIM Assistant, a button under the mode button asks it about the selected item,
+or about the plant when nothing is selected, and Shift+Enter does the same. DWSIM opens the
+assistant's panel in its own window with a question about that item (or, if the item has an
+error, with the error), and the 3D window shows a note that the question went there. If DWSIM
+doesn't have the assistant, the button stays hidden.
+
 `-- --selftest-item=<object name> --selftest-out=<folder>` runs a self-test of the editing once
 DWSIM has sent the scene: it drags the item 6 m along X, turns it, raises it twice and undoes the
 last step, with input events fed to the window itself, and saves a picture after each step (the
 first one with the mouse over the item). With `--selftest-item=build` it adds a cooler from the
 palette, gives it a feed and a product from its nozzles, renames it, deletes it and undoes that,
-and with `edit:<tag>` it double-clicks that item. DWSIM_VIEWER3D_SELFTEST and
+and with `edit:<tag>` it double-clicks that item. With `ask:<tag>` it asks the assistant about
+that item with Shift+Enter and about the plant with the button, and saves the button's text and
+place to `selftest_ask.json`. DWSIM_VIEWER3D_SELFTEST and
 DWSIM_VIEWER3D_SELFTEST_OUT ask for the same in a window that DWSIM starts itself.
 
 ## Surroundings

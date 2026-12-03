@@ -51,6 +51,8 @@ func _ready() -> void:
 		_run_cloud_extract()
 	elif item_id.begins_with("edit:"):
 		_run_edit(item_id.substr(5))
+	elif item_id.begins_with("ask:"):
+		_run_ask(item_id.substr(4))
 	elif item_id.begins_with("mode:"):
 		_run_mode(item_id.substr(5))
 	elif item_id.begins_with("size:"):
@@ -1224,6 +1226,57 @@ func _run_hazard() -> void:
 	if f != null:
 		f.store_string("\n".join(log) + "\n")
 		f.close()
+	get_tree().quit()
+
+
+## The assistant self-test ("ask:<tag>"): the ask button shows when DWSIM has the assistant; with
+## the item of that tag selected, Shift+Enter asks about it, and with nothing selected the button
+## asks about the plant. The button's text, its place under the mode button and the toast after
+## each question go to selftest_ask.json; DWSIM's side checks the questions it got.
+func _run_ask(tag: String) -> void:
+	OS.low_processor_usage_mode = false
+	var id := ""
+	for i in 600:
+		for k in main.entries.keys():
+			if str(main.entries[k]["data"].get("tag", "")) == tag:
+				id = k
+		if id != "":
+			break
+		await _wait(0.1)
+	var log := {"tag": tag, "found": id != ""}
+	if id == "":
+		_save_json("selftest_ask.json", log)
+		get_tree().quit()
+		return
+	await _wait(1.0)
+	var b: Button = main.ask_button
+	log["available"] = main.assistant_available
+	log["visible"] = b.visible
+	log["text_plant"] = b.text
+	main._set_selection([id], true)
+	await _wait(0.3)
+	log["text_item"] = b.text
+	var mode: Button = main.mode_button
+	log["mode_rect"] = [mode.global_position.x, mode.global_position.y, mode.size.x, mode.size.y]
+	log["ask_rect"] = [b.global_position.x, b.global_position.y, b.size.x, b.size.y]
+	for pressed in [true, false]:
+		var e := InputEventKey.new()
+		e.keycode = KEY_ENTER
+		e.physical_keycode = KEY_ENTER
+		e.shift_pressed = true
+		e.pressed = pressed
+		Input.parse_input_event(e)
+	await _wait(1.5)
+	log["toast_item"] = main.toast.text if main.toast.visible else ""
+	get_viewport().get_texture().get_image().save_png(out_dir.path_join("selftest_ask_item.png"))
+	main.toast.visible = false
+	main._set_selection([], true)
+	await _wait(0.3)
+	await _click(b.get_global_rect().get_center())
+	await _wait(1.5)
+	log["toast_plant"] = main.toast.text if main.toast.visible else ""
+	get_viewport().get_texture().get_image().save_png(out_dir.path_join("selftest_ask_plant.png"))
+	_save_json("selftest_ask.json", log)
 	get_tree().quit()
 
 
