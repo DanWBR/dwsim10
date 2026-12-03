@@ -43,7 +43,7 @@ namespace DWSIM.FluentAPI.Tests
             public string Error;
         }
 
-        private sealed class Loop
+        internal sealed class Loop
         {
             public FS Flowsheet;
             public Recycle Recycle;
@@ -54,7 +54,7 @@ namespace DWSIM.FluentAPI.Tests
         /// <summary>Every method on the hydrogen loop; Anderson must reach the exact answer in fewer passes than substitution.</summary>
         public static void RunHydrogenLoop()
         {
-            var results = Compare("hydrogen, 90 % back", BuildHydrogenLoop);
+            var results = Compare("hydrogen, 90 % back", (w, t) => BuildHydrogenLoop(w, t));
             RequireTheGlobalMethods(results, 4.5, 1.0E-6);
             foreach (var legacy in new[] { true, false })
             {
@@ -139,7 +139,7 @@ namespace DWSIM.FluentAPI.Tests
 
         private static double MassFlow(MaterialStreamBuilder s) => s.Object.Phases[0].Properties.massflow.GetValueOrDefault();
 
-        private static Loop BuildHydrogenLoop(double massFlowTolerance, double temperatureTolerance)
+        internal static Loop BuildHydrogenLoop(double massFlowTolerance, double temperatureTolerance, double backMolPerSecond = 0.01)
         {
             var fs = FS.Create("RecycleAndersonHydrogen")
                        .WithCompound("Hydrogen")
@@ -148,7 +148,7 @@ namespace DWSIM.FluentAPI.Tests
 
             var feed = fs.AddMaterialStream("FEED").At(25.0.Celsius(), 5.0.Bar()).WithMolarFlow(1.0.MolPerSecond())
                          .WithComposition(c => c.Mole("Hydrogen", 0.5).Mole("Methane", 0.5));
-            var back = fs.AddMaterialStream("BACK").At(25.0.Celsius(), 5.0.Bar()).WithMolarFlow(0.01.MolPerSecond())
+            var back = fs.AddMaterialStream("BACK").At(25.0.Celsius(), 5.0.Bar()).WithMolarFlow(backMolPerSecond.MolPerSecond())
                          .WithComposition(c => c.Mole("Hydrogen", 1.0).Mole("Methane", 0.0));
             var mixed = fs.AddMaterialStream("MIXED");
             var permeate = fs.AddMaterialStream("PERMEATE");
@@ -171,7 +171,7 @@ namespace DWSIM.FluentAPI.Tests
             };
         }
 
-        private static Loop BuildFlashLoop(double massFlowTolerance, double temperatureTolerance)
+        internal static Loop BuildFlashLoop(double massFlowTolerance, double temperatureTolerance)
         {
             var fs = FS.Create("RecycleAndersonFlash")
                        .WithCompound("Methane")

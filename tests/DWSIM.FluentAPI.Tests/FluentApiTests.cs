@@ -57,6 +57,16 @@ namespace DWSIM.FluentAPI.Tests
 
         [Test] public void AnAndersonRecycleClosesAFlashLoopFasterThanSubstitution() => RecycleAndersonTest.RunFlashLoop();
 
+        [Test] public void ARecycleStoppedEarlySaysItsRateAndThePassesItStillNeeds() => RecycleDiagnosisTest.RunSlowLoop();
+
+        [Test] public void ARecycleFindsTheNoiseFloorOfItsLoopAndAdvisesTolerancesItMeets() => RecycleDiagnosisTest.RunNoiseFloor();
+
+        [Test] public void ARecycleSetToStopAtTheNoiseFloorStopsThere() => RecycleDiagnosisTest.RunStopAtNoiseFloor();
+
+        [Test] public void ARecycleThatConvergesCleanlyIsNeverReportedAtItsNoiseFloor() => RecycleDiagnosisTest.RunNoFalseAlarms();
+
+        [Test] public void EveryRecycleMethodConvergesFromAnEmptyTearStream() => RecycleDiagnosisTest.RunFromAnEmptyTear();
+
         [Test] public void APythonScriptUnitOperationImportsTheStandardLibrary() => PythonScriptUOTest.Run();
 
         [Test] public void AConversionReactorConsumesItsReagents() => ConvReactorTest.Run();

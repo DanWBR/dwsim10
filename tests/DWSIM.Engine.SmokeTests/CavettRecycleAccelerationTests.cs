@@ -75,6 +75,7 @@ namespace DWSIM.Engine.SmokeTests
             public string Passes;
             public int MostPasses;
             public int Calculations;                      // unit operations the solver calculated
+            public int NoiseFloors;                       // recycles that reported reaching their noise floor
             public Dictionary<string, double> Products;   // kg/s by stream tag
             public double Seconds;
             public string Error;
@@ -119,6 +120,7 @@ namespace DWSIM.Engine.SmokeTests
                 Passes = string.Join("/", recycles.Select(r => r.IterationsTaken)),
                 MostPasses = recycles.Max(r => r.IterationsTaken),
                 Calculations = calculations,
+                NoiseFloors = recycles.Count(r => r.NoiseFloorFoundAtPass > 0),
                 Products = products,
                 Seconds = sw.Elapsed.TotalSeconds,
                 Error = string.Join("; ", errors.Select(e => e.Message.Split('\n')[0]))
@@ -157,6 +159,10 @@ namespace DWSIM.Engine.SmokeTests
                     Assert.That(Math.Abs(value - product.Value), Is.LessThanOrEqualTo(relativeTolerance * Math.Max(Math.Abs(product.Value), 1.0E-6)),
                                 $"{kv.Key.Item1} (legacy {kv.Key.Item2}): {product.Key} is {value}, substitution gives {product.Value}");
                 }
+
+            // a sample that converges cleanly is never reported as stuck at its noise floor, by any method
+            foreach (var kv in results)
+                Assert.That(kv.Value.NoiseFloors, Is.Zero, $"{kv.Key.Item1} (legacy {kv.Key.Item2}) reported a noise floor on the Cavett problem");
 
             foreach (var method in new[] { AccelMethod.Anderson, AccelMethod.GlobalBroyden, AccelMethod.GlobalAnderson })
                 foreach (var legacy in new[] { true, false })
