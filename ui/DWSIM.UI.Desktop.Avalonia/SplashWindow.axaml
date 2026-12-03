@@ -14,7 +14,7 @@
   <Panel>
 
     <!-- Splash background image -->
-    <Image Source="avares://DWSIM.UI.Desktop.Avalonia/Assets/DWSIM_splash_v10.png"
+    <Image Source="avares://DWSIM.UI.Desktop.Avalonia/Assets/DWSIM_splash_v11.png"
            Stretch="Fill" />
 
     <!-- Overlaid text using Canvas for absolute positioning -->
