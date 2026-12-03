@@ -40,7 +40,7 @@ namespace DWSIM.UI.Desktop.Avalonia
         private readonly Button _delete = new() { Content = "Delete" };
 
         // ----- document
-        private readonly TextBox _name = new(), _title = new(), _subtitle = new(), _numberFormat = new(), _fractionFormat = new();
+        private readonly TextBox _name = new(), _title = new(), _subtitle = new();
         private readonly TextBox _company = new(), _project = new(), _docNumber = new(), _revision = new(), _author = new(), _footerNote = new();
         private readonly TextBox _accent = new() { Width = 110, Watermark = "#RRGGBB" };
         private readonly Border _accentSwatch = new() { Width = 28, Height = 22, BorderThickness = new Thickness(1), BorderBrush = Brushes.Gray, VerticalAlignment = VerticalAlignment.Center };
@@ -48,7 +48,10 @@ namespace DWSIM.UI.Desktop.Avalonia
         private readonly ComboBox _orientation = new() { ItemsSource = new[] { "Portrait", "Landscape" }, HorizontalAlignment = HorizontalAlignment.Stretch };
         private readonly ComboBox _units = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
         private readonly ComboBox _font = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
+        private readonly ComboBox _numberFormat = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
+        private readonly ComboBox _fractionFormat = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
         private const string DefaultFont = "Default (Calibri)";
+        private const double TopRowHeight = 36;
         private readonly CheckBox _cover = new() { Content = "Cover page" };
         private readonly CheckBox _contents = new() { Content = "Table of contents" };
         private readonly TextBlock _logoState = new() { VerticalAlignment = VerticalAlignment.Center };
@@ -72,6 +75,8 @@ namespace DWSIM.UI.Desktop.Avalonia
         private readonly TextBlock _propertiesHint = new() { TextWrapping = TextWrapping.Wrap };
         private readonly StackPanel _objectButtons = new() { Orientation = Orientation.Horizontal, Spacing = 6 };
         private readonly StackPanel _propertyButtons = new() { Orientation = Orientation.Horizontal, Spacing = 6 };
+        private readonly TextBox _objectSearch = new() { Watermark = "Search" };
+        private readonly TextBox _propertySearch = new() { Watermark = "Search" };
 
         // ----- preview
         private readonly Button _prev = new() { Content = "<", MinWidth = 40 };
@@ -158,6 +163,7 @@ namespace DWSIM.UI.Desktop.Avalonia
         private static StackPanel Row(params Control[] controls)
         {
             var p = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
+            foreach (var c in controls) c.VerticalAlignment = VerticalAlignment.Center;
             p.Children.AddRange(controls);
             return p;
         }
@@ -177,8 +183,9 @@ namespace DWSIM.UI.Desktop.Avalonia
             btnTemplate.Click += async (_, _) => await SaveTemplate();
             _delete.Click += (_, _) => Delete();
 
-            var reportRow = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*") };
+            var reportRow = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Height = TopRowHeight };
             reportRow.Children.Add(new TextBlock { Text = "Report", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) });
+            _report.VerticalAlignment = VerticalAlignment.Center;
             Grid.SetColumn(_report, 1);
             reportRow.Children.Add(_report);
             var buttons = new WrapPanel();
@@ -238,8 +245,8 @@ namespace DWSIM.UI.Desktop.Avalonia
             _propertyButtons.Children.AddRange(new Control[] { btnPropertiesDefault, btnPropertiesNone });
 
             _sectionTabs.Items.Add(new TabItem { Header = "Settings", Content = new ScrollViewer { Content = settings } });
-            _sectionTabs.Items.Add(new TabItem { Header = "Objects", Content = Checklist(_objectsHint, _objectButtons, _objects) });
-            _sectionTabs.Items.Add(new TabItem { Header = "Properties", Content = Checklist(_propertiesHint, _propertyButtons, _properties) });
+            _sectionTabs.Items.Add(new TabItem { Header = "Objects", Content = Checklist(_objectsHint, _objectButtons, _objectSearch, _objects) });
+            _sectionTabs.Items.Add(new TabItem { Header = "Properties", Content = Checklist(_propertiesHint, _propertyButtons, _propertySearch, _properties) });
 
             var sectionsPage = new DockPanel();
             DockPanel.SetDock(sectionList, global::Avalonia.Controls.Dock.Top);
@@ -271,6 +278,8 @@ namespace DWSIM.UI.Desktop.Avalonia
 
             // ----- right
             var bar = Row(_prev, _pageLabel, _next, new TextBlock { Text = "Zoom", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(16, 0, 0, 0) }, _zoom);
+            // the row of the report and the bar of the pages have the same height and the same top margin, so that their centres are on one line
+            bar.Height = TopRowHeight;
             bar.Margin = new Thickness(4, 8, 8, 6);
             _scroll.Content = _image;
             var right = new DockPanel();
@@ -284,14 +293,19 @@ namespace DWSIM.UI.Desktop.Avalonia
             return root;
         }
 
-        private static Control Checklist(TextBlock hint, Control buttons, StackPanel list)
+        private static Control Checklist(TextBlock hint, Control buttons, TextBox search, StackPanel list)
         {
             var panel = new DockPanel { Margin = new Thickness(8) };
             hint.Margin = new Thickness(0, 0, 0, 6);
+            search.Margin = new Thickness(0, 6, 0, 0);
+            // the list shows the lines that have the text of the search box, and the buttons act on the lines shown
+            search.TextChanged += (_, _) => Filter(list, search.Text);
             DockPanel.SetDock(hint, global::Avalonia.Controls.Dock.Top);
             DockPanel.SetDock(buttons, global::Avalonia.Controls.Dock.Top);
+            DockPanel.SetDock(search, global::Avalonia.Controls.Dock.Top);
             panel.Children.Add(hint);
             panel.Children.Add(buttons);
+            panel.Children.Add(search);
             panel.Children.Add(new ScrollViewer { Content = list, Margin = new Thickness(0, 6, 0, 0) });
             return panel;
         }
@@ -316,9 +330,9 @@ namespace DWSIM.UI.Desktop.Avalonia
                 }
                 else _name.Background = new SolidColorBrush(Color.FromRgb(255, 228, 225));
             };
-            foreach (var box in new[] { _title, _subtitle, _numberFormat, _fractionFormat, _company, _project, _docNumber, _revision, _author, _accent, _footerNote })
+            foreach (var box in new[] { _title, _subtitle, _company, _project, _docNumber, _revision, _author, _accent, _footerNote })
                 box.TextChanged += (_, _) => ApplyDocument();
-            foreach (var combo in new[] { _pageSize, _orientation, _units, _font })
+            foreach (var combo in new[] { _pageSize, _orientation, _units, _font, _numberFormat, _fractionFormat })
                 combo.SelectionChanged += (_, _) => ApplyDocument();
             _cover.IsCheckedChanged += (_, _) => ApplyDocument();
             _contents.IsCheckedChanged += (_, _) => ApplyDocument();
@@ -444,8 +458,14 @@ namespace DWSIM.UI.Desktop.Avalonia
             var units = (IList<string>)_units.ItemsSource;
             var unit = string.IsNullOrEmpty(d.UnitSystem) ? 0 : units.IndexOf(d.UnitSystem);
             _units.SelectedIndex = Math.Max(0, unit);
-            _numberFormat.Text = d.NumberFormat;
-            _fractionFormat.Text = d.FractionNumberFormat;
+            // each format of the list shows an example, and a format that the list does not have stays in it
+            var options = _flowsheet.FlowsheetOptions;
+            var numbers = R.ReportNumberFormats.List(options.NumberFormat, d.NumberFormat, R.ReportNumberFormats.NumberSample);
+            _numberFormat.ItemsSource = numbers;
+            _numberFormat.SelectedIndex = R.ReportNumberFormats.IndexOf(numbers, d.NumberFormat);
+            var fractions = R.ReportNumberFormats.List(options.FractionNumberFormat, d.FractionNumberFormat, R.ReportNumberFormats.FractionSample);
+            _fractionFormat.ItemsSource = fractions;
+            _fractionFormat.SelectedIndex = R.ReportNumberFormats.IndexOf(fractions, d.FractionNumberFormat);
             _company.Text = d.Branding.Company;
             _project.Text = d.Branding.Project;
             _docNumber.Text = d.Branding.DocumentNumber;
@@ -489,8 +509,8 @@ namespace DWSIM.UI.Desktop.Avalonia
             d.IncludeCover = _cover.IsChecked == true;
             d.IncludeTableOfContents = _contents.IsChecked == true;
             d.UnitSystem = _units.SelectedIndex <= 0 ? "" : (string)_units.SelectedItem;
-            d.NumberFormat = (_numberFormat.Text ?? "").Trim();
-            d.FractionNumberFormat = (_fractionFormat.Text ?? "").Trim();
+            d.NumberFormat = (_numberFormat.SelectedItem as R.ReportNumberFormat)?.Format ?? "";
+            d.FractionNumberFormat = (_fractionFormat.SelectedItem as R.ReportNumberFormat)?.Format ?? "";
             d.Branding.Company = _company.Text ?? "";
             d.Branding.Project = _project.Text ?? "";
             d.Branding.DocumentNumber = _docNumber.Text ?? "";
@@ -647,6 +667,10 @@ namespace DWSIM.UI.Desktop.Avalonia
             foreach (var choice in _schema.Properties)
                 _properties.Children.Add(Tick(choice, properties.Contains(choice.Id), ApplyProperties));
 
+            _objectSearch.IsEnabled = _schema.Objects.Count > 0;
+            _propertySearch.IsEnabled = _schema.Properties.Count > 0;
+            Filter(_objects, _objectSearch.Text);
+            Filter(_properties, _propertySearch.Text);
             _objectButtons.IsEnabled = _schema.Objects.Count > 0;
             _objectsHint.Text = _schema.Objects.Count > 0 ? "When no object is ticked, the section covers all of them." : "This section does not choose objects.";
             _propertyButtons.IsEnabled = _schema.Properties.Count > 0;
@@ -747,8 +771,18 @@ namespace DWSIM.UI.Desktop.Avalonia
         private void TickAll(StackPanel list, Func<R.ReportChoice, bool> ticked)
         {
             _loading = true;
-            foreach (var box in Ticks(list)) box.IsChecked = ticked((R.ReportChoice)box.Tag);
+            foreach (var box in Ticks(list).Where(b => b.IsVisible)) box.IsChecked = ticked((R.ReportChoice)box.Tag);
             _loading = false;
+        }
+
+        private static void Filter(StackPanel list, string text)
+        {
+            var words = (text ?? "").Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            foreach (var box in Ticks(list))
+            {
+                var line = box.Content as string ?? "";
+                box.IsVisible = words.All(w => line.IndexOf(w, StringComparison.CurrentCultureIgnoreCase) >= 0);
+            }
         }
 
         // ------------------------------------------------------------------ preview and export
