@@ -272,6 +272,15 @@ static func _fmt(v) -> String:
 	return "%.3f" % x
 
 
+## A tag the reconciliation found suspect comes first, then the most deviating.
+static func _twin_order(a: Dictionary, b: Dictionary) -> bool:
+	var sa := bool(a.get("suspect", false))
+	var sb := bool(b.get("suspect", false))
+	if sa != sb:
+		return sa
+	return absf(float(a.get("rel", 0.0))) > absf(float(b.get("rel", 0.0)))
+
+
 ## The twin over the plant: one boxed label per object with its measured tags (the most deviating
 ## first, three at most), and a halo around items in the colour of the worst one. The inputs (set
 ## points, outputs, modes) stay off the plant; the info panel and the trends show them. A label is
@@ -305,12 +314,15 @@ func _draw_twin() -> void:
 			var tags: Array = by_id[id].filter(func(x): return str(x.get("role", "")) != "Input")
 			if tags.is_empty():
 				tags = by_id[id]
-			tags.sort_custom(func(a, b): return absf(float(a.get("rel", 0.0))) > absf(float(b.get("rel", 0.0))))
+			tags.sort_custom(_twin_order)
 			var lines := []
 			var worst := -1
 			var worst_color := GREY
+			var any_suspect := false
 			for t in tags:
-				var c := tag_color(t, mirror)
+				var suspect := bool(t.get("suspect", false))
+				any_suspect = any_suspect or suspect
+				var c := BAD_COLOR if suspect else tag_color(t, mirror)
 				var rank := 3 if c == GREY else (2 if c == BAD_COLOR else (1 if c == WARN_COLOR else 0))
 				if rank > worst:
 					worst = rank
@@ -329,6 +341,8 @@ func _draw_twin() -> void:
 					text += "  %+.1f %%" % float(t["rel"])
 				if str(t.get("q", "")) != "Good":
 					text += "  " + str(t.get("q", ""))
+				if suspect:
+					text += "  suspect (reconciliation)"
 				lines.append(text)
 			if tags.size() > 3:
 				lines.append("+%d more" % (tags.size() - 3))
@@ -343,7 +357,7 @@ func _draw_twin() -> void:
 					worst_color = pc
 			if lines.is_empty():
 				continue
-			if not mirror:
+			if not mirror and not any_suspect:
 				worst_color = Color(0.15, 0.38, 0.62)
 			wanted[id] = {"text": "\n".join(lines), "color": worst_color, "halo": mirror}
 	for id in _twin_labels.keys():
