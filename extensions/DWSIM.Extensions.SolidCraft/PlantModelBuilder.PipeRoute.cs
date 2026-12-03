@@ -36,12 +36,13 @@ namespace DWSIM.Extensions.SolidCraft
         /// the legs, the fittings sit on their points, posts hold up the legs above the ground, and the streams join the
         /// line at its real inlet and outlet. The route is turned by quarter turns only, so that its inlet-to-outlet
         /// chord runs as close to +X as it can (the flowsheet reads from left to right), and legs that run along the
-        /// plant's axes stay on them. Returns null when the profile doesn't have a straight section yet, or when the
-        /// route is too large for the plant (see <see cref="RouteMaxExtent"/>).
+        /// plant's axes stay on them. Returns null (the short spool of earlier versions) when the profile doesn't carry a
+        /// plan route (see <see cref="HasPlanRoute"/>), or when the route is too large for the plant (see
+        /// <see cref="RouteMaxExtent"/>).
         /// </summary>
         static EquipmentItem RoutedPipeSegment(Pipe pipe)
         {
-            if (pipe?.Profile?.Sections == null || pipe.Profile.Sections.Count == 0) return null;
+            if (!HasPlanRoute(pipe?.Profile)) return null;
             PlantDrawing d;
             try { d = pipe.Profile.ToDrawing(1.0); }
             catch (Exception) { return null; }
@@ -142,6 +143,18 @@ namespace DWSIM.Extensions.SolidCraft
             Describe(item, "Height change (m)", pts[pts.Count - 1].Z - pts[0].Z, false);
             item.Properties["Route"] = d.Legs.Count + (d.Legs.Count == 1 ? " leg, " : " legs, ") + d.Items.Count + (d.Items.Count == 1 ? " fitting" : " fittings") + " (from the hydraulic profile)";
             return item;
+        }
+
+        /// <summary>
+        /// True when a profile says where its pipe runs in the plant: a straight section with an azimuth, or a start
+        /// point. A profile of an earlier version has neither (its legs only have lengths and rises), and its pipe
+        /// segment keeps the spool it had.
+        /// </summary>
+        static bool HasPlanRoute(DWSIM.UnitOperations.UnitOperations.Auxiliary.Pipe.PipeProfile profile)
+        {
+            if (profile?.Sections == null || profile.Sections.Count == 0) return false;
+            if (profile.StartX != 0 || profile.StartY != 0 || profile.StartZ != 0) return true;
+            return profile.Sections.Values.Any(s => PipeRoute.IsStraight(s.TipoSegmento) && Math.Abs(Math.IEEERemainder(s.Azimuth, 360.0)) > 1e-6);
         }
 
         /// <summary>The material stream that feeds a pipe segment, or null.</summary>
