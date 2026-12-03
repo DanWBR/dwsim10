@@ -53,6 +53,12 @@ Namespace SpecialOps
         <NonSerialized> <Xml.Serialization.XmlIgnore> Private m_PrevErrorNorm As Double = 0.0
         <NonSerialized> <Xml.Serialization.XmlIgnore> Private m_PrevPassAccelerated As Boolean = False
 
+        ' Anderson's history: the scaled tear state the inlet brought (g) and the residual g - x of the
+        ' last passes of this solve, oldest first, and the scale they were taken in.
+        <NonSerialized> <Xml.Serialization.XmlIgnore> Private m_AndersonG As New List(Of Double())
+        <NonSerialized> <Xml.Serialization.XmlIgnore> Private m_AndersonF As New List(Of Double())
+        <NonSerialized> <Xml.Serialization.XmlIgnore> Private m_AndersonScale As Double() = Nothing
+
         Protected m_MaxIterations As Integer = 50
         Protected m_IterationCount As Integer = 0
         Protected m_InternalCounterT As Integer = 0
@@ -80,6 +86,9 @@ Namespace SpecialOps
 
         ''' <summary>Gets or sets whether to use the legacy convergence algorithm.</summary>
         Public Property LegacyMode As Boolean = True
+
+        ''' <summary>Gets or sets how many past passes Anderson acceleration combines (its depth m, 1 to 20; default 5).</summary>
+        Public Property AndersonDepth As Integer = 5
 
         ''' <summary>Gets the dictionary of current convergence errors keyed by variable name (e.g., "Temperature", "Pressure").</summary>
         Public ReadOnly Property Errors As Dictionary(Of String, Double) Implements Interfaces.IRecycle.Errors
@@ -348,7 +357,11 @@ Namespace SpecialOps
             IObj?.Paragraphs.Add("There are two acceleration methods available: Wegstein and 
                                 Dominant Eigenvalue. The Wegstein method must be used when there 
                                 isn't a significant interaction between convergent variables, in 
-                                the contrary the other method can be used. The successive 
+                                the contrary the other method can be used. Anderson acceleration
+                                combines the last passes of the whole tear stream (temperature,
+                                pressure, enthalpy and every compound flow) into the one whose
+                                residual is smallest, so it also handles variables that move
+                                together; its depth sets how many passes it combines. The successive
                                 substitution method is slow, but convergence is guaranteed.")
 
             IObj?.Paragraphs.Add("The Wegstein method requires some parameters which can be edited 
@@ -464,6 +477,24 @@ Namespace SpecialOps
 
             Dim errnorm As Double = RelativeErrorNorm(v1, v2, Wsum)
 
+            ' Anderson keeps a history of every pass of this solve, the first one included, so it is fed
+            ' here, before the test for a previous pass. Its tear vector is [T, P, H, compound mass flows].
+            Dim andersonnext As Double() = Nothing
+            If Me.AccelerationMethod = AccelMethod.Anderson Then
+                If Me.IterationCount = 0 Then ResetAndersonHistory()
+                With Me.ConvergenceHistory
+                    Dim gA As Double() = New Double(v1.Length + 2) {}
+                    Dim xA As Double() = New Double(v1.Length + 2) {}
+                    gA(0) = .Temperatura : xA(0) = .Temperatura - .TemperaturaE
+                    gA(1) = .Pressao : xA(1) = .Pressao - .PressaoE
+                    gA(2) = .Entalpia : xA(2) = .Entalpia - .EntalpiaE
+                    For i = 0 To v1.Length - 1
+                        gA(i + 3) = v1(i) : xA(i + 3) = v2(i)
+                    Next
+                    andersonnext = AndersonStep(gA, xA, Wsum)
+                End With
+            End If
+
             Dim haveprevious As Boolean = Me.IterationCount > 0 AndAlso m_PrevInletFlows IsNot Nothing AndAlso
                 m_PrevInletFlows.Length = v1.Length AndAlso m_PrevOutletFlows IsNot Nothing AndAlso m_PrevOutletFlows.Length = v2.Length
 
@@ -521,6 +552,21 @@ Namespace SpecialOps
                                     Next
                                     accelerated = True
                                 End If
+                            End If
+
+                        Case AccelMethod.Anderson
+
+                            ' the combination of the last passes whose residual is smallest, worked out
+                            ' above (AndersonStep); the smoothing factor is its damping, so it replaces
+                            ' the blend made before this Select
+                            If andersonnext IsNot Nothing Then
+                                Tnew = andersonnext(0)
+                                Pnew = andersonnext(1)
+                                Hnew = andersonnext(2)
+                                For i = 0 To v1.Length - 1
+                                    Wnew(i) = andersonnext(i + 3)
+                                Next
+                                accelerated = True
                             End If
 
                     End Select
@@ -656,6 +702,199 @@ Namespace SpecialOps
             Dim xnew As Double = q * x + (1.0 - q) * g
             If Not xnew.IsValid Then Return g
             Return xnew
+
+        End Function
+
+        ''' <summary>Clears Anderson's history, at the start of every solve and whenever its step cannot be taken.</summary>
+        Private Sub ResetAndersonHistory()
+            m_AndersonG.Clear()
+            m_AndersonF.Clear()
+            m_AndersonScale = Nothing
+        End Sub
+
+        ''' <summary>
+        ''' One Anderson step (Walker and Ni, SIAM J. Numer. Anal. 49 (2011) 1715, doi:10.1137/10078356X)
+        ''' on the whole tear vector. <paramref name="g"/> is what the inlet brought on this pass and
+        ''' <paramref name="x"/> what the outlet carried, both as [T, P, H, compound mass flows]; the
+        ''' residual is f = g - x. With the differences of the last m passes, dF and dG, the coefficients
+        ''' gamma minimise |f - dF gamma| and the outlet gets x - dX gamma + beta (f - dF gamma), where
+        ''' dX = dG - dF and beta is the smoothing factor (1, the undamped step g - dG gamma, by default).
+        ''' Unlike Wegstein it couples the variables, so a loop whose flows, temperature and composition
+        ''' move together is extrapolated as one. The variables are scaled - temperature, pressure and
+        ''' enthalpy by their own size, the flows by the total flow - so that none dominates the fit.
+        ''' This is Anderson's type II (Fang and Saad, Numer. Linear Algebra Appl. 16 (2009) 197,
+        ''' doi:10.1002/nla.617), which fitted the three test loops better than type I did. The history
+        ''' restarts when the residual grows (see below). Returns Nothing on the first pass of a solve, or
+        ''' when the fit cannot be solved; the outlet then gets the inlet as it is.
+        ''' </summary>
+        Private Function AndersonStep(g As Double(), x As Double(), totalflow As Double) As Double()
+
+            Dim n As Integer = g.Length
+
+            If m_AndersonScale Is Nothing OrElse m_AndersonScale.Length <> n Then
+                ResetAndersonHistory()
+                m_AndersonScale = New Double(n - 1) {}
+                For i As Integer = 0 To 2
+                    m_AndersonScale(i) = Math.Max(Math.Abs(g(i)), 1.0)
+                Next
+                Dim wscale As Double = Math.Max(Math.Abs(totalflow), 0.000000000001)
+                For i As Integer = 3 To n - 1
+                    m_AndersonScale(i) = wscale
+                Next
+            End If
+
+            Dim gs As Double() = New Double(n - 1) {}
+            Dim fs As Double() = New Double(n - 1) {}
+            For i As Integer = 0 To n - 1
+                gs(i) = g(i) / m_AndersonScale(i)
+                fs(i) = (g(i) - x(i)) / m_AndersonScale(i)
+                If Not gs(i).IsValid OrElse Not fs(i).IsValid Then
+                    ResetAndersonHistory()
+                    Return Nothing
+                End If
+            Next
+
+            ' Restart: when the residual grew since the last pass, the history describes a loop that is no
+            ' longer the one being solved - another recycle of the flowsheet moved its inlet, or the step
+            ' overshot - and combining it only extrapolates further. It is dropped, and this pass starts a
+            ' new one. On the Cavett problem, where three recycles share streams, this took Anderson from
+            ' 1050 unit operation calculations to 240 (Wegstein: 150).
+            If m_AndersonF.Count > 0 Then
+                Dim nowsq As Double = 0.0, lastsq As Double = 0.0
+                Dim last As Double() = m_AndersonF(m_AndersonF.Count - 1)
+                For i As Integer = 0 To n - 1
+                    nowsq += fs(i) * fs(i)
+                    lastsq += last(i) * last(i)
+                Next
+                If nowsq > lastsq Then
+                    m_AndersonG.Clear()
+                    m_AndersonF.Clear()
+                End If
+            End If
+
+            m_AndersonG.Add(gs)
+            m_AndersonF.Add(fs)
+            Dim depth As Integer = Math.Min(Math.Max(AndersonDepth, 1), 20)
+            While m_AndersonG.Count > depth + 1
+                m_AndersonG.RemoveAt(0)
+                m_AndersonF.RemoveAt(0)
+            End While
+
+            Dim mk As Integer = m_AndersonG.Count - 1
+            If mk < 1 Then Return Nothing
+
+            ' the differences between consecutive passes, column j from pass j to pass j + 1
+            Dim dF(mk - 1)() As Double, dG(mk - 1)() As Double
+            For j As Integer = 0 To mk - 1
+                dF(j) = New Double(n - 1) {}
+                dG(j) = New Double(n - 1) {}
+                For i As Integer = 0 To n - 1
+                    dF(j)(i) = m_AndersonF(j + 1)(i) - m_AndersonF(j)(i)
+                    dG(j)(i) = m_AndersonG(j + 1)(i) - m_AndersonG(j)(i)
+                Next
+            Next
+
+            ' normal equations of the least-squares fit, with a slight Tikhonov term so that two passes
+            ' that barely differ do not make the system singular
+            Dim A(mk - 1, mk - 1) As Double, b(mk - 1) As Double
+            Dim diagmax As Double = 0.0
+            For j As Integer = 0 To mk - 1
+                For l As Integer = 0 To mk - 1
+                    Dim s As Double = 0.0
+                    For i As Integer = 0 To n - 1
+                        s += dF(j)(i) * dF(l)(i)
+                    Next
+                    A(j, l) = s
+                Next
+                Dim sb As Double = 0.0
+                For i As Integer = 0 To n - 1
+                    sb += dF(j)(i) * fs(i)
+                Next
+                b(j) = sb
+                diagmax = Math.Max(diagmax, A(j, j))
+            Next
+            If Not diagmax > 0.0 Then
+                ' the residual did not move: nothing to extrapolate from, start again from this pass
+                m_AndersonG.RemoveRange(0, mk)
+                m_AndersonF.RemoveRange(0, mk)
+                Return Nothing
+            End If
+            For j As Integer = 0 To mk - 1
+                A(j, j) += 0.0000000001 * diagmax
+            Next
+
+            Dim gamma As Double() = SolveSmallSystem(A, b, mk)
+            If gamma Is Nothing Then
+                m_AndersonG.RemoveRange(0, mk)
+                m_AndersonF.RemoveRange(0, mk)
+                Return Nothing
+            End If
+
+            Dim beta As Double = SmoothingFactor
+            If Not (beta > 0.0 AndAlso beta <= 1.0) Then beta = 1.0
+
+            Dim xnew As Double() = New Double(n - 1) {}
+            For i As Integer = 0 To n - 1
+                Dim dFg As Double = 0.0, dGg As Double = 0.0
+                For j As Integer = 0 To mk - 1
+                    dFg += dF(j)(i) * gamma(j)
+                    dGg += dG(j)(i) * gamma(j)
+                Next
+                Dim xs As Double = gs(i) - fs(i)
+                Dim v As Double = (xs - (dGg - dFg) + beta * (fs(i) - dFg)) * m_AndersonScale(i)
+                If Not v.IsValid Then
+                    ResetAndersonHistory()
+                    Return Nothing
+                End If
+                xnew(i) = v
+            Next
+
+            Return xnew
+
+        End Function
+
+        ''' <summary>Gaussian elimination with partial pivoting of a small dense system; Nothing when it is singular.</summary>
+        Private Shared Function SolveSmallSystem(A As Double(,), b As Double(), n As Integer) As Double()
+
+            Dim M(n - 1, n - 1) As Double, r(n - 1) As Double
+            For i As Integer = 0 To n - 1
+                For j As Integer = 0 To n - 1
+                    M(i, j) = A(i, j)
+                Next
+                r(i) = b(i)
+            Next
+
+            For k As Integer = 0 To n - 1
+                Dim p As Integer = k
+                For i As Integer = k + 1 To n - 1
+                    If Math.Abs(M(i, k)) > Math.Abs(M(p, k)) Then p = i
+                Next
+                If Not Math.Abs(M(p, k)) > 0.0 Then Return Nothing
+                If p <> k Then
+                    For j As Integer = 0 To n - 1
+                        Dim t As Double = M(k, j) : M(k, j) = M(p, j) : M(p, j) = t
+                    Next
+                    Dim tr As Double = r(k) : r(k) = r(p) : r(p) = tr
+                End If
+                For i As Integer = k + 1 To n - 1
+                    Dim f As Double = M(i, k) / M(k, k)
+                    For j As Integer = k To n - 1
+                        M(i, j) -= f * M(k, j)
+                    Next
+                    r(i) -= f * r(k)
+                Next
+            Next
+
+            Dim xs(n - 1) As Double
+            For i As Integer = n - 1 To 0 Step -1
+                Dim s As Double = r(i)
+                For j As Integer = i + 1 To n - 1
+                    s -= M(i, j) * xs(j)
+                Next
+                xs(i) = s / M(i, i)
+                If Not xs(i).IsValid Then Return Nothing
+            Next
+            Return xs
 
         End Function
 

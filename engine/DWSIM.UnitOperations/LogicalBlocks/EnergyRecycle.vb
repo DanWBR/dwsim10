@@ -277,8 +277,10 @@ SS:             Enew = Me.ConvergenceHistory.Energy
 
                 Select Case Me.AccelerationMethod
 
-                    Case AccelMethod.None
+                    Case AccelMethod.None, AccelMethod.Anderson
 
+                        ' Anderson is the material Recycle's; on a single energy flow it would be a
+                        ' secant, which is what Wegstein already is, so it runs as plain substitution
                         GoTo SS
 
                     Case AccelMethod.Wegstein

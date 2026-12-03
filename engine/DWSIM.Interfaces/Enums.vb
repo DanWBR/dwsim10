@@ -250,6 +250,8 @@ Namespace Enums
         Wegstein
         Dominant_Eigenvalue
         GlobalBroyden
+        ''' <summary>Anderson acceleration of the Recycle's tear stream (the Energy Recycle runs it as plain substitution).</summary>
+        Anderson
     End Enum
 
     Public Enum FlashMethod
