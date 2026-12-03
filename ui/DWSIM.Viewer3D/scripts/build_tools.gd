@@ -133,7 +133,7 @@ func set_palette(entries: Array) -> void:
 	# an entry without an icon (a building of the site) keeps the names in line with a blank one
 	var blank: Texture2D = null
 	if entries.any(func(e): return e is Dictionary and str(e.get("icon", "")) != ""):
-		var empty := Image.create(ICON_PIXELS, ICON_PIXELS, false, Image.FORMAT_RGBA8)
+		var empty := Image.create_empty(ICON_PIXELS, ICON_PIXELS, false, Image.FORMAT_RGBA8)
 		blank = ImageTexture.create_from_image(empty)
 	var group := ""
 	var header: Label = null
