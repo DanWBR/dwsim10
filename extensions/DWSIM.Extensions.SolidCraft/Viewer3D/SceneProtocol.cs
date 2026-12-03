@@ -393,6 +393,26 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         /// <summary>{state: importing, done or failed, message}: how an import of a 3D model of the plant goes.</summary>
         public const string ModelStatus = "model.status";
 
+        /// <summary>
+        /// {path}: adds a point cloud (E57, LAS, PTS, PTX, XYZ, a PLY of points) to the flowsheet as
+        /// the scenery the plant is checked against. DWSIM indexes the file in the background (its
+        /// cache is made once for each file), answers at once and tells how it goes with
+        /// <see cref="CloudStatus"/>. The flowsheet keeps the path of the file and never its points.
+        /// </summary>
+        public const string CloudImport = "cloud.import";
+
+        /// <summary>{id}: takes a point cloud out of the flowsheet; its file and its cache stay.</summary>
+        public const string CloudRemove = "cloud.remove";
+
+        /// <summary>{id, hidden}: hides or shows a point cloud; the flowsheet keeps the choice.</summary>
+        public const string CloudShow = "cloud.show";
+
+        /// <summary>
+        /// {state: importing, done or failed, message, progress}: how the indexing of a point cloud
+        /// goes; progress (0 to 1) is there while it runs.
+        /// </summary>
+        public const string CloudStatus = "cloud.status";
+
         /// <summary>The command went through.</summary>
         public const string Ack = "ack";
 

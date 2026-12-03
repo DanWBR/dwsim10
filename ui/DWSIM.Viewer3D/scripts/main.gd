@@ -10,6 +10,7 @@ extends Node3D
 
 const _ModelConvert = preload("res://scripts/model_convert.gd")
 const _PlantModel = preload("res://scripts/plant_model.gd")
+const _PointCloud = preload("res://scripts/point_cloud.gd")
 const _FieldFiles = preload("res://scripts/field_files.gd")
 const _FieldStation = preload("res://scripts/field_station.gd")
 const _FieldConnect = preload("res://scripts/field_connect.gd")
@@ -118,6 +119,7 @@ var world_env: Environment
 var world: Node3D
 ## The 3D model of the plant DWSIM imported, drawn under the equipment (plant_model.gd).
 var plant_model: Node3D
+var point_cloud: Node3D
 ## The files a field station fetches from DWSIM's computer (field_files.gd).
 var files: Node
 ## The row of the environment panel that starts the field station (field_station.gd).
@@ -274,6 +276,7 @@ func _ready() -> void:
 	_glass(env_panel)
 	env_panel.name = "environment_panel"
 	plant_model.add_rows(env_panel.get_child(0) as GridContainer, self)
+	point_cloud.add_rows(env_panel.get_child(0) as GridContainer, self)
 	field_station = _FieldStation.new()
 	field_station.name = "field_station"
 	add_child(field_station)
@@ -463,6 +466,11 @@ func _build_world() -> void:
 	plant_model.name = "plant_model"
 	world.add_child(plant_model)
 	plant_model.loaded.connect(_on_model_loaded)
+	point_cloud = _PointCloud.new()
+	point_cloud.name = "point_cloud"
+	point_cloud.main = self
+	world.add_child(point_cloud)
+	point_cloud.loaded.connect(_on_cloud_loaded)
 	model_review = _ModelReview.new()
 	model_review.name = "model_review"
 	model_review.main = self
@@ -525,6 +533,8 @@ func _corners() -> PackedVector3Array:
 			var b: AABB = mi.global_transform * mi.get_aabb()
 			for i in 8:
 				pts.append(b.get_endpoint(i))
+	if point_cloud != null:
+		pts.append_array(point_cloud.corners())
 	if pts.is_empty():
 		var b := _bounds()
 		for i in 8:
@@ -558,9 +568,35 @@ func _bounds() -> AABB:
 				first = false
 			else:
 				box = box.merge(b)
+	if point_cloud != null:
+		for p in point_cloud.corners():
+			if first:
+				box = AABB(p, Vector3.ZERO)
+				first = false
+			else:
+				box = box.expand(p)
 	if first:
 		box = AABB(Vector3(-10, 0, -10), Vector3(20, 5, 20))
 	return box
+
+
+## The box that cuts the point clouds on the ground: round the selected items with 2 m to spare,
+## or round the middle of the view (half of what it shows) when nothing is selected.
+func cloud_clip_box() -> AABB:
+	var box := AABB()
+	var first := true
+	for id in selected:
+		if not entries.has(id):
+			continue
+		var b := _node_bounds(entries[id]["node"])
+		if b.size == Vector3.ZERO:
+			continue
+		box = b if first else box.merge(b)
+		first = false
+	if first:
+		var half := rig.view_size * 0.25
+		return AABB(rig.target - Vector3(half, 0, half), Vector3(half * 2.0, 0, half * 2.0))
+	return box.grow(2.0)
 
 
 # --- scene from DWSIM ------------------------------------------------------------------------
@@ -658,6 +694,8 @@ func _on_message(m: Dictionary) -> void:
 				field_mode.ppe.receive_safety(m)
 		"model.status":
 			plant_model.on_status(m)
+		"cloud.status":
+			point_cloud.on_status(m)
 		"site.catalog":
 			site_builder.set_catalog(m.get("site", []))
 			_rebuild_user_props()
@@ -867,6 +905,7 @@ func _load_scene(scene: Dictionary) -> void:
 	_set_lines(scene.get("lines", []))
 	_set_rack(scene.get("rack", null))
 	plant_model.set_info(scene.get("model"))
+	point_cloud.set_info(scene.get("clouds"))
 	field_info = scene.get("field") if scene.get("field") is Dictionary else {}
 	warnings = scene.get("warnings", [])
 	terrain.rebuild_all()
@@ -907,6 +946,8 @@ func _apply_delta(m: Dictionary) -> void:
 		_set_rack(m["rack"])
 	if m.has("model"):
 		plant_model.set_info(m["model"])
+	if m.has("clouds"):
+		point_cloud.set_info(m["clouds"])
 	if m.has("name"):
 		scene_name = str(m["name"])
 	if m.has("file"):
@@ -975,6 +1016,22 @@ func _on_model_loaded() -> void:
 	_fit_ground()
 	if plant_model.has_model() and _model_fitted != plant_model.glb:
 		_model_fitted = plant_model.glb
+		rig.fit_points(_corners(), _aspect())
+	_update_title()
+
+
+## The clouds of the scene changed: the ground and, for a cloud that is new, the view take them in.
+var _clouds_fitted := {}
+
+
+func _on_cloud_loaded() -> void:
+	_fit_ground()
+	var fresh := false
+	for c in point_cloud.clouds:
+		if c.ok and not _clouds_fitted.has(c.id):
+			_clouds_fitted[c.id] = true
+			fresh = true
+	if fresh:
 		rig.fit_points(_corners(), _aspect())
 	_update_title()
 
@@ -2217,8 +2274,12 @@ func _update_title() -> void:
 		var c: String = plant_model.counts()
 		if c != "":
 			text += " (" + c + ")"
+	if point_cloud != null and point_cloud.has_clouds():
+		text += ", " + point_cloud.summary()
 	if plant_model != null and plant_model.status != "":
 		text += "\n" + plant_model.status
+	if point_cloud != null and point_cloud.status != "":
+		text += "\n" + point_cloud.status
 	if state != "connected":
 		text += "  (" + state + ")"
 	if warnings.size() > 0:
@@ -2443,7 +2504,17 @@ func capture_keeping_view(view: String, width: int, height: int) -> PackedByteAr
 func _measure(seconds: float) -> void:
 	OS.low_processor_usage_mode = false
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	# "--measure-zoom=0.1" looks at a tenth of the plant, from its middle: the heavy case of a point cloud
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--measure-zoom="):
+			rig.target = _bounds().get_center()
+			rig.view_size *= maxf(0.01, float(arg.get_slice("=", 1)))
+			rig.apply()
 	for i in 30:
+		await get_tree().process_frame
+	# a point cloud is measured once the nodes of the view are all here
+	var cloud_wait := Time.get_ticks_msec() + 60000
+	while point_cloud != null and point_cloud.has_clouds() and not point_cloud.settled() and Time.get_ticks_msec() < cloud_wait:
 		await get_tree().process_frame
 	var frames := Engine.get_frames_drawn()
 	var start := Time.get_ticks_msec()
@@ -2460,6 +2531,8 @@ func _measure(seconds: float) -> void:
 		fps, worst, Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
 		Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME),
 		Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0])
+	if point_cloud != null and point_cloud.has_clouds():
+		print("measure: point cloud %d points in %d nodes drawn" % [point_cloud.drawn_points, point_cloud.drawn_nodes])
 
 
 func _run_offline() -> void:
@@ -2530,7 +2603,8 @@ func _run_offline() -> void:
 		if arg == "--rounds":
 			crew.panel.visible = true
 	# "--measure=<s>": draws without vsync for that long, prints the frame rate, the draw calls,
-	# the triangles and the video memory, and quits (a check of how heavy a scene is)
+	# the triangles and the video memory, and quits (a check of how heavy a scene is); with a
+	# point cloud it also prints the points drawn
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--measure="):
 			await _measure(float(arg.get_slice("=", 1)))

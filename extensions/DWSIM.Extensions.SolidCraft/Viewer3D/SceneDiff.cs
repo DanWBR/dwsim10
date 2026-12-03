@@ -25,7 +25,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
     /// What changed between two scenes (see <see cref="SceneBuilder"/>), as a
     /// <see cref="SceneProtocol.SceneDelta"/> message: "upsert" holds the items that are new or
     /// different, whole; "remove" the ids of the items that are gone; "lines", "rack", "name" and
-    /// "warnings", "site" and "terrain" are there only when they changed, and then whole.
+    /// "warnings", "site", "terrain", "model" and "clouds" are there only when they changed, and then whole.
     /// </summary>
     public static class SceneDiff
     {
@@ -84,7 +84,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         }
 
         /// <summary>The parts of a scene besides its items, sent whole when they change.</summary>
-        static readonly string[] Keys = { "lines", "rack", "name", "warnings", "site", "terrain", "model" };
+        static readonly string[] Keys = { "lines", "rack", "name", "warnings", "site", "terrain", "model", "clouds" };
 
         /// <summary>Whether two scenes hold the same items (in any order), lines, rack and name.</summary>
         public static bool Same(JObject a, JObject b) => Delta(a, b) == null && Delta(b, a) == null;

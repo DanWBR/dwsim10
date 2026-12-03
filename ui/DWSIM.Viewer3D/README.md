@@ -174,6 +174,37 @@ W steps through the weather and M turns the sound off and on.
 one run (pictures, tests).
 The textures and sounds, all CC0, are listed in `assets/CREDITS.md`.
 
+## Point clouds
+
+A laser scan of the plant shows in the window as scenery to check the plant against. **Point
+cloud > Import...** in the Settings panel takes an E57, LAS, PTS, PTX, XYZ (also TXT, ASC, CSV)
+or PLY file. Scanner programs keep their own formats (RCP, LGS, LFD, FLS), so export E57 from
+them. DWSIM indexes the file once into an octree in `%LOCALAPPDATA%/DWSIM/Plant3DClouds` (the
+status line shows how far it is), and the flowsheet keeps only the path of the file and where the
+cloud sits in the plant, so the points never go into the simulation file. If the cache is missing
+when the flowsheet opens (another computer, a cleaned folder), DWSIM makes it again from the file.
+
+When the flowsheet has an imported plant model and the cloud falls over it in the same site
+coordinates, the cloud takes the model's turn and move, so that both land together. Otherwise the
+centre of the cloud's base goes to the origin of the plant, because site coordinates may be
+kilometres away from it. Import and Remove are steps of the window's undo.
+
+The window draws a cut through the octree (`scripts/point_cloud.gd`): it goes down the tree where
+the points of a node would show more than a pixel apart, until the points drawn reach the budget
+of the picture quality (2 million at Low, 5 million at Medium, 10 million at High). The nodes are
+read in a thread, and a node stands in for its children until they are loaded, so the cloud does
+not show holes while the view moves. The rows under Point cloud choose the cloud that Remove and
+**show** act on, what colours the points (the scan's colour, the intensity of the return or the
+height), the size of a point, a cut below and above a height, and a clip box round the selected
+items, so that one floor or one unit is seen alone. A field station and a screen of the control
+room do not draw the cloud, because its cache is on DWSIM's computer.
+
+`--selftest-item=cloud` (with `--dwsim-scene=` naming a scene whose `clouds` give a cache folder)
+looks at the cloud from far and from near, in a parallel and in a perspective view, at each
+quality, in each colouring and with each cut, and writes what was drawn and the checks to
+`selftest_cloud.json`. `--measure=<s> --measure-zoom=0.08` prints the frame rate with the view
+close to the cloud, where the budget is full, together with the points drawn.
+
 ## A living plant
 
 - When the Flow box of the environment panel is on (it starts off), the flow runs along every

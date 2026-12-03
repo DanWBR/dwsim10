@@ -141,6 +141,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 var terrain = SiteLayout.LoadTerrain(fs);
                 scene["terrain"] = terrain == null ? null : JObject.FromObject(terrain);
                 scene["model"] = PlantModelInfo(fs);
+                scene["clouds"] = PointCloud.CloudScene.Info(fs);
                 scene["field"] = FieldOperations.SceneInfo(fs);
             }
             if (model.Rack != null)

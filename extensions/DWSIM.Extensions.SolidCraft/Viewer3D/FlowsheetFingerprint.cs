@@ -118,6 +118,8 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             }
             var model = ModelImport.ModelStore.Text(fs);
             if (model != null) sb.Append("model:").Append(model);
+            var clouds = PointCloud.CloudStore.Text(fs);
+            if (clouds != null) sb.Append("clouds:").Append(clouds);
             return sb.ToString();
         }
 

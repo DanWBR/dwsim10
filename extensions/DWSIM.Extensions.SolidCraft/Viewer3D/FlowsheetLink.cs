@@ -430,6 +430,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             }
             if (select != null) Send(select);
             if (delta != null || ModelCheckEverySync || (DateTime.UtcNow - lastModelCheck).TotalSeconds >= 5) CheckModelFile();
+            if (delta != null || (DateTime.UtcNow - lastCloudCheck).TotalSeconds >= 5) CheckCloudFiles();
         }
 
         /// <summary>What each item and line was last sent, so that values only carry what changed.</summary>
@@ -1205,6 +1206,188 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
 
         #endregion
 
+        #region Point clouds
+
+        int indexing;
+
+        /// <summary>{state, message, progress}: how the indexing of a point cloud goes, for the window's status line.</summary>
+        void CloudStatus(string state, string message, double progress = -1)
+        {
+            var m = SceneProtocol.Message(SceneProtocol.CloudStatus);
+            m["state"] = state;
+            m["message"] = message;
+            if (progress >= 0) m["progress"] = Math.Round(progress, 3);
+            Send(m);
+        }
+
+        /// <summary>True while a point cloud is indexed in the background.</summary>
+        public bool ImportingCloud => Volatile.Read(ref indexing) != 0;
+
+        /// <summary>A file the plant model import hands over to the point clouds: a PLY that only has points.</summary>
+        static bool IsCloud(string path)
+        {
+            try { return !string.IsNullOrWhiteSpace(path) && File.Exists(path) && Path.GetExtension(path).Equals(".ply", StringComparison.OrdinalIgnoreCase) && PointCloud.PointCloudReader.Handles(path); }
+            catch (Exception) { return false; }
+        }
+
+        /// <summary>What the window is told while a cloud is indexed, a few times a second at most.</summary>
+        Action<string, double> CloudProgress(string name)
+        {
+            var last = DateTime.MinValue;
+            return (what, done) =>
+            {
+                var now = DateTime.UtcNow;
+                if ((now - last).TotalMilliseconds < 250) return;
+                last = now;
+                CloudStatus("importing", name + ": " + what.Substring(0, 1).ToLowerInvariant() + what.Substring(1) + "...", done);
+            };
+        }
+
+        /// <summary>
+        /// Adds a point cloud to the flowsheet off the interface thread: the file is indexed into
+        /// its cache (once for each file), the flowsheet takes the reference (one step of the
+        /// window's undo) and the window gets it with the scene.
+        /// </summary>
+        JObject StartCloudImport(JObject m)
+        {
+            var path = (string)m["path"];
+            if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) return Error("the point cloud file '" + path + "' was not found", SceneProtocol.CloudImport);
+            if (!PointCloud.PointCloudReader.Handles(path))
+                return Error("DWSIM does not read '" + Path.GetExtension(path) + "' as a point cloud; it reads " + string.Join(", ", PointCloud.PointCloudReader.Extensions) + " (export E57 from the scanner's program)", SceneProtocol.CloudImport);
+            if (Interlocked.CompareExchange(ref indexing, 1, 0) != 0) return Error("a point cloud is being indexed already", SceneProtocol.CloudImport);
+            string flowsheetPath = null;
+            try { flowsheetPath = fs.FilePath; } catch (Exception) { }
+            var name = Path.GetFileName(path);
+            CloudStatus("importing", "Reading " + name + "...", 0);
+            Task.Run(() =>
+            {
+                try
+                {
+                    var r = PointCloud.CloudStore.Reference(path, flowsheetPath);
+                    PointCloud.PlantClouds have = null;
+                    ModelImport.PlantModelImport model = null;
+                    OnUi(() =>
+                    {
+                        have = PointCloud.CloudStore.Load(fs);
+                        model = ModelImport.ModelStore.Load(fs);
+                    });
+                    if (have.Clouds.Any(c => c.Fingerprint == r.Fingerprint))
+                    {
+                        CloudStatus("failed", "The flowsheet has the point cloud " + name + " already.");
+                        return;
+                    }
+                    PointCloud.CloudIndex index;
+                    using (var tree = PointCloud.CloudStore.Import(r, path, CloudProgress(name))) index = tree.Index;
+                    if (index.Count == 0) throw new InvalidDataException("the file does not have any points");
+                    r.Place = PointCloud.CloudScene.Place(index, model);
+                    OnUi(() =>
+                    {
+                        lock (gate)
+                        {
+                            Remember();
+                            var clouds = PointCloud.CloudStore.Load(fs);
+                            clouds.Clouds.Add(r);
+                            PointCloud.CloudStore.Save(fs, clouds);
+                        }
+                    });
+                    wake.Set();
+                    CloudStatus("done", PointCloud.CloudScene.Summary(r, index));
+                }
+                catch (Exception ex)
+                {
+                    CloudStatus("failed", "DWSIM could not read the point cloud " + name + ": " + (ex.InnerException?.Message ?? ex.Message));
+                }
+                finally { Interlocked.Exchange(ref indexing, 0); }
+            });
+            return null;
+        }
+
+        /// <summary>{id}: takes a cloud out of the flowsheet (its file and its cache stay), as one step of the window's undo.</summary>
+        JObject CloudRemove(JObject m)
+        {
+            var id = (string)m["id"];
+            var clouds = PointCloud.CloudStore.Load(fs);
+            if (clouds.Clouds.All(c => c.Id != id)) return Error("the flowsheet does not have the point cloud '" + id + "'", SceneProtocol.CloudRemove);
+            Remember();
+            clouds.Clouds.RemoveAll(c => c.Id == id);
+            PointCloud.CloudStore.Save(fs, clouds);
+            return null;
+        }
+
+        /// <summary>{id, hidden}: hides or shows a cloud; the flowsheet keeps the choice.</summary>
+        JObject CloudShow(JObject m)
+        {
+            var id = (string)m["id"];
+            var clouds = PointCloud.CloudStore.Load(fs);
+            var cloud = clouds.Clouds.FirstOrDefault(c => c.Id == id);
+            if (cloud == null) return Error("the flowsheet does not have the point cloud '" + id + "'", SceneProtocol.CloudShow);
+            var hidden = (bool?)m["hidden"] ?? false;
+            if (cloud.Hidden == hidden) return null;
+            Remember();
+            cloud.Hidden = hidden;
+            PointCloud.CloudStore.Save(fs, clouds);
+            return null;
+        }
+
+        DateTime lastCloudCheck = DateTime.MinValue;
+        /// <summary>The clouds whose cache could not be made in this session, so that they are not tried over and over.</summary>
+        readonly HashSet<string> cloudsFailed = new HashSet<string>();
+
+        /// <summary>
+        /// Makes the cache of a cloud again when it is missing and the file is found (the flowsheet
+        /// came from another computer, the cache folder was cleaned, or a newer DWSIM keeps it in
+        /// another way). One cloud at a time, in the background.
+        /// </summary>
+        void CheckCloudFiles()
+        {
+            if (Role != RoleWindow) return;
+            lastCloudCheck = DateTime.UtcNow;
+            JArray info;
+            lock (gate) info = scene?["clouds"] as JArray;
+            if (info == null) return;
+            string id = null;
+            lock (cloudsFailed)
+                id = info.OfType<JObject>().Where(c => (string)c["folder"] == null && (bool?)c["found"] == true)
+                    .Select(c => (string)c["id"]).FirstOrDefault(c => !cloudsFailed.Contains(c));
+            if (id == null || Interlocked.CompareExchange(ref indexing, 1, 0) != 0) return;
+            PointCloud.CloudReference r = null;
+            string flowsheetPath = null;
+            try
+            {
+                OnUi(() =>
+                {
+                    r = PointCloud.CloudStore.Load(fs).Clouds.FirstOrDefault(c => c.Id == id);
+                    flowsheetPath = fs.FilePath;
+                });
+            }
+            catch (Exception) { }
+            var file = PointCloud.CloudStore.Locate(r, flowsheetPath);
+            if (file == null) { Interlocked.Exchange(ref indexing, 0); return; }
+            var name = Path.GetFileName(file);
+            Task.Run(() =>
+            {
+                try
+                {
+                    // the file under that name may be another one now: the cache goes by what the file is
+                    if (PointCloud.CloudStore.Fingerprint(file) != r.Fingerprint)
+                        throw new InvalidDataException("the file changed since the flowsheet took it; remove the cloud and import it again");
+                    CloudStatus("importing", "Preparing " + name + "...", 0);
+                    PointCloud.CloudIndex index;
+                    using (var tree = PointCloud.CloudStore.Import(r, file, CloudProgress(name))) index = tree.Index;
+                    Refresh();
+                    CloudStatus("done", PointCloud.CloudScene.Summary(r, index));
+                }
+                catch (Exception ex)
+                {
+                    lock (cloudsFailed) cloudsFailed.Add(id);
+                    CloudStatus("failed", "DWSIM could not read the point cloud " + name + ": " + (ex.InnerException?.Message ?? ex.Message));
+                }
+                finally { Interlocked.Exchange(ref indexing, 0); }
+            });
+        }
+
+        #endregion
+
         /// <summary>Asks the window for a picture of a view ("IsoSE", "Plan" and so on); the task ends with the PNG.</summary>
         public Task<byte[]> Capture(string view, int width = 1280, int height = 800, int timeoutMs = 30000)
             => Capture(view, width, height, timeoutMs, true);
@@ -1303,6 +1486,15 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             if (type == SceneProtocol.PropImport || type == SceneProtocol.PropEdit || type == SceneProtocol.PropRemove)
             {
                 answer = StartProp(type, message) ?? SceneProtocol.Message(SceneProtocol.Ack);
+                if (message["ref"] != null) answer["ref"] = message["ref"].DeepClone();
+                if (answer["for"] == null) answer["for"] = type;
+                Send(answer);
+                return answer;
+            }
+            if (type == SceneProtocol.CloudImport || type == SceneProtocol.ModelImport && IsCloud((string)message["path"]))
+            {
+                // indexing a point cloud takes from seconds to minutes: it runs apart, and the window hears of it
+                answer = StartCloudImport(message) ?? SceneProtocol.Message(SceneProtocol.Ack);
                 if (message["ref"] != null) answer["ref"] = message["ref"].DeepClone();
                 if (answer["for"] == null) answer["for"] = type;
                 Send(answer);
@@ -1427,6 +1619,8 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                     Remember();
                     ModelImport.ModelStore.Save(fs, null);
                     return null;
+                case SceneProtocol.CloudRemove: return CloudRemove(m);
+                case SceneProtocol.CloudShow: return CloudShow(m);
                 case SceneProtocol.SceneFull:
                     scene = null;
                     selection = null;
@@ -1589,6 +1783,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             public string Site;
             public string Terrain;
             public string Model;
+            public string Clouds;
             public System.Xml.Linq.XDocument Flowsheet;
         }
 
@@ -1603,7 +1798,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
 
         Step Capture(bool flowsheet)
         {
-            var step = new Step { Layout = LayoutText(), Sizes = PlantSizes.Text(fs), Site = SiteLayout.Text(fs), Terrain = SiteLayout.TerrainText(fs), Model = ModelImport.ModelStore.Text(fs) };
+            var step = new Step { Layout = LayoutText(), Sizes = PlantSizes.Text(fs), Site = SiteLayout.Text(fs), Terrain = SiteLayout.TerrainText(fs), Model = ModelImport.ModelStore.Text(fs), Clouds = PointCloud.CloudStore.Text(fs) };
             if (flowsheet)
                 try { step.Flowsheet = fs.GetSnapshot(SnapshotType.ObjectAddedOrRemoved); }
                 catch (Exception) { step.Flowsheet = null; }
@@ -1633,6 +1828,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             SiteLayout.SetText(fs, step.Site);
             SiteLayout.SetTerrainText(fs, step.Terrain);
             ModelImport.ModelStore.SetText(fs, step.Model);
+            PointCloud.CloudStore.SetText(fs, step.Clouds);
             return null;
         }
 

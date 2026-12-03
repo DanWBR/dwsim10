@@ -25,6 +25,8 @@ using DWSIM.Automation.FluentAPI;
 using DWSIM.Extensions.SolidCraft;
 using DWSIM.Extensions.SolidCraft.Viewer3D.ModelImport;
 using DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud;
+using DWSIM.Extensions.SolidCraft.Viewer3D;
+using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 
 namespace DWSIM.FluentAPI.Tests
@@ -697,6 +699,174 @@ namespace DWSIM.FluentAPI.Tests
                 return info;
             }
         }
+
+        // ---- the link of the 3D window (phase N1) ----
+
+        static JObject Wait(List<JObject> sent, string type, int seconds = 60)
+        {
+            var until = DateTime.UtcNow.AddSeconds(seconds);
+            while (DateTime.UtcNow < until)
+            {
+                lock (sent)
+                {
+                    var m = sent.LastOrDefault(x => (string)x["type"] == type && (string)x["state"] != "importing");
+                    if (m != null) return m;
+                }
+                System.Threading.Thread.Sleep(50);
+            }
+            return null;
+        }
+
+        static JObject Import(FlowsheetLink link, List<JObject> sent, string path, string type = SceneProtocol.CloudImport)
+        {
+            lock (sent) sent.Clear();
+            var answer = link.Handle(new JObject { ["type"] = type, ["path"] = path });
+            Assert.That((string)answer["type"], Is.EqualTo(SceneProtocol.Ack), (string)answer["message"]);
+            var status = Wait(sent, SceneProtocol.CloudStatus);
+            Assert.That(status, Is.Not.Null, "DWSIM tells how the import went");
+            return status;
+        }
+
+        [Test]
+        public void TheLinkAddsACloudForTheWindowHidesItRemovesItAndUndoes()
+        {
+            // a survey in site coordinates, kilometres from the origin of the plant
+            var points = Lattice(30000, 500000, 7400000, 12);
+            var path = Path.Combine(_dir, "site.e57");
+            PointCloudWriter.Write(path, new ArraySource(points));
+            var fs = Flowsheet.Create("cloud link");
+            var link = new FlowsheetLink(fs.Inner);
+            var sent = new List<JObject>();
+            link.MessageSent += m => { lock (sent) sent.Add(m); };
+
+            var status = Import(link, sent, path);
+            Assert.That((string)status["state"], Is.EqualTo("done"), (string)status["message"]);
+            Assert.That((string)status["message"], Does.Contain("site.e57").And.Contain("30,000 points"));
+            lock (sent) Assert.That(sent.Any(m => (string)m["type"] == SceneProtocol.CloudStatus && (string)m["state"] == "importing" && m["progress"] != null), "the window hears how far the indexing is");
+
+            var stored = CloudStore.Load(fs.Inner).Clouds.Single();
+            Assert.That(stored.Count, Is.EqualTo(30000));
+            var clouds = (JArray)SceneBuilder.Build(fs.Inner)["clouds"];
+            var info = (JObject)clouds.Single();
+            Assert.That((string)info["id"], Is.EqualTo(stored.Id));
+            Assert.That((string)info["name"], Is.EqualTo("site.e57"));
+            Assert.That((bool)info["found"], Is.True);
+            Assert.That((bool)info["hidden"], Is.False);
+            Assert.That(CloudOctree.Exists((string)info["folder"]), Is.True, "the window reads the cache from this folder");
+            // the centre of the cloud's base goes to the origin of the plant
+            using (var tree = CloudOctree.Open((string)info["folder"]))
+            {
+                double[] min, max;
+                CloudScene.Box(stored.Place, tree.Index, out min, out max);
+                Assert.That((min[0] + max[0]) / 2, Is.EqualTo(0).Within(0.002));
+                Assert.That((min[1] + max[1]) / 2, Is.EqualTo(0).Within(0.002));
+                Assert.That(min[2], Is.EqualTo(0).Within(0.002));
+            }
+            Assert.That((double)info["off"][0], Is.EqualTo(stored.Place.Offset[0]));
+
+            // the same file again is refused
+            status = Import(link, sent, path);
+            Assert.That((string)status["state"], Is.EqualTo("failed"));
+            Assert.That((string)status["message"], Does.Contain("already"));
+            Assert.That(CloudStore.Load(fs.Inner).Clouds, Has.Count.EqualTo(1));
+
+            // hidden, and shown again by the undo
+            var answer = link.Handle(new JObject { ["type"] = SceneProtocol.CloudShow, ["id"] = stored.Id, ["hidden"] = true });
+            Assert.That((string)answer["type"], Is.EqualTo(SceneProtocol.Ack), (string)answer["message"]);
+            Assert.That(CloudStore.Load(fs.Inner).Clouds.Single().Hidden, Is.True);
+            Assert.That((bool)SceneBuilder.Build(fs.Inner)["clouds"][0]["hidden"], Is.True);
+            link.Handle(new JObject { ["type"] = SceneProtocol.Undo });
+            Assert.That(CloudStore.Load(fs.Inner).Clouds.Single().Hidden, Is.False);
+
+            // removed: the flowsheet forgets it and the cache stays; the undo brings it back
+            answer = link.Handle(new JObject { ["type"] = SceneProtocol.CloudRemove, ["id"] = stored.Id });
+            Assert.That((string)answer["type"], Is.EqualTo(SceneProtocol.Ack), (string)answer["message"]);
+            Assert.That(CloudStore.Load(fs.Inner).Clouds, Is.Empty);
+            Assert.That(SceneBuilder.Build(fs.Inner)["clouds"].Type, Is.EqualTo(JTokenType.Null));
+            Assert.That(CloudOctree.Exists(CloudStore.CacheFolder(stored)), Is.True);
+            link.Handle(new JObject { ["type"] = SceneProtocol.Undo });
+            Assert.That(CloudStore.Load(fs.Inner).Clouds.Single().Id, Is.EqualTo(stored.Id));
+            // and the undo of the import takes it away
+            link.Handle(new JObject { ["type"] = SceneProtocol.Undo });
+            Assert.That(CloudStore.Load(fs.Inner).Clouds, Is.Empty);
+
+            answer = link.Handle(new JObject { ["type"] = SceneProtocol.CloudRemove, ["id"] = "nope" });
+            Assert.That((string)answer["type"], Is.EqualTo(SceneProtocol.Error));
+            answer = link.Handle(new JObject { ["type"] = SceneProtocol.CloudImport, ["path"] = Path.Combine(_dir, "scan.rcp") });
+            Assert.That((string)answer["type"], Is.EqualTo(SceneProtocol.Error));
+            File.WriteAllText(Path.Combine(_dir, "scan.rcp"), "x");
+            answer = link.Handle(new JObject { ["type"] = SceneProtocol.CloudImport, ["path"] = Path.Combine(_dir, "scan.rcp") });
+            Assert.That((string)answer["message"], Does.Contain("E57"), "a format DWSIM does not read says what to export");
+        }
+
+        [Test]
+        public void APlyOfPointsGivenAsAPlantModelBecomesACloud()
+        {
+            var points = Lattice(5000, 10, 20, 3);
+            var path = Path.Combine(_dir, "points.ply");
+            PointCloudWriter.Write(path, new ArraySource(points));
+            var fs = Flowsheet.Create("ply cloud");
+            var link = new FlowsheetLink(fs.Inner);
+            var sent = new List<JObject>();
+            link.MessageSent += m => { lock (sent) sent.Add(m); };
+            var status = Import(link, sent, path, SceneProtocol.ModelImport);
+            Assert.That((string)status["state"], Is.EqualTo("done"), (string)status["message"]);
+            Assert.That(CloudStore.Load(fs.Inner).Clouds.Single().Count, Is.EqualTo(5000));
+            Assert.That(ModelStore.Load(fs.Inner), Is.Null, "it is not taken as a plant model");
+        }
+
+        [Test]
+        public void ACloudOfTheSameSiteLandsOverThePlantModel()
+        {
+            var index = new CloudIndex { Min = new[] { 1000.0, 2000, 60 }, Max = new[] { 1030.0, 2020, 75 } };
+            // the plant model was moved from its site coordinates to the origin of the plant
+            var model = new PlantModelImport { Model = new ModelReference { Place = new Placement3D { Up = UpAxis.Z, Scale = 0.001, Offset = new[] { -1015.0, -2010, -60 } } } };
+            model.Groups.Add(new ModelGroup { Id = "g1", Min = new[] { -10.0, -8, 0 }, Max = new[] { 12.0, 9, 14 } });
+            var place = CloudScene.Place(index, model);
+            Assert.That(place.Offset, Is.EqualTo(new[] { -1015.0, -2010, -60 }), "the cloud takes the model's move");
+            Assert.That(place.Scale, Is.EqualTo(1), "a cloud is in metres whatever the unit of the model's file");
+
+            // a cloud from somewhere else goes to the origin by its own box
+            var other = new CloudIndex { Min = new[] { 5000.0, 100, 3 }, Max = new[] { 5040.0, 160, 9 } };
+            place = CloudScene.Place(other, model);
+            Assert.That(place.Offset, Is.EqualTo(new[] { -5020.0, -130, -3 }));
+            Assert.That(CloudScene.Place(other, null).Offset, Is.EqualTo(new[] { -5020.0, -130, -3 }));
+            var p = CloudScene.ToPlant(new Placement3D { Up = UpAxis.Z, Rotation = 90, Offset = new[] { 1.0, 2, 3 } }, 10, 0, 5);
+            Assert.That(p[0], Is.EqualTo(1).Within(1e-9));
+            Assert.That(p[1], Is.EqualTo(12).Within(1e-9));
+            Assert.That(p[2], Is.EqualTo(8).Within(1e-9));
+        }
+
+        [Test]
+        public void ACacheThatIsGoneIsMadeAgainWhenTheWindowOpens()
+        {
+            var points = Lattice(20000, 0, 0, 0);
+            var path = Path.Combine(_dir, "yard.pts");
+            PointCloudWriter.Write(path, new ArraySource(points));
+            var fs = Flowsheet.Create("cloud cache");
+            var link = new FlowsheetLink(fs.Inner);
+            var sent = new List<JObject>();
+            link.MessageSent += m => { lock (sent) sent.Add(m); };
+            Assert.That((string)Import(link, sent, path)["state"], Is.EqualTo("done"));
+            var stored = CloudStore.Load(fs.Inner).Clouds.Single();
+            var folder = CloudStore.CacheFolder(stored);
+
+            // the flowsheet opens on a computer that does not have the cache
+            Directory.Delete(folder, true);
+            Assert.That(SceneBuilder.Build(fs.Inner)["clouds"][0]["folder"].Type, Is.EqualTo(JTokenType.Null));
+            var link2 = new FlowsheetLink(fs.Inner);
+            var sent2 = new List<JObject>();
+            link2.MessageSent += m => { lock (sent2) sent2.Add(m); };
+            link2.Sync();
+            var status = Wait(sent2, SceneProtocol.CloudStatus);
+            Assert.That(status, Is.Not.Null);
+            Assert.That((string)status["state"], Is.EqualTo("done"), (string)status["message"]);
+            Assert.That(CloudOctree.Exists(folder), Is.True);
+            Assert.That(CloudStore.Load(fs.Inner).Clouds.Single().Place.Offset, Is.EqualTo(stored.Place.Offset), "the placement stays");
+            link2.Sync();
+            Assert.That((string)SceneBuilder.Build(fs.Inner)["clouds"][0]["folder"], Is.Not.Null);
+        }
+
 
         /// <summary>
         /// 200 million points go through the octree in less than 1 GB of memory. It writes about 8 GB

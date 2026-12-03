@@ -43,6 +43,8 @@ func _ready() -> void:
 		_run_mascot()
 	elif item_id == "panels":
 		_run_panels()
+	elif item_id == "cloud":
+		_run_cloud()
 	elif item_id.begins_with("edit:"):
 		_run_edit(item_id.substr(5))
 	elif item_id.begins_with("mode:"):
@@ -138,6 +140,244 @@ func _run_panels() -> void:
 	var f := FileAccess.open(out_dir.path_join("selftest_panels.json"), FileAccess.WRITE)
 	f.store_string(JSON.stringify(log, " "))
 	f.close()
+	get_tree().quit()
+
+
+## The point cloud self-test ("--selftest-item=cloud", with a scene that names a cloud's cache):
+## waits for the cloud, then looks at it from far and from near, in a parallel and in a
+## perspective view, at each quality, in each colouring, cut by height and by a box, hidden and
+## shown. For each step it writes what was drawn (points, nodes, the deepest level) and the checks
+## to selftest_cloud.json, with a picture. It also measures, at 100% and at 150%, how far the
+## centres of the controls of each cloud row of the panel are from one line.
+func _cloud_settle(seconds := 60.0) -> bool:
+	var pc = main.point_cloud
+	var until := Time.get_ticks_msec() + int(seconds * 1000.0)
+	for i in 4:
+		await get_tree().process_frame
+	while Time.get_ticks_msec() < until:
+		if pc.settled():
+			# a few frames more: the nodes that came may open others
+			var still := true
+			for i in 6:
+				await get_tree().process_frame
+				if not pc.settled():
+					still = false
+			if still:
+				return true
+		await get_tree().process_frame
+	return false
+
+
+func _cloud_state(name: String) -> Dictionary:
+	var pc = main.point_cloud
+	var deepest := 0
+	var shown := 0
+	for c in pc.clouds:
+		for n in c.loaded.keys():
+			if c.loaded[n][3]:
+				shown += 1
+				deepest = maxi(deepest, c.level(n))
+	return {"step": name, "points": pc.drawn_points, "nodes": pc.drawn_nodes, "shown": shown, "deepest": deepest, "budget": pc._budget(), "waiting": pc.waiting}
+
+
+## The part of the picture that is not what it was in another picture.
+func _changed(a: Image, b: Image) -> float:
+	if a == null or b == null or a.get_size() != b.get_size():
+		return 1.0
+	var n := 0
+	var total := 0
+	for y in range(0, a.get_height(), 3):
+		for x in range(0, a.get_width(), 3):
+			total += 1
+			var p := a.get_pixel(x, y)
+			var q := b.get_pixel(x, y)
+			if absf(p.r - q.r) + absf(p.g - q.g) + absf(p.b - q.b) > 0.06:
+				n += 1
+	return float(n) / maxf(total, 1.0)
+
+
+func _picture(name: String) -> Image:
+	await RenderingServer.frame_post_draw
+	var img := main.get_viewport().get_texture().get_image()
+	if img != null:
+		img.save_png(out_dir.path_join("selftest_" + name + ".png"))
+	return img
+
+
+func _run_cloud() -> void:
+	OS.low_processor_usage_mode = false
+	var pc = main.point_cloud
+	for i in 600:
+		if pc.has_clouds():
+			break
+		await _wait(0.1)
+	var steps: Array = []
+	var checks := {}
+	main.hud.visible = false
+	var win := main.get_window()
+	win.mode = Window.MODE_WINDOWED
+	win.size = Vector2i(1400, 900)
+	await _wait(0.5)
+	var rig = main.rig
+	rig.set_view("IsoSE", false)
+	rig.fit_points(pc.corners(), main._aspect())
+	rig.apply()
+	checks["the cloud came"] = pc.has_clouds() and pc.clouds[0].ok
+	checks["the far view settles"] = await _cloud_settle()
+	var far := _cloud_state("far")
+	steps.append(far)
+	var far_img := await _picture("cloud_far")
+	checks["the far view is within the budget"] = far["points"] > 0 and far["points"] <= far["budget"]
+
+	# hidden: nothing of the cloud is left in the picture
+	var cloud = pc.clouds[0]
+	cloud.hidden = true
+	pc._dirty = true
+	await _cloud_settle()
+	steps.append(_cloud_state("hidden"))
+	var hidden_img := await _picture("cloud_hidden")
+	checks["a hidden cloud draws nothing"] = pc.drawn_points == 0
+	checks["the cloud shows in the picture"] = _changed(far_img, hidden_img) > 0.01
+	cloud.hidden = false
+	pc._dirty = true
+	await _cloud_settle()
+
+	# near: the view goes down the tree, and the picture never loses the cloud while it loads
+	var middle: Vector3 = cloud.box.get_center()
+	rig.target = Vector3(middle.x, cloud.box.position.y + 2.0, middle.z)
+	rig.view_size *= 0.12
+	rig.apply()
+	var least := 1 << 60
+	for i in 20:
+		await get_tree().process_frame
+		least = mini(least, pc.drawn_points)
+	checks["the near view settles"] = await _cloud_settle()
+	var near := _cloud_state("near")
+	steps.append(near)
+	var near_img := await _picture("cloud_near")
+	checks["the near view goes deeper"] = near["deepest"] > far["deepest"]
+	checks["the cloud stays on show while the near view loads"] = least > 0
+	checks["the near view is within the budget"] = near["points"] <= near["budget"]
+
+	# each quality has its budget
+	var quality: int = main.surroundings.quality
+	rig.fit_points(pc.corners(), main._aspect())
+	rig.view_size *= 0.5
+	rig.apply()
+	for q in 3:
+		main.surroundings.set_quality(q)
+		await _cloud_settle()
+		var st := _cloud_state("quality %d" % q)
+		steps.append(st)
+		checks["quality %d keeps to %d points" % [q, pc.BUDGETS[q]]] = st["budget"] == pc.BUDGETS[q] and st["points"] > 0 and st["points"] <= pc.BUDGETS[q]
+	main.surroundings.set_quality(quality)
+	await _cloud_settle()
+
+	# a perspective camera, as the walk through the plant has
+	var eye := Camera3D.new()
+	eye.fov = 70.0
+	eye.near = 0.1
+	eye.far = 2000.0
+	main.add_child(eye)
+	eye.global_position = Vector3(middle.x - 14.0, cloud.box.position.y + 1.8, middle.z + 9.0)
+	eye.look_at(Vector3(middle.x, cloud.box.position.y + 3.0, middle.z))
+	eye.make_current()
+	checks["the perspective view settles"] = await _cloud_settle()
+	var walk := _cloud_state("perspective")
+	steps.append(walk)
+	await _picture("cloud_perspective")
+	checks["the perspective view is within the budget"] = walk["points"] > 0 and walk["points"] <= walk["budget"]
+	checks["the perspective view goes deeper than the far one"] = walk["deepest"] > far["deepest"]
+	rig.camera.make_current()
+	eye.queue_free()
+	rig.set_view("IsoSE", false)
+	rig.target = Vector3(middle.x, cloud.box.position.y + 2.0, middle.z)
+	rig.view_size = maxf(cloud.box.size.x, cloud.box.size.z) * 0.35
+	rig.apply()
+	await _cloud_settle()
+	var base := _cloud_state("middle")
+	steps.append(base)
+
+	# the colourings
+	var pictures := {}
+	for m in pc.COLOR_NAMES.size():
+		pc.set_color_mode(m)
+		await _cloud_settle()
+		pictures[m] = await _picture("cloud_" + str(pc.COLOR_NAMES[m]).to_lower())
+	checks["the intensity colours the points another way"] = _changed(pictures[0], pictures[1]) > 0.01
+	checks["the height colours the points another way"] = _changed(pictures[0], pictures[2]) > 0.01 and _changed(pictures[1], pictures[2]) > 0.01
+	pc.set_color_mode(0)
+
+	# the size of the points
+	pc.set_point_size(1.0)
+	await _cloud_settle()
+	var thin := await _picture("cloud_size_1")
+	pc.set_point_size(5.0)
+	await _cloud_settle()
+	var thick := await _picture("cloud_size_5")
+	checks["larger points cover more of the picture"] = _changed(thick, hidden_img) > _changed(thin, hidden_img)
+	pc.set_point_size(2.0)
+
+	# the cuts
+	pc.set_height_cut(true, 0.0, 0.25)
+	await _cloud_settle()
+	var low := _cloud_state("cut above a quarter of the height")
+	steps.append(low)
+	var low_img := await _picture("cloud_cut_height")
+	checks["the cut by height leaves points out"] = low["points"] > 0 and _changed(low_img, pictures[0]) > 0.005
+	pc.set_height_cut(false, 0.0, 1.0)
+	var box: AABB = main.cloud_clip_box()
+	pc.set_clip(true, box)
+	await _cloud_settle()
+	var clipped := _cloud_state("clip box")
+	steps.append(clipped)
+	var clip_img := await _picture("cloud_clip_box")
+	checks["the clip box draws fewer points"] = clipped["points"] > 0 and clipped["points"] < base["points"]
+	checks["the clip box changes the picture"] = _changed(clip_img, pictures[0]) > 0.005
+	pc.set_clip(false, box)
+	await _cloud_settle()
+
+	# the rows of the panel: the centres of the controls of a row are on one line
+	main.hud.visible = true
+	for f in main._folds:
+		if str(f["title"]) == "Settings":
+			main._set_fold(f, true)
+	var rows: Array = []
+	var worst := 0.0
+	for scale in [1.0, 1.5]:
+		win.size = Vector2i(1600, 1300)
+		win.content_scale_factor = scale
+		await _wait(0.8)
+		var labels := {}
+		for r in pc._rows:
+			if r is Label:
+				labels[r.get_index()] = r
+		for r in pc._rows:
+			if not (r is HBoxContainer):
+				continue
+			var centres := []
+			var label: Label = labels.get(r.get_index() - 1)
+			if label != null:
+				centres.append(label.get_global_rect().get_center().y)
+			for c in r.get_children():
+				if c is Control and (c as Control).visible:
+					centres.append((c as Control).get_global_rect().get_center().y)
+			var spread := 0.0
+			for y in centres:
+				spread = maxf(spread, absf(y - centres[0]))
+			worst = maxf(worst, spread)
+			rows.append({"scale": scale, "row": label.text if label != null else "?", "centres": centres, "spread": spread})
+		await _grab("cloud_panel_%d" % int(scale * 100))
+	checks["the centres of each row of the panel are within half a pixel"] = worst <= 0.5
+	win.content_scale_factor = 1.0
+
+	var all_ok := true
+	for k in checks:
+		all_ok = all_ok and bool(checks[k])
+	var f := FileAccess.open(out_dir.path_join("selftest_cloud.json"), FileAccess.WRITE)
+	f.store_string(JSON.stringify({"ok": all_ok, "driver": RenderingServer.get_current_rendering_driver_name(), "checks": checks, "steps": steps, "rows": rows}, " "))
+	f.close()
+	print("selftest cloud: ", "passed" if all_ok else "FAILED")
 	get_tree().quit()
 
 
