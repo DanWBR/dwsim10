@@ -45,6 +45,8 @@ func _ready() -> void:
 		_run_panels()
 	elif item_id.begins_with("edit:"):
 		_run_edit(item_id.substr(5))
+	elif item_id.begins_with("mode:"):
+		_run_mode(item_id.substr(5))
 	elif item_id.begins_with("review:"):
 		_run_review(item_id.substr(7))
 	else:
@@ -551,6 +553,8 @@ func _run_capture() -> void:
 ## follows the cursor on the 1 m grid, and the window sends "hazard.move" with the new base. A click
 ## on the empty ground beside it leaves the stack where it is.
 func _run_hazard() -> void:
+	# the window opens in simulation mode; this test edits the layout
+	main.set_edit_mode(true)
 	OS.low_processor_usage_mode = false
 	var hz = main.hazard
 	for i in 300:
@@ -623,9 +627,86 @@ func _run_edit(tag: String) -> void:
 	await _shot("edit_" + tag, false)
 
 
+## The mode self-test ("mode:<tag>"), which also runs on a saved scene without DWSIM: the window
+## opens in simulation mode, so a drag on the item moves the view, and T and Delete leave the item
+## as it is. After F3 the same drag moves the item and the palette shows; F3 again locks the layout
+## and hides the palette. What happened goes to selftest_mode.json, and the window quits.
+func _run_mode(tag: String) -> void:
+	OS.low_processor_usage_mode = false
+	var id := ""
+	for i in 600:
+		for k in main.entries.keys():
+			if main.entries[k]["kind"] == "item" and str(main.entries[k]["data"].get("tag", "")) == tag:
+				id = k
+		if id != "":
+			break
+		await _wait(0.1)
+	var log := {"tag": tag, "found": id != ""}
+	if id == "":
+		_save_json("selftest_mode.json", log)
+		get_tree().quit(3)
+		return
+	await _wait(1.0)
+	var node: Node3D = main.entries[id]["node"]
+	log["starts_in_simulation"] = not main.edit_mode
+	log["palette_hidden"] = not main.tools.palette_panel.visible
+	log["mode_button"] = main.mode_button.text
+	_key(KEY_F1)
+	await _wait(0.3)
+	# select the item, then drag it 6 m along X: the view moves, the item does not
+	var at: Vector2 = main.rig.camera.unproject_position(main._node_bounds(node).get_center())
+	log["picked"] = main._pick(at) == id
+	await _click(at)
+	log["selected"] = main.selected.has(id)
+	log["place_panel_hidden"] = not main.edit_panel.visible
+	var p0 := node.position
+	var t0: Vector3 = main.rig.target
+	await _drag(at, main.rig.camera.unproject_position(main._node_bounds(node).get_center() + Vector3(6.0, 0, 0)))
+	await _wait(0.5)
+	log["sim_drag_item_moved_m"] = snappedf(node.position.distance_to(p0), 0.01)
+	log["sim_drag_view_moved_m"] = snappedf((main.rig.target as Vector3).distance_to(t0), 0.01)
+	var r0 := node.rotation
+	_key(KEY_T)
+	_key(KEY_DELETE)
+	_key(KEY_PAGEUP)
+	await _wait(0.5)
+	log["sim_keys_item_changed"] = node.rotation.distance_to(r0) > 1e-4 or node.position.distance_to(p0) > 1e-4
+	log["sim_keys_item_still_there"] = main.entries.has(id)
+	log["sim_toast"] = main.toast.text if main.toast.visible else ""
+	await _shot("mode_simulation", false)
+	# edit mode: the same drag moves the item
+	_key(KEY_F3)
+	await _wait(0.5)
+	log["edit_mode_on"] = main.edit_mode
+	log["edit_palette_shown"] = main.tools.palette_panel.visible
+	log["edit_place_panel_shown"] = main.edit_panel.visible
+	log["edit_mode_button"] = main.mode_button.text
+	p0 = node.position
+	at = main.rig.camera.unproject_position(main._node_bounds(node).get_center())
+	await _drag(at, main.rig.camera.unproject_position(main._node_bounds(node).get_center() + Vector3(6.0, 0, 0)))
+	await _wait(0.5)
+	log["edit_drag_item_moved_m"] = snappedf(node.position.distance_to(p0), 0.01)
+	await _shot("mode_edit", false)
+	_key(KEY_F3)
+	await _wait(0.5)
+	log["back_in_simulation"] = not main.edit_mode
+	log["back_palette_hidden"] = not main.tools.palette_panel.visible
+	log["back_place_panel_hidden"] = not main.edit_panel.visible
+	_save_json("selftest_mode.json", log)
+	get_tree().quit()
+
+
+func _save_json(name: String, data) -> void:
+	var f := FileAccess.open(out_dir.path_join(name), FileAccess.WRITE)
+	f.store_string(JSON.stringify(data, " "))
+	f.close()
+
+
 ## The building self-test ("--selftest-item=build"): add a cooler from the palette, give it a feed
 ## and a product from its nozzles, rename it, delete it and undo the delete.
 func _run_build() -> void:
+	# the window opens in simulation mode; this test edits the layout
+	main.set_edit_mode(true)
 	OS.low_processor_usage_mode = false
 	for i in 300:
 		if not main.entries.is_empty():
@@ -706,6 +787,8 @@ func _run_build() -> void:
 ## equipment, demolishes a car and the drums with the bulldozer, and writes what the site holds to
 ## selftest_site.json.
 func _run_site() -> void:
+	# the window opens in simulation mode; this test edits the layout
+	main.set_edit_mode(true)
 	OS.low_processor_usage_mode = false
 	for i in 600:
 		if not main.entries.is_empty():
@@ -954,6 +1037,8 @@ func _run_site() -> void:
 ## prop of the library twice (the second turned with R), opens its panel with a right click on its
 ## tile, renames it, sets its height and saves, and writes what it found to selftest_props.json.
 func _run_props() -> void:
+	# the window opens in simulation mode; this test edits the layout
+	main.set_edit_mode(true)
 	OS.low_processor_usage_mode = false
 	for i in 600:
 		if not main.entries.is_empty():
@@ -1422,6 +1507,8 @@ func _wait(seconds: float) -> void:
 
 
 func _run() -> void:
+	# the window opens in simulation mode; this test edits the layout
+	main.set_edit_mode(true)
 	OS.low_processor_usage_mode = false
 	for i in 300:
 		if main.entries.has(item_id):

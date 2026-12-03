@@ -63,6 +63,12 @@ in the panel, which the window keeps between runs) shows the tags of every item,
 
 ## Editing the layout
 
+The window opens in simulation mode, where the layout is locked: a drag on an item moves the view
+as a drag on the ground does, the palette, the Place panel and the build bar of the site stay
+hidden, and the keys that move, build or delete only show a message. F3, or the mode button under
+the title, switches to edit mode and back. A field station and a screen of the control room stay in
+simulation mode. Everything below works in edit mode.
+
 Dragging an item moves it over the ground on a 0.5 m grid (Alt drags freely), the arrow keys nudge
 the selection 0.5 m (Shift: 0.1 m) along the plot plan axis closest to the screen direction,
 Page Up and Page Down raise and lower it, T and Shift+T turn it by a quarter turn, and the Place

@@ -278,11 +278,13 @@ namespace DWSIM.FluentAPI.Tests
             var answer = link.Handle(new JObject
             {
                 ["type"] = SceneProtocol.UiState, ["focused"] = true, ["view"] = "IsoSE", ["mode"] = "build",
-                ["selected"] = new JArray(e1), ["hour"] = 21.0, ["weather"] = "Rain", ["effect"] = "", ["builder_tool"] = "parking"
+                ["selected"] = new JArray(e1), ["hour"] = 21.0, ["weather"] = "Rain", ["effect"] = "", ["builder_tool"] = "parking",
+                ["editing"] = true
             });
             Assert.That(answer, Is.Null, "ui.state has no answer");
             var st = link.UiState;
             Assert.That((string)st["mode"], Is.EqualTo("build"));
+            Assert.That((bool)st["editing"], Is.True);
             Assert.That((string)st["type"], Is.Null);
             Assert.That((double)st["age_s"], Is.LessThan(5));
             Assert.That(st["selected"].Select(t => (string)t), Is.EqualTo(new[] { e1 }));

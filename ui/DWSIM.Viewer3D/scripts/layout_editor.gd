@@ -32,9 +32,12 @@ func _init(owner_main: Node3D) -> void:
 	main = owner_main
 
 
-## The items of the selection that can be placed (instruments follow their measuring point).
+## The items of the selection that can be placed (instruments follow their measuring point). In
+## simulation mode, none of them can.
 func movable() -> Array:
 	var ids := []
+	if not main.edit_mode:
+		return ids
 	for id in main.selected:
 		var e: Dictionary = main.entries.get(id, {})
 		# an item the plant model stands for stays where the model puts it

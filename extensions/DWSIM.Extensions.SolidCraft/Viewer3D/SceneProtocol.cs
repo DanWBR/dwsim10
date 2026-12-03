@@ -259,7 +259,8 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
 
         /// <summary>
         /// The window to DWSIM, no answer: what the user does in it, sent when it changes
-        /// {focused, view, mode (view, field, build, flyby), selected (ids), hour, weather, effect, builder_tool}.
+        /// {focused, view, mode (view, field, build, flyby), selected (ids), hour, weather, effect, builder_tool,
+        /// editing (true in edit mode; the window opens in simulation mode, with the layout locked)}.
         /// </summary>
         public const string UiState = "ui.state";
 

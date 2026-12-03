@@ -35,16 +35,18 @@ const SHORTCUTS := [
 	["I", "Insulation"],
 	["R", "Pipe rack"],
 	["G", "Grid"],
+	["F3", "Edit mode on / off (for P to U below)"],
 	["P", "Equipment palette"],
 	["C", "Connect nozzles"],
 	["Del", "Delete the selection"],
 	["Drag", "Move on a 0.5 m grid (Alt: free)"],
 	["Arrows", "Nudge the selection 0.5 m (Shift: 0.1 m)"],
-	["← → / ↑ ↓", "Move the plant / zoom, when the selection stays put (Shift: turn and tilt, Ctrl+↑↓: up and down)"],
-	["Drag the ground", "Move the view (Shift or Alt: turn it)"],
 	["PgUp / PgDn", "Raise / lower 0.5 m"],
 	["T / Shift+T", "Turn the selection"],
 	["Ctrl+Z / Y", "Undo / redo"],
+	["U", "Build bar of the site"],
+	["← → / ↑ ↓", "Move the plant / zoom, when the selection stays put (Shift: turn and tilt, Ctrl+↑↓: up and down)"],
+	["Drag the ground", "Move the view (Shift or Alt: turn it)"],
 	["Double click", "Open the editor (Enter too)"],
 	["Shift+F", "Frame the selection"],
 	["A", "Animation on / off"],
@@ -54,7 +56,6 @@ const SHORTCUTS := [
 	["F2", "Walk the plant (field operator)"],
 	["J / Shift+J", "Follow a person / first or third person (Esc: back)"],
 	["O", "The site around the plant"],
-	["U", "Build bar of the site"],
 	["K", "Rounds and maintenance log"],
 	["N", "Noon / night"],
 	["W", "Next weather"],
@@ -82,6 +83,11 @@ var _terrain_sent := ""
 var title_panel: PanelContainer
 var _pending_select := ""
 var animate := true
+## The window opens in simulation mode, where the layout is locked: a drag on an item moves the view,
+## and the keys that move, build or delete do nothing. Edit mode (F3, or the mode button under the
+## title) unlocks them, so that the equipment does not move by accident.
+var edit_mode := false
+var mode_button: Button
 var surroundings: PlantEnvironment
 var life: PlantLife
 ## the gauges, machines and twin labels that follow the running plant (live.gd)
@@ -306,6 +312,8 @@ func _ready() -> void:
 	files.main = self
 	files.name = "field_files"
 	add_child(files)
+	# the window opens in simulation mode: the palette and the Place panel wait for edit mode
+	set_edit_mode(false)
 	SiteObjects.resolve = _resolve_prop
 	# a field station: the panel to connect to DWSIM's computer, when the command line does not do it
 	if OS.get_cmdline_user_args().has("--field") or OS.get_cmdline_user_args().has("--view") or link.port > 0 and link.token == "" or link.host != "127.0.0.1" and link.token == "":
@@ -555,6 +563,7 @@ func _on_message(m: Dictionary) -> void:
 					edit_panel.visible = false
 				# the keys of the layout editor do not apply here (F1 still shows the card)
 				card.visible = false
+				set_edit_mode(false)
 				_field_on_scene = true
 			if link.role == "window":
 				# the station and the screens may be running already (DWSIM keeps them when the window closes)
@@ -647,6 +656,7 @@ func _on_message(m: Dictionary) -> void:
 				link.send({"type": "site.adopt", "items": props.auto_items()})
 		"site.bar":
 			# window-only, from a messages file of the offline mode: the build bar open on a category
+			set_edit_mode(true)
 			site_builder.open()
 			site_builder._open_category(str(m.get("category", "Buildings")))
 		"review.open":
@@ -1401,15 +1411,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		_mouse_dirty = true
 	if model_review != null and model_review.handle(event):
 		return
-	if site_builder != null and site_builder.handle(event):
-		return
-	if tools != null and tools.handle(event):
-		return
-	# a flare stack of the hazard message the user drags to a new place (before the layout editor,
-	# which would take the equipment behind the stack)
-	if hazard != null and hazard.handle(event):
-		return
-	if editor != null and editor.handle(event):
+	if edit_mode:
+		if site_builder != null and site_builder.handle(event):
+			return
+		if tools != null and tools.handle(event):
+			return
+		# a flare stack of the hazard message the user drags to a new place (before the layout editor,
+		# which would take the equipment behind the stack)
+		if hazard != null and hazard.handle(event):
+			return
+		if editor != null and editor.handle(event):
+			return
+	elif _locked_key(event):
 		return
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
@@ -1428,8 +1441,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				MOUSE_BUTTON_LEFT:
 					_press_at = mb.position
 					# a drag that starts on the ground moves the view (with a touchpad, the click
-					# and drag of one finger); a click without a drag still clears the selection
-					if not mb.double_click and _pick(mb.position) == "":
+					# and drag of one finger); a click without a drag still clears the selection.
+					# In simulation mode a drag that starts on an item moves the view too.
+					if not mb.double_click and (not edit_mode or _pick(mb.position) == ""):
 						_drag_button = MOUSE_BUTTON_LEFT
 						_drag_from = mb.position
 					if mb.double_click:
@@ -1513,6 +1527,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				KEY_R: rack_root.visible = not rack_root.visible
 				KEY_G: grid.visible = not grid.visible
 				KEY_F1: card.visible = not card.visible
+				KEY_F3: set_edit_mode(not edit_mode)
 				KEY_F2:
 					if link != null and link.is_view():
 						_show_toast("A screen of the control room looks; the field operator walks the plant.")
@@ -1846,6 +1861,12 @@ func _build_hud() -> void:
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	status_label.custom_minimum_size = Vector2(PANEL_W - 20, 0)
 	vb.add_child(status_label)
+	mode_button = Button.new()
+	mode_button.name = "mode_button"
+	mode_button.focus_mode = Control.FOCUS_NONE
+	mode_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	mode_button.pressed.connect(func(): set_edit_mode(not edit_mode))
+	vb.add_child(mode_button)
 	hud.add_child(top)
 
 	info_panel = PanelContainer.new()
@@ -1896,7 +1917,12 @@ func _build_hud() -> void:
 	hud.add_child(_hover_tip)
 
 	toast = Label.new()
+	toast.name = "toast"
 	toast.add_theme_color_override("font_color", Color(0.6, 0.1, 0.1))
+	var toast_style := _panel_style(0.92)
+	toast_style.set_content_margin_all(7)
+	toast.add_theme_stylebox_override("normal", toast_style)
+	toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	toast.visible = false
 	hud.add_child(toast)
 	view_cube = ViewCube.new(self)
@@ -1916,6 +1942,63 @@ func toggle_panels() -> void:
 	var open := _folds.any(func(f): return not f["open"])
 	for f in _folds:
 		_set_fold(f, open)
+
+
+## Switches between simulation mode, where the layout is locked, and edit mode. When the window
+## leaves edit mode, it ends a drag in progress, drops the tool in use, closes the build bar of the
+## site and hides the palette and the Place panel. A field station and a screen of the control
+## room stay in simulation mode.
+func set_edit_mode(on: bool) -> void:
+	if on and link != null and (link.is_field() or link.is_view()):
+		_show_toast("A field station or a screen of the control room does not edit the plant.")
+		on = false
+	edit_mode = on
+	if on and toast != null and toast.text.begins_with("Simulation mode"):
+		toast.visible = false
+	if editor != null and editor._dragging and not on:
+		editor._finish_drag()
+	if hazard != null and hazard._dragging and not on:
+		hazard._dragging = false
+		hazard.position = Vector3.ZERO
+	if tools != null:
+		tools.set_tool(BuildTools.Tool.SELECT)
+		if tools.palette_panel != null:
+			tools.palette_panel.visible = on and not (link != null and (link.is_field() or link.is_view()))
+	if site_builder != null and not on:
+		site_builder.close()
+	if editor != null:
+		editor.refresh()
+	_update_mode_button()
+
+
+func _update_mode_button() -> void:
+	if mode_button == null:
+		return
+	if edit_mode:
+		mode_button.text = "Edit mode - F3 locks the layout"
+		mode_button.tooltip_text = "Equipment can be moved, turned, added, connected and deleted. Click (or F3) to go back to simulation mode."
+		mode_button.add_theme_color_override("font_color", Color(0.75, 0.33, 0.02))
+		mode_button.add_theme_color_override("font_hover_color", Color(0.85, 0.4, 0.05))
+	else:
+		mode_button.text = "Simulation mode - F3 to edit"
+		mode_button.tooltip_text = "The layout is locked, so that a drag moves the view and does not move the equipment. Click (or F3) to edit the layout."
+		mode_button.add_theme_color_override("font_color", Color(0.11, 0.35, 0.2))
+		mode_button.add_theme_color_override("font_hover_color", Color(0.05, 0.3, 0.6))
+
+
+## In simulation mode, the keys that would move, build or delete something only say how to edit.
+func _locked_key(event: InputEvent) -> bool:
+	if not (event is InputEventKey) or not event.pressed or event.echo:
+		return false
+	var k := event as InputEventKey
+	var locked := false
+	if k.ctrl_pressed or k.meta_pressed:
+		locked = k.keycode == KEY_Z or k.keycode == KEY_Y
+	else:
+		locked = k.keycode in [KEY_U, KEY_C, KEY_P, KEY_T, KEY_DELETE, KEY_PAGEUP, KEY_PAGEDOWN]
+	if locked:
+		_show_toast("Simulation mode: the layout is locked. Press F3 to edit it.")
+	return locked
 
 
 func _update_panels_button() -> void:
@@ -2027,7 +2110,8 @@ func _process(delta: float) -> void:
 	# the panels of the bottom right corner stand to the left of the cube
 	var corner := view_cube.size.x + 24.0
 	info_panel.position = Vector2(size.x - info_panel.size.x - 12, card.position.y + (card.size.y * card.scale.y + 12 if card.visible else 0))
-	toast.position = Vector2(14, size.y - 34)
+	# the message at the top centre, over the panels (below the hint of the field operator)
+	toast.position = Vector2((size.x - toast.size.x) / 2.0, 100.0 if field_mode != null and field_mode.active else 12.0)
 	_update_hover()
 	# the waves of the flow are drawn by a shader, which the low-power mode does not redraw
 	OS.low_processor_usage_mode = not animate
@@ -2137,6 +2221,8 @@ static func _esc(s: String) -> String:
 
 func _show_toast(text: String) -> void:
 	toast.text = text
+	toast.size = Vector2.ZERO  # down to the new text
+	toast.move_to_front()
 	toast.visible = true
 	_toast_time = 6.0
 
@@ -2241,6 +2327,7 @@ func ui_state() -> Dictionary:
 		"weather": PlantEnvironment.WEATHER_NAMES[surroundings.weather] if surroundings != null else "Clear",
 		"effect": effect,
 		"builder_tool": tool,
+		"editing": edit_mode,
 	}
 
 

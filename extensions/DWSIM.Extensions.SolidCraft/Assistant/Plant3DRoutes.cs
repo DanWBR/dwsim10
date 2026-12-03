@@ -249,7 +249,7 @@ namespace DWSIM.Extensions.SolidCraft.Assistant
             var a = new JObject { ["success"] = true, ["open"] = true };
             var st = plant.Link.UiState;
             if (st == null) return a;
-            foreach (var key in new[] { "focused", "view", "mode", "hour", "weather", "effect", "builder_tool", "age_s" })
+            foreach (var key in new[] { "focused", "view", "mode", "hour", "weather", "effect", "builder_tool", "editing", "age_s" })
                 if (st[key] != null) a[key] = st[key];
             var selected = new JArray();
             foreach (var t in (st["selected"] as JArray ?? new JArray()).Take(12))
