@@ -88,7 +88,10 @@ its own dimensions, and a tank takes the volume.
 ## Building the flowsheet
 
 The palette on the left (P shows or hides it) lists the built-in equipment that has a body in the
-plant model; a click on one and then on the ground adds it there (Shift keeps the tool for more),
+plant model, with the icons and descriptions of the 2D palette, which DWSIM sends with the catalog.
+The search box above the list keeps the entries whose name, group or description has every word
+typed, and Enter adds the entry when only one is left. A click on an entry and then on the ground
+adds it there (Shift keeps the tool for more),
 and the 2D drawing gets the new icon next to the others. The Connect tool (C) shows the nozzles of
 every item, green for outlets, blue for inlets and grey for the ones in use: a click on a nozzle and
 then on a nozzle of another item joins them with a new material stream, and a click on the ground

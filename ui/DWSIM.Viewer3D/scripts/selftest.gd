@@ -49,6 +49,8 @@ func _ready() -> void:
 		_run_mode(item_id.substr(5))
 	elif item_id.begins_with("size:"):
 		_run_size(item_id.substr(5))
+	elif item_id.begins_with("palette:"):
+		_run_palette(item_id.substr(8))
 	elif item_id.begins_with("review:"):
 		_run_review(item_id.substr(7))
 	else:
@@ -737,6 +739,55 @@ func _run_size(tag: String) -> void:
 	ed.size_from_flowsheet()
 	log["sent_from_flowsheet"] = main.link.last_sent
 	_save_json("selftest_size.json", log)
+	get_tree().quit()
+
+
+## The palette self-test ("palette:<file>", offline on any saved scene): in edit mode, fills the
+## palette from a catalog file with icons, searches it, places the only match of a search with
+## Enter, and writes what showed to selftest_palette.json.
+func _run_palette(path: String) -> void:
+	OS.low_processor_usage_mode = false
+	for i in 600:
+		if not main.entries.is_empty():
+			break
+		await _wait(0.1)
+	var log := {"catalog": path}
+	var entries = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not (entries is Array):
+		log["error"] = "the catalog could not be read"
+		_save_json("selftest_palette.json", log)
+		get_tree().quit(3)
+		return
+	await _wait(1.0)
+	main.set_edit_mode(true)
+	var tools: BuildTools = main.tools
+	tools.palette_panel.visible = true
+	tools.set_palette(entries)
+	await _wait(0.5)
+	var shown := func() -> Array:
+		return tools._rows.filter(func(r): return (r["button"] as Button).visible).map(func(r): return (r["button"] as Button).text)
+	log["entries"] = tools._rows.size()
+	log["with_icon"] = tools._rows.filter(func(r): return (r["button"] as Button).icon != null).size()
+	log["search_shown"] = tools._search.visible
+	log["tooltip_pump"] = tools._rows.filter(func(r): return (r["button"] as Button).text == "Pump").map(func(r): return (r["button"] as Button).tooltip_text)
+	await _shot("palette", false)
+	for words in ["comp", "column", "heat exch"]:
+		tools._search.text = words
+		tools._filter()
+		log["search_" + words.replace(" ", "_")] = shown.call()
+	log["headers_for_column"] = tools._rows.filter(func(r): return r["header"] != null and (r["header"] as Label).visible).map(func(r): return (r["header"] as Label).text)
+	tools._search.text = "comp"
+	tools._filter()
+	await _wait(0.3)
+	await _shot("palette_search", false)
+	tools._search.text = "gibbs"
+	tools._filter()
+	tools._place_only_match("gibbs")
+	log["enter_places"] = tools.place_type
+	tools._search.text = ""
+	tools._filter()
+	log["cleared_shows"] = shown.call().size()
+	_save_json("selftest_palette.json", log)
 	get_tree().quit()
 
 

@@ -1411,6 +1411,10 @@ func _pick(screen: Vector2) -> String:
 # --- input -----------------------------------------------------------------------------------
 
 func _unhandled_input(event: InputEvent) -> void:
+	# a click on the scene leaves the text box it was typing in (the palette search, a tag), so that
+	# the keys move the view again
+	if event is InputEventMouseButton and event.pressed and get_viewport().gui_get_focus_owner() != null:
+		get_viewport().gui_get_focus_owner().release_focus()
 	if flyby != null and flyby.active:
 		# during a flyby only B and Esc count: they stop it
 		if event is InputEventKey and event.pressed and (event.keycode == KEY_B or event.keycode == KEY_ESCAPE):

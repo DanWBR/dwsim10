@@ -426,6 +426,28 @@ namespace DWSIM.FluentAPI.Tests
         }
 
         [Test]
+        public void ThePaletteCarriesTheIconsAndDescriptionsOfThe2DPalette()
+        {
+            var palette = Palette.ToJson();
+            var operations = palette.Where(e => !((string)e["objectType"]).StartsWith(SiteLayout.Prefix)).ToList();
+            var missing = operations.Where(e => e["icon"] == null).Select(e => (string)e["name"]).ToList();
+            Assert.That(missing, Is.Empty, "every unit operation and logical block has an icon");
+            foreach (var e in operations)
+            {
+                using (var bitmap = SkiaSharp.SKBitmap.Decode(Convert.FromBase64String((string)e["icon"])))
+                {
+                    Assert.That(bitmap, Is.Not.Null, (string)e["name"]);
+                    Assert.That(bitmap.Width == Palette.IconSize && bitmap.Height == Palette.IconSize, Is.True, (string)e["name"]);
+                }
+            }
+            var pump = operations.First(e => (string)e["objectType"] == "Pump");
+            Assert.That((string)pump["tip"], Is.Not.Empty, "the tooltip of the 2D palette");
+            var size = palette.ToString(Newtonsoft.Json.Formatting.None).Length;
+            TestContext.Progress.WriteLine("palette with icons: " + size + " characters");
+            Assert.That(size, Is.LessThan(400000), "the icons are scaled down before they are sent");
+        }
+
+        [Test]
         public void TheWindowAsksForEditorsAndExtensionOperations()
         {
             var fs = PumpAndHeater();

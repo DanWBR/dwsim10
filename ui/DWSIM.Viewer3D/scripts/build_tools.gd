@@ -10,6 +10,8 @@ enum Tool { SELECT, PLACE, CONNECT }
 
 const PORT_RADIUS := 0.22
 const PICK_PIXELS := 14.0
+## The width the palette icons are drawn at, in pixels.
+const ICON_PIXELS := 24
 
 var main: Node3D
 var tool := Tool.SELECT
@@ -19,6 +21,8 @@ var place_external := ""
 
 var palette_panel: PanelContainer
 var _palette_box: VBoxContainer
+var _search: LineEdit
+var _rows: Array = []  # {button, header, text}: the entries, for the search
 var _tool_label: Label
 var _ghost: MeshInstance3D
 var _ports_root: Node3D
@@ -89,6 +93,21 @@ func build_panel(style: StyleBox) -> PanelContainer:
 	_tool_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_tool_label.custom_minimum_size = Vector2(200, 0)
 	outer.add_child(_tool_label)
+	# the search box of the 2D palette: it narrows the list by name, group and description
+	_search = LineEdit.new()
+	_search.name = "PaletteSearch"
+	_search.placeholder_text = "Search objects (name or function)"
+	_search.clear_button_enabled = true
+	_search.visible = false
+	_search.text_changed.connect(func(_t): _filter())
+	_search.text_submitted.connect(_place_only_match)
+	_search.gui_input.connect(func(e: InputEvent):
+		if e is InputEventKey and e.pressed and e.keycode == KEY_ESCAPE:
+			_search.clear()
+			_filter()
+			_search.release_focus()
+			_search.accept_event())
+	outer.add_child(_search)
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(200, 340)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -102,28 +121,87 @@ func build_panel(style: StyleBox) -> PanelContainer:
 	return palette_panel
 
 
-## Fills the palette from DWSIM's catalog: {group, name, objectType} entries.
+## Fills the palette from DWSIM's catalog: {group, name, objectType} entries, with the icon (a
+## base64 PNG) and the description of the 2D palette when DWSIM sends them.
 func set_palette(entries: Array) -> void:
 	(_palette_box.get_parent() as Control).visible = not entries.is_empty()
+	_search.visible = not entries.is_empty()
 	for c in _palette_box.get_children():
+		_palette_box.remove_child(c)
 		c.queue_free()
+	_rows.clear()
+	# an entry without an icon (a building of the site) keeps the names in line with a blank one
+	var blank: Texture2D = null
+	if entries.any(func(e): return e is Dictionary and str(e.get("icon", "")) != ""):
+		var empty := Image.create(ICON_PIXELS, ICON_PIXELS, false, Image.FORMAT_RGBA8)
+		blank = ImageTexture.create_from_image(empty)
 	var group := ""
+	var header: Label = null
 	for e in entries:
 		if not (e is Dictionary):
 			continue
 		if str(e.get("group", "")) != group:
 			group = str(e.get("group", ""))
-			var h := Label.new()
-			h.text = group
-			h.add_theme_color_override("font_color", Color(0.27, 0.32, 0.38))
-			h.add_theme_font_size_override("font_size", 12)
-			_palette_box.add_child(h)
+			header = Label.new()
+			header.text = group
+			header.add_theme_color_override("font_color", Color(0.27, 0.32, 0.38))
+			header.add_theme_font_size_override("font_size", 12)
+			_palette_box.add_child(header)
 		var type := str(e.get("objectType", ""))
 		var name := str(e.get("name", type))
 		var external := str(e.get("external", ""))
+		var tip := str(e.get("tip", ""))
 		var b := _button(_palette_box, name, func(): start_place(type, name, external))
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.name = ("ext_" + external if external != "" else "add_" + type).validate_node_name()
+		b.tooltip_text = tip
+		var icon := _icon(str(e.get("icon", "")))
+		if icon == null:
+			icon = blank
+		if icon != null:
+			b.icon = icon
+			b.expand_icon = false
+			b.add_theme_constant_override("icon_max_width", ICON_PIXELS)
+			b.add_theme_constant_override("h_separation", 8)
+		_rows.append({"button": b, "header": header, "text": (name + " " + group + " " + tip).to_lower()})
+	_filter()
+
+
+## A palette icon from its base64 PNG, or null.
+func _icon(base64: String) -> Texture2D:
+	if base64 == "":
+		return null
+	var image := Image.new()
+	if image.load_png_from_buffer(Marshalls.base64_to_raw(base64)) != OK:
+		return null
+	return ImageTexture.create_from_image(image)
+
+
+## Shows the entries whose name, group or description holds every word of the search, and the
+## headers of the groups that still have one.
+func _filter() -> void:
+	var words := _search.text.strip_edges().to_lower().split(" ", false)
+	var shown := {}
+	for row in _rows:
+		var ok := true
+		for w in words:
+			if not (row["text"] as String).contains(w):
+				ok = false
+				break
+		(row["button"] as Button).visible = ok
+		if ok and row["header"] != null:
+			shown[row["header"]] = true
+	for row in _rows:
+		if row["header"] != null:
+			(row["header"] as Label).visible = shown.has(row["header"])
+
+
+## Enter in the search box places the entry it narrowed the list down to, when there is one.
+func _place_only_match(_text: String) -> void:
+	var left := _rows.filter(func(r): return (r["button"] as Button).visible)
+	if left.size() == 1:
+		(left[0]["button"] as Button).pressed.emit()
+		_search.release_focus()
 
 
 func _button(parent: Control, text: String, pressed: Callable) -> Button:

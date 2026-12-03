@@ -1669,7 +1669,9 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                     string name;
                     try { name = string.IsNullOrWhiteSpace(kv.Value.Name) ? kv.Key : kv.Value.Name; }
                     catch (Exception) { name = kv.Key; }
-                    extra.Add(new JObject { ["group"] = "Extensions", ["name"] = name, ["objectType"] = "External", ["external"] = kv.Key });
+                    var entry = new JObject { ["group"] = "Extensions", ["name"] = name, ["objectType"] = "External", ["external"] = kv.Key };
+                    Palette.AddLook(entry, Palette.LookOf(kv.Key, kv.Value as ISimulationObject));
+                    extra.Add(entry);
                 }
             });
             foreach (var e in extra) palette.Add(e);
