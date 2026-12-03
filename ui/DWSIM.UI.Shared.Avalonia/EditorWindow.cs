@@ -42,6 +42,9 @@ public sealed class EditorWindow
     private Window? _window;
     private IPresentedEditor? _presented;
 
+    /// <summary>The icon of the window on a desktop (null keeps the application's).</summary>
+    public WindowIcon? Icon { get; set; }
+
     internal EditorWindow(string title, int width, int height, Control content, bool canResize = true)
     {
         _title = title;
@@ -93,6 +96,7 @@ public sealed class EditorWindow
             Content = _content,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
             CanResize = _canResize,
+            Icon = Icon,
         };
     }
 }

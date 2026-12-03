@@ -36,7 +36,7 @@ namespace DWSIM.Extensions.SolidCraft
         public static Vec3 SizeOf(EquipmentItem item)
         {
             var e = item?.Envelope;
-            if (e == null || e.Kind == EnvelopeKind.Point || !item.Visible) return default(Vec3);
+            if (e == null || e.Kind == EnvelopeKind.Point || !item.Visible || item.Routed) return default(Vec3);
             var top = e.ZTop > 0 ? e.ZTop : item.Parts.Max(p => p.Point.Z + Math.Max(p.SizeZ / 2, p.Height));
             if (!(e.HalfX > 0 && e.HalfY > 0 && top > 0)) return default(Vec3);
             return new Vec3(2 * e.HalfX, 2 * e.HalfY, top);

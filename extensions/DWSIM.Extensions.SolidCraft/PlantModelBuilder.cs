@@ -107,6 +107,7 @@ namespace DWSIM.Extensions.SolidCraft
                     p.Tag = item.Tag + " " + p.Tag;
                     p.From = p.To = item.Tag;
                     p.Path = p.Path.Select(v => v + item.Origin).ToList();
+                    p.Flanges = p.Flanges.Select(f => Tuple.Create(f.Item1 + item.Origin, f.Item2)).ToList();
                     model.Pipes.Add(p);
                 }
             }
@@ -745,6 +746,8 @@ namespace DWSIM.Extensions.SolidCraft
 
         static EquipmentItem CreatePipeSegment(Pipe pipe)
         {
+            var routed = RoutedPipeSegment(pipe);
+            if (routed != null) return routed;
             double od = 168.3, length = 0;
             if (pipe?.Profile?.Sections != null)
             {
@@ -1224,6 +1227,14 @@ namespace DWSIM.Extensions.SolidCraft
                 v = (index + 1.0) / (count + 1.0);
                 if (go.FlippedH) u = 1 - u;
                 if (go.FlippedV) v = 1 - v;
+            }
+            // an item drawn along its route takes its lines at the route's ends (the energy stream still uses the envelope)
+            var port = cp.Type == DWSIM.Interfaces.Enums.GraphicObjects.ConType.ConEn ? null : (output ? item.Outlet : item.Inlet);
+            if (port != null)
+            {
+                position = item.Origin + port.At.TurnedZ(item.Rotation);
+                direction = port.Direction.TurnedZ(item.Rotation);
+                return;
             }
             item.Envelope.Locate(u, v, out var local, out direction);
             position = item.Origin + local.TurnedZ(item.Rotation);

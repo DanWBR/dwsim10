@@ -32,7 +32,7 @@ namespace DWSIM.UI.Desktop.Editors
     /// and diameters, with the standard pipe sizes and the elevation chart) and Thermal
     /// Profile (defined HTC, defined heat exchange or calculated HTC, each with its inputs).
     /// </summary>
-    public static class PipeEditor
+    public static partial class PipeEditor
     {
 
         private static readonly string[] Modes =
@@ -262,7 +262,7 @@ namespace DWSIM.UI.Desktop.Editors
             /// The standard sizes, labelled as the Windows default diameter combo stores them:
             /// "XS / 80 / 80S (2.375 OD / 1.939 ID)".
             /// </summary>
-            private static List<(string Nominal, string Item, double DE, double DI)> StandardSizes()
+            internal static List<(string Nominal, string Item, double DE, double DI)> StandardSizes()
             {
                 var list = new List<(string Nominal, string Item, double DE, double DI)>();
                 try
@@ -311,6 +311,15 @@ namespace DWSIM.UI.Desktop.Editors
                     () => Restructure(list => list.Add(NewSection(list, list.Count)))));
                 actions.Children.Add(ActionButton("Remove All Sections", "Removes every section of the pipe.",
                     () => Restructure(list => list.Clear())));
+                actions.Children.Add(ActionButton("Draw in 2.5D...",
+                    "Draws the route of the pipe in a 2.5D view: legs on a cube grid, fittings on the points, elbows at the corners.",
+                    () => ShowRouteDesigner(pipe, fittings, materials, standardSizes, () =>
+                    {
+                        RebuildGrid();
+                        ShowStatus(true);
+                        UpdateChart();
+                        panel.OnAfterEdit?.Invoke();
+                    })));
                 // offered by the CAD Tools extension when it is loaded
                 if (DWSIM.GlobalSettings.Settings.ImportPipeIsometric != null)
                     actions.Children.Add(ActionButton("Import from Isometric...",
@@ -501,6 +510,7 @@ namespace DWSIM.UI.Desktop.Editors
                 "Wall th. cond. (" + su.thermalConductivity + ")",
                 "Length (" + su.distance + ")",
                 "Elevation (" + su.distance + ")",
+                "Azimuth (deg)",
                 "External diameter (" + su.diameter + ")",
                 "Internal diameter (" + su.diameter + ")",
                 "Standard size",
@@ -657,12 +667,22 @@ namespace DWSIM.UI.Desktop.Editors
                     return true;
                 }), 8, col);
 
+                // the direction in plan only places the route (the 2.5D designer); the calculation doesn't read it
+                var azimuth = Cell(sec.Azimuth.ToString("0.###", CultureInfo.CurrentCulture), straight, text =>
+                {
+                    if (!double.TryParse(text, NumberStyles.Float, CultureInfo.CurrentCulture, out var v)) return false;
+                    Edit(() => sec.Azimuth = ((v % 360.0) + 360.0) % 360.0, false);
+                    return true;
+                });
+                ToolTip.SetTip(azimuth, "Direction in plan, degrees from +X towards +Y (east = 0, north = 90)");
+                Place(grid, azimuth, 9, col);
+
                 Place(grid, Cell(Format(cv.Convert("in", su.diameter, sec.DE)), straight, text =>
                 {
                     if (!UnitOpEditorRows.TryParse(text, out var v)) return false;
                     Edit(() => sec.DE = cv.Convert(su.diameter, "in", v), false);
                     return true;
-                }), 9, col);
+                }), 10, col);
 
                 // the Fixed Delta-P fitting keeps its pressure drop (SI) where the others keep
                 // the internal diameter, as the Windows editor stores it
@@ -674,7 +694,7 @@ namespace DWSIM.UI.Desktop.Editors
                         return true;
                     });
                 if (fixedDp) ToolTip.SetTip(di, "Pressure drop (" + su.deltaP + ")");
-                Place(grid, di, 10, col);
+                Place(grid, di, 11, col);
 
                 // standard sizes, grouped by nominal diameter
                 var sizes = new Button
@@ -704,7 +724,7 @@ namespace DWSIM.UI.Desktop.Editors
                     menu.Items.Add(parent);
                 }
                 sizes.Flyout = menu;
-                Place(grid, sizes, 11, col);
+                Place(grid, sizes, 12, col);
 
                 // insert after / remove, as the Windows toolbar does on the current column
                 var buttons = new UniformGrid { Columns = 2, Margin = new Thickness(0, 2, 0, 2) };
@@ -718,7 +738,7 @@ namespace DWSIM.UI.Desktop.Editors
                     b.HorizontalContentAlignment = HorizontalAlignment.Center;
                     b.Margin = new Thickness(2, 0, 2, 0);
                 }
-                Place(grid, buttons, 12, col);
+                Place(grid, buttons, 13, col);
             }
 
             private double Rugosity(PipeSection sec)

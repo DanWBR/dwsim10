@@ -17,6 +17,7 @@
 '    along with DWSIM.  If not, see <http://www.gnu.org/licenses/>.
 
 Imports System.Linq
+Imports DWSIM.Drawing.SkiaSharp.PlantDesigner
 
 Namespace UnitOperations.Auxiliary.Pipe
 
@@ -30,6 +31,11 @@ Namespace UnitOperations.Auxiliary.Pipe
         Public Property DefaultMaterial As String = "Carbon Steel"
 
         Public Property DefaultDiameter = "XS / 80 / 80S (2.375 OD / 1.939 ID)"
+
+        ''' <summary>The point of the inlet in the plant, m. The sections run from it in order (see PipeSection.Azimuth).</summary>
+        Public Property StartX As Double = 0.0#
+        Public Property StartY As Double = 0.0#
+        Public Property StartZ As Double = 0.0#
 
         Public Property Sections() As Generic.SortedDictionary(Of Integer, PipeSection)
             Get
@@ -57,6 +63,80 @@ Namespace UnitOperations.Auxiliary.Pipe
             Dim obj As ICustomXMLSerialization = New PipeProfile()
             obj.LoadData(Me.SaveData)
             Return obj
+        End Function
+
+        ''' <summary>The sections in order as the route of the 2.5D profile designer sees them (diameters in m).</summary>
+        Public Function ToRoute() As List(Of RouteSection)
+            Dim list As New List(Of RouteSection)
+            For Each kvp In m_collection
+                Dim s = kvp.Value
+                list.Add(New RouteSection With {
+                    .Key = kvp.Key, .Type = s.TipoSegmento, .Quantity = s.Quantidade, .Increments = s.Incrementos,
+                    .Material = s.Material, .Length = s.Comprimento, .Rise = s.Elevacao, .Azimuth = s.Azimuth,
+                    .OuterDiameter = s.DE * 0.0254, .InnerDiameter = s.DI * 0.0254})
+            Next
+            Return list
+        End Function
+
+        ''' <summary>The drawing of the route, from the inlet at the profile's start point.</summary>
+        Public Function ToDrawing(Optional gridStep As Double = 1.0) As PlantDrawing
+            Return PipeRoute.ToDrawing(ToRoute(), New V3(StartX, StartY, StartZ), gridStep)
+        End Function
+
+        ''' <summary>
+        ''' Replaces the sections with the ones of a route. A section that comes from one of the profile keeps the rest of
+        ''' its data (roughness, wall conductivity and, when its geometry didn't change, its results); a copy of one takes
+        ''' that data too. The keys are numbered again from 1.
+        ''' </summary>
+        Public Sub ApplyRoute(route As IList(Of RouteSection), startX As Double, startY As Double, startZ As Double)
+            Dim old = m_collection
+            Dim fresh As New Generic.SortedDictionary(Of Integer, PipeSection)
+            Dim k As Integer = 1
+            For Each r In route
+                Dim sec As PipeSection = Nothing
+                Dim same As Boolean = False
+                If r.Key > 0 AndAlso old.ContainsKey(r.Key) Then
+                    sec = old(r.Key)
+                    same = sec.TipoSegmento = r.Type AndAlso sec.Quantidade = r.Quantity AndAlso Math.Abs(sec.Comprimento - r.Length) < 0.000001 AndAlso
+                        Math.Abs(sec.Elevacao - r.Rise) < 0.000001 AndAlso Math.Abs(sec.DE * 0.0254 - r.OuterDiameter) < 0.0000001 AndAlso
+                        Math.Abs(sec.DI * 0.0254 - r.InnerDiameter) < 0.0000001
+                ElseIf r.CopyOf > 0 AndAlso old.ContainsKey(r.CopyOf) Then
+                    sec = New PipeSection()
+                    sec.LoadData(old(r.CopyOf).SaveData())
+                Else
+                    sec = New PipeSection()
+                End If
+                If Not same Then sec.Results.Clear()
+                sec.Indice = k
+                sec.TipoSegmento = r.Type
+                sec.Quantidade = Math.Max(1, r.Quantity)
+                sec.Incrementos = Math.Max(1, r.Increments)
+                sec.Material = r.Material
+                sec.Comprimento = r.Length
+                sec.Elevacao = r.Rise
+                sec.Azimuth = r.Azimuth
+                sec.DE = r.OuterDiameter / 0.0254
+                sec.DI = r.InnerDiameter / 0.0254
+                fresh.Add(k, sec)
+                k += 1
+            Next
+            m_collection = fresh
+            Me.StartX = startX
+            Me.StartY = startY
+            Me.StartZ = startZ
+            If fresh.Count > 0 Then m_status = PipeEditorStatus.OK
+        End Sub
+
+        ''' <summary>
+        ''' Replaces the sections with the route of a drawing. Returns False, with the reasons in the report, when the
+        ''' drawing isn't a single line from the inlet to the outlet; the profile stays as it was then.
+        ''' </summary>
+        Public Function ApplyDrawing(drawing As PlantDrawing, report As RouteReport, Optional addElbows As Boolean = True) As Boolean
+            Dim start As V3
+            Dim route = PipeRoute.FromDrawing(drawing, ToRoute(), New V3(StartX, StartY, StartZ), start, report, addElbows)
+            If route Is Nothing OrElse Not report.Ok Then Return False
+            ApplyRoute(route, start.X, start.Y, start.Z)
+            Return True
         End Function
 
         Public Function LoadData(data As System.Collections.Generic.List(Of System.Xml.Linq.XElement)) As Boolean Implements Interfaces.ICustomXMLSerialization.LoadData
@@ -116,6 +196,13 @@ Namespace UnitOperations.Auxiliary.Pipe
         Public Property PipeWallRugosity As Double = 0.0# 'm
 
         Public Property PipeWallThermalConductivityExpression As String = ""
+
+        ''' <summary>
+        ''' The direction of a straight section in plan, in degrees from +X towards +Y. The section runs its length
+        ''' along the pipe, with its elevation as the rise and the rest horizontal in this direction. It only places
+        ''' the route in the plant (the 2.5D profile designer, the isometric import): the calculation does not read it.
+        ''' </summary>
+        Public Property Azimuth As Double = 0.0#
 
         Protected m_results As New System.Collections.Generic.List(Of PipeResults)
 

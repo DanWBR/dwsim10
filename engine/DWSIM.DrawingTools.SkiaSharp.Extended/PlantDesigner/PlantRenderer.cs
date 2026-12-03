@@ -11,7 +11,7 @@ namespace DWSIM.Drawing.SkiaSharp.PlantDesigner
     /// not overlap, and the overlays: the colour legend (top left), the shortcuts card (top right), the minimap (bottom
     /// right) and the axes (bottom left). The same geometry answers the hit tests of the controller.
     /// </summary>
-    public static class PlantRenderer
+    public static partial class PlantRenderer
     {
         private sealed class Theme
         {
@@ -99,7 +99,7 @@ namespace DWSIM.Drawing.SkiaSharp.PlantDesigner
             }
             foreach (var o in order.OrderBy(t => t.Item1)) o.Item2();
 
-            if (v.Options.ShowLabels) DrawLabels(c, v, th, proj, stopIds);
+            if (v.Options.ShowLabels || v.Options.ShowElevations) DrawLabels(c, v, th, proj, stopIds);
             DrawPreview(c, v, th);
             DrawChip(c, v, th);
             if (v.Options.ShowLegend) DrawLegend(c, v, th);
@@ -177,7 +177,7 @@ namespace DWSIM.Drawing.SkiaSharp.PlantDesigner
                 if (pv.HasLeg)
                 {
                     var a = Pt(cam.Project(pv.From)); var b = Pt(cam.Project(pv.To));
-                    DrawGlyph(c, v, th, v.GlyphOf(v.PreviewKind), new SKPoint((a.X + b.X) / 2, (a.Y + b.Y) / 2), b - a, th.Accent);
+                    DrawGlyph(c, v, th, v.GlyphOf(v.PreviewKind), new SKPoint((a.X + b.X) / 2, (a.Y + b.Y) / 2), b - a, th.Accent, pv.To - pv.From);
                 }
                 else if (pv.HasPoint) DrawItem(c, v, th, new PlantItem { Kind = v.PreviewKind }, cam.Project(pv.Point));
                 c.Restore();
@@ -277,7 +277,7 @@ namespace DWSIM.Drawing.SkiaSharp.PlantDesigner
             {
                 using (var p = Stroke(fade(th.Equipment, depth), 1.4f * u)) c.DrawLine(pa, pb, p);
                 var mid = new SKPoint((pa.X + pb.X) / 2, (pa.Y + pb.Y) / 2);
-                DrawGlyph(c, v, th, v.GlyphOf(l.ComponentKind), mid, pb - pa, fade(th.Equipment, depth));
+                DrawGlyph(c, v, th, v.GlyphOf(l.ComponentKind), mid, pb - pa, fade(th.Equipment, depth), v.Drawing.P(l.B) - v.Drawing.P(l.A));
                 return;
             }
             double val;
@@ -286,7 +286,7 @@ namespace DWSIM.Drawing.SkiaSharp.PlantDesigner
             {
                 // a leg off the axes (a straight pipe between two points of different routes) is dashed
                 var dir = v.Drawing.P(l.B) - v.Drawing.P(l.A);
-                if (dir.AlongAxis(0.01) == null) p.PathEffect = SKPathEffect.CreateDash(new[] { 7f * u, 4f * u }, 0);
+                if (v.Options.DashOffAxis && dir.AlongAxis(0.01) == null) p.PathEffect = SKPathEffect.CreateDash(new[] { 7f * u, 4f * u }, 0);
                 c.DrawLine(pa, pb, p);
             }
         }
@@ -308,6 +308,7 @@ namespace DWSIM.Drawing.SkiaSharp.PlantDesigner
         {
             float u = v.Options.UiScale, w = 14 * u, h = 18 * u;
             var g = v.GlyphOf(it.Kind);
+            if (IsInline(g)) return InlineBox(v, it, s, g);
             if (g == ItemGlyph.Tank) { w = 22 * u; h = 22 * u; }
             if (g == ItemGlyph.Nozzle) { w = 12 * u; h = 12 * u; return new SKRect((float)s.X - w / 2, (float)s.Y, (float)s.X + w / 2, (float)s.Y + h); }
             return new SKRect((float)s.X - w / 2, (float)s.Y - h, (float)s.X + w / 2, (float)s.Y);
@@ -319,6 +320,7 @@ namespace DWSIM.Drawing.SkiaSharp.PlantDesigner
             var box = ItemBox(v, it, s);
             var g = v.GlyphOf(it.Kind);
             bool sel = v.SelectedItems.Contains(it.Id), hot = v.Hover.Kind == HitKind.Item && v.Hover.Id == it.Id;
+            if (IsInline(g)) { DrawInline(c, v, th, it, s, g, box, sel, hot); return; }
             if (sel || hot)
             {
                 var hb = box; hb.Inflate(4 * u, 4 * u);
@@ -375,15 +377,28 @@ namespace DWSIM.Drawing.SkiaSharp.PlantDesigner
             }
         }
 
-        /// <summary>A component symbol at a point, turned along the screen direction of its leg.</summary>
-        private static void DrawGlyph(SKCanvas c, PlantView v, Theme th, ItemGlyph g, SKPoint at, SKPoint dir, SKColor col)
+        /// <summary>
+        /// A component symbol at a point. A valve lies in the plane of its leg as the pipe fittings do (see PlaceOnPipe;
+        /// <paramref name="world"/> is the leg's direction in the plant); a machine faces the viewer, turned along the
+        /// screen direction <paramref name="dir"/> of its leg.
+        /// </summary>
+        private static void DrawGlyph(SKCanvas c, PlantView v, Theme th, ItemGlyph g, SKPoint at, SKPoint dir, SKColor col, V3 world)
         {
             float u = v.Options.UiScale, r = 7 * u;
             float len = (float)Math.Sqrt(dir.X * dir.X + dir.Y * dir.Y);
-            float ang = len > 1e-3 ? (float)(Math.Atan2(dir.Y, dir.X) * 180 / Math.PI) : 0f;
+            var unit = len > 1e-3 ? new SKPoint(dir.X / len, dir.Y / len) : new SKPoint(1, 0);
+            bool valve = g == ItemGlyph.Valve || g == ItemGlyph.ControlValve || g == ItemGlyph.Proportioner || IsInline(g);
             c.Save();
-            c.Translate(at.X, at.Y);
-            c.RotateDegrees(ang);
+            if (valve)
+            {
+                r = 8 * u;
+                PlaceOnPipe(c, v.Camera, new InlineSpot { At = at, Dir = unit, W = world.Length > 1e-9 ? world * (1.0 / world.Length) : new V3(0, 0, 0) });
+            }
+            else
+            {
+                c.Translate(at.X, at.Y);
+                c.RotateDegrees((float)(Math.Atan2(unit.Y, unit.X) * 180 / Math.PI));
+            }
             using (var f = Fill(th.Background))
             using (var o = Stroke(col, 1.6f * u))
             using (var fc = Fill(col))
@@ -422,6 +437,7 @@ namespace DWSIM.Drawing.SkiaSharp.PlantDesigner
             // the symbols themselves are taken first, so that labels go around them; a label does not sit on a line either
             foreach (var it in d.Items) taken.Add(ItemBox(v, it, proj[it.Vertex]));
             var segs = d.Legs.Select(l => Tuple.Create(Pt(proj[l.A]), Pt(proj[l.B]))).ToList();
+            var marks = v.Options.ShowElevations ? DrawElevationLines(c, v, th, segs) : new List<Tuple<SKPoint, SKPoint, string>>();
             float pad = 2 * u;
             Func<SKRect, bool> free = r =>
             {
@@ -452,7 +468,10 @@ namespace DWSIM.Drawing.SkiaSharp.PlantDesigner
                     }
                     return false;
                 };
-                // items first, then pipes (once per run, at its longest leg), then nodes
+                // the elevations first, then items, pipes (once per run, at its longest leg) and nodes
+                foreach (var m in marks)
+                    place(m.Item3, (m.Item1.X + m.Item2.X) / 2, (m.Item1.Y + m.Item2.Y) / 2 + 4 * u);
+                if (!v.Options.ShowLabels) return;
                 foreach (var it in d.Items)
                 {
                     var b = ItemBox(v, it, proj[it.Vertex]);
@@ -473,6 +492,59 @@ namespace DWSIM.Drawing.SkiaSharp.PlantDesigner
                 foreach (var x in d.Vertices.Where(x => stopIds.Contains(x.Id) && !d.ItemsAt(x.Id).Any()))
                     place(x.Tag, (float)proj[x.Id].X, (float)proj[x.Id].Y);
             }
+        }
+
+        /// <summary>
+        /// The elevation marks of the pipes that run level off level 0: for each level run (the legs at one height that
+        /// join), a dashed line from the middle of its longest leg down (or up) to level 0. Returns the lines with their
+        /// text ("EL +5.00 m", from level 0), so that the labels can be placed with the others; the lines join the
+        /// segments the labels keep off.
+        /// </summary>
+        private static List<Tuple<SKPoint, SKPoint, string>> DrawElevationLines(SKCanvas c, PlantView v, Theme th, List<Tuple<SKPoint, SKPoint>> segs)
+        {
+            float u = v.Options.UiScale;
+            var d = v.Drawing;
+            var cam = v.Camera;
+            var marks = new List<Tuple<SKPoint, SKPoint, string>>();
+            double tol = PlantDrawing.Tolerance;
+            // a valve or a pump on the level keeps the run together
+            var level = d.Legs.Where(l => Math.Abs(d.P(l.A).Z - d.P(l.B).Z) < tol).ToList();
+            var done = new HashSet<int>();
+            using (var line = Stroke(th.Muted.WithAlpha(170), 1f * u))
+            using (var dot = Fill(th.Muted.WithAlpha(170)))
+            {
+                line.PathEffect = SKPathEffect.CreateDash(new[] { 4f * u, 3f * u }, 0);
+                foreach (var first in level)
+                {
+                    if (done.Contains(first.Id)) continue;
+                    // the run: the level legs at this height that join this one
+                    double z = d.P(first.A).Z;
+                    var run = new List<PlantLeg>();
+                    var queue = new Queue<PlantLeg>();
+                    queue.Enqueue(first); done.Add(first.Id);
+                    while (queue.Count > 0)
+                    {
+                        var l = queue.Dequeue();
+                        run.Add(l);
+                        foreach (var o in level)
+                        {
+                            if (done.Contains(o.Id) || Math.Abs(d.P(o.A).Z - z) > tol) continue;
+                            if (o.A == l.A || o.A == l.B || o.B == l.A || o.B == l.B) { done.Add(o.Id); queue.Enqueue(o); }
+                        }
+                    }
+                    double dz = z - d.Grid.BaseZ;
+                    if (Math.Abs(dz) < tol) continue;
+                    var longest = run.OrderByDescending(l => l.Kind == LegKind.Pipe ? d.Length(l) : 0).First();
+                    var mid = (d.P(longest.A) + d.P(longest.B)) * 0.5;
+                    var top = Pt(cam.Project(mid));
+                    var foot = Pt(cam.Project(new V3(mid.X, mid.Y, d.Grid.BaseZ)));
+                    c.DrawLine(top, foot, line);
+                    c.DrawCircle(foot, 2f * u, dot);
+                    segs.Add(Tuple.Create(top, foot));
+                    marks.Add(Tuple.Create(top, foot, "EL " + dz.ToString("+0.00;-0.00", System.Globalization.CultureInfo.InvariantCulture) + " m"));
+                }
+            }
+            return marks;
         }
 
         /// <summary>True when the segment from a to b passes through the rectangle (Liang-Barsky clipping).</summary>

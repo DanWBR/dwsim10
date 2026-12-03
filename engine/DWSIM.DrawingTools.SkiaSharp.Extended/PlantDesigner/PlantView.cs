@@ -7,7 +7,12 @@ using SkiaSharp;
 namespace DWSIM.Drawing.SkiaSharp.PlantDesigner
 {
     /// <summary>The symbol an item or a component is drawn with.</summary>
-    public enum ItemGlyph { Generic, Hydrant, HoseReel, Monitor, Nozzle, Tank, Source, Sink, Pump, Valve, ControlValve, Compressor, Proportioner }
+    public enum ItemGlyph
+    {
+        Generic, Hydrant, HoseReel, Monitor, Nozzle, Tank, Source, Sink, Pump, Valve, ControlValve, Compressor, Proportioner,
+        // the fittings of a pipe segment, drawn on the pipe itself (see PlantRenderer.IsInline)
+        Elbow, Return, Tee, GateValve, GlobeValve, BallValve, ButterflyValve, CheckValve, AngleValve, Reducer, Expander, Entrance, Exit, Restriction, Fitting
+    }
 
     /// <summary>
     /// A discrete colour scale: the value range split into bands, each with one step of a single-hue ramp (light to
@@ -79,6 +84,11 @@ namespace DWSIM.Drawing.SkiaSharp.PlantDesigner
         public bool ShowCard = true;
         /// <summary>The "?" button that opens the card shows while the card is closed (pictures for reports leave it out).</summary>
         public bool ShowCardButton = true;
+        /// <summary>A pipe off the axes is dashed (in a network it joins two routes; a pipe segment's route turns at any angle).</summary>
+        public bool DashOffAxis = true;
+
+        /// <summary>Marks the height of the pipes that run level off level 0 (a dashed line down to level 0 and its elevation).</summary>
+        public bool ShowElevations = false;
         public bool Dark;
         /// <summary>Device pixels per interface pixel (the display scaling).</summary>
         public float UiScale = 1f;
