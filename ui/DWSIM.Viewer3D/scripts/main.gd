@@ -12,6 +12,7 @@ const _ModelConvert = preload("res://scripts/model_convert.gd")
 const _PlantModel = preload("res://scripts/plant_model.gd")
 const _PointCloud = preload("res://scripts/point_cloud.gd")
 const _CloudTools = preload("res://scripts/cloud_tools.gd")
+const _CloudBridge = preload("res://scripts/cloud_bridge.gd")
 const _FieldFiles = preload("res://scripts/field_files.gd")
 const _FieldStation = preload("res://scripts/field_station.gd")
 const _FieldConnect = preload("res://scripts/field_connect.gd")
@@ -128,6 +129,8 @@ var plant_model: Node3D
 var point_cloud: Node3D
 ## The measuring on the point clouds (cloud_tools.gd).
 var cloud_tools: Node3D
+## What a point cloud says to the simulation: the lines and the sizes of the field (cloud_bridge.gd).
+var cloud_bridge: Node3D
 ## The files a field station fetches from DWSIM's computer (field_files.gd).
 var files: Node
 ## The row of the environment panel that starts the field station (field_station.gd).
@@ -302,6 +305,10 @@ func _ready() -> void:
 	_glass(measure_panel, 0.0)
 	measure_panel.name = "measure_panel"
 	hud.add_child(measure_panel)
+	var bridge_panel: PanelContainer = cloud_bridge.build_panel(_panel_style())
+	_glass(bridge_panel, 0.0)
+	bridge_panel.name = "bridge_panel"
+	hud.add_child(bridge_panel)
 	crew = PlantCrew.new(self)
 	add_child(crew)
 	maintenance = PlantMaintenance.new(self)
@@ -490,6 +497,10 @@ func _build_world() -> void:
 	cloud_tools.name = "cloud_tools"
 	cloud_tools.main = self
 	world.add_child(cloud_tools)
+	cloud_bridge = _CloudBridge.new()
+	cloud_bridge.name = "cloud_bridge"
+	cloud_bridge.main = self
+	world.add_child(cloud_bridge)
 	model_review = _ModelReview.new()
 	model_review.name = "model_review"
 	model_review.main = self
@@ -726,6 +737,10 @@ func _on_message(m: Dictionary) -> void:
 			cloud_tools.on_fitted(m)
 		"cloud.created":
 			cloud_tools.on_created(m)
+		"cloud.bridged":
+			cloud_bridge.on_bridged(m)
+		"cloud.applied":
+			cloud_bridge.on_applied(m)
 		"site.catalog":
 			site_builder.set_catalog(m.get("site", []))
 			_rebuild_user_props()
@@ -2255,6 +2270,8 @@ func _process(delta: float) -> void:
 		model_review.panel.position = Vector2(size.x - model_review.panel.size.x - 12, 12)
 	if cloud_tools != null and cloud_tools.panel != null and cloud_tools.panel.visible:
 		cloud_tools.panel.position = Vector2(size.x - cloud_tools.panel.size.x - 12, 12)
+	if cloud_bridge != null and cloud_bridge.panel != null and cloud_bridge.panel.visible:
+		cloud_bridge.panel.position = Vector2(size.x - cloud_bridge.panel.size.x - 12, 12)
 	view_cube.position = Vector2(size.x - view_cube.size.x - 12, size.y - view_cube.size.y - 12)
 	panels_button.position = Vector2(size.x - panels_button.size.x - 12, view_cube.position.y - panels_button.size.y - 6)
 	# the card of the shortcuts, between the top and the button over the cube

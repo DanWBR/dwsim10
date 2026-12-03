@@ -67,12 +67,29 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
         [JsonProperty("r")] public double Radius;
     }
 
+    /// <summary>
+    /// A line of the field whose profile a Pipe Segment took: the lines of the extraction, the pipe
+    /// the user chose and the insulation the scan saw on it.
+    /// </summary>
+    public class CloudLineRecord
+    {
+        [JsonProperty("object")] public string Object;
+        [JsonProperty("cloud")] public string Cloud;
+        [JsonProperty("lines")] public List<string> Lines = new List<string>();
+        [JsonProperty("nominal")] public string Nominal;
+        [JsonProperty("schedule")] public string Schedule;
+        /// <summary>The thickness of the insulation, mm.</summary>
+        [JsonProperty("insulation")] public double Insulation;
+        [JsonProperty("reversed", DefaultValueHandling = DefaultValueHandling.Ignore)] public bool Reversed;
+    }
+
     /// <summary>The point clouds of a flowsheet.</summary>
     public class PlantClouds
     {
         [JsonProperty("v")] public int Version = 1;
         [JsonProperty("clouds")] public List<CloudReference> Clouds = new List<CloudReference>();
         [JsonProperty("fits", NullValueHandling = NullValueHandling.Ignore)] public List<CloudFitRecord> Fits;
+        [JsonProperty("lines", NullValueHandling = NullValueHandling.Ignore)] public List<CloudLineRecord> Lines;
     }
 
     /// <summary>

@@ -316,6 +316,55 @@ the sphere, that the cloud is coloured by class, that the row of the button is a
 the panel at 100% and at 150%, and that the undo takes the plant away, and writes the checks to
 `selftest_cloudextract.json`.
 
+### From the field to the simulation
+
+**Settings > Field data > To the simulation...** opens what Find plant found beside what the
+flowsheet has (`cloud.bridge`, in `PointCloud/CloudBridge.cs`). DWSIM only reads the simulation
+to fill the panel: an object changes when you press **Apply** or **Write**, and each of them is
+one step of the window's undo.
+
+- **Lines:** the lines of the extraction whose free ends meet are joined into one line of the
+  field. When the scan missed a stretch (up to 15 m), two ends with the same pipe are still
+  joined if they face each other on one axis or point at the same corner, and the panel says how
+  many metres were not seen. An end that stops within 1 m of a piece of equipment, or that
+  points at one within 1.5 m, is taken as reaching it.
+- **Hydraulic profile:** each leg of the line becomes a straight section of a Pipe Segment with
+  its length, its rise and its direction in plan. A change of direction above 22.5 degrees adds
+  an elbow (45 degrees up to 60, 90 degrees above that), a change of pipe adds a reducer or an
+  expansion, and the tees of the line are added after the first leg.
+- **Schedule:** a scan only sees the outside of the pipe. DWSIM reads the nominal size from the
+  measured diameter and takes the wall from the schedule you choose (40 at first) in the pipe
+  table of the Pipe Segment. When the measure does not fit a bare pipe, DWSIM reads it as a pipe
+  with insulation and says which; tick **known** and give the thickness when it is another. The
+  thickness is kept with the line in the flowsheet.
+- **Goes to:** when the two ends of the line reach equipment that the review gave to flowsheet
+  objects, and the flowsheet joins the same two objects by a stream or by a Pipe Segment between
+  two streams, that object comes first and the flow takes the way of the flowsheet. A Pipe
+  Segment takes the profile in the place of its sections and keeps the material and the
+  roughness of its first straight section. A stream gets a new Pipe Segment in its place: the
+  stream feeds it, and a new stream goes on to where the stream went. You can also pick another
+  Pipe Segment, or select a stream or a Pipe Segment in the window. The item of the Pipe Segment
+  then stands where the scan has the line.
+- **Equipment:** for each object that a piece of equipment of the scan stands for (accepted in
+  the review, or made from a fitted shape in Measure) the table shows the diameter, the length,
+  the orientation and the elevation of the simulation and of the field, with the field value in
+  red when the two differ by more than 2% or 2 cm. Tick what the object takes and press
+  **Write**: a separator vessel takes the diameter, the length and the orientation, and a tank
+  takes the volume they give. The other objects do not keep a shell in the simulation, so their
+  table is only to be read, and the elevation is always only read.
+
+The valves, the flanges and the supports on a line are not told apart by the extraction, so they
+are not in the profile: the panel says how many such fittings the line has, and you add the
+valves in the editor of the Pipe Segment. Solve the flowsheet after an Apply to see the pressure
+drop. In the test of this bridge, a Pipe Segment of 30 m of 4 inch pipe with four elbows, drawn
+as a synthetic scan and extracted, gives back the pressure drop of the original within 0.2%.
+
+`--selftest-item=cloudbridge` needs DWSIM on the other side with two drums joined by a Pipe
+Segment, the cloud of that plant, its extraction and the two drums given to their objects: it
+opens the panel, checks the line and the table, changes the schedule, applies the profile,
+writes a diameter, undoes both, checks that the rows of the panel are aligned at 100% and at
+150%, and writes the checks to `selftest_cloudbridge.json`.
+
 ## A living plant
 
 - When the Flow box of the environment panel is on (it starts off), the flow runs along every

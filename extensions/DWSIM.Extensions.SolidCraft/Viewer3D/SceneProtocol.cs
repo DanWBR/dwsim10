@@ -463,6 +463,39 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         /// </summary>
         public const string CloudExtract = "cloud.extract";
 
+        /// <summary>
+        /// {id, schedule}: asks what the extraction of a point cloud says to the simulation. The
+        /// answer is <see cref="CloudBridged"/>. The simulation is not changed.
+        /// </summary>
+        public const string CloudBridge = "cloud.bridge";
+
+        /// <summary>
+        /// {id, lines, equipment, pipes}: the lines of the field, each with its hydraulic profile
+        /// (length, rise, pipe, elbows, tees, notes), the Pipe Segment or the stream it would go to
+        /// when the flowsheet joins the same two pieces of equipment, and what that Pipe Segment has
+        /// now; the table "simulation and field" of each piece of equipment (rows with name, unit,
+        /// simulation, field, writable, differs); and the Pipe Segments of the flowsheet.
+        /// </summary>
+        public const string CloudBridged = "cloud.bridged";
+
+        /// <summary>
+        /// {id, line, target, schedule, nominal, insulation, reversed, tees}: writes the profile of
+        /// a line of the field to a Pipe Segment, or to a new one put in the place of a stream. The
+        /// scan only gives the outside diameter, so the schedule comes from the user. The answer is
+        /// <see cref="CloudApplied"/>. One step of the window's undo.
+        /// </summary>
+        public const string CloudLineApply = "cloud.line.apply";
+
+        /// <summary>
+        /// {id, object, accept}: writes to an object the field values of the quantities named in
+        /// accept (diameter, length, orientation). The answer is <see cref="CloudApplied"/>. One
+        /// step of the window's undo.
+        /// </summary>
+        public const string CloudAccept = "cloud.accept";
+
+        /// <summary>{id, tag, created, text}: the object that took a profile or the sizes of the field.</summary>
+        public const string CloudApplied = "cloud.applied";
+
         /// <summary>{id, off, rot}: moves and turns a point cloud in the plant (metres and degrees).</summary>
         public const string CloudPlace = "cloud.place";
 

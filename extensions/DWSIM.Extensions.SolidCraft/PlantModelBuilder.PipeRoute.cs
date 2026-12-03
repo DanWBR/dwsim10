@@ -146,6 +146,31 @@ namespace DWSIM.Extensions.SolidCraft
         }
 
         /// <summary>
+        /// Where the item of a routed Pipe Segment has to stand so that its pipe runs where the
+        /// profile says (see <see cref="RoutedPipeSegment"/>, which draws the route round its own
+        /// middle); null when the Pipe Segment is not drawn along its route.
+        /// </summary>
+        public static Placement RoutePlacement(Pipe pipe)
+        {
+            if (RoutedPipeSegment(pipe) == null) return null;
+            var d = pipe.Profile.ToDrawing(1.0);
+            var pts = new List<V3> { d.P(d.Legs[0].A) };
+            foreach (var leg in d.Legs) pts.Add(d.P(leg.B));
+            var odMax = d.Legs.Max(l => l.Pen.OuterDiameterM) * 1000;
+            if (!(odMax > 0)) odMax = 114.3;
+            var zBase = Math.Max(1500, odMax / 2 + 800);
+            var chord = pts[pts.Count - 1] - pts[0];
+            var turn = 0;
+            if (Math.Sqrt(chord.X * chord.X + chord.Y * chord.Y) > 1e-3)
+                turn = ((int)Math.Round(-Math.Atan2(chord.Y, chord.X) * 180 / Math.PI / 90.0) * 90 % 360 + 360) % 360;
+            return new Placement
+            {
+                X = Math.Round((pts.Min(p => p.X) + pts.Max(p => p.X)) / 2 * 1000), Y = Math.Round((pts.Min(p => p.Y) + pts.Max(p => p.Y)) / 2 * 1000),
+                Z = Math.Round(pts.Min(p => p.Z) * 1000 - zBase), Rot = (360 - turn) % 360
+            };
+        }
+
+        /// <summary>
         /// True when a profile says where its pipe runs in the plant: a straight section with an azimuth, or a start
         /// point. A profile of an earlier version has neither (its legs only have lengths and rises), and its pipe
         /// segment keeps the spool it had.

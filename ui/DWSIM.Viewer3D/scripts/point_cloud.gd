@@ -208,6 +208,7 @@ var _show_box: CheckBox
 var _remove_button: Button
 var _measure_button: Button
 var _extract_button: Button
+var _bridge_button: Button
 var _replace_dialog: ConfirmationDialog
 ## True while DWSIM looks for the plant in a cloud.
 var extracting := false
@@ -749,6 +750,15 @@ func add_rows(g: GridContainer, owner_main: Node) -> void:
 	_extract_button.pressed.connect(_ask_extract)
 	row.add_child(_extract_button)
 
+	_label(g, "Field data")
+	row = _row(g)
+	_bridge_button = Button.new()
+	_bridge_button.text = "To the simulation..."
+	_bridge_button.focus_mode = Control.FOCUS_NONE
+	_bridge_button.tooltip_text = "Opens what Find plant found beside what the flowsheet has: a line of the field gives the hydraulic profile of a Pipe Segment (you choose the schedule), and a piece of equipment gives its diameter, length, orientation and elevation. DWSIM writes to an object only what you accept."
+	_bridge_button.pressed.connect(func(): main.cloud_bridge.toggle())
+	row.add_child(_bridge_button)
+
 	_label(g, "Cloud")
 	row = _row(g)
 	_pick = OptionButton.new()
@@ -884,6 +894,7 @@ func _refresh_rows() -> void:
 	_remove_button.disabled = not any
 	_measure_button.disabled = not any
 	_extract_button.disabled = not any
+	_bridge_button.disabled = not any
 	_extract_button.text = "Cancel" if extracting else "Find plant"
 	var was := _pick.selected
 	_pick.clear()

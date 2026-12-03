@@ -194,23 +194,32 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
                 level--;
             }
             var h = Math.Max(o.Voxel, tree.Index.Side / CloudOctreeBuilder.SampleGrid / (1 << Math.Min(30, level)));
-            // a leaf above the level holds every point it has: one point for each voxel is kept
-            var seen = new HashSet<long>();
-            var xs = new List<float>();
+            // A leaf above the level holds every point it has: one point for each voxel is kept. When
+            // the whole cloud still has more points than the most it may hold, the voxel is made
+            // larger and the cloud is read again, so that every part of the plant is looked at.
+            List<float> xs;
             float[] xyz = null;
             byte[] rgba = null;
-            foreach (var i in nodes)
+            while (true)
             {
-                o.Cancel.ThrowIfCancellationRequested();
-                var n = tree.Nodes[i];
-                var count = tree.ReadNode(i, ref xyz, ref rgba);
-                for (int k = 0, at = 0; k < count; k++, at += 3)
+                var seen = new HashSet<long>();
+                xs = new List<float>();
+                var over = false;
+                foreach (var i in nodes)
                 {
-                    double x = xyz[at] + n.Centre[0], y = xyz[at + 1] + n.Centre[1], z = xyz[at + 2] + n.Centre[2];
-                    if (!seen.Add(Key((int)Math.Floor(x / h), (int)Math.Floor(y / h), (int)Math.Floor(z / h)))) continue;
-                    xs.Add((float)x); xs.Add((float)y); xs.Add((float)z);
+                    o.Cancel.ThrowIfCancellationRequested();
+                    var n = tree.Nodes[i];
+                    var count = tree.ReadNode(i, ref xyz, ref rgba);
+                    for (int k = 0, at = 0; k < count; k++, at += 3)
+                    {
+                        double x = xyz[at] + n.Centre[0], y = xyz[at + 1] + n.Centre[1], z = xyz[at + 2] + n.Centre[2];
+                        if (!seen.Add(Key((int)Math.Floor(x / h), (int)Math.Floor(y / h), (int)Math.Floor(z / h)))) continue;
+                        xs.Add((float)x); xs.Add((float)y); xs.Add((float)z);
+                    }
+                    if (xs.Count / 3 > o.MostPoints) { over = true; break; }
                 }
-                if (xs.Count / 3 > o.MostPoints) break;
+                if (!over) break;
+                h *= 1.25;
             }
             var w = new Work { N = xs.Count / 3, H = h };
             w.X = new float[w.N]; w.Y = new float[w.N]; w.Z = new float[w.N];
@@ -861,13 +870,19 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
                 }
                 var fits = new CylinderFit[batch.Count];
                 var balls = new SphereFit[batch.Count];
+                // the ground and the walls are left out of a fit: a pipe that runs low would be fitted with the ground under it
+                Func<double, double, double, bool> settled = (px, py, pz) =>
+                {
+                    var kind = ClassAt(w, px, py, pz);
+                    return kind == Ground || kind == Plane;
+                };
                 Parallel.For(0, batch.Count, new ParallelOptions { CancellationToken = o.Cancel }, k =>
                 {
                     var s = batch[k];
                     var i = places[k];
                     var seed = new double[] { w.X[i], w.Y[i], w.Z[i] };
                     if (s.Round && (balls[k] = BallAt(w, q, seed)) != null) return;
-                    var fit = CloudFit.Cylinder(q, seed);
+                    var fit = CloudFit.Cylinder(q, seed, 0, settled);
                     if (fit != null && fit.Radius >= 0.008 && fit.Radius <= 60 && fit.Length >= Math.Max(1.5 * fit.Radius, 0.15) && fit.Coverage >= 0.12 && Sound(w, fit))
                     {
                         fits[k] = fit;

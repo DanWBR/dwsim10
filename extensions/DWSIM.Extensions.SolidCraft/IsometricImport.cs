@@ -310,6 +310,36 @@ namespace DWSIM.Extensions.SolidCraft
             return true;
         }
 
+        /// <summary>
+        /// The outside and inside diameters (inches) of a nominal size ("4", "1 1/2") in the pipe segment's table, for the
+        /// schedule given ("40", "STD", "80S"), or for STD when the size does not have it. The name is the row's own.
+        /// </summary>
+        public static bool PipeSize(string nps, string schedule, out double od, out double id, out string name)
+        {
+            od = id = 0; name = "";
+            var rows = PipeTable().Where(x => x.Nps == nps).ToList();
+            if (rows.Count == 0) return false;
+            var sch = (schedule ?? "").ToUpperInvariant().Replace("SCH", "").Replace(" ", "");
+            var row = rows.FirstOrDefault(x => sch.Length > 0 && (x.Name == sch || x.Schedule == sch || x.SSchedule == sch))
+                ?? rows.FirstOrDefault(x => x.Name == "STD") ?? rows[0];
+            od = row.Od; id = row.Id;
+            name = row.Name != "---" ? row.Name : "SCH " + (row.Schedule != "---" ? row.Schedule : row.SSchedule);
+            return true;
+        }
+
+        /// <summary>The schedules the pipe segment's table has for a nominal size, as <see cref="PipeSize"/> takes them.</summary>
+        public static List<string> Schedules(string nps)
+        {
+            var list = new List<string>();
+            foreach (var x in PipeTable().Where(x => x.Nps == nps))
+            {
+                // one name for each wall: the schedule number, else the stainless one, else STD, XS or XXS
+                var n = x.Schedule != "---" ? x.Schedule : x.SSchedule != "---" ? x.SSchedule : x.Name;
+                if (!string.IsNullOrEmpty(n) && n != "---" && !list.Contains(n)) list.Add(n);
+            }
+            return list;
+        }
+
         /// <summary>The nominal pipe size in inches as the pipe table writes it ("2", "1 1/2", "3/4"), from "2\"", "DN 50", "2 in", "1.5".</summary>
         public static string NominalSize(string size)
         {

@@ -163,6 +163,14 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
             return first;
         }
 
+        /// <summary>The nominal size whose bare pipe is nearest to a diameter (mm).</summary>
+        public static string Nearest(double diameter)
+        {
+            var best = 0;
+            for (var i = 1; i < NpsOD.Length; i++) if (Math.Abs(NpsOD[i] - diameter) < Math.Abs(NpsOD[best] - diameter)) best = i;
+            return NpsNames[best];
+        }
+
         // ---- small linear algebra ----
 
         /// <summary>The eigenvalues (smallest first) and eigenvectors (in the columns) of a symmetric 3 x 3 matrix, by Jacobi turns.</summary>
@@ -762,9 +770,11 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
         /// a first cylinder; the search widens to its size until it holds the whole section; then the
         /// cylinder grows along its axis, a stretch at a time, while the points go on, and is fitted
         /// once more to all of them. expected, when given, is the radius it should have (a line that
-        /// is being followed), within a quarter. Null when the click is not on a cylinder.
+        /// is being followed), within a quarter. skip, when given, says which points are left out
+        /// (the extraction leaves out the ground and the walls it has found, which a low pipe would
+        /// otherwise be fitted together with). Null when the click is not on a cylinder.
         /// </summary>
-        public static CylinderFit Cylinder(CloudQuery q, double[] seed, double expected = 0)
+        public static CylinderFit Cylinder(CloudQuery q, double[] seed, double expected = 0, Func<double, double, double, bool> skip = null)
         {
             double[] axis = null, centre = null;
             var radius = 0.0;
@@ -775,6 +785,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
                 var pts = new List<double>();
                 var spacing = reach / 45;
                 q.Sphere(seed, reach, spacing, pts);
+                Drop(pts, skip);
                 double[] ax, c;
                 double r;
                 if (pts.Count < 60 || !Start(pts, seed, Math.Max(3.2 * spacing, 0.012), expected, out ax, out c, out r)) { reach *= 1.8; continue; }
@@ -793,7 +804,21 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
                 reach = Math.Min(Math.Max(2.6 * r, reach * 1.5), reach * 5);
             }
             if (!found) return null;
-            return Grow(q, seed, axis, centre, radius);
+            return Grow(q, seed, axis, centre, radius, skip);
+        }
+
+        /// <summary>Takes out of a list of points (x, y, z in a row) those that are to be left out.</summary>
+        static void Drop(List<double> p, Func<double, double, double, bool> skip)
+        {
+            if (skip == null) return;
+            var n = 0;
+            for (var i = 0; i + 2 < p.Count; i += 3)
+            {
+                if (skip(p[i], p[i + 1], p[i + 2])) continue;
+                p[n] = p[i]; p[n + 1] = p[i + 1]; p[n + 2] = p[i + 2];
+                n += 3;
+            }
+            p.RemoveRange(n, p.Count - n);
         }
 
         /// <summary>
@@ -823,7 +848,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
         /// while each stretch has points on the cylinder, and fits it to the points of all the
         /// stretches.
         /// </summary>
-        static CylinderFit Grow(CloudQuery q, double[] seed, double[] axis, double[] centre, double radius)
+        static CylinderFit Grow(CloudQuery q, double[] seed, double[] axis, double[] centre, double radius, Func<double, double, double, bool> skip = null)
         {
             var tol = Tolerance(radius);
             var spacing = Math.Min(Math.Max(radius / 20, 0.004), 0.12);
@@ -838,6 +863,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
                 var b = new[] { mid[0] + to * axis[0], mid[1] + to * axis[1], mid[2] + to * axis[2] };
                 var got = new List<double>();
                 q.Tube(a, b, Math.Max(radius - 2 * tol, 0), radius + 2 * tol, spacing, got);
+                Drop(got, skip);
                 return On(got, axis, mid, radius, 1.5 * tol);
             };
             var first = take(-stretch / 2, stretch / 2);

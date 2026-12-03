@@ -129,6 +129,8 @@ func enter() -> void:
 		return
 	if main.model_review != null and main.model_review.active:
 		main.model_review.leave()
+	if main.get("cloud_bridge") != null and main.cloud_bridge != null and main.cloud_bridge.active:
+		main.cloud_bridge.leave()
 	active = true
 	visible = true
 	panel.visible = true

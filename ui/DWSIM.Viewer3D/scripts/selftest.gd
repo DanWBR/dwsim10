@@ -49,6 +49,8 @@ func _ready() -> void:
 		_run_cloud_measure()
 	elif item_id == "cloudextract":
 		_run_cloud_extract()
+	elif item_id == "cloudbridge":
+		_run_cloud_bridge()
 	elif item_id.begins_with("edit:"):
 		_run_edit(item_id.substr(5))
 	elif item_id.begins_with("ask:"):
@@ -2415,3 +2417,170 @@ func _key(code: Key, ctrl := false) -> void:
 		e.ctrl_pressed = ctrl
 		e.pressed = pressed
 		Input.parse_input_event(e)
+
+
+## The self-test of the bridge to the simulation ("--selftest-item=cloudbridge"), run from DWSIM
+## with two drums joined by a Pipe Segment, the cloud of that plant, its extraction and the review
+## that says which drum is which. It opens the comparison from the row of the point cloud, checks
+## the line between the drums and the table of the equipment, changes the schedule, applies the
+## profile, accepts a diameter and undoes both. It writes the checks to selftest_cloudbridge.json,
+## with the centres of the controls of each row of the panel at 100% and at 150%.
+func _run_cloud_bridge() -> void:
+	OS.low_processor_usage_mode = false
+	var pc = main.point_cloud
+	var bridge = main.cloud_bridge
+	for i in 900:
+		if pc.has_clouds() and pc.clouds[0].ok and main.link != null and main.link.state == "connected":
+			break
+		await _wait(0.1)
+	var checks := {}
+	var notes := {}
+	var rows: Array = []
+	var win := main.get_window()
+	win.mode = Window.MODE_WINDOWED
+	win.size = Vector2i(1400, 900)
+	await _wait(0.5)
+	checks["the cloud came"] = pc.has_clouds() and pc.clouds[0].ok
+	if not checks["the cloud came"]:
+		_cloud_bridge_end(checks, notes, rows)
+		return
+	var rig = main.rig
+	rig.set_view("IsoSE", false)
+	rig.fit_points(pc.corners(), main._aspect())
+	rig.apply()
+	await _cloud_settle()
+	var seen := {"listed": 0, "applied": 0}
+	bridge.listed.connect(func(): seen["listed"] += 1)
+	bridge.applied.connect(func(): seen["applied"] += 1)
+
+	# the button of the row opens the comparison, and DWSIM answers with the lines and the equipment
+	pc._bridge_button.pressed.emit()
+	checks["the button opens the comparison"] = bridge.active and bridge.panel.visible
+	checks["DWSIM lists the lines and the equipment"] = await _until(func(): return seen["listed"] >= 1, 30.0)
+	await _wait(0.3)
+	var l: Dictionary = bridge.line()
+	notes["line"] = str(l.get("name", ""))
+	notes["text"] = bridge.line_text()
+	checks["the line between the drums comes first, for PIPE-1"] = str(l.get("targetTag", "")) == "PIPE-1" and str(l.get("targetKind", "")) == "pipe"
+	checks["the panel says what it joins"] = bridge.line_text().contains("It joins V-1 and V-2")
+	checks["the panel says what PIPE-1 has now"] = bridge.line_text().contains("PIPE-1 has now 30.00 m")
+	var schedules := []
+	for i in bridge._schedule.item_count:
+		schedules.append(bridge._schedule.get_item_text(i))
+	notes["schedules"] = schedules
+	checks["the schedules of the pipe are there, with 40 chosen"] = schedules.has("40") and schedules.has("80") and bridge._schedule.get_item_text(bridge._schedule.selected) == "40"
+	checks["the line is drawn over the cloud"] = bridge._mesh.get_surface_count() == 1
+	var tags := []
+	for u in bridge.equipment():
+		tags.append(str(u.get("tag", "")))
+	notes["equipment"] = tags
+	checks["the table has the two drums"] = tags == ["V-1", "V-2"]
+	checks["the table has four quantities beside their heads"] = bridge._grid.get_child_count() == 20
+	checks["the diameter and the length can be taken, the elevation is only read"] = bridge._checks.has("diameter") and bridge._checks.has("length") and not bridge._checks.has("elevation")
+	await _grab("cloudbridge_panel")
+
+	# another schedule: DWSIM answers with the other wall
+	var listed: int = seen["listed"]
+	bridge._schedule.select(schedules.find("80"))
+	bridge._schedule.item_selected.emit(schedules.find("80"))
+	checks["a schedule asks DWSIM again"] = await _until(func(): return seen["listed"] > listed, 30.0)
+	await _wait(0.2)
+	checks["schedule 80 is the XS wall"] = bridge.line_text().contains("XS") and bridge._schedule.get_item_text(bridge._schedule.selected) == "80"
+	notes["text 80"] = bridge.line_text()
+
+	# the rows of the panel: the centres of the controls of a row are on one line, and the panel is inside the window
+	main.hud.visible = true
+	for f in main._folds:
+		if str(f["title"]) == "Settings":
+			main._set_fold(f, true)
+	var worst := 0.0
+	var inside := true
+	for scale in [1.0, 1.5]:
+		win.size = Vector2i(1600, 1300)
+		win.content_scale_factor = scale
+		await _wait(0.8)
+		var groups := []
+		for r in bridge.panel.get_child(0).get_children():
+			if r is HBoxContainer and (r as Control).visible:
+				groups.append((r as HBoxContainer).get_children())
+		for i in range(0, bridge._grid.get_child_count(), 4):
+			groups.append([bridge._grid.get_child(i), bridge._grid.get_child(i + 1), bridge._grid.get_child(i + 2), bridge._grid.get_child(i + 3)])
+		var field_row: Control = pc._bridge_button.get_parent()
+		groups.append([field_row.get_parent().get_child(field_row.get_index() - 1), pc._bridge_button])
+		for g in groups:
+			var centres := []
+			for c in g:
+				if c is Control and (c as Control).visible and (c as Control).size.y > 0.0 and not (c is Label and (c as Label).text == ""):
+					centres.append((c as Control).get_global_rect().get_center().y)
+			if centres.size() < 2:
+				continue
+			var spread := 0.0
+			for y in centres:
+				spread = maxf(spread, absf(y - centres[0]))
+			worst = maxf(worst, spread)
+			rows.append({"scale": scale, "centres": centres, "spread": spread})
+		var box: Rect2 = bridge.panel.get_global_rect()
+		var view: Vector2 = main.get_viewport().get_visible_rect().size
+		inside = inside and box.position.x >= 0.0 and box.end.x <= view.x + 0.5 and box.end.y <= view.y + 0.5
+		notes["panel at %d" % int(scale * 100)] = [box.position.x, box.position.y, box.end.x, box.end.y, view.x, view.y]
+		await _grab("cloudbridge_panel_%d" % int(scale * 100))
+	win.content_scale_factor = 1.0
+	win.size = Vector2i(1400, 900)
+	await _wait(0.5)
+	notes["rows measured"] = rows.size()
+	checks["the centres of each row of the panel are within half a pixel"] = worst <= 0.5 and rows.size() >= 20
+	checks["the panel is inside the window"] = inside
+
+	# Apply: the Pipe Segment takes the profile of the line
+	var length := float(bridge.line().get("length", 0.0))
+	listed = seen["listed"]
+	bridge.apply_line()
+	checks["Apply writes the profile"] = await _until(func(): return seen["applied"] >= 1 and seen["listed"] > listed, 30.0)
+	notes["applied"] = bridge.last_text
+	checks["DWSIM says what PIPE-1 took"] = bridge.last_text.begins_with("PIPE-1 took the profile") and bridge.last_text.contains("XS")
+	var now = bridge.line().get("now")
+	checks["PIPE-1 has the length of the line now"] = now is Dictionary and absf(float(now.get("length", 0.0)) - length) < 0.05
+	await _wait(1.0)
+	await _grab("cloudbridge_applied")
+
+	# the table: the diameter of V-1 goes from the field to the simulation
+	var u: Dictionary = bridge.unit()
+	var field := 0.0
+	for r in u.get("rows", []):
+		if str(r.get("name", "")) == "diameter":
+			field = float(r.get("field", 0.0))
+	notes["field diameter"] = field
+	(bridge._checks["diameter"] as CheckBox).button_pressed = true
+	listed = seen["listed"]
+	bridge.accept()
+	checks["Write gives the object the diameter"] = await _until(func(): return seen["applied"] >= 2 and seen["listed"] > listed, 30.0)
+	notes["accepted"] = bridge.last_text
+	var same := false
+	for r in bridge.unit().get("rows", []):
+		if str(r.get("name", "")) == "diameter":
+			same = r.get("simulation") != null and absf(float(r["simulation"]) - field) < 0.5 and not bool(r.get("differs", true))
+	checks["the simulation has the field diameter now"] = same and field > 500.0
+
+	# the undo takes both back
+	main.link.send({"type": "undo"})
+	main.link.send({"type": "undo"})
+	await _wait(1.0)
+	listed = seen["listed"]
+	bridge.request()
+	await _until(func(): return seen["listed"] > listed, 30.0)
+	now = bridge.line().get("now")
+	checks["the undo gives PIPE-1 its 30 m back"] = now is Dictionary and absf(float(now.get("length", 0.0)) - 30.0) < 0.01
+	bridge.leave()
+	checks["Close leaves the comparison"] = not bridge.panel.visible and bridge._mesh.get_surface_count() == 0
+	_cloud_bridge_end(checks, notes, rows)
+
+
+func _cloud_bridge_end(checks: Dictionary, notes: Dictionary, rows: Array) -> void:
+	var all_ok := true
+	for k in checks:
+		all_ok = all_ok and bool(checks[k])
+	var f := FileAccess.open(out_dir.path_join("selftest_cloudbridge.json"), FileAccess.WRITE)
+	f.store_string(JSON.stringify({"ok": all_ok, "driver": RenderingServer.get_current_rendering_driver_name(), "checks": checks, "notes": notes, "rows": rows}, " "))
+	f.close()
+	print("selftest cloudbridge: ", "passed" if all_ok else "FAILED")
+	get_tree().quit()

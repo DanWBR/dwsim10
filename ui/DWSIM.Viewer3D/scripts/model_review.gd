@@ -103,6 +103,8 @@ func enter() -> void:
 		return
 	if main.cloud_tools != null and main.cloud_tools.active:
 		main.cloud_tools.leave()
+	if main.get("cloud_bridge") != null and main.cloud_bridge != null and main.cloud_bridge.active:
+		main.cloud_bridge.leave()
 	active = true
 	panel.visible = true
 	main.card.visible = false

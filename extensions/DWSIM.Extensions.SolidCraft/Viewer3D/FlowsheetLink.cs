@@ -1706,6 +1706,183 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             return answer;
         }
 
+        /// <summary>
+        /// The cloud a bridge message speaks of (the one named, else the one that has an extraction)
+        /// and its extraction, which is null when the plant was not looked for in it yet.
+        /// </summary>
+        PointCloud.CloudReference BridgeCloud(JObject m, PointCloud.PlantClouds clouds, out PointCloud.CloudExtraction x)
+        {
+            x = null;
+            var id = (string)m["id"];
+            Func<PointCloud.CloudReference, string> file = c => Path.Combine(PointCloud.CloudStore.CacheFolder(c), PointCloud.CloudExtraction.FileName);
+            var cloud = id != null ? clouds.Clouds.FirstOrDefault(c => c.Id == id)
+                : clouds.Clouds.FirstOrDefault(c => File.Exists(file(c))) ?? clouds.Clouds.FirstOrDefault();
+            if (cloud == null) return null;
+            try { if (File.Exists(file(cloud))) x = PointCloud.CloudExtraction.Load(file(cloud)); }
+            catch (Exception) { x = null; }
+            return cloud;
+        }
+
+        static JArray Numbers(IEnumerable<double> values, int digits = 3) => new JArray(values.Select(v => Math.Round(v, digits)));
+
+        /// <summary>What the extraction of a cloud says to the simulation: the lines with their profiles and the table of the equipment.</summary>
+        JObject CloudBridgeInfo(JObject m)
+        {
+            const string type = SceneProtocol.CloudBridge;
+            var clouds = PointCloud.CloudStore.Load(fs);
+            PointCloud.CloudExtraction x;
+            var cloud = BridgeCloud(m, clouds, out x);
+            if (cloud == null) return Error("the flowsheet does not have a point cloud", type);
+            var groups = ModelImport.ModelStore.Load(fs)?.Groups;
+            var answer = SceneProtocol.Message(SceneProtocol.CloudBridged);
+            answer["id"] = cloud.Id;
+            answer["extracted"] = x != null;
+            var lines = new JArray();
+            if (x != null)
+            {
+                var field = PointCloud.CloudBridge.Lines(x, cloud.Place);
+                PointCloud.CloudBridge.Associate(field, x, cloud.Place, groups);
+                var proposals = PointCloud.CloudBridge.Proposals(fs, field).ToDictionary(p => p.Line);
+                foreach (var l in field.Where(q => q.Length >= 0.5).OrderByDescending(q => proposals.ContainsKey(q)).ThenByDescending(q => q.Length))
+                {
+                    PointCloud.LineProposal p;
+                    proposals.TryGetValue(l, out p);
+                    var profile = PointCloud.CloudBridge.Profile(l, new PointCloud.ProfileOptions { Schedule = (string)m["schedule"] ?? "40", Reversed = p != null && p.Reversed });
+                    var o = new JObject
+                    {
+                        ["name"] = l.Name, ["length"] = Math.Round(profile.Length, 2), ["rise"] = Math.Round(profile.Rise, 2),
+                        ["from"] = l.From, ["to"] = l.To, ["elbows90"] = profile.Elbows90, ["elbows45"] = profile.Elbows45, ["tees"] = profile.Tees,
+                        ["reducers"] = profile.Reducers, ["fittings"] = l.Fittings, ["notes"] = new JArray(profile.Notes),
+                        ["path"] = new JArray(l.Path.Select(q => Numbers(q))),
+                        ["sizes"] = new JArray(profile.Sizes.Select(s => new JObject
+                        {
+                            ["text"] = s.Text(), ["nominal"] = s.Nominal, ["schedule"] = s.Schedule, ["measured"] = Math.Round(s.Measured, 1),
+                            ["od"] = Math.Round(1000 * s.OD, 2), ["id"] = Math.Round(1000 * s.ID, 2), ["insulation"] = s.Insulation
+                        })),
+                        ["schedules"] = new JArray(profile.Sizes.Count > 0 ? IsometricImport.Schedules(profile.Sizes[0].Nominal) : new List<string>())
+                    };
+                    if (p != null)
+                    {
+                        o["target"] = p.Target; o["targetTag"] = p.TargetTag; o["targetKind"] = p.TargetKind; o["reversed"] = p.Reversed;
+                        o["fromTag"] = p.FromTag; o["toTag"] = p.ToTag;
+                        if (p.Length.HasValue)
+                            o["now"] = new JObject { ["length"] = Math.Round(p.Length.Value, 2), ["rise"] = Math.Round(p.Rise ?? 0, 2), ["diameter"] = Math.Round(p.Diameter ?? 0, 1) };
+                    }
+                    lines.Add(o);
+                }
+            }
+            answer["lines"] = lines;
+            var table = PointCloud.CloudBridge.Compare(fs, x, cloud.Place, groups, clouds.Fits, f => clouds.Clouds.FirstOrDefault(c => c.Id == f.Cloud)?.Place);
+            answer["equipment"] = new JArray(table.Select(c => new JObject
+            {
+                ["id"] = c.Object, ["tag"] = c.Tag, ["equipment"] = c.Equipment, ["source"] = c.Source, ["note"] = c.Note,
+                ["rows"] = new JArray(c.Rows.Select(r => new JObject
+                {
+                    ["name"] = r.Name, ["unit"] = r.Unit, ["simulation"] = r.Simulation, ["field"] = r.Field,
+                    ["simulationText"] = r.SimulationText, ["fieldText"] = r.FieldText, ["writable"] = r.Writable, ["differs"] = r.Differs
+                }))
+            }));
+            answer["pipes"] = new JArray(fs.SimulationObjects.Values.Where(o => o is DWSIM.UnitOperations.UnitOperations.Pipe).OrderBy(o => o.GraphicObject?.Tag)
+                .Select(o => new JObject { ["id"] = o.Name, ["tag"] = o.GraphicObject?.Tag ?? o.Name }));
+            return answer;
+        }
+
+        /// <summary>Writes the profile of a line of the field to a Pipe Segment, or to a new one in the place of a stream.</summary>
+        JObject CloudLineApply(JObject m)
+        {
+            const string type = SceneProtocol.CloudLineApply;
+            var clouds = PointCloud.CloudStore.Load(fs);
+            PointCloud.CloudExtraction x;
+            var cloud = BridgeCloud(m, clouds, out x);
+            if (cloud == null || x == null) return Error("find the plant in the point cloud first", type);
+            var name = (string)m["line"];
+            var line = PointCloud.CloudBridge.Lines(x, cloud.Place).FirstOrDefault(l => l.Name == name);
+            if (line == null) return Error("the extraction does not have the line '" + name + "'", type);
+            var target = (string)m["target"];
+            ISimulationObject obj;
+            if (target == null || !fs.SimulationObjects.TryGetValue(target, out obj)) return Error("there is no object '" + target + "'", type);
+            var stream = obj.GraphicObject != null && obj.GraphicObject.ObjectType == ObjectType.MaterialStream;
+            if (!(obj is DWSIM.UnitOperations.UnitOperations.Pipe) && !stream) return Error("a profile goes to a Pipe Segment or to a material stream", type);
+            double insulation = 0;
+            if (m["insulation"] != null && m["insulation"].Type != JTokenType.Null && (!Finite(m["insulation"], out insulation) || insulation < 0 || insulation > 500))
+                return Error("the insulation is a thickness between 0 and 500 mm", type);
+            var options = new PointCloud.ProfileOptions
+            {
+                Schedule = (string)m["schedule"] ?? "40", Nominal = (string)m["nominal"], Reversed = (bool?)m["reversed"] ?? false, Tees = (bool?)m["tees"] ?? true,
+                Insulation = m["insulation"] != null && m["insulation"].Type != JTokenType.Null ? insulation : (double?)null
+            };
+            var profile = PointCloud.CloudBridge.Profile(line, options);
+            if (!profile.Route.Any(r => r.IsStraight)) return Error("the line does not have a leg to make a profile from", type);
+
+            Remember(true);
+            Snapshot(stream ? SnapshotType.ObjectAddedOrRemoved : SnapshotType.ObjectData, stream ? null : obj);
+            var pipe = PointCloud.CloudBridge.Apply(fs, profile, target, (string)m["tag"]);
+            // the item of the Pipe Segment goes to where the scan has the line
+            var where = PlantModelBuilder.RoutePlacement(pipe);
+            if (where != null && where.Z >= MinElevation && where.Z <= MaxElevation)
+            {
+                var layout = PlantLayout.Load(fs);
+                layout[pipe.Name] = where;
+                PlantLayout.Save(fs, layout);
+            }
+            if (clouds.Lines == null) clouds.Lines = new List<PointCloud.CloudLineRecord>();
+            clouds.Lines.RemoveAll(r => r.Object == pipe.Name);
+            var first = profile.Sizes[0];
+            clouds.Lines.Add(new PointCloud.CloudLineRecord
+            {
+                Object = pipe.Name, Cloud = cloud.Id, Lines = line.Lines.ToList(), Nominal = first.Nominal, Schedule = first.Schedule,
+                Insulation = profile.Sizes.Max(s => s.Insulation), Reversed = options.Reversed
+            });
+            PointCloud.CloudStore.Save(fs, clouds);
+
+            var inv = System.Globalization.CultureInfo.InvariantCulture;
+            var tag = pipe.GraphicObject?.Tag ?? pipe.Name;
+            var bends = profile.Elbows90 + profile.Elbows45;
+            var text = tag + (stream ? " was made in the place of " + (obj.GraphicObject.Tag ?? target) + " with" : " took") + " the profile of " + line.Name + ": "
+                + profile.Length.ToString("0.##", inv) + " m of " + string.Join(" and ", profile.Sizes.Select(s => s.Text()).Distinct()) + ", " + profile.Rise.ToString("0.##", inv) + " m of rise, "
+                + bends + (bends == 1 ? " elbow" : " elbows") + (profile.Tees > 0 ? ", " + profile.Tees + (profile.Tees == 1 ? " tee" : " tees") : "") + ". Solve the flowsheet to see its pressure drop.";
+            var answer = SceneProtocol.Message(SceneProtocol.CloudApplied);
+            answer["id"] = pipe.Name;
+            answer["tag"] = tag;
+            answer["created"] = stream;
+            answer["text"] = text;
+            answer["notes"] = new JArray(profile.Notes);
+            return answer;
+        }
+
+        /// <summary>Writes to an object the field values the user accepted in the table of the equipment.</summary>
+        JObject CloudAccept(JObject m)
+        {
+            const string type = SceneProtocol.CloudAccept;
+            var clouds = PointCloud.CloudStore.Load(fs);
+            PointCloud.CloudExtraction x;
+            var cloud = BridgeCloud(m, clouds, out x);
+            if (cloud == null) return Error("the flowsheet does not have a point cloud", type);
+            var id = (string)m["object"];
+            var table = PointCloud.CloudBridge.Compare(fs, x, cloud.Place, ModelImport.ModelStore.Load(fs)?.Groups, clouds.Fits, f => clouds.Clouds.FirstOrDefault(c => c.Id == f.Cloud)?.Place);
+            var row = table.FirstOrDefault(c => c.Object == id);
+            ISimulationObject obj;
+            if (row == null || !fs.SimulationObjects.TryGetValue(id ?? "", out obj)) return Error("the field does not have a shape for the object '" + id + "'", type);
+            var accept = (m["accept"] as JArray ?? new JArray()).Select(t => (string)t).Where(t => t != null).ToList();
+            if (!accept.Any(a => row.Row(a) != null && row.Row(a).Writable)) return Error(row.Tag + " does not keep any of the quantities that were accepted", type);
+            Remember(true);
+            Snapshot(SnapshotType.ObjectData, obj);
+            var written = PointCloud.CloudBridge.Accept(fs, row, accept);
+            if (written.Count == 0) return Error(row.Tag + " did not take the field values", type);
+            var inv = System.Globalization.CultureInfo.InvariantCulture;
+            var parts = written.Select(w =>
+            {
+                var r = row.Row(w);
+                return w + " " + (r.FieldText ?? r.Field.GetValueOrDefault().ToString("0.###", inv) + " " + r.Unit);
+            });
+            var answer = SceneProtocol.Message(SceneProtocol.CloudApplied);
+            answer["id"] = id;
+            answer["tag"] = row.Tag;
+            answer["created"] = false;
+            answer["text"] = row.Tag + " took from the field: " + string.Join(", ", parts) + ".";
+            return answer;
+        }
+
         DateTime lastCloudCheck = DateTime.MinValue;
         /// <summary>The clouds whose cache could not be made in this session, so that they are not tried over and over.</summary>
         readonly HashSet<string> cloudsFailed = new HashSet<string>();
@@ -2019,6 +2196,9 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 case SceneProtocol.CloudShow: return CloudShow(m);
                 case SceneProtocol.CloudPlace: return CloudPlace(m);
                 case SceneProtocol.CloudCreate: return CloudCreate(m);
+                case SceneProtocol.CloudBridge: return CloudBridgeInfo(m);
+                case SceneProtocol.CloudLineApply: return CloudLineApply(m);
+                case SceneProtocol.CloudAccept: return CloudAccept(m);
                 case SceneProtocol.SceneFull:
                     scene = null;
                     selection = null;
