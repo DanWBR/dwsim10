@@ -418,6 +418,19 @@ the stretch of the line and checks again, writes and clears the deviation map, s
 operator from the scanner, checks that the rows of the panel are aligned at 100% and at 150%,
 and writes the checks to `selftest_cloudcheck.json`.
 
+### Point clouds from scripts and from the assistant
+
+`Plant3D.Clouds` in the Fluent API (`Viewer3D/Fluent/Plant3DCloud.cs`, described in
+`engine/DWSIM.FluentAPI/docs/api/plant-3d.md`) sends the same messages as the panels above and
+waits for the answers, so a script imports a cloud, measures, finds the plant and checks an existing
+plant without the window. `WriteSynthetic` writes a scan of the plant of a flowsheet, which is how
+the cloud of the installed sample "DWSIM 3D - Existing Plant against a Point Cloud" was made. The
+AI Assistant reaches the clouds through the routes of `Assistant/Plant3DRoutes.Clouds.cs`
+(`clouds`, `cloud_import`, `cloud_measure`, `cloud_extract`, `cloud_field`, `cloud_clashes` and
+`cloud_deviation`). These routes read the clouds and do not write to the flowsheet, and an import,
+an extraction or a deviation map that takes longer than 40 s goes on in the background while
+`clouds` follows it.
+
 ## A living plant
 
 - When the Flow box of the environment panel is on (it starts off), the flow runs along every

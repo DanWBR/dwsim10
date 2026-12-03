@@ -78,6 +78,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.Fluent
             Props = new Plant3DProps(this);
             Model = new Plant3DModel(this);
             Field = new Plant3DField(this);
+            Clouds = new Plant3DCloud(this);
         }
 
         public IFlowsheet Flowsheet => fs;
@@ -93,6 +94,9 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.Fluent
 
         /// <summary>The field operator: field valves, gauges, PPE areas, operations, readings and the field station.</summary>
         public Plant3DField Field { get; }
+
+        /// <summary>The point clouds (laser scans): import, measuring, the plant found in them, clashes and the deviation map.</summary>
+        public Plant3DCloud Clouds { get; }
 
         /// <summary>
         /// The link of the open 3D window, or a link of this object's own when no window is open. The

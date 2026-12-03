@@ -38,7 +38,8 @@ namespace DWSIM.Extensions.SolidCraft.Assistant
     /// the walks, the marks and the pins), <c>open</c> and <c>close</c>, <c>look</c> (a picture for
     /// the model: of the open window, or drawn on its own when it asks for several views, another
     /// hour or another weather), <c>view</c> and <c>env</c> (the camera and the surroundings of the
-    /// open window), <c>select</c>, <c>highlight</c>, <c>pin</c> and <c>clear_pins</c>. A picture
+    /// open window), <c>select</c>, <c>highlight</c>, <c>pin</c> and <c>clear_pins</c>; the point clouds
+    /// have their routes in Plant3DRoutes.Clouds.cs. A picture
     /// comes back under <c>_images</c>, which the assistant hands to the model as an image; every
     /// answer also says in words what the picture shows, for a model that can't see it.
     /// </remarks>
@@ -102,9 +103,11 @@ namespace DWSIM.Extensions.SolidCraft.Assistant
                     default:
                         var field = FieldRoute(plant, route, payload);
                         if (field != null) return field;
+                        var cloud = CloudRoute(plant, route, payload);
+                        if (cloud != null) return cloud;
                         return Fail("unknown_route", "No 3D route named '" + route + "'. Routes: inspect, open, close, look, view, env, select, highlight, pin, clear_pins, "
                             + "place, move, turn, reset_layout, undo, redo, palette, add, catalog, site_add, site_remove, site_place, site_list, budget, terrain, ui_context, "
-                            + string.Join(", ", FieldRouteNames) + ".");
+                            + string.Join(", ", FieldRouteNames) + ", " + string.Join(", ", CloudRouteNames) + ".");
                 }
             }
             catch (Plant3DException ex) { return Fail("plant3d", ex.Message); }
@@ -231,6 +234,7 @@ namespace DWSIM.Extensions.SolidCraft.Assistant
                     ["ppe_areas"] = new JArray(field.Areas.Select(a => (JToken)((a.Name ?? "") + " (" + a.Kind + ")"))),
                     ["timed_walks"] = walks.Count
                 },
+                ["point_clouds"] = plant.Clouds.List().Count,
                 ["highlighted"] = new JArray(plant.Highlighted().Select(id => (JToken)Tag(plant, id))),
                 ["pins"] = pins,
                 ["views"] = new JArray(Views.Select(v => (JToken)v)),

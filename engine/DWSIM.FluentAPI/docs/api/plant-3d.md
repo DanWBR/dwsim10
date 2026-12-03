@@ -8,6 +8,7 @@ Everything the DWSIM 3D window does with a flowsheet is available to scripts thr
 - the site around the plant (buildings, roads, fences, nature, paving), its terrain and its budget;
 - the user's own 3D objects;
 - an imported 3D model of the plant, with its groups;
+- the point clouds of the plant (laser scans): import, measuring, the plant found in them, and the checks of an existing plant;
 - the field operator's valves, gauges and PPE areas, the field operations and readings, and the field station;
 - the window itself: open, select, capture, flyby video;
 - pictures drawn offline, with a chosen view, size, hour, weather and quality.
@@ -92,6 +93,65 @@ proposed the flowsheet object of each equipment group. `Info()` and `Groups()` d
 and `Create(group, objectType)` do what the review of the window does. `Suggest()` proposes again
 after the flowsheet changed, and `Remove()` stops using the model. A group that you change gets an id
 of its own, so read the groups again after a change.
+
+## Point clouds
+
+`plant.Clouds` works with the laser scans of the plant. The flowsheet keeps the path of each file and
+where the cloud sits in the plant, and it never keeps the points. DWSIM indexes a file once into a
+cache on the computer (`%LOCALAPPDATA%/DWSIM/Plant3DClouds`), and it makes the cache again from the
+file when a flowsheet comes from another computer. Lengths are in metres, in the frame of the plant.
+A cloud is named by its id or by its file name, and the name can be left out (`null`) while the
+flowsheet has only one cloud.
+
+| Method | What it does |
+|---|---|
+| `Import(path)` | Adds an E57, LAS, PTS, PTX, XYZ or PLY file, waits until DWSIM has indexed it and returns its info. |
+| `List()`, `Info(cloud)`, `IdOf(cloud)` | The clouds of the flowsheet: id, name, count, place, hidden volumes, scanner stations and deviation map. |
+| `Place(cloud, x, y, z, rotation)`, `Show(cloud, shown)`, `Remove(cloud)` | Moves and turns a cloud in the plant, shows or hides it, or takes it out of the flowsheet. |
+| `Pick(origin, direction, width)`, `PointBelow(x, y, fromZ)` | The first point of the clouds along a ray, which is what a click of the window finds; null when the ray misses. |
+| `Fit(kind, x, y, z, cloud)` | Fits a `cylinder` (a pipe or a shell), a `line` (a pipe followed through its bends), a `plane` or a `sphere` to the points round a point. The answer has `ok` and the sizes of the shape. |
+| `Create(fit, objectType, tag)`, `Adopt(fit, tag)` | Makes a unit operation from a fitted cylinder or sphere, or gives an object of the flowsheet the place and the size of the fit. |
+| `Extract(cloud, replace)`, `CancelExtract()` | Finds the plant in the cloud (ground, walls, lines, shells, spheres and bodies) and makes it the plant model, to be reviewed with `plant.Model`. |
+| `Bridge(cloud, schedule)` | What the extraction says to the simulation: the lines of the field with their hydraulic profiles, and the sizes of the equipment beside those of the simulation. |
+| `ApplyLine(line, target, schedule, ...)`, `Accept(tag, quantities...)` | Writes the profile of a line of the field to a Pipe Segment (or to a new one in the place of a stream), or the field values of an object (`diameter`, `length`, `orientation`). |
+| `HideVolume(min, max, name, cloud)`, `RestoreVolume(index, cloud)` | Hides the points inside a box (what was demolished), or shows them again. |
+| `Clashes(tolerance, tags...)` | The objects that have points of the clouds inside them. Without tags it tests the new ones: the equipment the scan did not see, and the lines that start or end at one of them. |
+| `Deviation(cloud, range, against)`, `ClearDeviation(cloud)` | Writes the deviation map, which is the distance of each point to the flowsheet's equipment (`flowsheet`) or to the plant model (`model`). |
+| `WriteSynthetic(path, angleStep, noise, stationSpacing, maxRange)` | Writes a synthetic scan of the plant as the 3D window draws it, to try these tools without a real scan. |
+| `Busy()` | What runs in the background: `importing`, `extracting`, `comparing` or null. |
+
+`Import`, `Extract` and `Deviation` wait for the end of their work and throw a `Plant3DException` when
+it fails. A fit that starts on the side of a pipe is better than one that starts on its top or its
+bottom, because a scanner on the ground does not see the top of a line. `Extract`, `Clashes` and
+`Deviation` do not change the simulation; only `Create`, `Adopt`, `ApplyLine` and `Accept` write to
+the flowsheet.
+
+```csharp
+var clouds = fs.Plant3D().Clouds;
+clouds.WriteSynthetic(@"C:\scans\plant.e57");           // or a scan of the real plant
+var cloud = clouds.Import(@"C:\scans\plant.e57");
+clouds.Place(null, 0, 0, 0, 0);                          // a new cloud is centred on the plant
+
+// a click from the side of a line, 4.5 m up, and the pipe round the point it finds
+var point = clouds.Pick(new[] { 2.0, 0.4, 4.5 }, new[] { -1.0, 0, 0 });
+var pipe = clouds.Fit("cylinder", point[0], point[1], point[2]);
+Console.WriteLine(2000 * (double)pipe["radius"] + " mm, " + pipe["nominal"]["text"]);
+
+// the new equipment against the existing plant, and how far the plant is from the flowsheet
+foreach (var clash in clouds.Clashes(0.05)["items"]) Console.WriteLine(clash["tag"] + ": " + clash["points"] + " points inside");
+Console.WriteLine(clouds.Deviation(null, 0.1)["deviationText"]);
+```
+
+```python
+clouds = plant.Clouds
+clouds.WriteSynthetic(r"C:\scans\plant.e57")
+clouds.Import(r"C:\scans\plant.e57")
+clouds.Place(None, 0, 0, 0, 0)
+print(clouds.Clashes(0.05)["text"])
+```
+
+The sample "DWSIM 3D - Existing Plant against a Point Cloud" that comes with DWSIM has a small
+synthetic scan beside it and a new drum that stands across a scanned line.
 
 ## The field operator
 
