@@ -50,11 +50,29 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
         [JsonProperty("hidden", DefaultValueHandling = DefaultValueHandling.Ignore)] public bool Hidden;
     }
 
+    /// <summary>
+    /// A shape measured on a cloud that an object of the flowsheet took: what the scan says of
+    /// that object. The numbers are in the frame of the cloud's file, so they stay right when the
+    /// cloud is moved in the plant.
+    /// </summary>
+    public class CloudFitRecord
+    {
+        [JsonProperty("object")] public string Object;
+        [JsonProperty("cloud")] public string Cloud;
+        /// <summary>cylinder or sphere.</summary>
+        [JsonProperty("kind")] public string Kind;
+        /// <summary>The two ends of the axis of a cylinder, or the centre of a sphere in <see cref="A"/>.</summary>
+        [JsonProperty("a")] public double[] A;
+        [JsonProperty("b", NullValueHandling = NullValueHandling.Ignore)] public double[] B;
+        [JsonProperty("r")] public double Radius;
+    }
+
     /// <summary>The point clouds of a flowsheet.</summary>
     public class PlantClouds
     {
         [JsonProperty("v")] public int Version = 1;
         [JsonProperty("clouds")] public List<CloudReference> Clouds = new List<CloudReference>();
+        [JsonProperty("fits", NullValueHandling = NullValueHandling.Ignore)] public List<CloudFitRecord> Fits;
     }
 
     /// <summary>
@@ -80,6 +98,8 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
                 var c = JsonConvert.DeserializeObject<PlantClouds>(text) ?? new PlantClouds();
                 if (c.Clouds == null) c.Clouds = new List<CloudReference>();
                 c.Clouds.RemoveAll(x => x == null);
+                c.Fits?.RemoveAll(x => x == null);
+                if (c.Fits != null && c.Fits.Count == 0) c.Fits = null;
                 foreach (var r in c.Clouds)
                 {
                     if (r.Place == null) r.Place = new Placement3D { Up = UpAxis.Z };

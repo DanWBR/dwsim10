@@ -413,6 +413,39 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         /// </summary>
         public const string CloudStatus = "cloud.status";
 
+        /// <summary>
+        /// {origin, dir, width, widening, low, high, clip, ref}: the point of the clouds under a
+        /// click, from the ray of the view (metres, in the frame of the plant, Z up). DWSIM looks
+        /// in the cache at its full detail and answers with <see cref="CloudPicked"/>.
+        /// </summary>
+        public const string CloudPick = "cloud.pick";
+
+        /// <summary>{ref, id, point}: the answer to <see cref="CloudPick"/>; the point is null when the click misses the clouds.</summary>
+        public const string CloudPicked = "cloud.picked";
+
+        /// <summary>
+        /// {id, kind, point, ref}: fits a shape to the points round a point of a cloud; kind is
+        /// cylinder (a pipe or a shell), line (a pipe followed through its bends), plane or
+        /// sphere. The answer is <see cref="CloudFitted"/>.
+        /// </summary>
+        public const string CloudFit = "cloud.fit";
+
+        /// <summary>{ref, ok, kind, ...}: the fitted shape (see PointCloud.CloudMeasure.Fit), or ok false with a message.</summary>
+        public const string CloudFitted = "cloud.fitted";
+
+        /// <summary>
+        /// {fit, objectType, tag} or {fit, id}: makes a unit operation from a fitted cylinder or
+        /// sphere, or gives an object of the flowsheet the place and the size of the fit. The
+        /// answer is <see cref="CloudCreated"/>. One step of the window's undo.
+        /// </summary>
+        public const string CloudCreate = "cloud.create";
+
+        /// <summary>{id, tag, created, text}: the object that took a fit.</summary>
+        public const string CloudCreated = "cloud.created";
+
+        /// <summary>{id, off, rot}: moves and turns a point cloud in the plant (metres and degrees).</summary>
+        public const string CloudPlace = "cloud.place";
+
         /// <summary>The command went through.</summary>
         public const string Ack = "ack";
 

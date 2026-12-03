@@ -101,6 +101,8 @@ func enter() -> void:
 	if info.is_empty():
 		main._show_toast("Import a plant model first.")
 		return
+	if main.cloud_tools != null and main.cloud_tools.active:
+		main.cloud_tools.leave()
 	active = true
 	panel.visible = true
 	main.card.visible = false

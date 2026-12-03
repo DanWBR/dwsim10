@@ -113,6 +113,23 @@ namespace DWSIM.Extensions.SolidCraft
         }
 
         /// <summary>
+        /// Gives a vessel the shell that was measured on the plant: its diameter and its length (mm)
+        /// and whether it lies down. False for an object that is not a vessel.
+        /// </summary>
+        public static bool ApplyShell(ISimulationObject obj, double diameter, double length, bool horizontal)
+        {
+            var vessel = obj as Vessel;
+            if (vessel == null || !(diameter > 0 && length > 0)) return false;
+            vessel.SetDynamicProperty("Vessel Orientation", horizontal ? 1 : 0);
+            if (vessel.Dimensions == null || vessel.Dimensions.Count < 2) vessel.CreateDimensionsList();
+            vessel.Dimensions[0].Value = Math.Round(diameter);
+            vessel.Dimensions[0].IsUserDefined = true;
+            vessel.Dimensions[1].Value = Math.Round(length) / 1000;
+            vessel.Dimensions[1].IsUserDefined = true;
+            return true;
+        }
+
+        /// <summary>
         /// Gives a unit operation added in the 3D window the dimensions of its item at a size, when it
         /// has dimensions that can be set: a vessel (diameter and length, kept as the user's) or a
         /// tank (volume). False when it has none.

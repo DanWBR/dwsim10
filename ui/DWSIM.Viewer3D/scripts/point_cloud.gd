@@ -45,6 +45,9 @@ class Cloud:
 	var depth := 0
 	var side := 1.0
 	var scale := 1.0
+	## The move (metres, in the frame of the plant) and the turn (degrees) the scene gives the cloud.
+	var off := [0.0, 0.0, 0.0]
+	var rot := 0.0
 	var origin := [0.0, 0.0, 0.0]
 	var low := [0.0, 0.0, 0.0]
 	var high := [0.0, 0.0, 0.0]
@@ -124,8 +127,10 @@ class Cloud:
 	## The placement the scene gives (scale, the turn about the vertical in degrees, the move in
 	## metres, in the frame of the plant): the plant's (x, y, z) is the window's (x, z, -y). The
 	## origin of the cloud is placed with doubles, because site coordinates are large numbers.
-	func place(s: float, rot: float, off: Array) -> void:
+	func place(s: float, turn: float, move: Array) -> void:
 		scale = s
+		rot = turn
+		off = [float(move[0]), float(move[1]), float(move[2])]
 		var a := deg_to_rad(rot)
 		var c := cos(a)
 		var sn := sin(a)
@@ -195,6 +200,7 @@ var _rows: Array = []
 var _pick: OptionButton
 var _show_box: CheckBox
 var _remove_button: Button
+var _measure_button: Button
 var _color_pick: OptionButton
 var _low_label: Label
 var _high_label: Label
@@ -274,6 +280,8 @@ func set_info(list) -> void:
 	_apply_uniforms()
 	_refresh_rows()
 	_dirty = true
+	if main != null and main.get("cloud_tools") != null and main.cloud_tools != null:
+		main.cloud_tools.sync_place()
 	loaded.emit()
 
 
@@ -692,6 +700,12 @@ func add_rows(g: GridContainer, owner_main: Node) -> void:
 		if c != null and main.link != null:
 			main.link.send({"type": "cloud.remove", "id": c.id}))
 	row.add_child(_remove_button)
+	_measure_button = Button.new()
+	_measure_button.text = "Measure"
+	_measure_button.focus_mode = Control.FOCUS_NONE
+	_measure_button.tooltip_text = "Opens the measuring on the cloud: points, distances and angles, the diameter of a pipe or of a shell from a click, a line followed through its bends, and a unit operation made from what was measured."
+	_measure_button.pressed.connect(func(): main.cloud_tools.toggle())
+	row.add_child(_measure_button)
 
 	_label(g, "Cloud")
 	row = _row(g)
@@ -701,7 +715,9 @@ func add_rows(g: GridContainer, owner_main: Node) -> void:
 	_pick.clip_text = true
 	_pick.custom_minimum_size = Vector2(90, 0)
 	_pick.tooltip_text = "The point cloud that Remove and the show box act on."
-	_pick.item_selected.connect(func(_i): _refresh_rows())
+	_pick.item_selected.connect(func(_i):
+		_refresh_rows()
+		main.cloud_tools.sync_place())
 	row.add_child(_pick)
 	_show_box = _check("show", true, "Shows the point cloud. The flowsheet keeps the choice.", func(on):
 		var c := picked()
@@ -824,6 +840,7 @@ func _refresh_rows() -> void:
 	for r in _rows:
 		(r as Control).visible = any
 	_remove_button.disabled = not any
+	_measure_button.disabled = not any
 	var was := _pick.selected
 	_pick.clear()
 	for c in clouds:

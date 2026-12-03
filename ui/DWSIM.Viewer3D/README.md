@@ -205,6 +205,57 @@ quality, in each colouring and with each cut, and writes what was drawn and the 
 `selftest_cloud.json`. `--measure=<s> --measure-zoom=0.08` prints the frame rate with the view
 close to the cloud, where the budget is full, together with the points drawn.
 
+### Measuring on a cloud
+
+**Measure** in the Point cloud rows opens a panel at the top right, and from then on a click of
+the left button on the cloud measures (Esc clears what was measured, and leaves when there is
+nothing to clear). The window only holds the points it draws, so it sends the ray of the click
+to DWSIM (`cloud.pick`), which looks in the cache at its full detail for the first place along
+the ray where at least three points lie within three pixels of it, and answers with the point
+(`cloud.picked`). The height cut and the clip box of the window count: a point they hide is not
+picked.
+
+- **Point:** the place and the elevation of a point.
+- **Distance:** two points give the distance, the distance on the plan and the height
+  difference.
+- **Angle:** three points give the angle at the second one.
+- **Pipe or shell:** a click on the side of a pipe or of a vessel fits a cylinder (`cloud.fit`,
+  answered by `cloud.fitted`). DWSIM estimates the normals of the points round the click, takes
+  the axis they are across and the circle through the click that most points lie on, refines the
+  cylinder by least squares, and then walks along the axis while the points go on. It goes past a
+  gap (a pipe that crosses in front) only when what comes after is as long as the gap. The panel
+  shows the outside diameter, the length, the lean and the error of the fit.
+- **Follow line:** the same click, and then DWSIM looks past each end of the straight run for
+  the next run of the same diameter whose axis meets this one, through the bends, until the
+  points end. The panel shows the length along the centre line and the number of bends.
+- **Plane** and **Sphere:** the floor, a wall or a plate, and a spherical tank or a head.
+
+A diameter within 3 mm or 2 % of a nominal size shows that size. When the diameter falls between
+two sizes, the panel says that the line is probably insulated and lists the pairs of size and
+usual insulation thickness that explain it; when you type the thickness in **Insulation**, the
+panel shows the bare pipe that is left.
+
+**Create** makes a unit operation from a fitted cylinder or sphere (`cloud.create`): a vessel
+takes the diameter and the length of the shell as its dimensions and lies down when the shell
+does, and the item stands where the scan has it. **Give to the selected object** gives the
+place and the size to an object the flowsheet has already; if that object came from the
+flowsheet, the 3D model takes the size and the unit operation keeps its own dimensions. The
+flowsheet keeps what was measured with the object (in the frame of the cloud's file), for the
+sizes to be checked against later. The 3D model turns an item by quarter turns, so a drum that
+lies askew is placed along the nearest one.
+
+The rows at the bottom of the panel move and turn the cloud picked in Settings (`cloud.place`),
+and **Put this height at zero**, after a point or a plane was measured, moves the cloud up or
+down so that the ground of the scan is the ground of the plant. Create, Give and Apply are steps
+of the window's undo.
+
+`--selftest-item=cloudmeasure` needs DWSIM on the other side with the synthetic yard of the
+tests (`PointCloudFitTests.Yard`) as the cloud: it clicks with the mouse for a point, a height
+difference and an angle, fits the shell of the vessel and makes a vessel from it, measures an 8"
+line and follows a 6" line through two bends, fits the ground, moves the cloud and undoes it, and
+writes the checks and the centres of the controls of each row of the panel (at 100% and at 150%)
+to `selftest_cloudmeasure.json`.
+
 ## A living plant
 
 - When the Flow box of the environment panel is on (it starts off), the flow runs along every

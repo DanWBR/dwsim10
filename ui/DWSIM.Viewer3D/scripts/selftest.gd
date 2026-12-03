@@ -45,6 +45,8 @@ func _ready() -> void:
 		_run_panels()
 	elif item_id == "cloud":
 		_run_cloud()
+	elif item_id == "cloudmeasure":
+		_run_cloud_measure()
 	elif item_id.begins_with("edit:"):
 		_run_edit(item_id.substr(5))
 	elif item_id.begins_with("mode:"):
@@ -378,6 +380,220 @@ func _run_cloud() -> void:
 	f.store_string(JSON.stringify({"ok": all_ok, "driver": RenderingServer.get_current_rendering_driver_name(), "checks": checks, "steps": steps, "rows": rows}, " "))
 	f.close()
 	print("selftest cloud: ", "passed" if all_ok else "FAILED")
+	get_tree().quit()
+
+
+func _until(cond: Callable, seconds := 30.0) -> bool:
+	var until := Time.get_ticks_msec() + int(seconds * 1000.0)
+	while Time.get_ticks_msec() < until:
+		if cond.call():
+			return true
+		await get_tree().process_frame
+	return cond.call()
+
+
+## The measuring self-test ("--selftest-item=cloudmeasure"), run from DWSIM with the synthetic yard
+## of the tests as the cloud (a vessel 2 m across from 0.5 to 6.5 m on the origin of the file, a
+## rack with an 8" line at north 3.9 m and height 2.6 m, a 6" line with two bends): it opens the
+## measuring and clicks with the mouse on the vessel for a point, a height difference and an
+## angle, fits the shell and makes a vessel of it in the flowsheet, measures the 8" line and
+## follows the 6" line from above, fits the ground and moves the cloud. It writes the checks to
+## selftest_cloudmeasure.json, with the centres of the controls of each row of the panel at 100%
+## and at 150%. DWSIM's side checks the vessel the flowsheet ends with.
+func _run_cloud_measure() -> void:
+	OS.low_processor_usage_mode = false
+	var pc = main.point_cloud
+	var ct = main.cloud_tools
+	for i in 900:
+		if pc.has_clouds() and pc.clouds[0].ok and main.link != null and main.link.state == "connected":
+			break
+		await _wait(0.1)
+	var checks := {}
+	var notes := {}
+	var win := main.get_window()
+	win.mode = Window.MODE_WINDOWED
+	win.size = Vector2i(1400, 900)
+	await _wait(0.5)
+	checks["the cloud came"] = pc.has_clouds() and pc.clouds[0].ok
+	if not checks["the cloud came"]:
+		_cloud_measure_end(checks, notes, [])
+		return
+	for f in main._folds:
+		if str(f["title"]) == "Settings":
+			main._set_fold(f, false)
+	var cloud = pc.clouds[0]
+	var off := Vector3(cloud.off[0], cloud.off[1], cloud.off[2])
+	# a place of the yard (the frame of the file) in the window
+	var yard := func(x: float, y: float, z: float) -> Vector3:
+		return ct.to_window(Vector3(x, y, z) + off)
+	var counts := {"pick": 0, "fit": 0, "made": 0}
+	ct.picked_done.connect(func(): counts["pick"] += 1)
+	ct.fitted_done.connect(func(): counts["fit"] += 1)
+	ct.created_done.connect(func(): counts["made"] += 1)
+	var rig = main.rig
+	var cam: Camera3D = rig.camera
+	rig.set_view("IsoSE", false)
+	rig.fit_points(pc.corners(), main._aspect())
+	rig.apply()
+	await _cloud_settle()
+	pc._measure_button.pressed.emit()
+	await _wait(0.3)
+	checks["the Measure button opens the measuring"] = ct.active and ct.panel.visible and not main.card.visible
+	# one click, and the answer to it
+	var click_at := func(at: Vector3) -> bool:
+		var n: int = counts["pick"]
+		await _click(cam.unproject_position(at))
+		return await _until(func(): return counts["pick"] > n, 30.0)
+	var fit_at := func(at: Vector3) -> bool:
+		var n: int = counts["fit"]
+		await _click(cam.unproject_position(at))
+		return await _until(func(): return counts["fit"] > n, 90.0)
+
+	# a point of the shell
+	ct.set_tool("point")
+	var got: bool = await click_at.call(yard.call(0.0, 0.0, 3.0))
+	checks["a click gives a point"] = got and ct.points.size() == 1
+	if ct.points.size() == 1:
+		var p: Vector3 = ct.points[0] - off
+		notes["point"] = [p.x, p.y, p.z]
+		checks["the point is on the shell of the vessel"] = absf(Vector2(p.x, p.y).length() - 1.0) < 0.03
+		checks["the panel tells its elevation"] = ct.last_text.contains("Elevation")
+	await _grab("cloudmeasure_point")
+
+	# two points, one above the other
+	ct.set_tool("distance")
+	await click_at.call(yard.call(0.0, 0.0, 1.5))
+	await click_at.call(yard.call(0.0, 0.0, 5.5))
+	checks["two clicks give two points"] = ct.points.size() == 2
+	if ct.points.size() == 2:
+		var d: Vector3 = ct.points[1] - ct.points[0]
+		notes["distance"] = [d.x, d.y, d.z]
+		checks["the height difference is 4 m"] = absf(d.z - 4.0) < 0.1 and ct.last_text.contains("Height difference")
+	await _grab("cloudmeasure_distance")
+
+	# three points
+	ct.set_tool("angle")
+	await click_at.call(yard.call(0.0, 0.0, 1.5))
+	await click_at.call(yard.call(0.0, 0.0, 5.5))
+	await click_at.call(yard.call(3.0, -5.0, 0.0))
+	checks["three clicks give an angle"] = ct.points.size() == 3 and ct.last_text.contains("Angle")
+	notes["angle"] = ct.last_text
+
+	# the shell of the vessel, and a vessel of the flowsheet made from it
+	ct.set_tool("cylinder")
+	got = await fit_at.call(yard.call(0.0, 0.0, 3.0))
+	checks["a click on the shell fits a cylinder"] = got and str(ct.fit.get("kind", "")) == "cylinder"
+	if not ct.fit.is_empty():
+		notes["shell"] = {"radius": ct.fit.get("radius"), "length": ct.fit.get("length"), "lean": ct.fit.get("lean"), "rms": ct.fit.get("rms")}
+		checks["the shell is 2 m across and 6 m long"] = absf(float(ct.fit.get("radius", 0.0)) - 1.0) < 0.02 and absf(float(ct.fit.get("length", 0.0)) - 6.0) < 0.3
+		checks["the panel offers to make an object"] = ct._make_row.visible and ct._assign.visible and not ct._ins_row.visible
+	await _grab("cloudmeasure_shell")
+	var before: int = main.entries.size()
+	var made: int = counts["made"]
+	for c in ct._make_row.get_children():
+		if c is Button and not (c is OptionButton):
+			(c as Button).pressed.emit()
+	checks["DWSIM makes the vessel"] = await _until(func(): return counts["made"] > made, 30.0)
+	checks["the vessel comes to the window"] = await _until(func(): return main.entries.size() > before, 30.0)
+	await _wait(1.0)
+	await _grab("cloudmeasure_vessel")
+
+	# the 8" line of the rack, from above
+	rig.set_view("Plan", false)
+	rig.target = yard.call(1.0, 3.9, 0.0)
+	rig.view_size = 5.0
+	rig.apply()
+	await _cloud_settle()
+	got = await fit_at.call(yard.call(1.0, 3.9, 2.6))
+	checks["a click on a line fits a cylinder"] = got and str(ct.fit.get("kind", "")) == "cylinder"
+	var rows: Array = []
+	if not ct.fit.is_empty():
+		var nominal: Dictionary = ct.fit.get("nominal", {})
+		notes["pipe"] = {"radius": ct.fit.get("radius"), "length": ct.fit.get("length"), "nominal": nominal.get("text")}
+		checks["the line is an 8 inch pipe"] = str(nominal.get("name", "")) == "8\"" and ct.last_text.contains("Nominal size")
+		checks["the panel asks for the insulation"] = ct._ins_row.visible
+		ct._ins.value = 50.0
+		await get_tree().process_frame
+		notes["with 50 mm of insulation"] = ct._ins_text.text
+		checks["the insulation gives the bare pipe"] = ct._ins_text.text.contains("4\"")
+		ct._ins.value = 0.0
+		await _grab("cloudmeasure_pipe")
+		# the rows of the panel: the centres of the controls of a row are on one line
+		var worst := 0.0
+		for scale in [1.0, 1.5]:
+			win.size = Vector2i(1600, 1300)
+			win.content_scale_factor = scale
+			await _wait(0.8)
+			for r in ct.rows:
+				if not (r as Control).is_visible_in_tree():
+					continue
+				var centres := []
+				for c in r.get_children():
+					if c is Control and (c as Control).visible:
+						centres.append((c as Control).get_global_rect().get_center().y)
+				var spread := 0.0
+				for y in centres:
+					spread = maxf(spread, absf(y - centres[0]))
+				worst = maxf(worst, spread)
+				rows.append({"scale": scale, "centres": centres, "spread": spread})
+			await _grab("cloudmeasure_panel_%d" % int(scale * 100))
+		checks["the centres of each row of the panel are within half a pixel"] = worst <= 0.5 and rows.size() >= 10
+		win.content_scale_factor = 1.0
+		win.size = Vector2i(1400, 900)
+		await _wait(0.8)
+
+	# the 6" line with two bends
+	ct.set_tool("line")
+	rig.target = yard.call(-2.2, -2.5, 0.0)
+	rig.view_size = 5.0
+	rig.apply()
+	await _cloud_settle()
+	got = await fit_at.call(yard.call(-2.2, -2.5, 3.0))
+	checks["a click on the line follows it"] = got and str(ct.fit.get("kind", "")) == "line"
+	if not ct.fit.is_empty():
+		var path: Array = ct.fit.get("path", [])
+		notes["line"] = {"path": path, "length": ct.fit.get("length"), "nominal": (ct.fit.get("nominal", {}) as Dictionary).get("text")}
+		checks["the line has two bends and is a 6 inch pipe"] = path.size() == 4 and str((ct.fit.get("nominal", {}) as Dictionary).get("name", "")) == "6\""
+	rig.set_view("IsoSE", false)
+	rig.fit_points(pc.corners(), main._aspect())
+	rig.apply()
+	await _cloud_settle()
+	await _grab("cloudmeasure_line")
+
+	# the ground, and the cloud moved
+	ct.set_tool("plane")
+	got = await fit_at.call(yard.call(3.0, -5.0, 0.0))
+	checks["a click on the ground fits a plane"] = got and str(ct.fit.get("kind", "")) == "plane" and float(ct.fit.get("tilt", 9.0)) < 0.5
+	checks["the panel offers to put the ground at zero"] = ct._ground.visible
+	var east: float = cloud.off[0]
+	ct._east.value = east + 2.0
+	ct.apply_place()
+	checks["Apply moves the cloud"] = await _until(func(): return absf(float(pc.clouds[0].off[0]) - (east + 2.0)) < 1e-6, 20.0)
+	main.link.send({"type": "undo"})
+	checks["the undo moves it back"] = await _until(func(): return absf(float(pc.clouds[0].off[0]) - east) < 1e-6, 20.0)
+	# Esc clears and then leaves
+	var esc := InputEventKey.new()
+	esc.keycode = KEY_ESCAPE
+	esc.pressed = true
+	Input.parse_input_event(esc)
+	await _wait(0.2)
+	esc = InputEventKey.new()
+	esc.keycode = KEY_ESCAPE
+	esc.pressed = true
+	Input.parse_input_event(esc)
+	await _wait(0.2)
+	checks["Esc leaves the measuring"] = not ct.active and not ct.panel.visible and main.card.visible
+	_cloud_measure_end(checks, notes, rows)
+
+
+func _cloud_measure_end(checks: Dictionary, notes: Dictionary, rows: Array) -> void:
+	var all_ok := true
+	for k in checks:
+		all_ok = all_ok and bool(checks[k])
+	var f := FileAccess.open(out_dir.path_join("selftest_cloudmeasure.json"), FileAccess.WRITE)
+	f.store_string(JSON.stringify({"ok": all_ok, "driver": RenderingServer.get_current_rendering_driver_name(), "checks": checks, "notes": notes, "rows": rows}, " "))
+	f.close()
+	print("selftest cloudmeasure: ", "passed" if all_ok else "FAILED")
 	get_tree().quit()
 
 

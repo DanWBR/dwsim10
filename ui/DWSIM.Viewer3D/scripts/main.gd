@@ -11,6 +11,7 @@ extends Node3D
 const _ModelConvert = preload("res://scripts/model_convert.gd")
 const _PlantModel = preload("res://scripts/plant_model.gd")
 const _PointCloud = preload("res://scripts/point_cloud.gd")
+const _CloudTools = preload("res://scripts/cloud_tools.gd")
 const _FieldFiles = preload("res://scripts/field_files.gd")
 const _FieldStation = preload("res://scripts/field_station.gd")
 const _FieldConnect = preload("res://scripts/field_connect.gd")
@@ -120,6 +121,8 @@ var world: Node3D
 ## The 3D model of the plant DWSIM imported, drawn under the equipment (plant_model.gd).
 var plant_model: Node3D
 var point_cloud: Node3D
+## The measuring on the point clouds (cloud_tools.gd).
+var cloud_tools: Node3D
 ## The files a field station fetches from DWSIM's computer (field_files.gd).
 var files: Node
 ## The row of the environment panel that starts the field station (field_station.gd).
@@ -287,6 +290,10 @@ func _ready() -> void:
 	_glass(review_panel, 0.0)
 	review_panel.name = "review_panel"
 	hud.add_child(review_panel)
+	var measure_panel: PanelContainer = cloud_tools.build_panel(_panel_style())
+	_glass(measure_panel, 0.0)
+	measure_panel.name = "measure_panel"
+	hud.add_child(measure_panel)
 	crew = PlantCrew.new(self)
 	add_child(crew)
 	maintenance = PlantMaintenance.new(self)
@@ -471,6 +478,10 @@ func _build_world() -> void:
 	point_cloud.main = self
 	world.add_child(point_cloud)
 	point_cloud.loaded.connect(_on_cloud_loaded)
+	cloud_tools = _CloudTools.new()
+	cloud_tools.name = "cloud_tools"
+	cloud_tools.main = self
+	world.add_child(cloud_tools)
 	model_review = _ModelReview.new()
 	model_review.name = "model_review"
 	model_review.main = self
@@ -696,6 +707,12 @@ func _on_message(m: Dictionary) -> void:
 			plant_model.on_status(m)
 		"cloud.status":
 			point_cloud.on_status(m)
+		"cloud.picked":
+			cloud_tools.on_picked(m)
+		"cloud.fitted":
+			cloud_tools.on_fitted(m)
+		"cloud.created":
+			cloud_tools.on_created(m)
 		"site.catalog":
 			site_builder.set_catalog(m.get("site", []))
 			_rebuild_user_props()
@@ -1487,6 +1504,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		_mouse = (event as InputEventMouseMotion).position
 		_mouse_dirty = true
+	if cloud_tools != null and cloud_tools.handle(event):
+		return
 	if model_review != null and model_review.handle(event):
 		return
 	if edit_mode:
@@ -1914,6 +1933,11 @@ func _light_theme() -> Theme:
 	t.set_color("font_disabled_color", "Button", Color(0.55, 0.58, 0.62))
 	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
 		t.set_color(c, "Button", dark)
+	# the arrows of a number field are white in Godot's own theme, and the panels are light
+	for c in ["up_icon_modulate", "up_hover_icon_modulate", "up_pressed_icon_modulate", "down_icon_modulate", "down_hover_icon_modulate", "down_pressed_icon_modulate"]:
+		t.set_color(c, "SpinBox", Color(0.27, 0.32, 0.38))
+	for c in ["up_disabled_icon_modulate", "down_disabled_icon_modulate"]:
+		t.set_color(c, "SpinBox", Color(0.27, 0.32, 0.38, 0.35))
 	return t
 
 
@@ -2180,6 +2204,8 @@ func _process(delta: float) -> void:
 	var size := _viewport_size()
 	if model_review != null and model_review.panel != null and model_review.panel.visible:
 		model_review.panel.position = Vector2(size.x - model_review.panel.size.x - 12, 12)
+	if cloud_tools != null and cloud_tools.panel != null and cloud_tools.panel.visible:
+		cloud_tools.panel.position = Vector2(size.x - cloud_tools.panel.size.x - 12, 12)
 	view_cube.position = Vector2(size.x - view_cube.size.x - 12, size.y - view_cube.size.y - 12)
 	panels_button.position = Vector2(size.x - panels_button.size.x - 12, view_cube.position.y - panels_button.size.y - 6)
 	# the card of the shortcuts, between the top and the button over the cube
