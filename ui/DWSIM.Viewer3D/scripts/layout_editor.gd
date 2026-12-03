@@ -17,6 +17,12 @@ var _x: SpinBox
 var _y: SpinBox
 var _z: SpinBox
 var _multi: HBoxContainer
+## The size of a single item: the rows change with its shape ("v" diameter and height, "h" length
+## and diameter, "box" length, width and height), m.
+var _size_box: VBoxContainer
+var _size_note: Label
+var _size_labels: Array = []
+var _size_spins: Array = []
 var _tag: LineEdit
 var _updating := false
 
@@ -284,12 +290,85 @@ func build_panel(style: StyleBox) -> PanelContainer:
 	_button(turn, "Turn -90", func(): shift(Vector3.ZERO, -1))
 	_button(turn, "Turn +90", func(): shift(Vector3.ZERO, 1))
 	_button(turn, "Follow drawing", follow_drawing)
+	_size_box = VBoxContainer.new()
+	vb.add_child(_size_box)
+	var st := Label.new()
+	st.text = "Size (m)"
+	st.add_theme_color_override("font_color", Color(0.11, 0.15, 0.2))
+	_size_box.add_child(st)
+	_size_note = Label.new()
+	_size_note.add_theme_color_override("font_color", Color(0.27, 0.32, 0.38))
+	_size_note.add_theme_font_size_override("font_size", 11)
+	_size_box.add_child(_size_note)
+	var sg := GridContainer.new()
+	sg.columns = 2
+	_size_box.add_child(sg)
+	for i in 3:
+		var l := Label.new()
+		l.add_theme_color_override("font_color", Color(0.27, 0.32, 0.38))
+		sg.add_child(l)
+		var s := SpinBox.new()
+		s.min_value = 0.1
+		s.max_value = 500.0
+		s.step = 0.01
+		s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		s.value_changed.connect(func(_v):
+			if not _updating:
+				_send_size())
+		sg.add_child(s)
+		_size_labels.append(l)
+		_size_spins.append(s)
+	var from := HBoxContainer.new()
+	vb.add_child(from)
+	_button(from, "Size from flowsheet", size_from_flowsheet)
 	_multi = HBoxContainer.new()
 	vb.add_child(_multi)
 	_button(_multi, "Align X", func(): align("x"))
 	_button(_multi, "Align Y", func(): align("y"))
 	_button(_multi, "Align elevation", func(): align("z"))
 	return panel
+
+
+## The size of the single item of the selection, from the rows, to DWSIM (mm). A vertical
+## cylinder keeps its plan round; a horizontal one keeps its cross-section: its height (saddles
+## included) follows the diameter.
+func _send_size() -> void:
+	var ids := movable()
+	if ids.size() != 1:
+		return
+	var s = main.entries[ids[0]]["data"].get("size")
+	if not (s is Dictionary):
+		return
+	var a: float = (_size_spins[0] as SpinBox).value * 1000.0
+	var b: float = (_size_spins[1] as SpinBox).value * 1000.0
+	var c: float = (_size_spins[2] as SpinBox).value * 1000.0
+	var l: float
+	var w: float
+	var h: float
+	match str(s.get("kind", "box")):
+		"v":
+			l = a
+			w = a
+			h = b
+		"h":
+			l = a
+			w = b
+			h = float(s.get("h", b)) * b / maxf(float(s.get("w", b)), 1.0)
+		_:
+			l = a
+			w = b
+			h = c
+	main.link.send({"type": "size", "items": [{"id": ids[0], "l": roundf(l), "w": roundf(w), "h": roundf(h)}]})
+
+
+## The movable items of the selection take the size their unit operations give them now.
+func size_from_flowsheet() -> void:
+	var items := []
+	for id in movable():
+		if main.entries[id]["data"].get("size") is Dictionary:
+			items.append({"id": id, "flowsheet": true})
+	if not items.is_empty():
+		main.link.send({"type": "size", "items": items})
 
 
 func _spin(parent: Control, text: String, lo: float, hi: float, changed: Callable) -> SpinBox:
@@ -317,7 +396,8 @@ func _button(parent: Control, text: String, pressed: Callable) -> void:
 	parent.add_child(b)
 
 
-## Shows the place of the first movable item of the selection; hides the panel without one.
+## Shows the place of the first movable item of the selection, and the size of a single one; hides
+## the panel without one.
 func refresh() -> void:
 	if panel == null:
 		return
@@ -332,6 +412,27 @@ func refresh() -> void:
 	_z.set_value_no_signal(snappedf(p.y, 0.01))
 	if not _tag.has_focus():
 		_tag.text = str(main.entries[ids[0]]["data"].get("tag", ""))
-	_updating = false
 	_multi.visible = ids.size() > 1
+	_refresh_size(ids)
+	_updating = false
 	panel.size = Vector2.ZERO  # shrink to the rows that show
+
+
+func _refresh_size(ids: Array) -> void:
+	var s = main.entries[ids[0]]["data"].get("size") if ids.size() == 1 else null
+	_size_box.visible = s is Dictionary
+	if not (s is Dictionary):
+		return
+	var kind := str(s.get("kind", "box"))
+	var names: Array = ["Diameter", "Height"] if kind == "v" else (["Length", "Diameter"] if kind == "h" else ["Length", "Width", "Height"])
+	var values: Array = [s.get("l", 0), s.get("h", 0)] if kind == "v" else ([s.get("l", 0), s.get("w", 0)] if kind == "h" else [s.get("l", 0), s.get("w", 0), s.get("h", 0)])
+	for i in 3:
+		var shown := i < names.size()
+		(_size_labels[i] as Label).visible = shown
+		(_size_spins[i] as SpinBox).visible = shown
+		if shown:
+			(_size_labels[i] as Label).text = names[i]
+			var sp := _size_spins[i] as SpinBox
+			if not sp.get_line_edit().has_focus():
+				sp.set_value_no_signal(snappedf(float(values[i]) / 1000.0, 0.01))
+	_size_note.text = "Kept in the 3D model" if bool(s.get("kept", false)) else "From the flowsheet (kept once placed)"

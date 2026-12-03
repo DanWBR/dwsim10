@@ -1346,6 +1346,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 case SceneProtocol.Place: return Place(m);
                 case SceneProtocol.HazardMove: return MoveHazard(m);
                 case SceneProtocol.LayoutReset: return ResetLayout(m);
+                case SceneProtocol.Size: return Size(m);
                 case SceneProtocol.Undo: return Undo(true);
                 case SceneProtocol.Redo: return Undo(false);
                 case SceneProtocol.Add: return Add(m);
@@ -1476,14 +1477,22 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             }
             if (places.Count == 0) return Error("nothing to place", SceneProtocol.Place);
             var layout = PlantLayout.Load(fs);
+            var sizes = PlantSizes.Load(fs);
             Remember();
             foreach (var kv in places)
             {
                 var building = site.FirstOrDefault(b => b.Id == kv.Key);
                 if (building != null) SiteLayout.MoveTo(building, kv.Value.X, kv.Value.Y, kv.Value.Z, siteRot[kv.Key]);
-                else layout[kv.Key] = kv.Value;
+                else
+                {
+                    layout[kv.Key] = kv.Value;
+                    // once placed in the 3D model, the item keeps the size it has now: the unit
+                    // operation gave the first one, and only the user changes it from here on
+                    if (!sizes.ContainsKey(kv.Key)) Keep(sizes, kv.Key, false);
+                }
             }
             PlantLayout.Save(fs, layout);
+            PlantSizes.Save(fs, sizes);
             SiteLayout.Save(fs, site);
             return null;
         }
@@ -1499,6 +1508,71 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             return null;
         }
 
+        /// <summary>Keeps the size the unit operation gives an item now (when it can be sized).</summary>
+        void Keep(Dictionary<string, ItemSize> sizes, string id, bool from3D)
+        {
+            ISimulationObject obj;
+            if (!fs.SimulationObjects.TryGetValue(id, out obj)) return;
+            var n = PlantModelBuilder.NaturalSize(obj);
+            if (n.X > 0) sizes[id] = new ItemSize { L = Math.Round(n.X), W = Math.Round(n.Y), H = Math.Round(n.Z), From3D = from3D };
+        }
+
+        /// <summary>
+        /// Sizes items in the 3D model: "items", an array of {id, l, w, h} (mm, in the item's own
+        /// frame, see <see cref="ItemSize"/>) or {id, flowsheet: true}, which takes the size the unit
+        /// operation gives now. The sizes stay in the 3D model; a unit operation added in the window
+        /// also takes them as its dimensions (<see cref="PlantModelBuilder.ApplySize"/>). One undo step.
+        /// </summary>
+        JObject Size(JObject m)
+        {
+            var list = m["items"] as JArray ?? new JArray(m.DeepClone());
+            var sizes = PlantSizes.Load(fs);
+            var changes = new List<KeyValuePair<ISimulationObject, ItemSize>>();
+            foreach (var t in list.OfType<JObject>())
+            {
+                var id = (string)t["id"];
+                ISimulationObject obj;
+                if (id == null || !fs.SimulationObjects.TryGetValue(id, out obj)) return Error("there is no object '" + id + "'", SceneProtocol.Size);
+                var tag = obj.GraphicObject?.Tag ?? id;
+                ItemSize old;
+                sizes.TryGetValue(id, out old);
+                var size = new ItemSize { From3D = old != null && old.From3D };
+                if ((bool?)t["flowsheet"] == true)
+                {
+                    var n = PlantModelBuilder.NaturalSize(obj);
+                    if (!(n.X > 0)) return Error(tag + " has no size to take from the flowsheet", SceneProtocol.Size);
+                    size.L = Math.Round(n.X);
+                    size.W = Math.Round(n.Y);
+                    size.H = Math.Round(n.Z);
+                }
+                else
+                {
+                    double l, w, h;
+                    if (!Finite(t["l"], out l) || !Finite(t["w"], out w) || !Finite(t["h"], out h))
+                        return Error("the size of " + tag + " is not a number", SceneProtocol.Size);
+                    if (Math.Min(l, Math.Min(w, h)) < PlantModelBuilder.MinSize || Math.Max(l, Math.Max(w, h)) > PlantModelBuilder.MaxSize)
+                        return Error("a size must lie between " + PlantModelBuilder.MinSize / 1000 + " and " + PlantModelBuilder.MaxSize / 1000 + " m", SceneProtocol.Size);
+                    if (!(PlantModelBuilder.NaturalSize(obj).X > 0)) return Error(tag + " cannot be sized", SceneProtocol.Size);
+                    size.L = Math.Round(l);
+                    size.W = Math.Round(w);
+                    size.H = Math.Round(h);
+                }
+                changes.Add(new KeyValuePair<ISimulationObject, ItemSize>(obj, size));
+            }
+            if (changes.Count == 0) return Error("nothing to size", SceneProtocol.Size);
+            Remember(changes.Any(c => c.Value.From3D));
+            foreach (var c in changes)
+            {
+                sizes[c.Key.Name] = c.Value;
+                // Execute runs on the interface thread already
+                if (c.Value.From3D)
+                    try { PlantModelBuilder.ApplySize(c.Key, c.Value); }
+                    catch (Exception) { }
+            }
+            PlantSizes.Save(fs, sizes);
+            return null;
+        }
+
         /// <summary>The lowest and highest elevation an item may be placed at, mm.</summary>
         public const double MinElevation = -50000, MaxElevation = 300000;
 
@@ -1511,6 +1585,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         sealed class Step
         {
             public string Layout;
+            public string Sizes;
             public string Site;
             public string Terrain;
             public string Model;
@@ -1528,7 +1603,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
 
         Step Capture(bool flowsheet)
         {
-            var step = new Step { Layout = LayoutText(), Site = SiteLayout.Text(fs), Terrain = SiteLayout.TerrainText(fs), Model = ModelImport.ModelStore.Text(fs) };
+            var step = new Step { Layout = LayoutText(), Sizes = PlantSizes.Text(fs), Site = SiteLayout.Text(fs), Terrain = SiteLayout.TerrainText(fs), Model = ModelImport.ModelStore.Text(fs) };
             if (flowsheet)
                 try { step.Flowsheet = fs.GetSnapshot(SnapshotType.ObjectAddedOrRemoved); }
                 catch (Exception) { step.Flowsheet = null; }
@@ -1554,6 +1629,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 if (step.Layout == null) props.Remove(LayoutKey);
                 else props[LayoutKey] = step.Layout;
             }
+            PlantSizes.SetText(fs, step.Sizes);
             SiteLayout.SetText(fs, step.Site);
             SiteLayout.SetTerrainText(fs, step.Terrain);
             ModelImport.ModelStore.SetText(fs, step.Model);
@@ -1672,6 +1748,10 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 var layout = PlantLayout.Load(fs);
                 layout[obj.Name] = new Placement { X = Math.Round(x), Y = Math.Round(y), Z = Math.Round(z), Rot = QuarterTurn((double?)m["rot"] ?? 0) };
                 PlantLayout.Save(fs, layout);
+                // added in the 3D window: the unit operation takes the sizes the user gives it there
+                var sizes = PlantSizes.Load(fs);
+                Keep(sizes, obj.Name, true);
+                PlantSizes.Save(fs, sizes);
             }
             var answer = SceneProtocol.Message(SceneProtocol.Added);
             answer["id"] = obj.Name;

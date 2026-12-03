@@ -309,6 +309,16 @@ namespace DWSIM.Extensions.SolidCraft
         public bool IsInstrument;
 
         /// <summary>
+        /// The size the unit operation gives the item (see <see cref="ItemSize"/>: length, width and
+        /// height of the envelope in the item's own frame, mm), before a size kept in the 3D window
+        /// replaces it; zero when the item cannot be sized (a point node).
+        /// </summary>
+        public Vec3 NaturalSize;
+
+        /// <summary>The item has the size kept in the 3D window (<see cref="PlantSizes"/>) instead of the unit operation's.</summary>
+        public bool SizeKept;
+
+        /// <summary>
         /// Turns the item about its origin by quarter turns: parts, the column's own lines and the
         /// footprint. The envelope stays in the item's own frame; nozzles are turned as they are placed.
         /// </summary>

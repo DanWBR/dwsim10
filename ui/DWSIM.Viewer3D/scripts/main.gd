@@ -2105,11 +2105,23 @@ func _process(delta: float) -> void:
 	view_cube.position = Vector2(size.x - view_cube.size.x - 12, size.y - view_cube.size.y - 12)
 	panels_button.position = Vector2(size.x - panels_button.size.x - 12, view_cube.position.y - panels_button.size.y - 6)
 	# the card of the shortcuts, between the top and the button over the cube
-	_fit(card, Vector2(size.x * 0.4, panels_button.position.y - 24.0))
+	# (and above the Place panel, when it shows)
+	var card_bottom := panels_button.position.y
+	if editor != null and editor.panel != null and editor.panel.visible:
+		card_bottom = minf(card_bottom, size.y - editor.panel.size.y - 12.0)
+	_fit(card, Vector2(size.x * 0.4, card_bottom - 24.0))
 	card.position = Vector2(size.x - card.size.x * card.scale.x - 12, 12)
 	# the panels of the bottom right corner stand to the left of the cube
 	var corner := view_cube.size.x + 24.0
-	info_panel.position = Vector2(size.x - info_panel.size.x - 12, card.position.y + (card.size.y * card.scale.y + 12 if card.visible else 0))
+	# the properties of the selection, below the card and above the Place panel too
+	# (or to the left of the card, when the card leaves too little room below it)
+	var info_top: float = card.position.y + (card.size.y * card.scale.y + 12 if card.visible else 0)
+	var info_right: float = size.x - 12.0
+	if card.visible and card_bottom - info_top - 12.0 < info_panel.size.y * 0.75:
+		info_top = 12.0
+		info_right = card.position.x - 12.0
+	_fit(info_panel, Vector2(size.x, card_bottom - info_top - 12.0))
+	info_panel.position = Vector2(info_right - info_panel.size.x * info_panel.scale.x, info_top)
 	# the message at the top centre, over the panels (below the hint of the field operator)
 	toast.position = Vector2((size.x - toast.size.x) / 2.0, 100.0 if field_mode != null and field_mode.active else 12.0)
 	_update_hover()

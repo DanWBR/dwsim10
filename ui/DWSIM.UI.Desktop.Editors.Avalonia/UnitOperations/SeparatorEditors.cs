@@ -149,16 +149,16 @@ namespace DWSIM.UI.Desktop.Editors
             panel.CreateAndAddValueUnitRow(vessel, "Wall Thickness", UnitOfMeasure.thickness,
                 vessel.WallThickness, v => vessel.WallThickness = v);
 
-            // the diameter and the height come out of the sizing, so they are shown as they stand
+            // the diameter and the height come from the last sizing; a value typed here is the user's,
+            // and the calculation keeps it (Vessel.UpdateDimensionsList), as in the Windows editor
             if (vessel.Dimensions != null && vessel.Dimensions.Count >= 2)
             {
-                panel.CreateAndAddResultRow("Diameter",
-                    vessel.Dimensions[0].Value.ToString(nf, CultureInfo.CurrentCulture),
-                    su.GetCurrentUnits(vessel.Dimensions[0].GetUnitsType()));
-
-                panel.CreateAndAddResultRow("Height",
-                    vessel.Dimensions[1].Value.ToString(nf, CultureInfo.CurrentCulture),
-                    su.GetCurrentUnits(vessel.Dimensions[1].GetUnitsType()));
+                var diameter = vessel.Dimensions[0];
+                var height = vessel.Dimensions[1];
+                panel.CreateAndAddValueUnitRow(vessel, "Diameter", diameter.GetUnitsType(), diameter.Value,
+                    v => { diameter.Value = v; diameter.IsUserDefined = true; });
+                panel.CreateAndAddValueUnitRow(vessel, "Height", height.GetUnitsType(), height.Value,
+                    v => { height.Value = v; height.IsUserDefined = true; });
             }
 
             return panel;

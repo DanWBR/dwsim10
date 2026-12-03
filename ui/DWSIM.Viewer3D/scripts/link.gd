@@ -161,7 +161,12 @@ func _handshake() -> bool:
 			return false
 
 
+## The last message the window sent or tried to send (the self-tests read it offline).
+var last_sent: Dictionary = {}
+
+
 func send(message: Dictionary) -> void:
+	last_sent = message
 	if _peer.get_status() != StreamPeerTCP.STATUS_CONNECTED:
 		return
 	if use_tls and (_tls == null or _tls.get_status() != StreamPeerTLS.STATUS_CONNECTED):

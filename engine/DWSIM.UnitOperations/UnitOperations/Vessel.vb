@@ -97,16 +97,23 @@ Namespace UnitOperations
 
         End Sub
 
-        ''' <summary>Updates the Diameter and Length dimension values from the last sizing calculation results.</summary>
+        ''' <summary>
+        ''' Updates the Diameter (mm) and Length (m) dimensions from the last sizing results. A
+        ''' dimension the user entered (IsUserDefined) keeps its value, and so does a dimension
+        ''' while the vessel has not been sized.
+        ''' </summary>
         Public Overrides Sub UpdateDimensionsList()
 
+            Dim d, l As Double
             If SelectedEquipmentType = "Horizontal" Then
-                Dimensions(0).Value = DH * 1000
-                Dimensions(1).Value = AH
+                d = DH * 1000
+                l = AH
             Else
-                Dimensions(0).Value = DV * 1000
-                Dimensions(1).Value = AV
+                d = DV * 1000
+                l = AV
             End If
+            If Not Dimensions(0).IsUserDefined AndAlso d > 0 Then Dimensions(0).Value = d
+            If Not Dimensions(1).IsUserDefined AndAlso l > 0 Then Dimensions(1).Value = l
 
         End Sub
 

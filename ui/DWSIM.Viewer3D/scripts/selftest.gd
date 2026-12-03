@@ -47,6 +47,8 @@ func _ready() -> void:
 		_run_edit(item_id.substr(5))
 	elif item_id.begins_with("mode:"):
 		_run_mode(item_id.substr(5))
+	elif item_id.begins_with("size:"):
+		_run_size(item_id.substr(5))
 	elif item_id.begins_with("review:"):
 		_run_review(item_id.substr(7))
 	else:
@@ -693,6 +695,48 @@ func _run_mode(tag: String) -> void:
 	log["back_palette_hidden"] = not main.tools.palette_panel.visible
 	log["back_place_panel_hidden"] = not main.edit_panel.visible
 	_save_json("selftest_mode.json", log)
+	get_tree().quit()
+
+
+## The size self-test ("size:<tag>", offline on a saved scene whose item has a "size"): in edit
+## mode, selects the item, reads the size rows of the Place panel, makes the first row 20 % larger
+## and presses "Size from flowsheet", and writes the rows and the commands the window sent to
+## selftest_size.json.
+func _run_size(tag: String) -> void:
+	OS.low_processor_usage_mode = false
+	var id := ""
+	for i in 600:
+		for k in main.entries.keys():
+			if main.entries[k]["kind"] == "item" and str(main.entries[k]["data"].get("tag", "")) == tag:
+				id = k
+		if id != "":
+			break
+		await _wait(0.1)
+	var log := {"tag": tag, "found": id != ""}
+	if id == "":
+		_save_json("selftest_size.json", log)
+		get_tree().quit(3)
+		return
+	await _wait(1.0)
+	main.set_edit_mode(true)
+	main._set_selection([id], true)
+	await _wait(0.5)
+	var ed: LayoutEditor = main.editor
+	log["size_rows_shown"] = ed._size_box.visible
+	log["note"] = ed._size_note.text
+	var rows := []
+	for i in 3:
+		if (ed._size_labels[i] as Label).visible:
+			rows.append([(ed._size_labels[i] as Label).text, (ed._size_spins[i] as SpinBox).value])
+	log["rows"] = rows
+	var first := ed._size_spins[0] as SpinBox
+	first.value = snappedf(first.value * 1.2, 0.01)
+	await _wait(0.3)
+	log["sent_on_change"] = main.link.last_sent
+	await _shot("size_panel", false)
+	ed.size_from_flowsheet()
+	log["sent_from_flowsheet"] = main.link.last_sent
+	_save_json("selftest_size.json", log)
 	get_tree().quit()
 
 

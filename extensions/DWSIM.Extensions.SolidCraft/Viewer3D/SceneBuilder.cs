@@ -78,7 +78,8 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                     ["props"] = WebViewer.Props(item.Properties),
                     ["style"] = StyleOf(item),
                     ["parts"] = parts,
-                    ["ports"] = Ports(item, fs)
+                    ["ports"] = Ports(item, fs),
+                    ["size"] = Size(item)
                 });
             }
 
@@ -223,6 +224,27 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 // the boxes of the groups with an object); racks and pipes overhead do not stop anyone
                 ["solids"] = new JArray(m.Groups.Where(g => g.Role == "equipment" && g.Object == null && g.Min != null && g.Max != null)
                     .Select(g => new JArray(g.Min.Concat(g.Max).Select(x => Math.Round(x * 1000)))))
+            };
+        }
+
+        /// <summary>
+        /// The size of an item for the Place panel, in its own frame (mm): kind "v" (a vertical
+        /// cylinder: diameter and height), "h" (a horizontal one: length and diameter) or "box"
+        /// (length, width, height); l, w, h as drawn, l0, w0, h0 as the unit operation gives them, and
+        /// kept when the size is the one kept in the 3D window. Null for an item that cannot be sized.
+        /// </summary>
+        static JObject Size(EquipmentItem item)
+        {
+            var now = PlantModelBuilder.SizeOf(item);
+            var natural = item.NaturalSize;
+            if (now.X <= 0 || natural.X <= 0) return null;
+            var kind = item.Envelope.Kind == EnvelopeKind.VerticalCylinder ? "v" : item.Envelope.Kind == EnvelopeKind.HorizontalCylinder ? "h" : "box";
+            return new JObject
+            {
+                ["kind"] = kind,
+                ["l"] = Math.Round(now.X), ["w"] = Math.Round(now.Y), ["h"] = Math.Round(now.Z),
+                ["l0"] = Math.Round(natural.X), ["w0"] = Math.Round(natural.Y), ["h0"] = Math.Round(natural.Z),
+                ["kept"] = item.SizeKept
             };
         }
 

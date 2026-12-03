@@ -58,6 +58,15 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         public const string LayoutReset = "layout.reset";
 
         /// <summary>
+        /// {items: [{id, l, w, h} or {id, flowsheet: true}]}: the sizes of items in the 3D model (mm, in
+        /// the item's own frame: length along X, width along Y, height of the top), kept with the
+        /// simulation; flowsheet takes the size the unit operation gives now. Only a unit operation
+        /// added in the window takes the sizes as its dimensions. The item's "size" in the scene
+        /// carries {kind (v, h, box), l, w, h, l0, w0, h0 (the unit operation's), kept}.
+        /// </summary>
+        public const string Size = "size";
+
+        /// <summary>
         /// {objectType, tag, x, y, z, rot}, or {external, ...} for a unit operation of an extension
         /// (its key in the palette): a new object, placed in 3D; DWSIM answers <see cref="Added"/>.
         /// </summary>

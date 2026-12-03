@@ -42,6 +42,8 @@ namespace DWSIM.Extensions.SolidCraft
             var byGraphic = new Dictionary<string, EquipmentItem>();
             var placements = new Dictionary<EquipmentItem, Placement>();
             ControlledValves = Instruments.ControlledValves(fs);
+            // the sizes kept in the 3D window replace the ones the unit operations give
+            var sizes = PlantSizes.Load(fs);
 
             foreach (var obj in fs.SimulationObjects.Values.OrderBy(o => o.GraphicObject?.Tag))
             {
@@ -67,6 +69,14 @@ namespace DWSIM.Extensions.SolidCraft
                 item.CanvasY = go.Y + go.Height / 2.0;
                 if (item.FootprintX <= 0) item.FootprintX = item.Envelope.HalfX;
                 if (item.FootprintY <= 0) item.FootprintY = item.Envelope.HalfY;
+                item.NaturalSize = SizeOf(item);
+                ItemSize kept;
+                if (item.NaturalSize.X > 0 && sizes.TryGetValue(obj.Name, out kept))
+                {
+                    Stretch(item, kept);
+                    item.SizeKept = true;
+                    item.Properties["Size in the 3D model (m)"] = Fmt(kept.L / 1000, "0.##") + " x " + Fmt(kept.W / 1000, "0.##") + " x " + Fmt(kept.H / 1000, "0.##");
+                }
 
                 // an item placed in SolidCraft before keeps its place and turn
                 if (layout != null && layout.TryGetValue(obj.Name, out var placed)) placements.Add(item, placed);

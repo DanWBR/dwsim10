@@ -76,6 +76,15 @@ panel takes exact coordinates and lines several items up. Each change goes to DW
 command and lands in the flowsheet's layout, the one the SolidCraft model reads. Ctrl+Z and Ctrl+Y
 undo and redo the changes made in the window, in a history that DWSIM keeps apart from the 2D one.
 
+The unit operations only give an item its first, approximate size. When an item is placed in the
+window for the first time, DWSIM keeps its size with the simulation (`size` command, flowsheet extra
+property `SolidCraftSizes`), so that later solves do not resize it. The Size rows of the Place panel
+(diameter and height for a vertical vessel, diameter and length for a horizontal one, length, width
+and height for the rest) stretch the item to the real equipment, and Size from flowsheet takes the
+size the unit operation gives now. The sizes do not flow back to the flowsheet, except when the
+unit operation was added in the window: a vessel then takes the diameter and length given there as
+its own dimensions, and a tank takes the volume.
+
 ## Building the flowsheet
 
 The palette on the left (P shows or hides it) lists the built-in equipment that has a body in the

@@ -133,6 +133,111 @@ namespace DWSIM.FluentAPI.Tests
             Assert.That((bool)Item(link.Scene, pumpId)["placed"], Is.False, "a reset item follows the drawing again");
         }
 
+        static double[] SizeOf(JObject item, params string[] keys) => keys.Select(k => (double)item["size"][k]).ToArray();
+
+        [Test]
+        public void APlacedItemKeepsItsSizeUntilTheUserTakesItFromTheFlowsheet()
+        {
+            var fs = Flowsheet.Create("3D sizes").WithCompound("Water").WithCompound("Methane").WithPropertyPackage(PropertyPackages.PengRobinson);
+            var feed = fs.AddMaterialStream("F").At(300.Kelvin(), 2e6.Pascal()).WithMassFlow(2.KgPerSecond()).WithComposition(c => { c.Mole("Water", 0.5); c.Mole("Methane", 0.5); });
+            fs.AddSeparator("V-1").ConnectFeed(feed, 0).ConnectProduct(fs.AddMaterialStream("G"), 0).ConnectProduct(fs.AddMaterialStream("L"), 1);
+            fs.AutoLayout();
+            fs.Solve();
+            var link = new FlowsheetLink(fs.Inner);
+            link.Sync();
+            var id = Id(fs, "V-1");
+            var size = Item(link.Scene, id)["size"] as JObject;
+            Assert.That(size, Is.Not.Null, "a separator can be sized");
+            Assert.That((string)size["kind"], Is.EqualTo("v"));
+            Assert.That((bool)size["kept"], Is.False, "an item not placed yet follows its unit operation");
+            var natural = SizeOf(Item(link.Scene, id), "l", "w", "h");
+
+            // placing it keeps the size it has: the flowsheet no longer changes it
+            Assert.That((string)link.Handle(Command(SceneProtocol.Place, new { id, x = 10000, y = 0, z = 0, rot = 0 }))["type"], Is.EqualTo(SceneProtocol.Ack));
+            Assert.That(PlantSizes.Load(fs.Inner).ContainsKey(id), "the size is kept with the simulation");
+            var vessel = (DWSIM.UnitOperations.UnitOperations.Vessel)fs.Inner.SimulationObjects[id];
+            vessel.Dimensions[0].Value = 3000;
+            vessel.Dimensions[0].IsUserDefined = true;
+            vessel.Dimensions[1].Value = 9;
+            vessel.Dimensions[1].IsUserDefined = true;
+            link.Sync();
+            Assert.That(SizeOf(Item(link.Scene, id), "l", "w", "h"), Is.EqualTo(natural), "a placed item keeps its size when the flowsheet changes");
+            Assert.That(SizeOf(Item(link.Scene, id), "l0"), Is.EqualTo(new[] { 3000.0 }), "the unit operation's size is still sent");
+
+            // the user sizes it in the window: 2.4 m across, 7 m tall
+            var answer = link.Handle(Command(SceneProtocol.Size, new { items = new[] { new { id, l = 2400.0, w = 2400.0, h = 7000.0 } } }));
+            Assert.That((string)answer["type"], Is.EqualTo(SceneProtocol.Ack), (string)answer["message"]);
+            link.Sync();
+            var item = Item(link.Scene, id);
+            Assert.That(SizeOf(item, "l", "w", "h"), Is.EqualTo(new[] { 2400.0, 2400.0, 7000.0 }));
+            Assert.That((bool)item["size"]["kept"], Is.True);
+
+            Assert.That(vessel.Dimensions[0].Value, Is.EqualTo(3000), "an item placed in the window does not write back to its unit operation");
+
+            // the size is undone with the window's undo
+            link.Handle(Command(SceneProtocol.Undo));
+            link.Sync();
+            Assert.That(SizeOf(Item(link.Scene, id), "l", "w", "h"), Is.EqualTo(natural));
+            link.Handle(Command(SceneProtocol.Redo));
+
+            // taking it from the flowsheet: the vessel's 3 m now
+            answer = link.Handle(Command(SceneProtocol.Size, new { items = new[] { new { id, flowsheet = true } } }));
+            Assert.That((string)answer["type"], Is.EqualTo(SceneProtocol.Ack), (string)answer["message"]);
+            link.Sync();
+            Assert.That(SizeOf(Item(link.Scene, id), "l", "w"), Is.EqualTo(new[] { 3000.0, 3000.0 }));
+            Assert.That((bool)Item(link.Scene, id)["size"]["kept"], Is.True, "the size taken from the flowsheet is kept again");
+
+            // the place follows the drawing again, and the size stays
+            link.Handle(Command(SceneProtocol.LayoutReset, new { ids = new[] { id } }));
+            link.Sync();
+            Assert.That(SizeOf(Item(link.Scene, id), "l"), Is.EqualTo(new[] { 3000.0 }));
+
+            Assert.That((string)link.Handle(Command(SceneProtocol.Size, new { items = new[] { new { id, l = 10.0, w = 2400.0, h = 7000.0 } } }))["type"],
+                Is.EqualTo(SceneProtocol.Error), "a size below 0.1 m is refused");
+        }
+
+        [Test]
+        public void AVesselAddedInTheWindowTakesTheSizeGivenThere()
+        {
+            var fs = PumpAndHeater();
+            var link = new FlowsheetLink(fs.Inner);
+            link.Sync();
+            var added = link.Handle(Command(SceneProtocol.Add, new { objectType = "Vessel", tag = "V-9", x = 30000, y = 0 }));
+            var id = (string)added["id"];
+            Assert.That(id, Is.Not.Null, (string)added["message"]);
+            Assert.That(PlantSizes.Load(fs.Inner)[id].From3D, Is.True);
+            var answer = link.Handle(Command(SceneProtocol.Size, new { items = new[] { new { id, l = 1800.0, w = 1800.0, h = 9000.0 } } }));
+            Assert.That((string)answer["type"], Is.EqualTo(SceneProtocol.Ack), (string)answer["message"]);
+            var vessel = (DWSIM.UnitOperations.UnitOperations.Vessel)fs.Inner.SimulationObjects[id];
+            Assert.That(vessel.Dimensions[0].Value, Is.EqualTo(1800).Within(1), "the diameter, mm");
+            Assert.That(vessel.Dimensions[1].Value, Is.GreaterThan(4).And.LessThan(9), "the shell length, m (the skirt is below it)");
+            Assert.That(vessel.Dimensions[0].IsUserDefined && vessel.Dimensions[1].IsUserDefined, Is.True);
+        }
+
+        [Test]
+        public void AVesselKeepsTheDimensionsTheUserEntered()
+        {
+            var fs = Flowsheet.Create("vessel dims").WithCompound("Water").WithCompound("Methane").WithPropertyPackage(PropertyPackages.PengRobinson);
+            var feed = fs.AddMaterialStream("F").At(300.Kelvin(), 2e6.Pascal()).WithMassFlow(2.KgPerSecond()).WithComposition(c => { c.Mole("Water", 0.5); c.Mole("Methane", 0.5); });
+            fs.AddSeparator("V-1").ConnectFeed(feed, 0).ConnectProduct(fs.AddMaterialStream("G"), 0).ConnectProduct(fs.AddMaterialStream("L"), 1);
+            var vessel = (DWSIM.UnitOperations.UnitOperations.Vessel)fs.Inner.GetFlowsheetSimulationObject("V-1");
+            vessel.Dimensions[0].Value = 1500;
+            vessel.Dimensions[0].IsUserDefined = true;
+            vessel.Dimensions[1].Value = 5;
+            vessel.Dimensions[1].IsUserDefined = true;
+            fs.Solve();
+            Assert.That(vessel.Calculated, Is.True, vessel.ErrorMessage);
+            Assert.That(vessel.Dimensions[0].Value, Is.EqualTo(1500));
+            Assert.That(vessel.Dimensions[1].Value, Is.EqualTo(5));
+
+            // the sizing replaces them only where the user has not set them
+            vessel.SizeVertical();
+            vessel.Dimensions[1].IsUserDefined = false;
+            vessel.UpdateDimensionsList();
+            Assert.That(vessel.Dimensions[0].Value, Is.EqualTo(1500));
+            Assert.That(vessel.Dimensions[1].Value, Is.Not.EqualTo(5).And.GreaterThan(0));
+        }
+
         [Test]
         public void MovesInTheWindowUndoAsOneStepEach()
         {
