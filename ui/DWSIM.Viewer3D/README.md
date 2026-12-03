@@ -194,8 +194,8 @@ the points of a node would show more than a pixel apart, until the points drawn 
 of the picture quality (2 million at Low, 5 million at Medium, 10 million at High). The nodes are
 read in a thread, and a node stands in for its children until they are loaded, so the cloud does
 not show holes while the view moves. The rows under Point cloud choose the cloud that Remove and
-**show** act on, what colours the points (the scan's colour, the intensity of the return or the
-height), the size of a point, a cut below and above a height, and a clip box round the selected
+**show** act on, what colours the points (the scan's colour, the intensity of the return, the
+height, or the class that Find plant gave each point), the size of a point, a cut below and above a height, and a clip box round the selected
 items, so that one floor or one unit is seen alone. A field station and a screen of the control
 room do not draw the cloud, because its cache is on DWSIM's computer.
 
@@ -255,6 +255,58 @@ difference and an angle, fits the shell of the vessel and makes a vessel from it
 line and follows a 6" line through two bends, fits the ground, moves the cloud and undoes it, and
 writes the checks and the centres of the controls of each row of the panel (at 100% and at 150%)
 to `selftest_cloudmeasure.json`.
+
+### Finding the plant in a cloud
+
+**Find plant** in the Point cloud rows asks DWSIM to look for the plant in the picked cloud
+without a click (`cloud.extract`, in `PointCloud/CloudExtract.cs`). It runs in the background, the
+status line shows how far it is, and the same button cancels it while it runs. DWSIM works on the
+points of the cache thinned to 1.5 cm, in these steps:
+
+- **Ground:** the lowest points of each square metre that hold together make the ground, and a
+  plane is fitted to them.
+- **Walls and platforms:** planes are found by RANSAC. A wall or a sloping plane has to be at
+  least 4 m by 1 m, and a level one (a platform) at least 1.5 m by 1 m. The rim and the other
+  face of a platform go with it.
+- **Pipes, shells and spheres:** a cylinder or a sphere is fitted at each place where the surface
+  is round, on the cache at its full detail, as a click of Measure does. A cylinder is kept when
+  enough of its surface has points, the points face as its surface does, they go round it for
+  90 degrees without a break and they lie on it as closely as the noise lets them. These rules
+  keep out the cylinders that the corner of a saddle, the two rails of a ladder or the rim of a
+  platform would take.
+- **Lines:** the pipes (up to 0.35 m of radius) are joined into lines. Runs on one axis become
+  one, runs whose axes cross make a bend, and a run that ends in the middle of another makes a
+  tee. Each line gets its nominal diameter, with the insulation when the radius asks for it.
+- **Equipment:** the larger cylinders on one axis are a vessel, a column or a horizontal vessel,
+  and a large sphere is a spherical tank. A short wide pipe with a closed end is a small shell
+  (an exchanger, the motor of a pump). What is left is gathered by nearness: beside a shell it
+  is part of it, beside a line it is a fitting, and alone it is a body.
+
+DWSIM saves what it found beside the cache (`extraction.dwcloud`) and reads it as a plant model
+of plain solids that lies on the cloud, so the result opens in the **Review** of the plant model:
+the equipment found is matched with the flowsheet's objects by kind, size, place and the lines
+that join it, and you accept, assign, join, split or create objects there. The simulation is not
+changed until you do. A flowsheet holds one plant model, so the window asks before the result
+takes the place of an imported one. Find plant is one step of the window's undo.
+
+The extraction also writes the class of each point (`classes.bin` beside the cache). With
+**Cloud colour > Class** the ground shows brown, walls and platforms grey, pipes green, shells
+blue, spheres violet, bodies orange and fittings yellow, and what the extraction left shows dark
+grey, which is where to look for what it missed.
+
+On the synthetic scans of the tests (a yard, a flash plant and a distillation plant drawn from
+their flowsheets) the extraction finds 96 to 100% of the pipe length and every vessel and column,
+with less than 10% of what it finds not being there. It was not run on a real scan yet. Expect
+it to miss pipes thinner than three spacings of the points, pipes hidden behind others, and
+equipment that is not round (pumps, compressors, air coolers come out as bodies or are left).
+It does not tell a short column from a tall vessel, and thin round bars (handrails, posts) may
+come out as lines: take them out in the review.
+
+`--selftest-item=cloudextract` needs DWSIM on the other side with the same yard: it presses Find
+plant and cancels, presses it again, checks that the review opens with the vessel, the drum and
+the sphere, that the cloud is coloured by class, that the row of the button is aligned and fits
+the panel at 100% and at 150%, and that the undo takes the plant away, and writes the checks to
+`selftest_cloudextract.json`.
 
 ## A living plant
 

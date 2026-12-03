@@ -9,7 +9,8 @@
 ## and one RGBA value for each point), so reading it does not loop over its points.
 ##
 ## The panel rows import a cloud, take it away, show or hide it, choose what colours the points
-## (the scan's colour, the intensity or the height) and their size, and cut the cloud by height
+## (the scan's colour, the intensity, the height or the class the extraction gave each point) and
+## their size, ask DWSIM to find the plant in the cloud, and cut the cloud by height
 ## and by a box, so that one floor or one unit is seen alone.
 extends Node3D
 
@@ -19,7 +20,7 @@ const SHADER := preload("res://shaders/point_cloud.gdshader")
 const SETTINGS := "user://point_cloud.cfg"
 ## The points drawn at most, by the quality of the picture (Low, Medium, High).
 const BUDGETS := [2000000, 5000000, 10000000]
-const COLOR_NAMES := ["Colour", "Intensity", "Height"]
+const COLOR_NAMES := ["Colour", "Intensity", "Height", "Class"]
 ## The record of a node in hierarchy.bin, bytes, and the grid that thins an inner node.
 const RECORD := 104
 const GRID := 128.0
@@ -68,6 +69,11 @@ class Cloud:
 	var loaded_points := 0
 	## Opened and read by the loader thread only.
 	var file: FileAccess
+	## The stamp of classes.bin (the class of each point, written by an extraction), "0" without one.
+	var classes := "0"
+	## classes.bin and the stamp it was opened with: the loader thread's own.
+	var class_file: FileAccess
+	var class_stamp := "0"
 
 	func level(n: int) -> int:
 		return ints[n * 26]
@@ -201,6 +207,11 @@ var _pick: OptionButton
 var _show_box: CheckBox
 var _remove_button: Button
 var _measure_button: Button
+var _extract_button: Button
+var _replace_dialog: ConfirmationDialog
+## True while DWSIM looks for the plant in a cloud.
+var extracting := false
+var _review_due := false
 var _color_pick: OptionButton
 var _low_label: Label
 var _high_label: Label
@@ -267,6 +278,14 @@ func set_info(list) -> void:
 			clouds.append(cloud)
 		cloud.name = str(w.get("name", ""))
 		cloud.hidden = bool(w.get("hidden", false))
+		var stamp := str(int(w.get("classes", 0)))
+		if stamp != cloud.classes:
+			# the nodes are read again, with the class of each point
+			_mutex.lock()
+			cloud.classes = stamp
+			_mutex.unlock()
+			for n in cloud.loaded.keys():
+				cloud.release(n)
 		if cloud.count == 0:
 			cloud.count = int(w.get("count", 0))
 		if cloud.ok:
@@ -339,6 +358,7 @@ func _apply_uniforms() -> void:
 			var mat := m as ShaderMaterial
 			mat.set_shader_parameter("point_size", point_size)
 			mat.set_shader_parameter("mode", color_mode)
+			mat.set_shader_parameter("classes", (c as Cloud).classes != "0")
 			mat.set_shader_parameter("height_low", h.x)
 			mat.set_shader_parameter("height_high", h.y)
 			mat.set_shader_parameter("clip_low", clip[0])
@@ -350,6 +370,8 @@ func _apply_uniforms() -> void:
 
 func _process(_delta: float) -> void:
 	_take_results()
+	if _review_due:
+		_open_review()
 	if clouds.is_empty():
 		return
 	var cam := get_viewport().get_camera_3d()
@@ -569,9 +591,11 @@ func _work() -> void:
 				_mutex.unlock()
 				return
 			var r = null
+			var stamp := "0"
 			if not _requests.is_empty():
 				r = _requests.pop_front()
 				_taken[r[2]] = true
+				stamp = (r[0] as Cloud).classes
 			_mutex.unlock()
 			if r == null:
 				break
@@ -586,8 +610,20 @@ func _work() -> void:
 				cloud.file.seek(cloud.offset(n))
 				xyz = cloud.file.get_buffer(count * 12)
 				rgba = cloud.file.get_buffer(count * 4)
+			if stamp != cloud.class_stamp:
+				cloud.class_stamp = stamp
+				cloud.class_file = FileAccess.open(cloud.folder.path_join("classes.bin"), FileAccess.READ) if stamp != "0" else null
+			if stamp != "0" and rgba.size() == count * 4:
+				# the class goes in the three low bits of the alpha, and the intensity keeps the other five
+				var kinds := PackedByteArray()
+				if cloud.class_file != null:
+					cloud.class_file.seek(cloud.offset(n) / 16)
+					kinds = cloud.class_file.get_buffer(count)
+				var known := kinds.size() == count
+				for i in count:
+					rgba[i * 4 + 3] = (rgba[i * 4 + 3] & 0xF8) | ((kinds[i] & 7) if known else 0)
 			_mutex.lock()
-			_results.append([cloud, n, xyz, rgba, r[2]])
+			_results.append([cloud, n, xyz, rgba, r[2], stamp])
 			_mutex.unlock()
 
 
@@ -604,7 +640,7 @@ func _take_results() -> void:
 		_dirty = true
 		var cloud: Cloud = r[0]
 		var n: int = r[1]
-		if not cloud.alive or cloud.loaded.has(n):
+		if not cloud.alive or cloud.loaded.has(n) or r[5] != cloud.classes:
 			continue
 		var count := cloud.points(n)
 		var xyz: PackedByteArray = r[2]
@@ -706,6 +742,12 @@ func add_rows(g: GridContainer, owner_main: Node) -> void:
 	_measure_button.tooltip_text = "Opens the measuring on the cloud: points, distances and angles, the diameter of a pipe or of a shell from a click, a line followed through its bends, and a unit operation made from what was measured."
 	_measure_button.pressed.connect(func(): main.cloud_tools.toggle())
 	row.add_child(_measure_button)
+	_extract_button = Button.new()
+	_extract_button.text = "Find plant"
+	_extract_button.focus_mode = Control.FOCUS_NONE
+	_extract_button.tooltip_text = "DWSIM looks for the plant in the cloud picked below: the ground, walls and platforms, the pipes joined into lines, vessels, columns and spheres. What it finds opens in the review of the plant model, where you accept what each piece of equipment stands for; the simulation is not changed. While it runs, this button cancels it."
+	_extract_button.pressed.connect(_ask_extract)
+	row.add_child(_extract_button)
 
 	_label(g, "Cloud")
 	row = _row(g)
@@ -737,7 +779,7 @@ func add_rows(g: GridContainer, owner_main: Node) -> void:
 	for n in COLOR_NAMES:
 		_color_pick.add_item(n)
 	_color_pick.select(color_mode)
-	_color_pick.tooltip_text = "What colours the points: the colour the scanner took, the intensity of the return (grey), or the height (blue at the bottom, red at the top)."
+	_color_pick.tooltip_text = "What colours the points: the colour the scanner took, the intensity of the return (grey), the height (blue at the bottom, red at the top), or the class Find plant gave each point (ground brown, walls and platforms grey, pipes green, shells blue, spheres violet, bodies orange, fittings yellow; dark grey for what it left)."
 	_color_pick.item_selected.connect(func(i):
 		set_color_mode(i)
 		_save_settings())
@@ -841,6 +883,8 @@ func _refresh_rows() -> void:
 		(r as Control).visible = any
 	_remove_button.disabled = not any
 	_measure_button.disabled = not any
+	_extract_button.disabled = not any
+	_extract_button.text = "Cancel" if extracting else "Find plant"
 	var was := _pick.selected
 	_pick.clear()
 	for c in clouds:
@@ -894,13 +938,62 @@ static func _millions(n: int) -> String:
 	return str(n)
 
 
-## A message of DWSIM about the indexing of a cloud: the status line says how it goes.
+## Asks DWSIM to find the plant in the picked cloud, or to stop looking when it is at it. A plant
+## model that did not come from a cloud is replaced only after the user says so.
+func _ask_extract() -> void:
+	if main.link == null or main.link.state != "connected":
+		main._show_toast("Open the 3D window from DWSIM to find the plant in a point cloud.")
+		return
+	if extracting:
+		main.link.send({"type": "cloud.extract", "cancel": true})
+		return
+	var c := picked()
+	if c == null:
+		return
+	var model := str(main.plant_model.info.get("name", "")) if main.get("plant_model") != null and main.plant_model != null else ""
+	if model == "" or model.to_lower().ends_with(".dwcloud"):
+		main.link.send({"type": "cloud.extract", "id": c.id})
+		return
+	if _replace_dialog == null:
+		_replace_dialog = ConfirmationDialog.new()
+		_replace_dialog.title = "Find the plant in the point cloud"
+		_replace_dialog.ok_button_text = "Replace"
+		_replace_dialog.confirmed.connect(func():
+			var cloud := picked()
+			if cloud != null:
+				main.link.send({"type": "cloud.extract", "id": cloud.id, "replace": true}))
+		add_child(_replace_dialog)
+	_replace_dialog.dialog_text = "The flowsheet has the plant model " + model + ".\nWhat DWSIM finds in the cloud takes its place (Ctrl+Z brings it back)."
+	_replace_dialog.popup_centered()
+
+
+## A message of DWSIM about the indexing of a cloud or about the extraction: the status line says
+## how it goes, and the review opens on what an extraction found.
 func on_status(m: Dictionary) -> void:
 	var state := str(m.get("state", ""))
 	status = str(m.get("message", ""))
-	progress = float(m.get("progress", -1.0)) if state == "importing" else -1.0
+	progress = float(m.get("progress", -1.0)) if state == "importing" or state == "extracting" else -1.0
 	if progress >= 0.0:
 		status += " %d%%" % roundi(progress * 100.0)
-	if state == "failed":
+	if state == "failed" or state == "cancelled" or state == "extracted":
 		main._show_toast(status)
+	var was := extracting
+	if state == "extracting":
+		extracting = true
+	elif state == "extracted" or state == "cancelled" or (state == "failed" and was):
+		extracting = false
+		_review_due = state == "extracted"
+	if was != extracting:
+		_refresh_rows()
 	main._update_title()
+
+
+## Opens the review once the scene with the extracted plant is in.
+func _open_review() -> void:
+	var pm = main.get("plant_model")
+	var review = main.get("model_review")
+	if pm == null or review == null or not str(pm.info.get("name", "")).to_lower().ends_with(".dwcloud"):
+		return
+	_review_due = false
+	if not review.active:
+		review.toggle()

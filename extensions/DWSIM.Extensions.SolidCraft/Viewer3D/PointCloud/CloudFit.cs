@@ -797,6 +797,28 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
         }
 
         /// <summary>
+        /// How much of the way round a cylinder a set of points covers, in 36ths. The points of a
+        /// stretch of a pipe cover an arc (60 degrees at least is asked for); those of a plane that
+        /// the cylinder cuts through or touches (the ground under it) lie at one or two places
+        /// round it.
+        /// </summary>
+        static int Arc(List<double> p, double[] axis, double[] centre)
+        {
+            double[] e1, e2;
+            Across(axis, out e1, out e2);
+            var bins = new bool[36];
+            var n = 0;
+            for (var i = 0; i < p.Count; i += 3)
+            {
+                double x = p[i] - centre[0], y = p[i + 1] - centre[1], z = p[i + 2] - centre[2];
+                var angle = Math.Atan2(x * e2[0] + y * e2[1] + z * e2[2], x * e1[0] + y * e1[1] + z * e1[2]);
+                var k = (int)Math.Min(35, Math.Floor((angle + Math.PI) / (2 * Math.PI) * 36));
+                if (!bins[k]) { bins[k] = true; n++; }
+            }
+            return n;
+        }
+
+        /// <summary>
         /// Grows a cylinder along its axis from the place of the seed, a stretch at a time both ways,
         /// while each stretch has points on the cylinder, and fits it to the points of all the
         /// stretches.
@@ -819,7 +841,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
                 return On(got, axis, mid, radius, 1.5 * tol);
             };
             var first = take(-stretch / 2, stretch / 2);
-            if (first.Count < 60) return null;
+            if (first.Count < 60 || Arc(first, axis, mid) < 6) return null;
             // The axis is walked in bins a few points wide. A bin without points is a gap; the
             // cylinder goes on past a gap (a pipe that crosses in front, a platform) only when
             // what comes after is as long as the gap, so the ring a shell draws on the ground
@@ -842,6 +864,8 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
                 {
                     var from = steps * stretch;
                     var got = side == 0 ? take(from, from + stretch) : take(-from - stretch, -from);
+                    // a stretch whose points lie at one or two places round the cylinder is not pipe
+                    if (got.Count > 0 && Arc(got, axis, mid) < 6) got.Clear();
                     Array.Clear(lists, 0, bins);
                     for (var i = 0; i < got.Count; i += 3)
                     {

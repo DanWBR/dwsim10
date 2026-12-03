@@ -1,5 +1,6 @@
 // The points of a cloud (point_cloud.gd): squares of a few pixels, in the colour of the scan, in
-// grey by the intensity of the return, or in a ramp by the height. A node of the octree is drawn
+// grey by the intensity of the return, in a ramp by the height, or by what the extraction found
+// each point to be. A node of the octree is drawn
 // with the spacing of its level, so the squares grow until they close the gaps between the points
 // when the view comes near, up to four times the size the user set.
 shader_type spatial;
@@ -8,8 +9,11 @@ render_mode unshaded, cull_disabled, shadows_disabled;
 uniform float point_size = 2.0;
 // The distance between the points of the node, metres.
 uniform float spacing = 0.05;
-// 0: the colour of the scan; 1: the intensity; 2: the height.
+// 0: the colour of the scan; 1: the intensity; 2: the height; 3: the class.
 uniform int mode = 0;
+// True when the cloud has the class of each point: it is in the three low bits of the alpha, and
+// the intensity in the other five.
+uniform bool classes = false;
 // The heights (Y of the window) the ramp goes over.
 uniform float height_low = 0.0;
 uniform float height_high = 10.0;
@@ -28,6 +32,17 @@ vec3 ramp(float t) {
 	return mix(vec3(0.95, 0.85, 0.15), vec3(0.90, 0.20, 0.15), t - 3.0);
 }
 
+vec3 class_tone(int c) {
+	if (c == 1) return vec3(0.55, 0.45, 0.33); // ground
+	if (c == 2) return vec3(0.62, 0.62, 0.66); // walls and platforms
+	if (c == 3) return vec3(0.18, 0.68, 0.36); // pipes
+	if (c == 4) return vec3(0.20, 0.47, 0.90); // shells
+	if (c == 5) return vec3(0.62, 0.36, 0.86); // spheres
+	if (c == 6) return vec3(0.93, 0.56, 0.16); // bodies
+	if (c == 7) return vec3(0.78, 0.80, 0.20); // fittings
+	return vec3(0.30, 0.31, 0.33);
+}
+
 void vertex() {
 	vec3 world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vec4 view = VIEW_MATRIX * vec4(world, 1.0);
@@ -37,8 +52,11 @@ void vertex() {
 		pixels /= max(-view.z, 0.05);
 	}
 	POINT_SIZE = clamp(spacing * pixels * 1.2, point_size, point_size * 4.0);
+	int alpha = int(floor(COLOR.a * 255.0 + 0.5));
 	if (mode == 1) {
-		tone = vec3(COLOR.a);
+		tone = classes ? vec3(float(alpha / 8) / 31.0) : vec3(COLOR.a);
+	} else if (mode == 3) {
+		tone = class_tone(classes ? alpha - (alpha / 8) * 8 : 0);
 	} else if (mode == 2) {
 		tone = ramp((world.y - height_low) / max(height_high - height_low, 0.001));
 	} else {

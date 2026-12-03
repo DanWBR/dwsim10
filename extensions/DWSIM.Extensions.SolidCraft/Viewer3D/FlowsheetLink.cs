@@ -1303,6 +1303,110 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             return null;
         }
 
+        CancellationTokenSource extracting;
+
+        /// <summary>True while the plant is looked for in a point cloud in the background.</summary>
+        public bool ExtractingCloud => Volatile.Read(ref extracting) != null;
+
+        /// <summary>True when a plant model is what an extraction made from a point cloud.</summary>
+        static bool FromCloud(ModelImport.PlantModelImport model) =>
+            (model?.Model?.Path ?? "").EndsWith(PointCloud.CloudExtraction.Extension, StringComparison.OrdinalIgnoreCase);
+
+        /// <summary>
+        /// Looks for the plant in a point cloud off the interface thread: the extraction reads the
+        /// cache, its result is saved beside it and read as a plant model that lies on the cloud,
+        /// and the flowsheet takes that model with the proposals for its equipment (one step of the
+        /// window's undo). The simulation is not changed: the user accepts each piece in the review.
+        /// </summary>
+        JObject StartCloudExtract(JObject m)
+        {
+            const string type = SceneProtocol.CloudExtract;
+            if ((bool?)m["cancel"] ?? false)
+            {
+                var running = Volatile.Read(ref extracting);
+                if (running == null) return Error("an extraction is not running", type);
+                try { running.Cancel(); } catch (ObjectDisposedException) { }
+                return null;
+            }
+            var clouds = PointCloud.CloudStore.Load(fs);
+            var id = (string)m["id"];
+            var cloud = id == null && clouds.Clouds.Count == 1 ? clouds.Clouds[0] : clouds.Clouds.FirstOrDefault(c => c.Id == id);
+            if (cloud == null) return Error(id == null ? "the extraction needs the id of a point cloud" : "the flowsheet does not have the point cloud '" + id + "'", type);
+            var folder = PointCloud.CloudStore.CacheFolder(cloud);
+            if (!PointCloud.CloudOctree.Exists(folder)) return Error("the point cloud is not indexed on this computer yet", type);
+            var had = ModelImport.ModelStore.Load(fs);
+            if (had?.Model != null && !FromCloud(had) && !((bool?)m["replace"] ?? false))
+                return Error("the flowsheet has a plant model already, and the extraction would take its place; send replace to go on", type);
+            if (Volatile.Read(ref importing) != 0) return Error("the plant model is busy", type);
+            var source = new CancellationTokenSource();
+            if (Interlocked.CompareExchange(ref extracting, source, null) != null)
+            {
+                source.Dispose();
+                return Error("an extraction is running already", type);
+            }
+            Interlocked.Exchange(ref importing, 1);
+            var name = Path.GetFileName(cloud.Path ?? "");
+            var place = cloud.Place;
+            CloudStatus("extracting", name + ": reading the points...", 0);
+            Task.Run(() =>
+            {
+                try
+                {
+                    var last = DateTime.MinValue;
+                    Action<string, double> progress = (what, done) =>
+                    {
+                        var now = DateTime.UtcNow;
+                        if ((now - last).TotalMilliseconds < 250) return;
+                        last = now;
+                        CloudStatus("extracting", name + ": " + what.Substring(0, 1).ToLowerInvariant() + what.Substring(1), done);
+                    };
+                    PointCloud.CloudExtraction x;
+                    var file = Path.Combine(folder, PointCloud.CloudExtraction.FileName);
+                    // its own handle on the cache: the measuring keeps working meanwhile
+                    using (var tree = PointCloud.CloudOctree.Open(folder))
+                    {
+                        x = PointCloud.CloudExtract.Run(new PointCloud.CloudQuery(tree), new PointCloud.ExtractOptions { Progress = (what, done) => progress(what, 0.9 * done), Cancel = source.Token });
+                        x.WriteClasses(tree, done => progress("Writing the class of each point...", 0.9 + 0.08 * done), source.Token);
+                    }
+                    source.Token.ThrowIfCancellationRequested();
+                    x.Save(file);
+                    var reference = ModelImport.ModelImporter.Reference(file, x.ToModel(file));
+                    reference.Sha256 = null;
+                    reference.Place = x.Placement(place);
+                    var r = ModelImport.ModelImporter.Import(file, reference);
+                    var stored = new ModelImport.PlantModelImport { Model = r.Reference };
+                    List<ModelImport.SegmentGroup> segments;
+                    stored.Groups = ModelImport.ModelAnalysis.Analyze(null, r, FlowsheetUnits(), out segments);
+                    source.Token.ThrowIfCancellationRequested();
+                    OnUi(() =>
+                    {
+                        lock (gate)
+                        {
+                            Remember();
+                            ModelImport.ModelStore.Save(fs, stored);
+                        }
+                    });
+                    wake.Set();
+                    CloudStatus("extracted", x.Summary() + " " + ModelImport.ModelAnalysis.Summary(stored.Groups, segments), 1);
+                }
+                catch (OperationCanceledException)
+                {
+                    CloudStatus("cancelled", "The extraction of " + name + " was cancelled.");
+                }
+                catch (Exception ex)
+                {
+                    CloudStatus("failed", "DWSIM could not find the plant in " + name + ": " + (ex.InnerException?.Message ?? ex.Message));
+                }
+                finally
+                {
+                    Interlocked.Exchange(ref importing, 0);
+                    Interlocked.Exchange(ref extracting, null);
+                    source.Dispose();
+                }
+            });
+            return null;
+        }
+
         /// <summary>{id}: takes a cloud out of the flowsheet (its file and its cache stay), as one step of the window's undo.</summary>
         JObject CloudRemove(JObject m)
         {
@@ -1754,6 +1858,15 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             {
                 // indexing a point cloud takes from seconds to minutes: it runs apart, and the window hears of it
                 answer = StartCloudImport(message) ?? SceneProtocol.Message(SceneProtocol.Ack);
+                if (message["ref"] != null) answer["ref"] = message["ref"].DeepClone();
+                if (answer["for"] == null) answer["for"] = type;
+                Send(answer);
+                return answer;
+            }
+            if (type == SceneProtocol.CloudExtract)
+            {
+                // an extraction takes from seconds to minutes: it runs apart, and the window hears of it
+                answer = StartCloudExtract(message) ?? SceneProtocol.Message(SceneProtocol.Ack);
                 if (message["ref"] != null) answer["ref"] = message["ref"].DeepClone();
                 if (answer["for"] == null) answer["for"] = type;
                 Send(answer);

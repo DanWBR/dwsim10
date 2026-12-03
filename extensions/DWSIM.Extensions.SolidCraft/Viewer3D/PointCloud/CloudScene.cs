@@ -53,6 +53,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
                     ["name"] = Path.GetFileName(c.Path ?? ""),
                     ["folder"] = folder == null ? JValue.CreateNull() : new JValue(folder.Replace(Path.DirectorySeparatorChar, '/')),
                     ["found"] = file != null,
+                    ["classes"] = Classes(folder),
                     ["count"] = c.Count,
                     ["hidden"] = c.Hidden,
                     ["scale"] = c.Place.Scale,
@@ -61,6 +62,22 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
                 });
             }
             return list;
+        }
+
+        /// <summary>
+        /// The time (ticks) of the file with the class of each point, which an extraction writes
+        /// beside the cache; 0 when there is none. The window colours the cloud by it, and reads it
+        /// again when the time changes.
+        /// </summary>
+        static long Classes(string folder)
+        {
+            try
+            {
+                if (folder == null) return 0;
+                var file = Path.Combine(folder, CloudExtraction.ClassesName);
+                return File.Exists(file) ? File.GetLastWriteTimeUtc(file).Ticks : 0;
+            }
+            catch (Exception) { return 0; }
         }
 
         /// <summary>A point of the file in the frame of the plant (metres, Z up).</summary>

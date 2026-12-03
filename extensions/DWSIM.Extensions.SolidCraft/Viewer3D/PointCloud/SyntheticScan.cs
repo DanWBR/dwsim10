@@ -37,6 +37,8 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
         public string Owner;
         public string Part;
         public bool IsPipe;
+        /// <summary>A cylinder without its two flat ends: a length of pipe, which is a tube and not a closed shell.</summary>
+        public bool OpenEnds;
         /// <summary>Cylinder and head: the centre of the base. Box and sphere: the centre.</summary>
         public double[] Point = new double[3];
         /// <summary>Cylinder and head: the unit axis.</summary>
@@ -154,7 +156,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
                                 }
                             }
                         }
-                        if (Math.Abs(da) > 1e-12)
+                        if (Math.Abs(da) > 1e-12 && !OpenEnds)
                         {
                             // the two flat ends
                             for (var end = 0; end < 2; end++)
@@ -243,7 +245,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
             var axis = new[] { b[0] - a[0], b[1] - a[1], b[2] - a[2] };
             var len = Math.Sqrt(axis[0] * axis[0] + axis[1] * axis[1] + axis[2] * axis[2]);
             if (len <= 0 || radius <= 0) return;
-            Shapes.Add(new ScanShape { Kind = ScanShapeKind.Cylinder, Owner = owner, Part = part, IsPipe = pipe, Point = (double[])a.Clone(), Axis = new[] { axis[0] / len, axis[1] / len, axis[2] / len }, Radius = radius, Height = len });
+            Shapes.Add(new ScanShape { Kind = ScanShapeKind.Cylinder, Owner = owner, Part = part, IsPipe = pipe, OpenEnds = pipe, Point = (double[])a.Clone(), Axis = new[] { axis[0] / len, axis[1] / len, axis[2] / len }, Radius = radius, Height = len });
         }
 
         /// <summary>

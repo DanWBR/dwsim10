@@ -409,7 +409,8 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
 
         /// <summary>
         /// {state: importing, done or failed, message, progress}: how the indexing of a point cloud
-        /// goes; progress (0 to 1) is there while it runs.
+        /// goes; progress (0 to 1) is there while it runs. The extraction (<see cref="CloudExtract"/>)
+        /// tells of itself the same way, with the states extracting, extracted, failed and cancelled.
         /// </summary>
         public const string CloudStatus = "cloud.status";
 
@@ -442,6 +443,18 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
 
         /// <summary>{id, tag, created, text}: the object that took a fit.</summary>
         public const string CloudCreated = "cloud.created";
+
+        /// <summary>
+        /// {id, replace} or {cancel: true}: finds the plant in a point cloud without a click (the
+        /// ground, walls and platforms, pipes joined into lines, shells, spheres and the bodies
+        /// that are left) and hands the result to the review of the plant model, where the user
+        /// accepts what each piece of equipment stands for. It runs in the background and tells
+        /// how it goes with <see cref="CloudStatus"/> (state extracting, then extracted, failed or
+        /// cancelled). The result takes the place of the flowsheet's plant model: when the
+        /// flowsheet has one that did not come from a cloud, replace has to be true. The
+        /// simulation is not changed. One step of the window's undo.
+        /// </summary>
+        public const string CloudExtract = "cloud.extract";
 
         /// <summary>{id, off, rot}: moves and turns a point cloud in the plant (metres and degrees).</summary>
         public const string CloudPlace = "cloud.place";

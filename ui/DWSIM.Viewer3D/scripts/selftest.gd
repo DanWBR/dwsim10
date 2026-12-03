@@ -47,6 +47,8 @@ func _ready() -> void:
 		_run_cloud()
 	elif item_id == "cloudmeasure":
 		_run_cloud_measure()
+	elif item_id == "cloudextract":
+		_run_cloud_extract()
 	elif item_id.begins_with("edit:"):
 		_run_edit(item_id.substr(5))
 	elif item_id.begins_with("mode:"):
@@ -594,6 +596,178 @@ func _cloud_measure_end(checks: Dictionary, notes: Dictionary, rows: Array) -> v
 	f.store_string(JSON.stringify({"ok": all_ok, "driver": RenderingServer.get_current_rendering_driver_name(), "checks": checks, "notes": notes, "rows": rows}, " "))
 	f.close()
 	print("selftest cloudmeasure: ", "passed" if all_ok else "FAILED")
+	get_tree().quit()
+
+
+## The extraction self-test ("--selftest-item=cloudextract"), run from DWSIM with the synthetic yard
+## of the tests as the cloud: it presses Find plant and cancels, presses it again and waits for the
+## plant, and checks that the review opens on it with the vessel, the drum and the sphere, that the
+## cloud is coloured by class (pipes green, shells blue, the ground brown under them) and that the
+## undo takes the plant away. It writes the checks to selftest_cloudextract.json, with the centres
+## of the controls of the row of the button at 100% and at 150%.
+func _run_cloud_extract() -> void:
+	OS.low_processor_usage_mode = false
+	var pc = main.point_cloud
+	for i in 900:
+		if pc.has_clouds() and pc.clouds[0].ok and main.link != null and main.link.state == "connected":
+			break
+		await _wait(0.1)
+	var checks := {}
+	var notes := {}
+	var rows: Array = []
+	var win := main.get_window()
+	win.mode = Window.MODE_WINDOWED
+	win.size = Vector2i(1400, 900)
+	await _wait(0.5)
+	checks["the cloud came"] = pc.has_clouds() and pc.clouds[0].ok
+	if not checks["the cloud came"]:
+		_cloud_extract_end(checks, notes, rows)
+		return
+	var rig = main.rig
+	var cam: Camera3D = rig.camera
+	rig.set_view("IsoSE", false)
+	rig.fit_points(pc.corners(), main._aspect())
+	rig.apply()
+	await _cloud_settle()
+	checks["the cloud does not have classes yet"] = pc.clouds[0].classes == "0"
+
+	# the button starts the extraction, and cancels it while it runs
+	pc._extract_button.pressed.emit()
+	checks["Find plant starts the extraction"] = await _until(func(): return pc.extracting, 20.0)
+	checks["the button cancels while it runs"] = pc._extract_button.text == "Cancel"
+	pc._extract_button.pressed.emit()
+	checks["Cancel stops it"] = await _until(func(): return not pc.extracting, 60.0) and main.plant_model.info.is_empty()
+
+	# the extraction, to the end
+	pc._extract_button.pressed.emit()
+	await _until(func(): return pc.extracting, 20.0)
+	var seen := 0.0
+	var until := Time.get_ticks_msec() + 240000
+	while pc.extracting and Time.get_ticks_msec() < until:
+		seen = maxf(seen, pc.progress)
+		await _wait(0.05)
+	notes["progress seen"] = seen
+	checks["the status line tells how far it is"] = seen > 0.0
+	checks["the plant came"] = await _until(func(): return str(main.plant_model.info.get("name", "")).ends_with(".dwcloud") and main.plant_model.has_model(), 60.0)
+	checks["the review opens on it"] = await _until(func(): return main.model_review.active, 20.0)
+	await _wait(1.5)
+	notes["equipment"] = int(main.plant_model.info.get("equipment", 0))
+	checks["the plant has the vessel, the drum and the sphere"] = int(main.plant_model.info.get("equipment", 0)) == 3
+	await _grab("cloudextract_review")
+	main.model_review.toggle()
+	await _wait(0.5)
+
+	# the cloud by class: the model is hidden, and the points are sampled where the things are
+	checks["the cloud has its classes"] = await _until(func(): return pc.clouds[0].classes != "0", 20.0)
+	pc.set_color_mode(3)
+	main.plant_model._model_box.button_pressed = false
+	await _cloud_settle()
+	await _wait(0.5)
+	var cloud = pc.clouds[0]
+	var off := Vector3(cloud.off[0], cloud.off[1], cloud.off[2])
+	var yard := func(x: float, y: float, z: float) -> Vector3:
+		return main.cloud_tools.to_window(Vector3(x, y, z) + off)
+	await RenderingServer.frame_post_draw
+	var img: Image = main.get_viewport().get_texture().get_image()
+	var scale_px := float(img.get_width()) / maxf(1.0, main.get_viewport().get_visible_rect().size.x)
+	# the share of the pixels round a place that are nearer one class colour than any other
+	var tones := {"ground": Color(0.55, 0.45, 0.33), "pipe": Color(0.18, 0.68, 0.36), "shell": Color(0.20, 0.47, 0.90), "sphere": Color(0.62, 0.36, 0.86), "none": Color(0.30, 0.31, 0.33)}
+	# (a lambda keeps the picture it was made with, so the picture is handed to it)
+	var share := func(shot: Image, at: Vector3, want: String) -> float:
+		var c := cam.unproject_position(at) * scale_px
+		var hit := 0
+		var all := 0
+		for dy in range(-4, 5):
+			for dx in range(-4, 5):
+				var x := int(c.x) + dx
+				var y := int(c.y) + dy
+				if x < 0 or y < 0 or x >= shot.get_width() or y >= shot.get_height():
+					continue
+				var px := shot.get_pixel(x, y)
+				var best := ""
+				var least := 9.0
+				for k in tones:
+					var t: Color = tones[k]
+					var d := absf(px.r - t.r) + absf(px.g - t.g) + absf(px.b - t.b)
+					if d < least:
+						least = d
+						best = k
+				all += 1
+				if best == want and least < 0.4:
+					hit += 1
+		return float(hit) / maxf(1.0, float(all))
+	# the vessel stands on the origin of the yard (radius 1 m), the sphere at (-7, -3) with 2 m of radius
+	var toward: Vector3 = (cam.global_position - yard.call(0.0, 0.0, 3.0)).normalized()
+	notes["shell"] = share.call(img, yard.call(0.0, 0.0, 3.0) + toward * 1.0, "shell")
+	toward = (cam.global_position - yard.call(-7.0, -3.0, 2.5)).normalized()
+	notes["sphere"] = share.call(img, yard.call(-7.0, -3.0, 2.5) + toward * 2.0, "sphere")
+	notes["ground"] = share.call(img, yard.call(3.0, 0.0, 0.0), "ground")
+	checks["the shell of the vessel is blue"] = float(notes["shell"]) > 0.5
+	checks["the sphere is violet"] = float(notes["sphere"]) > 0.5
+	checks["the ground is brown"] = float(notes["ground"]) > 0.5
+	await _grab("cloudextract_classes")
+	# from above, the 16 inch line of the rack (north 4.7 m, 3.6 m up)
+	rig.set_view("Plan", false)
+	rig.target = yard.call(0.0, 4.7, 0.0)
+	rig.view_size = 6.0
+	rig.apply()
+	await _cloud_settle()
+	await _wait(0.5)
+	await RenderingServer.frame_post_draw
+	img = main.get_viewport().get_texture().get_image()
+	notes["pipe"] = share.call(img, yard.call(0.0, 4.7, 3.8), "pipe")
+	checks["the line of the rack is green"] = float(notes["pipe"]) > 0.5
+	await _grab("cloudextract_classes_top")
+	pc.set_color_mode(0)
+	main.plant_model._model_box.button_pressed = true
+
+	# the row of the button: the centres on one line, and the row inside the panel
+	main.hud.visible = true
+	for f in main._folds:
+		if str(f["title"]) == "Settings":
+			main._set_fold(f, true)
+	var worst := 0.0
+	var inside := true
+	for scale in [1.0, 1.5]:
+		win.size = Vector2i(1600, 1300)
+		win.content_scale_factor = scale
+		await _wait(0.8)
+		var row: Control = pc._extract_button.get_parent()
+		var grid: Control = row.get_parent()
+		var centres := []
+		var label := grid.get_child(row.get_index() - 1) as Label
+		if label != null:
+			centres.append(label.get_global_rect().get_center().y)
+		for c in row.get_children():
+			if c is Control and (c as Control).visible:
+				centres.append((c as Control).get_global_rect().get_center().y)
+		var spread := 0.0
+		for y in centres:
+			spread = maxf(spread, absf(y - centres[0]))
+		worst = maxf(worst, spread)
+		var edge: float = pc._extract_button.get_global_rect().end.x
+		var limit: float = (grid.get_parent() as Control).get_global_rect().end.x
+		inside = inside and edge <= limit + 0.5
+		rows.append({"scale": scale, "centres": centres, "spread": spread, "right": edge, "panel": limit})
+		await _grab("cloudextract_panel_%d" % int(scale * 100))
+	win.content_scale_factor = 1.0
+	checks["the centres of the row of the button are within half a pixel"] = worst <= 0.5
+	checks["the row of the button fits in the panel"] = inside
+
+	# the undo takes the extracted plant away
+	main.link.send({"type": "undo"})
+	checks["the undo takes the plant away"] = await _until(func(): return main.plant_model.info.is_empty(), 20.0)
+	_cloud_extract_end(checks, notes, rows)
+
+
+func _cloud_extract_end(checks: Dictionary, notes: Dictionary, rows: Array) -> void:
+	var all_ok := true
+	for k in checks:
+		all_ok = all_ok and bool(checks[k])
+	var f := FileAccess.open(out_dir.path_join("selftest_cloudextract.json"), FileAccess.WRITE)
+	f.store_string(JSON.stringify({"ok": all_ok, "driver": RenderingServer.get_current_rendering_driver_name(), "checks": checks, "notes": notes, "rows": rows}, " "))
+	f.close()
+	print("selftest cloudextract: ", "passed" if all_ok else "FAILED")
 	get_tree().quit()
 
 
