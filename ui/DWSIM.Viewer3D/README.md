@@ -147,7 +147,9 @@ that item with Shift+Enter and about the plant with the button, and saves the bu
 place to `selftest_ask.json`. `chat:<tag>` needs a stand-in for the assistant's server on the
 address DWSIM gives: it asks about that item in the chat panel, saves a file after the panel's
 confirmation, and writes the panel's text and the centres of its rows at the scales 1 and 2 to
-`selftest_chat.json`. DWSIM_VIEWER3D_SELFTEST and
+`selftest_chat.json`. `chatlive:<tag>` does the same against the real assistant: it asks about
+the item, then asks the questions in DWSIM_VIEWER3D_SELFTEST_ASK (separated by `||`) one after the
+other, and writes the panel's text to `selftest_chatlive.json`. DWSIM_VIEWER3D_SELFTEST and
 DWSIM_VIEWER3D_SELFTEST_OUT ask for the same in a window that DWSIM starts itself.
 
 ## Surroundings

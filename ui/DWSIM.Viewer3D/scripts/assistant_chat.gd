@@ -308,6 +308,9 @@ func _place() -> void:
 	panel.custom_minimum_size = Vector2(PANEL_W, h)
 	panel.size = Vector2(PANEL_W, h)
 	panel.position = Vector2(x, size.y - h - 12.0)
+	# over the panels that open after it (the trend of the selection), so that the box stays free
+	if panel.get_index() != panel.get_parent().get_child_count() - 1:
+		panel.move_to_front()
 
 
 func _on_message(m: Dictionary) -> void:

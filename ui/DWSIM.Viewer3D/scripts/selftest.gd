@@ -57,6 +57,8 @@ func _ready() -> void:
 		_run_ask(item_id.substr(4))
 	elif item_id.begins_with("chat:"):
 		_run_chat(item_id.substr(5))
+	elif item_id.begins_with("chatlive:"):
+		_run_chat_live(item_id.substr(9))
 	elif item_id.begins_with("mode:"):
 		_run_mode(item_id.substr(5))
 	elif item_id.begins_with("size:"):
@@ -1378,6 +1380,62 @@ func _chat_centres(ac, confirm := false) -> Dictionary:
 				ys.append([snappedf(r.get_center().y, 0.01), snappedf(r.position.y, 0.01), snappedf(r.size.y, 0.01)])
 		out[k] = ys
 	return out
+
+
+## The live chat self-test ("chatlive:<tag>"), run from DWSIM with the real assistant: Shift+Enter
+## asks about the item of that tag in the chat panel, and then the questions in
+## DWSIM_VIEWER3D_SELFTEST_ASK (separated by "||") follow, each one after the answer before it. The
+## panel's text goes to selftest_chatlive.json, with a picture after each answer.
+func _run_chat_live(tag: String) -> void:
+	OS.low_processor_usage_mode = false
+	var id := ""
+	for i in 600:
+		for k in main.entries.keys():
+			if str(main.entries[k]["data"].get("tag", "")) == tag:
+				id = k
+		if id != "":
+			break
+		await _wait(0.1)
+	var log := {"tag": tag, "found": id != ""}
+	var ac = main.assistant_chat
+	log["available"] = ac.available
+	if id == "" or not ac.available:
+		_save_json("selftest_chatlive.json", log)
+		get_tree().quit()
+		return
+	await _wait(1.0)
+	main._set_selection([id], true)
+	await _wait(0.3)
+	for pressed in [true, false]:
+		var e := InputEventKey.new()
+		e.keycode = KEY_ENTER
+		e.physical_keycode = KEY_ENTER
+		e.shift_pressed = true
+		e.pressed = pressed
+		Input.parse_input_event(e)
+	var turns := [await _chat_turn(ac, 1)]
+	await _shot("chatlive_1", false)
+	var n := 1
+	for q in OS.get_environment("DWSIM_VIEWER3D_SELFTEST_ASK").split("||", false):
+		n += 1
+		ac.submit(q.strip_edges())
+		turns.append(await _chat_turn(ac, n))
+		await _shot("chatlive_%d" % n, false)
+	log["turns"] = turns
+	log["sent"] = ac.sent
+	log["transcript"] = ac.transcript()
+	_save_json("selftest_chatlive.json", log)
+	get_tree().quit()
+
+
+## Waits for the answer to the n-th question of the chat panel (up to 5 minutes); its time and the state.
+func _chat_turn(ac, n: int) -> Dictionary:
+	var t0 := Time.get_ticks_msec()
+	for i in 3000:
+		await _wait(0.1)
+		if ac.sent.size() >= n and (ac.state == "ready" or ac.state == "off"):
+			break
+	return {"question": n, "seconds": (Time.get_ticks_msec() - t0) / 1000.0, "state": ac.state}
 
 
 ## The editor self-test ("edit:<tag>"): selects the item with that tag and asks DWSIM for its
