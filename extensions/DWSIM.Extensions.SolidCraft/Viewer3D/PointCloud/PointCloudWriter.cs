@@ -388,7 +388,9 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
                     for (var k = 0; k < 3; k++)
                     {
                         if (scaled)
-                            xml.Append("<").Append(names[k]).Append(" type=\"ScaledInteger\" minimum=\"").Append(lo[k].ToString(CultureInfo.InvariantCulture)).Append("\" maximum=\"").Append(hi[k].ToString(CultureInfo.InvariantCulture)).Append("\" scale=\"").Append(r(scale)).Append("\" offset=\"0\"/>\n");
+                            xml.Append("<").Append(names[k]).Append(" type=\"ScaledInteger\" minimum=\"").Append(lo[k].ToString(CultureInfo.InvariantCulture)).Append("\" maximum=\"").Append(hi[k].ToString(CultureInfo.InvariantCulture)).Append("\" scale=\"").Append(r(scale)).Append("\" offset=\"0\">")
+                                // the value of the prototype's own element has to be inside the range (libE57Format refuses the file otherwise)
+                                .Append(lo[k].ToString(CultureInfo.InvariantCulture)).Append("</").Append(names[k]).Append(">\n");
                         else
                             xml.Append("<").Append(names[k]).Append(" type=\"Float\" precision=\"double\"/>\n");
                     }
