@@ -397,7 +397,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.ModelImport
             return ReadIndex(result) ? result : null;
         }
 
-        static string Relative(string flowsheetPath, string target)
+        internal static string Relative(string flowsheetPath, string target)
         {
             if (string.IsNullOrWhiteSpace(flowsheetPath)) return null;
             try

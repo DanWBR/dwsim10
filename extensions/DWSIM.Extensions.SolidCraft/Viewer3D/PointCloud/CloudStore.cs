@@ -1,0 +1,221 @@
+//    Copyright 2026 Daniel Wagner O. de Medeiros
+//
+//    This file is part of DWSIM.
+//
+//    DWSIM is free software: you can redistribute it and/or modify
+//    it under the terms of the GNU General Public License as published by
+//    the Free Software Foundation, either version 3 of the License, or
+//    (at your option) any later version.
+//
+//    DWSIM is distributed in the hope that it will be useful,
+//    but WITHOUT ANY WARRANTY; without even the implied warranty of
+//    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+//    GNU General Public License for more details.
+//
+//    You should have received a copy of the GNU General Public License
+//    along with DWSIM.  If not, see <http://www.gnu.org/licenses/>.
+
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Threading;
+using DWSIM.Extensions.SolidCraft.Viewer3D.ModelImport;
+using Newtonsoft.Json;
+
+namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
+{
+    /// <summary>
+    /// A point cloud file a flowsheet uses and how it is put in the plant. The flowsheet keeps the
+    /// reference (key Plant3DCloud, see <see cref="CloudStore"/>) and never the points.
+    /// </summary>
+    public class CloudReference
+    {
+        [JsonProperty("id")] public string Id;
+        [JsonProperty("path")] public string Path;
+        /// <summary>The path from the flowsheet's folder, for a project folder that is moved.</summary>
+        [JsonProperty("rel", NullValueHandling = NullValueHandling.Ignore)] public string RelativePath;
+        /// <summary>What tells the file from another one (see <see cref="CloudStore.Fingerprint"/>).</summary>
+        [JsonProperty("fingerprint")] public string Fingerprint;
+        [JsonProperty("size")] public long Size;
+        [JsonProperty("modified")] public DateTime Modified;
+        [JsonProperty("format")] public string Format;
+        [JsonProperty("count")] public long Count;
+        /// <summary>
+        /// The unit, the up axis, the turn and the move that put the cloud in the plant. The cache
+        /// is kept in the frame of the file, so a change of the placement does not make it again.
+        /// </summary>
+        [JsonProperty("place")] public Placement3D Place = new Placement3D { Up = UpAxis.Z };
+        [JsonProperty("hidden", DefaultValueHandling = DefaultValueHandling.Ignore)] public bool Hidden;
+    }
+
+    /// <summary>The point clouds of a flowsheet.</summary>
+    public class PlantClouds
+    {
+        [JsonProperty("v")] public int Version = 1;
+        [JsonProperty("clouds")] public List<CloudReference> Clouds = new List<CloudReference>();
+    }
+
+    /// <summary>
+    /// Keeps the point clouds of a flowsheet in its extra properties (key Plant3DCloud) and their
+    /// caches in the user's data folder.
+    /// </summary>
+    public static class CloudStore
+    {
+        public const string Key = "Plant3DCloud";
+
+        /// <summary>Where the caches go; tests point it somewhere else.</summary>
+        public static string CacheRoot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DWSIM", "Plant3DClouds");
+
+        static IDictionary<string, object> Props(DWSIM.Interfaces.IFlowsheet fs) => fs?.ExtraProperties as IDictionary<string, object>;
+
+        /// <summary>The clouds of the flowsheet; an empty list when it has none or its text does not read.</summary>
+        public static PlantClouds Load(DWSIM.Interfaces.IFlowsheet fs)
+        {
+            var text = Text(fs);
+            if (text == null) return new PlantClouds();
+            try
+            {
+                var c = JsonConvert.DeserializeObject<PlantClouds>(text) ?? new PlantClouds();
+                if (c.Clouds == null) c.Clouds = new List<CloudReference>();
+                c.Clouds.RemoveAll(x => x == null);
+                foreach (var r in c.Clouds)
+                {
+                    if (r.Place == null) r.Place = new Placement3D { Up = UpAxis.Z };
+                    if (r.Place.Offset == null || r.Place.Offset.Length != 3) r.Place.Offset = new double[3];
+                }
+                return c;
+            }
+            catch { return new PlantClouds(); }
+        }
+
+        /// <summary>The key's text as it is kept, or null: what the undo of the 3D window keeps.</summary>
+        public static string Text(DWSIM.Interfaces.IFlowsheet fs)
+        {
+            var props = Props(fs);
+            object value;
+            return props != null && props.TryGetValue(Key, out value) && value != null ? value.ToString() : null;
+        }
+
+        public static void SetText(DWSIM.Interfaces.IFlowsheet fs, string text)
+        {
+            var props = Props(fs);
+            if (props == null) return;
+            if (text == null) props.Remove(Key);
+            else props[Key] = text;
+        }
+
+        /// <summary>Keeps the clouds, or takes the key away when the list is empty.</summary>
+        public static void Save(DWSIM.Interfaces.IFlowsheet fs, PlantClouds clouds)
+        {
+            var props = Props(fs);
+            if (props == null) return;
+            if (clouds == null || clouds.Clouds.Count == 0) props.Remove(Key);
+            else props[Key] = JsonConvert.SerializeObject(clouds, new Newtonsoft.Json.Converters.StringEnumConverter());
+        }
+
+        /// <summary>
+        /// What tells a cloud file from another one: its length and the SHA-256 of its first and last
+        /// 4 MB. A cloud has many GB, so hashing all of it would take minutes on every opening.
+        /// </summary>
+        public static string Fingerprint(string path)
+        {
+            const int part = 4 << 20;
+            using (var sha = SHA256.Create())
+            using (var f = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
+            {
+                var length = BitConverter.GetBytes(f.Length);
+                sha.TransformBlock(length, 0, length.Length, null, 0);
+                var buf = new byte[part];
+                var n = PointCloudReader.Fill(f, buf, part);
+                sha.TransformBlock(buf, 0, n, null, 0);
+                if (f.Length > 2L * part)
+                {
+                    f.Position = f.Length - part;
+                    n = PointCloudReader.Fill(f, buf, part);
+                    sha.TransformBlock(buf, 0, n, null, 0);
+                }
+                else if (f.Length > part)
+                {
+                    n = PointCloudReader.Fill(f, buf, part);
+                    sha.TransformBlock(buf, 0, n, null, 0);
+                }
+                sha.TransformFinalBlock(buf, 0, 0);
+                return string.Concat(sha.Hash.Select(b => b.ToString("x2")));
+            }
+        }
+
+        /// <summary>A reference to a cloud file, as a first import starts from.</summary>
+        public static CloudReference Reference(string path, string flowsheetPath = null)
+        {
+            var info = new FileInfo(path);
+            if (!info.Exists) throw new FileNotFoundException("The point cloud file was not found.", path);
+            return new CloudReference
+            {
+                Id = Guid.NewGuid().ToString("N").Substring(0, 8),
+                Path = info.FullName,
+                RelativePath = ModelImporter.Relative(flowsheetPath, info.FullName),
+                Fingerprint = Fingerprint(info.FullName),
+                Size = info.Length,
+                Modified = info.LastWriteTimeUtc,
+                Format = info.Extension.TrimStart('.').ToLowerInvariant()
+            };
+        }
+
+        /// <summary>The folder of a cloud's cache.</summary>
+        public static string CacheFolder(CloudReference r)
+            => Path.Combine(CacheRoot, r.Fingerprint.Substring(0, Math.Min(24, r.Fingerprint.Length)) + "-v" + CloudOctree.Version);
+
+        /// <summary>
+        /// The cloud file of a reference: the absolute path, else the relative one next to the
+        /// flowsheet (a project folder that was moved), else null.
+        /// </summary>
+        public static string Locate(CloudReference r, string flowsheetPath)
+        {
+            if (r == null) return null;
+            if (!string.IsNullOrEmpty(r.Path) && File.Exists(r.Path)) return r.Path;
+            if (!string.IsNullOrEmpty(r.RelativePath) && !string.IsNullOrWhiteSpace(flowsheetPath))
+            {
+                var p = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(flowsheetPath)) ?? "", r.RelativePath));
+                if (File.Exists(p)) return p;
+            }
+            return null;
+        }
+
+        /// <summary>Whether the file differs from the one the reference was made from, by its size and its time.</summary>
+        public static bool LooksChanged(CloudReference r, string path)
+        {
+            if (r == null || path == null || !File.Exists(path)) return false;
+            var info = new FileInfo(path);
+            return info.Length != r.Size || Math.Abs((info.LastWriteTimeUtc - r.Modified.ToUniversalTime()).TotalSeconds) > 2;
+        }
+
+        /// <summary>
+        /// Opens the cache of a cloud, and makes it first when it is not there: the file is read in
+        /// passes and its octree is written to the cache folder. The reference gets the count and
+        /// the format the file has.
+        /// </summary>
+        public static CloudOctree Import(CloudReference r, string path = null, Action<string, double> progress = null, CancellationToken cancel = default(CancellationToken))
+        {
+            var folder = CacheFolder(r);
+            if (!CloudOctree.Exists(folder))
+            {
+                path = path ?? r.Path;
+                if (path == null || !File.Exists(path)) throw new FileNotFoundException("The point cloud file was not found.", path ?? "");
+                var builder = new CloudOctreeBuilder { Progress = progress, Cancel = cancel };
+                try { builder.Build(PointCloudReader.Open(path), folder, r.Fingerprint); }
+                catch
+                {
+                    // a cache that was not finished is taken away, so that the next import starts again
+                    try { if (Directory.Exists(folder)) Directory.Delete(folder, true); } catch { }
+                    throw;
+                }
+            }
+            var tree = CloudOctree.Open(folder);
+            r.Count = tree.Index.Count;
+            if (!string.IsNullOrEmpty(tree.Index.Format)) r.Format = tree.Index.Format;
+            return tree;
+        }
+    }
+}
