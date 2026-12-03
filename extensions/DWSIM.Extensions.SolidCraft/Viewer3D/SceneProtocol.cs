@@ -99,6 +99,19 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         public const string Ask = "ask";
 
         /// <summary>
+        /// {}: asks DWSIM for the address of the DWSIM Assistant's chat, to talk to it from the 3D
+        /// window. DWSIM starts the assistant when it isn't running yet, which takes seconds, and answers
+        /// with <see cref="AssistantEndpoint"/>. The welcome says in "assistant_chat" whether it can.
+        /// </summary>
+        public const string AssistantConnect = "assistant.connect";
+
+        /// <summary>
+        /// DWSIM to the window: {url, language} of the assistant's chat (a ws:// URL on this computer
+        /// with the session's token, and the language of DWSIM's interface), or {error}.
+        /// </summary>
+        public const string AssistantEndpoint = "assistant.endpoint";
+
+        /// <summary>
         /// {kind, x, y, z, rot, variant, scale} for a point object of the site, {kind, points: [[x, y], ...]}
         /// for a line or an area (see <see cref="SiteCatalog"/>), or {items: [those]} for several at
         /// once, which undo as one step; DWSIM answers <see cref="Added"/> with "id" and "ids".

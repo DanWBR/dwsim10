@@ -113,6 +113,15 @@ Public Class Settings
     Public Shared Property AskAssistant As Action(Of Object, String, String)
 
     ''' <summary>
+    ''' Set by the DWSIM Assistant extension when it loads: starts the assistant's servers for a
+    ''' flowsheet, when they aren't running yet, and returns the address of its chat (a ws:// URL on
+    ''' this computer that carries the session's token). It takes seconds the first time, so it must
+    ''' not run on the interface thread, and it throws when the assistant doesn't start. The DWSIM 3D
+    ''' window talks to the assistant through it.
+    ''' </summary>
+    Public Shared Property AssistantEndpoint As Func(Of Object, String)
+
+    ''' <summary>
     ''' Set by the CAD Tools extension when it loads: opens the piping isometric import for a Pipe Segment.
     ''' The arguments are the flowsheet, the name of the pipe segment, and what to run once the import
     ''' closes (True when it wrote a hydraulic profile). The Pipe Segment editors offer "Import from

@@ -87,6 +87,13 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         /// <summary>The longest question the window may send, characters.</summary>
         public const int MaxAskLength = 2000;
 
+        /// <summary>
+        /// The address of the DWSIM Assistant's chat and the language to answer in, {url, language}:
+        /// called off the interface thread, it may take seconds and throws when the assistant doesn't
+        /// start. Null: the window can't talk to the assistant itself.
+        /// </summary>
+        public Func<JObject> AssistantEndpoint;
+
         /// <summary>How often the link looks for changes, ms.</summary>
         public int PollInterval = 500;
 
@@ -279,6 +286,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 welcome["file"] = fs.FlowsheetOptions?.FilePath ?? "";
                 welcome["palette"] = PaletteWithExtensions();
                 welcome["assistant"] = Role == RoleWindow && CanAsk();
+                welcome["assistant_chat"] = Role == RoleWindow && AssistantEndpoint != null;
                 SiteLayout.Site loaded = null;
                 try { OnUi(() => loaded = SiteLayout.LoadSite(fs)); }
                 catch (Exception) { }
@@ -2018,6 +2026,18 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 Send(answer);
                 return answer;
             }
+            if (type == SceneProtocol.AssistantConnect)
+            {
+                // the assistant takes seconds to start: the address comes when it is up
+                if (Role != RoleWindow || AssistantEndpoint == null)
+                {
+                    answer = Error("the DWSIM Assistant can't be reached from this window", type);
+                    Send(answer);
+                    return answer;
+                }
+                ConnectAssistant();
+                return null;
+            }
             if (Role == RoleView && !ViewAllowed.Contains(type))
             {
                 answer = Error("a screen of the control room looks, selects and shows trends; it cannot " + type, type);
@@ -2949,6 +2969,33 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             }
             if (!AskHandler(id, text)) return Error("the DWSIM Assistant isn't installed in this DWSIM", SceneProtocol.Ask);
             return null;
+        }
+
+        /// <summary>
+        /// Starts the DWSIM Assistant off the interface thread and sends the window the address of its
+        /// chat, or what went wrong. The address carries the session's token: it goes to the window
+        /// only, and isn't written to the log.
+        /// </summary>
+        void ConnectAssistant()
+        {
+            var get = AssistantEndpoint;
+            Task.Run(() =>
+            {
+                var answer = SceneProtocol.Message(SceneProtocol.AssistantEndpoint);
+                try
+                {
+                    var e = get();
+                    answer["url"] = (string)e?["url"] ?? "";
+                    answer["language"] = (string)e?["language"] ?? "en";
+                    if (((string)answer["url"]).Length == 0) answer["error"] = "the DWSIM Assistant didn't give its address";
+                }
+                catch (Exception ex)
+                {
+                    answer.Remove("url");
+                    answer["error"] = ex.InnerException?.Message ?? ex.Message;
+                }
+                Send(answer);
+            });
         }
 
         JObject Select(JObject m)

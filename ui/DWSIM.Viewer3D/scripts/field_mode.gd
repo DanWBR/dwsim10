@@ -470,8 +470,8 @@ func _physics_process(delta: float) -> void:
 	var f := (1.0 if _down([KEY_W, KEY_UP]) else 0.0) - (1.0 if _down([KEY_S, KEY_DOWN]) else 0.0)
 	var s := (1.0 if _down([KEY_D, KEY_RIGHT]) else 0.0) - (1.0 if _down([KEY_A, KEY_LEFT]) else 0.0)
 	var move := forward * f + right * s
-	if ops.busy() or radio.is_open() or ppe.is_open():
-		# the hands are on a valve, the eyes on a dial or the radio: the feet stay
+	if ops.busy() or radio.is_open() or ppe.is_open() or main.assistant_chat != null and main.assistant_chat.typing():
+		# the hands are on a valve, the eyes on a dial, the radio or the chat: the feet stay
 		move = Vector3.ZERO
 	var running := _down([KEY_SHIFT])
 	if move.length() > 0.01:

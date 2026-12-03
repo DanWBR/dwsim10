@@ -55,6 +55,8 @@ func _ready() -> void:
 		_run_edit(item_id.substr(5))
 	elif item_id.begins_with("ask:"):
 		_run_ask(item_id.substr(4))
+	elif item_id.begins_with("chat:"):
+		_run_chat(item_id.substr(5))
 	elif item_id.begins_with("mode:"):
 		_run_mode(item_id.substr(5))
 	elif item_id.begins_with("size:"):
@@ -1282,6 +1284,102 @@ func _run_ask(tag: String) -> void:
 	get_tree().quit()
 
 
+## The chat self-test ("chat:<tag>"), run from DWSIM with a stand-in for the assistant's server:
+## Shift+Enter with the item of that tag selected opens the chat panel, which gets the address from
+## DWSIM, connects and asks about the item; a second question gets a file-write confirmation, which
+## the test saves with the panel's button. The panel's text, the centres of its rows at the scales
+## 1 and 2, and F12 go to selftest_chat.json, with pictures of the panel.
+func _run_chat(tag: String) -> void:
+	OS.low_processor_usage_mode = false
+	var id := ""
+	for i in 600:
+		for k in main.entries.keys():
+			if str(main.entries[k]["data"].get("tag", "")) == tag:
+				id = k
+		if id != "":
+			break
+		await _wait(0.1)
+	var log := {"tag": tag, "found": id != ""}
+	if id == "":
+		_save_json("selftest_chat.json", log)
+		get_tree().quit()
+		return
+	await _wait(1.0)
+	var ac = main.assistant_chat
+	log["available"] = ac.available
+	main._set_selection([id], true)
+	await _wait(0.3)
+	log["button"] = main.ask_button.text
+	for pressed in [true, false]:
+		var e := InputEventKey.new()
+		e.keycode = KEY_ENTER
+		e.physical_keycode = KEY_ENTER
+		e.shift_pressed = true
+		e.pressed = pressed
+		Input.parse_input_event(e)
+	for i in 200:
+		await _wait(0.1)
+		if ac.state == "ready" and ac.sent.size() == 1:
+			break
+	await _wait(0.5)
+	log["open"] = ac.is_open()
+	log["state_1"] = ac.state
+	log["sent_1"] = ac.sent[0]["message"] if ac.sent.size() > 0 else ""
+	log["transcript_1"] = ac.transcript()
+	log["centres_1"] = _chat_centres(ac)
+	await _shot("chat_1", false)
+	# a second question, typed in the box: the assistant asks before it saves a file
+	ac._edit.text = "Save a report of V-100"
+	ac._edit.text_submitted.emit(ac._edit.text)
+	for i in 100:
+		await _wait(0.1)
+		if ac._confirm_row.visible:
+			break
+	await _wait(0.3)
+	log["confirm_shown"] = ac._confirm_row.visible
+	log["confirm_text"] = ac._confirm_label.text
+	log["centres_confirm"] = _chat_centres(ac, true)
+	await _shot("chat_confirm", false)
+	var yes: Button = ac.panel.find_child("confirm_yes", true, false)
+	await _click(yes.get_global_rect().get_center())
+	for i in 100:
+		await _wait(0.1)
+		if ac.state == "ready":
+			break
+	await _wait(0.5)
+	log["state_2"] = ac.state
+	log["transcript_2"] = ac.transcript()
+	# the rows at the scale 2
+	get_window().content_scale_factor = 2.0
+	await _wait(0.8)
+	log["centres_2x"] = _chat_centres(ac)
+	var img := get_viewport().get_texture().get_image()
+	img.save_png(out_dir.path_join("selftest_chat_2x.png"))
+	get_window().content_scale_factor = 1.0
+	await _wait(0.3)
+	_key(KEY_F12)
+	await _wait(0.3)
+	log["open_after_f12"] = ac.is_open()
+	_save_json("selftest_chat.json", log)
+	get_tree().quit()
+
+
+## The vertical centres of the controls of the chat panel's header, input and confirmation rows.
+func _chat_centres(ac, confirm := false) -> Dictionary:
+	var out := {}
+	var rows := {"header": ac.panel.get_child(0).get_child(0), "input": ac._edit.get_parent()}
+	if confirm:
+		rows["confirm"] = ac._confirm_row
+	for k in rows:
+		var ys := []
+		for c in rows[k].get_children():
+			if c is Control and (c as Control).visible:
+				var r := (c as Control).get_global_rect()
+				ys.append([snappedf(r.get_center().y, 0.01), snappedf(r.position.y, 0.01), snappedf(r.size.y, 0.01)])
+		out[k] = ys
+	return out
+
+
 ## The editor self-test ("edit:<tag>"): selects the item with that tag and asks DWSIM for its
 ## editor with a double click, as the user would.
 func _run_edit(tag: String) -> void:
@@ -2417,7 +2515,6 @@ func _key(code: Key, ctrl := false) -> void:
 		e.ctrl_pressed = ctrl
 		e.pressed = pressed
 		Input.parse_input_event(e)
-
 
 ## The self-test of the bridge to the simulation ("--selftest-item=cloudbridge"), run from DWSIM
 ## with two drums joined by a Pipe Segment, the cloud of that plant, its extraction and the review

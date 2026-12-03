@@ -126,6 +126,17 @@ assistant's panel in its own window with a question about that item (or, if the 
 error, with the error), and the 3D window shows a note that the question went there. If DWSIM
 doesn't have the assistant, the button stays hidden.
 
+When DWSIM can start the assistant, the button and Shift+Enter ask it in a chat panel of the 3D
+window instead, so that the answer shows over the plant, in full screen and while you walk the
+plant too; F12 opens and closes the panel. The window asks DWSIM for the address of the
+assistant's server (DWSIM starts it if it isn't running, which takes seconds the first time) and
+talks to it over the same WebSocket as the assistant's page, with the conversation of the
+flowsheet. Each question carries a short note with the selection, so that the assistant answers
+about what you see. The panel shows the answer as it is written, the tools the assistant runs and
+their pictures, and Stop ends an answer. When the assistant wants to save a file, the panel asks
+first. "Open in DWSIM" asks about the selection in the DWSIM window, which suits a long answer, a
+report or a file. While you type in the panel, the keys don't move the view or the operator.
+
 `-- --selftest-item=<object name> --selftest-out=<folder>` runs a self-test of the editing once
 DWSIM has sent the scene: it drags the item 6 m along X, turns it, raises it twice and undoes the
 last step, with input events fed to the window itself, and saves a picture after each step (the
@@ -133,7 +144,10 @@ first one with the mouse over the item). With `--selftest-item=build` it adds a 
 palette, gives it a feed and a product from its nozzles, renames it, deletes it and undoes that,
 and with `edit:<tag>` it double-clicks that item. With `ask:<tag>` it asks the assistant about
 that item with Shift+Enter and about the plant with the button, and saves the button's text and
-place to `selftest_ask.json`. DWSIM_VIEWER3D_SELFTEST and
+place to `selftest_ask.json`. `chat:<tag>` needs a stand-in for the assistant's server on the
+address DWSIM gives: it asks about that item in the chat panel, saves a file after the panel's
+confirmation, and writes the panel's text and the centres of its rows at the scales 1 and 2 to
+`selftest_chat.json`. DWSIM_VIEWER3D_SELFTEST and
 DWSIM_VIEWER3D_SELFTEST_OUT ask for the same in a window that DWSIM starts itself.
 
 ## Surroundings

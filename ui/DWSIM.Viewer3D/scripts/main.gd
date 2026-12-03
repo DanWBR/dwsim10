@@ -18,6 +18,7 @@ const _FieldStation = preload("res://scripts/field_station.gd")
 const _FieldConnect = preload("res://scripts/field_connect.gd")
 const _Hazard = preload("res://scripts/hazard.gd")
 const _FieldMode = preload("res://scripts/field_mode.gd")
+const _AssistantChat = preload("res://scripts/assistant_chat.gd")
 const _ModelReview = preload("res://scripts/model_review.gd")
 const _LabelBox = preload("res://scripts/label_box.gd")
 const _LiveView = preload("res://scripts/live.gd")
@@ -52,6 +53,7 @@ const SHORTCUTS := [
 	["Drag the ground", "Move the view (Shift or Alt: turn it)"],
 	["Double click", "Open the editor (Enter too)"],
 	["Shift+Enter", "Ask the DWSIM Assistant about the selection (or the plant)"],
+	["F12", "Chat with the DWSIM Assistant in this window"],
 	["Shift+F", "Frame the selection"],
 	["A", "Animation on / off"],
 	["V", "Values on the plant"],
@@ -143,6 +145,8 @@ var field_readings := {}
 var field_info := {}
 ## The field operator walking the plant (field_mode.gd).
 var field_mode: Node3D
+## The chat with the DWSIM Assistant inside the window (assistant_chat.gd).
+var assistant_chat: Node
 ## The panel of the layout editor (select, connect, delete), hidden in a field station.
 var edit_panel: PanelContainer
 var _field_on_scene := false
@@ -346,6 +350,10 @@ func _ready() -> void:
 	field_mode.name = "field_mode"
 	world.add_child(field_mode)
 	field_mode.build_hint(hud)
+	assistant_chat = _AssistantChat.new(self)
+	assistant_chat.name = "assistant_chat_link"
+	add_child(assistant_chat)
+	assistant_chat.build_ui(hud)
 	link = DwsimLink.new()
 	add_child(link)
 	link.message_received.connect(_on_message)
@@ -653,6 +661,7 @@ func _on_message(m: Dictionary) -> void:
 				link.send({"type": "station.status"})
 				link.send({"type": "view.status"})
 			assistant_available = bool(m.get("assistant", false)) and link.role == "window"
+			assistant_chat.available = bool(m.get("assistant_chat", false)) and link.role == "window"
 			_update_ask_button()
 			scene_name = str(m.get("name", ""))
 			scene_file = str(m.get("file", ""))
@@ -695,6 +704,8 @@ func _on_message(m: Dictionary) -> void:
 			_camera_from_link(m)
 		"env":
 			_env_from_link(m)
+		"assistant.endpoint":
+			assistant_chat.on_endpoint(m)
 		"ack":
 			if str(m.get("for", "")) == "ask":
 				_show_toast("The DWSIM Assistant opened in the DWSIM window with your question.")
@@ -1528,6 +1539,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_B and not event.ctrl_pressed:
 		_ask_flyby()
 		return
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F12 and assistant_chat.available:
+		assistant_chat.toggle()
+		return
 	if field_mode != null and field_mode.handle(event):
 		return
 	if event is InputEventMouseMotion:
@@ -1802,6 +1816,18 @@ func _on_flyby_finished() -> void:
 ## (a line that belongs to its item has no object of its own, so the question is about the plant).
 ## DWSIM opens the assistant's panel in its own window with the question.
 func ask_assistant() -> void:
+	if assistant_chat != null and assistant_chat.available:
+		var tag := selection_tag()
+		if tag != "":
+			assistant_chat.open("Tell me what " + tag + " does in the process, how it is doing in the simulation and what I should check about it.")
+		else:
+			assistant_chat.open("Give me an overview of the plant and tell me what I should check.")
+		return
+	ask_in_dwsim()
+
+
+## Asks the DWSIM Assistant in the DWSIM window, where its page opens with the question.
+func ask_in_dwsim() -> void:
 	if not assistant_available:
 		_show_toast("This DWSIM doesn't have the DWSIM Assistant.")
 		return
@@ -1814,12 +1840,20 @@ func ask_assistant() -> void:
 func _update_ask_button() -> void:
 	if ask_button == null:
 		return
-	ask_button.visible = assistant_available
-	var tag := ""
-	if not selected.is_empty() and entries.has(selected[0]) and not str(selected[0]).begins_with("line#"):
-		tag = str(entries[selected[0]]["data"].get("tag", ""))
+	ask_button.visible = assistant_available or assistant_chat != null and assistant_chat.available
+	var tag := selection_tag()
 	ask_button.text = ("Ask the assistant about " + tag if tag != "" else "Ask the assistant about the plant") + " - Shift+Enter"
-	ask_button.tooltip_text = "Opens the DWSIM Assistant in the DWSIM window with a question about the selected item, or about the plant when nothing is selected."
+	if assistant_chat != null and assistant_chat.available:
+		ask_button.tooltip_text = "Asks the DWSIM Assistant about the selected item, or about the plant when nothing is selected, in a chat panel of this window (F12 opens it too)."
+	else:
+		ask_button.tooltip_text = "Opens the DWSIM Assistant in the DWSIM window with a question about the selected item, or about the plant when nothing is selected."
+
+
+## The tag of the selected item, or "" when nothing is selected (a line belongs to its item).
+func selection_tag() -> String:
+	if not selected.is_empty() and entries.has(selected[0]) and not str(selected[0]).begins_with("line#"):
+		return str(entries[selected[0]]["data"].get("tag", ""))
+	return ""
 
 
 ## Asks DWSIM to open the editor of an object in a floating window.

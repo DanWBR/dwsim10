@@ -86,8 +86,28 @@ Public Class AIAssistantExtender
 
         ' the log and the flowsheet's object menu offer "Ask the DWSIM Assistant" through this
         GlobalSettings.Settings.AskAssistant = AddressOf AskFromDWSIM
+        GlobalSettings.Settings.AssistantEndpoint = AddressOf EndpointForDWSIM
 
     End Sub
+
+    ''' <summary>
+    ''' The address of the assistant's chat for a flowsheet (the DWSIM 3D window talks to it): the
+    ''' servers start when they aren't running yet. It runs off the interface thread.
+    ''' </summary>
+    Private Function EndpointForDWSIM(flowsheetObject As Object) As String
+
+        Dim fs = TryCast(flowsheetObject, IFlowsheet)
+        If fs Is Nothing Then Throw New ArgumentException("the assistant needs a flowsheet")
+
+        ReportExportHelper.EnsureApiServerRunning(fs)
+        If Not ReportExportHelper.EnsurePythonServerRunning() Then
+            Throw New InvalidOperationException("the DWSIM Assistant server didn't start; check that AIAssistantFiles sits next to the extension")
+        End If
+
+        Dim token = ReportExportHelper.AssistantToken
+        Return "ws://127.0.0.1:5834/ws" & If(String.IsNullOrEmpty(token), "", "?token=" & Uri.EscapeDataString(token))
+
+    End Function
 
     ''' <summary>
     ''' Opens the assistant for the flowsheet and hands it a question about a message the user sees in
