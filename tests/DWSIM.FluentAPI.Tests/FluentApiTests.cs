@@ -59,6 +59,20 @@ namespace DWSIM.FluentAPI.Tests
 
         [Test] public void ADistillationColumnSeparates() => DistillationTest.Run();
 
+        [Test] public void TheColumnTestCasesSolve() => ColumnCasesTest.Run();
+
+        [Test] public void AColumnPredictorCleansUpWhatItPredicts() => ColumnPredictorsTest.RunSanitize();
+
+        [Test] public void AColumnPredictorKeepsColumnsOfDifferentStructuresApart() => ColumnPredictorsTest.RunStructureKey();
+
+        [Test] public void TheSecantPredictorExtrapolatesOnlyAlongTheLastStep() => ColumnPredictorsTest.RunSecant();
+
+        [Test] public void TheNearestNeighbourPredictorTakesOnlyANearSolution() => ColumnPredictorsTest.RunNearest();
+
+        [Test] public void AColumnThatFailsFromAPredictionIsSolvedFromTheDefaultEstimates() => ColumnPredictorsTest.RunFallback();
+
+        [Test] public void APredictedStartReachesTheDefaultStartsAnswer() => ColumnPredictorsTest.RunSameSolution();
+
         [Test] public void AnAbsorberRunsToTheEnd() => AbsorberTest.Run();
 
         [Test] public void TheCleanEnergyUnitOperationsCalculate() => CleanEnergyTest.Run();
