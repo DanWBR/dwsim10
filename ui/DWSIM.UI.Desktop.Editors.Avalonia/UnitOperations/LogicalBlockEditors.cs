@@ -725,11 +725,11 @@ namespace DWSIM.UI.Desktop.Editors
                         (tb, e) => { if (UnitOpEditorRows.TryParse(tb.Text, out var v)) recycle.MaximumIterations = (int)v; });
 
                     // the methods in the order of AccelMethod, as the Windows editor lists them
-                    static bool IsGlobal(AccelMethod m) => m == AccelMethod.GlobalBroyden || m == AccelMethod.GlobalAnderson;
+                    static bool IsGlobal(AccelMethod m) => m == AccelMethod.GlobalBroyden || m == AccelMethod.GlobalAnderson || m == AccelMethod.Automatic;
                     Control depth = null;
 
                     panel.CreateAndAddDropDownRow("Acceleration Method",
-                        new List<string> { "None", "Wegstein", "Dominant Eigenvalue", "Global Broyden", "Anderson", "Global Anderson" },
+                        new List<string> { "None", "Wegstein", "Dominant Eigenvalue", "Global Broyden", "Anderson", "Global Anderson", "Automatic" },
                         (int)recycle.AccelerationMethod, (dd, e) =>
                         {
                             if (dd.SelectedIndex < 0) return;

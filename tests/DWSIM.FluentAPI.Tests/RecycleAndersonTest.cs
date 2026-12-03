@@ -30,7 +30,7 @@ namespace DWSIM.FluentAPI.Tests
         private static readonly AccelMethod[] Methods =
         {
             AccelMethod.None, AccelMethod.Wegstein, AccelMethod.Dominant_Eigenvalue,
-            AccelMethod.GlobalBroyden, AccelMethod.Anderson, AccelMethod.GlobalAnderson
+            AccelMethod.GlobalBroyden, AccelMethod.Anderson, AccelMethod.GlobalAnderson, AccelMethod.Automatic
         };
 
         private struct Outcome
@@ -212,7 +212,7 @@ namespace DWSIM.FluentAPI.Tests
         // not move a loop's flow: it failed both loops before its tear vector carried each compound's flow.
         private static void RequireTheGlobalMethods(Dictionary<(AccelMethod, bool), Outcome> results, double answer, double tol)
         {
-            foreach (var method in new[] { AccelMethod.GlobalBroyden, AccelMethod.GlobalAnderson })
+            foreach (var method in new[] { AccelMethod.GlobalBroyden, AccelMethod.GlobalAnderson, AccelMethod.Automatic })
                 foreach (var legacy in new[] { true, false })
                 {
                     var o = results[(method, legacy)];

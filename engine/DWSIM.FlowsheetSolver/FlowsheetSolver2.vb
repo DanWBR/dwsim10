@@ -713,7 +713,7 @@ Imports DWSIM.SharedClasses
                 If robj.GraphicObject.ObjectType = ObjectType.OT_Recycle Then
                     recycles.Add(robj.Name)
                     Dim rec As IRecycle = fbag.SimulationObjects(robj.Name)
-                    If rec.AccelerationMethod = AccelMethod.GlobalBroyden OrElse rec.AccelerationMethod = AccelMethod.GlobalAnderson Then
+                    If rec.AccelerationMethod = AccelMethod.GlobalBroyden OrElse rec.AccelerationMethod = AccelMethod.GlobalAnderson OrElse rec.AccelerationMethod = AccelMethod.Automatic Then
                         If rec.Values.Count = 0 Then fbag.SimulationObjects(robj.Name).Solve()
                     End If
                     totalr += 1
@@ -727,6 +727,7 @@ Imports DWSIM.SharedClasses
 
         Dim globalbroyden As New GlobalTearConvergence(AccelMethod.GlobalBroyden)
         Dim globalanderson As New GlobalTearConvergence(AccelMethod.GlobalAnderson)
+        Dim globalautomatic As New GlobalTearConvergence(AccelMethod.Automatic)
 
         Dim maintask As Task
 
@@ -924,9 +925,10 @@ Imports DWSIM.SharedClasses
 
                                           Else
 
-                                              'one step of each flowsheet-level method over the recycles set to it (Global Broyden, Global Anderson)
+                                              'one step of each flowsheet-level method over the recycles set to it (Global Broyden, Global Anderson, Automatic)
                                               globalbroyden.Step(fbag, recycles)
                                               globalanderson.Step(fbag, recycles)
+                                              globalautomatic.Step(fbag, recycles)
 
                                           End If
 

@@ -194,7 +194,7 @@ Namespace SpecialOps
             End Set
         End Property
 
-        ''' <summary>Gets or sets the convergence acceleration method (None, Wegstein, Dominant_Eigenvalue, GlobalBroyden, Anderson or GlobalAnderson).</summary>
+        ''' <summary>Gets or sets the convergence acceleration method (None, Wegstein, Dominant_Eigenvalue, GlobalBroyden, Anderson, GlobalAnderson or Automatic).</summary>
         Public Property AccelerationMethod() As AccelMethod Implements Interfaces.IRecycle.AccelerationMethod
             Get
                 Return m_AccelMethod
@@ -305,7 +305,7 @@ Namespace SpecialOps
         ''' <summary>True for the methods the flowsheet solver runs over every recycle at once.</summary>
         Private ReadOnly Property IsGlobalMethod As Boolean
             Get
-                Return Me.AccelerationMethod = AccelMethod.GlobalBroyden OrElse Me.AccelerationMethod = AccelMethod.GlobalAnderson
+                Return Me.AccelerationMethod = AccelMethod.GlobalBroyden OrElse Me.AccelerationMethod = AccelMethod.GlobalAnderson OrElse Me.AccelerationMethod = AccelMethod.Automatic
             End Get
         End Property
 
@@ -806,7 +806,7 @@ Namespace SpecialOps
             ElseIf d.Rate > 0.0 AndAlso d.Rate < 1.0 AndAlso d.PassesLeft > 0 Then
                 d.Message = String.Format(ci, "{0}: the error falls by a factor of {1:0.000} per pass; about {2} more passes would meet " &
                     "the tolerances.", tag, d.Rate, d.PassesLeft)
-                If d.Rate > 0.8 Then d.Message &= " An acceleration method (Wegstein, Anderson, Global Anderson) would take far fewer."
+                If d.Rate > 0.8 Then d.Message &= " An acceleration method (Automatic, Wegstein, Anderson) would take far fewer."
             End If
 
             Return d

@@ -1085,7 +1085,7 @@ namespace DWSIM.UI.Desktop.Editors
                     panel.CreateAndAddCheckBoxRow("Legacy Convergence Mode", rcl.LegacyMode,
                         (cb, e) => rcl.LegacyMode = cb.IsChecked.GetValueOrDefault());
                     panel.CreateAndAddDropDownRow("Acceleration Method",
-                        new List<string> { "None", "Wegstein", "Dominant Eigenvalue", "Global Broyden", "Anderson", "Global Anderson" },
+                        new List<string> { "None", "Wegstein", "Dominant Eigenvalue", "Global Broyden", "Anderson", "Global Anderson", "Automatic" },
                         (int)rcl.AccelerationMethod,
                         (dd, e) => { if (dd.SelectedIndex >= 0) rcl.AccelerationMethod = (AccelMethod)dd.SelectedIndex; });
                     panel.CreateAndAddNumericEditorRow("Anderson Depth", rcl.AndersonDepth, 1, 20, 0,

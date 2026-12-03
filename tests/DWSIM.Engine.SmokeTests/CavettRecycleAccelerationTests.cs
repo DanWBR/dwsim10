@@ -44,7 +44,7 @@ namespace DWSIM.Engine.SmokeTests
         private static readonly AccelMethod[] Methods =
         {
             AccelMethod.None, AccelMethod.Wegstein, AccelMethod.Dominant_Eigenvalue,
-            AccelMethod.GlobalBroyden, AccelMethod.Anderson, AccelMethod.GlobalAnderson
+            AccelMethod.GlobalBroyden, AccelMethod.Anderson, AccelMethod.GlobalAnderson, AccelMethod.Automatic
         };
 
         [OneTimeSetUp]
@@ -164,7 +164,7 @@ namespace DWSIM.Engine.SmokeTests
             foreach (var kv in results)
                 Assert.That(kv.Value.NoiseFloors, Is.Zero, $"{kv.Key.Item1} (legacy {kv.Key.Item2}) reported a noise floor on the Cavett problem");
 
-            foreach (var method in new[] { AccelMethod.Anderson, AccelMethod.GlobalBroyden, AccelMethod.GlobalAnderson })
+            foreach (var method in new[] { AccelMethod.Anderson, AccelMethod.GlobalBroyden, AccelMethod.GlobalAnderson, AccelMethod.Automatic })
                 foreach (var legacy in new[] { true, false })
                     Assert.That(results[(method, legacy)].Solved,
                                 $"{method} (legacy {legacy}) did not solve the Cavett problem: " + results[(method, legacy)].Error);

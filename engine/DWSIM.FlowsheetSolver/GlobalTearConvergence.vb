@@ -2,8 +2,8 @@ Imports DWSIM.Interfaces
 Imports DWSIM.Interfaces.Enums
 
 ''' <summary>
-''' Converges the tear streams of every recycle set to one flowsheet-level method - Global Broyden or Global
-''' Anderson - as one system: after each pass of the flowsheet it gathers each such recycle's tear vector (the
+''' Converges the tear streams of every recycle set to one flowsheet-level method - Global Broyden, Global
+''' Anderson or Automatic - as one system: after each pass of the flowsheet it gathers each such recycle's tear vector (the
 ''' outlet state it ran with in <see cref="IRecycle.Values"/>, outlet minus inlet in <see cref="IRecycle.Errors"/>,
 ''' over temperature, pressure, enthalpy and each compound's mass flow), takes one step for all of them together,
 ''' and writes the new states back through <see cref="IRecycle.SetOutletStreamProperties"/>.
@@ -30,14 +30,35 @@ Public Class GlobalTearConvergence
     ' Anderson's state
     Private ReadOnly m_anderson As New MathOps.MathEx.Anderson()
 
+    ' Automatic: the method in use, the best residual so far and the steps since it last improved
+    Private m_phase As AccelMethod
+    Private m_best As Double = Double.MaxValue
+    Private m_sinceBest As Integer = 0
+    Private m_broydenSteps As Integer = 0
+    Private m_x0 As Double() = Nothing     ' the scaled tear state of the first step, where Broyden starts from
+    Private m_restart As Boolean = False
+
+    ''' <summary>
+    ''' Automatic's switch: when the scaled residual has not come 1 % below its best for this many steps, Anderson is
+    ''' given up for Broyden. Measured on the two flowsheets of the DWSIM test corpus that Global Anderson could not
+    ''' solve and Global Broyden could: on BTX Anderson fell into an exact cycle of seven steps (its history restarts
+    ''' each time the residual rises, and the same path follows), on C3MR it sat on one residual for 80 steps; ten
+    ''' steps catch both, and no flowsheet that Anderson solved went ten steps without a new best.
+    ''' </summary>
+    Public Const StallSteps As Integer = 10
+
+    ''' <summary>For Automatic, the step at which it gave Anderson up for Broyden; -1 while it has not.</summary>
+    Public ReadOnly Property SwitchedAtStep As Integer = -1
+
     ''' <summary>The damping of Global Broyden's step, as the solver has always applied it.</summary>
     Public Const BroydenDamping As Double = 0.7
 
     Public Sub New(method As AccelMethod)
-        If method <> AccelMethod.GlobalBroyden AndAlso method <> AccelMethod.GlobalAnderson Then
+        If method <> AccelMethod.GlobalBroyden AndAlso method <> AccelMethod.GlobalAnderson AndAlso method <> AccelMethod.Automatic Then
             Throw New ArgumentException("not a flowsheet-level method: " & method.ToString())
         End If
         m_method = method
+        m_phase = If(method = AccelMethod.Automatic, AccelMethod.GlobalAnderson, method)
     End Sub
 
     ''' <summary>
@@ -80,7 +101,11 @@ Public Class GlobalTearConvergence
             m_xb = New Double(nv - 1) {}
             m_fb = New Double(nv - 1) {}
             m_steps = 0
+            m_broydenSteps = 0
             m_anderson.Reset()
+            m_best = Double.MaxValue
+            m_sinceBest = 0
+            m_x0 = Nothing
         End If
 
         Dim n As Integer = keys.Count
@@ -90,12 +115,56 @@ Public Class GlobalTearConvergence
             fs(i) = e(i) / m_scale(i)
         Next
 
+        Dim norm As Double = 0.0
+        For i As Integer = 0 To n - 1
+            norm += fs(i) * fs(i)
+        Next
+        norm = Math.Sqrt(norm)
+
+        ' Automatic starts with Anderson, the fastest on most flowsheets, and turns to Broyden, which converged every
+        ' flowsheet any method did, when Anderson stops making progress (see StallSteps)
+        If m_x0 Is Nothing Then m_x0 = DirectCast(xs.Clone(), Double())
+        If m_method = AccelMethod.Automatic AndAlso m_phase = AccelMethod.GlobalAnderson Then
+            If norm < 0.99 * m_best Then
+                m_best = norm
+                m_sinceBest = 0
+            Else
+                m_sinceBest += 1
+                If m_sinceBest >= StallSteps Then
+                    m_phase = AccelMethod.GlobalBroyden
+                    _SwitchedAtStep = m_steps
+                    m_restart = True
+                    m_broydenSteps = 0
+                    For i As Integer = 0 To n - 1
+                        For j As Integer = 0 To n - 1
+                            m_hess(i, j) = If(i = j, 1.0, 0.0)
+                        Next
+                    Next
+                    fbag.ShowMessage(String.Format(Globalization.CultureInfo.InvariantCulture,
+                        "Automatic recycle convergence: Anderson made no progress in {0} steps (best scaled error {1:G3}); " &
+                        "restarting the recycles from their starting state with Broyden at step {2}.",
+                        StallSteps, m_best, m_steps), IFlowsheet.MessageType.Information)
+                End If
+            End If
+        End If
+
         Dim xnew(n - 1) As Double
-        Select Case m_method
+        If m_restart Then
+            ' Broyden starts from the tear state the solve started from, as Global Broyden on its own would: the
+            ' outlets get that state back, and the next pass gives its residual. Measured on the two flowsheets that
+            ' need the switch: from the point where Anderson stalled Broyden solved BTX (132 calculations) and
+            ' diverged on C3MR; from the best point Anderson had reached it ran out of time on both; from the start
+            ' it solved both (BTX 180, C3MR 1833) - what Global Broyden alone does, after Anderson's steps.
+            m_restart = False
+            xnew = DirectCast(m_x0.Clone(), Double())
+            GoTo writeback
+        End If
+        Select Case m_phase
             Case AccelMethod.GlobalBroyden
                 ' broydn returns the step P to add to the point, for the residual F = x - g(x)
                 Dim p(n - 1) As Double
-                MathOps.MathEx.Broyden.broydn(n - 1, xs, fs, p, m_xb, m_fb, m_hess, If(m_steps = 0, 0, 1))
+                MathOps.MathEx.Broyden.broydn(n - 1, xs, fs, p, m_xb, m_fb, m_hess, If(m_broydenSteps = 0, 0, 1))
+                m_broydenSteps += 1
                 For i As Integer = 0 To n - 1
                     xnew(i) = xs(i) + BroydenDamping * p(i)
                 Next
@@ -107,6 +176,7 @@ Public Class GlobalTearConvergence
                 Dim nxt = m_anderson.NextPoint(xs, gs)
                 xnew = If(nxt, gs)
         End Select
+writeback:
         m_steps += 1
 
         ' back to each recycle; a value that is not a number, or a negative temperature, pressure or flow, takes
