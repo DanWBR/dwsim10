@@ -186,6 +186,23 @@ var _press_at := Vector2.ZERO
 var _fitted := false
 
 
+## The font of the labels in the 3D scene (tags, signs, bubbles, the view cube): the default font
+## drawn from a signed distance field, so that it stays sharp at any distance and angle. The panels
+## keep the default font rasterised with hinting at their size, which reads sharper there.
+var _label_font: FontFile
+
+
+func _enter_tree() -> void:
+	var base := ThemeDB.fallback_font as FontFile
+	if base != null:
+		_label_font = base.duplicate() as FontFile
+		_label_font.multichannel_signed_distance_field = true
+	# every 3D label, whichever script makes it, takes that font unless it has one of its own
+	get_tree().node_added.connect(func(n: Node):
+		if n is Label3D and (n as Label3D).font == null and _label_font != null:
+			(n as Label3D).font = _label_font)
+
+
 ## The scale of the panels, cards and labels: the screen's DPI over 96 on Windows and Linux X11, the
 ## scale the system gives on macOS and Wayland, in steps of 0.25 between 1 and 4, so that they read at
 ## the size the other programs have. --ui-scale=<x> sets it by hand. The 3D view keeps the full
