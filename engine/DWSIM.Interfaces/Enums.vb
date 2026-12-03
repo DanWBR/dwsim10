@@ -252,6 +252,8 @@ Namespace Enums
         GlobalBroyden
         ''' <summary>Anderson acceleration of the Recycle's tear stream (the Energy Recycle runs it as plain substitution).</summary>
         Anderson
+        ''' <summary>Anderson acceleration over the tear streams of every recycle set to it at once, run by the flowsheet solver.</summary>
+        GlobalAnderson
     End Enum
 
     Public Enum FlashMethod

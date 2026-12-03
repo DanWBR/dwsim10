@@ -30,7 +30,7 @@ namespace DWSIM.FluentAPI.Tests
         private static readonly AccelMethod[] Methods =
         {
             AccelMethod.None, AccelMethod.Wegstein, AccelMethod.Dominant_Eigenvalue,
-            AccelMethod.GlobalBroyden, AccelMethod.Anderson
+            AccelMethod.GlobalBroyden, AccelMethod.Anderson, AccelMethod.GlobalAnderson
         };
 
         private struct Outcome
@@ -55,6 +55,7 @@ namespace DWSIM.FluentAPI.Tests
         public static void RunHydrogenLoop()
         {
             var results = Compare("hydrogen, 90 % back", BuildHydrogenLoop);
+            RequireTheGlobalMethods(results, 4.5, 1.0E-6);
             foreach (var legacy in new[] { true, false })
             {
                 var anderson = results[(AccelMethod.Anderson, legacy)];
@@ -74,6 +75,7 @@ namespace DWSIM.FluentAPI.Tests
             var reference = results[(AccelMethod.Wegstein, true)];
             Require(reference.Solved, "Wegstein did not solve the flash loop: " + reference.Error);
             var none = results[(AccelMethod.None, true)];
+            RequireTheGlobalMethods(results, reference.Answer, 5.0E-4 * reference.Answer);
 
             foreach (var legacy in new[] { true, false })
             {
@@ -204,6 +206,19 @@ namespace DWSIM.FluentAPI.Tests
                 Answer = () => back.Object.Phases[0].Properties.molarflow.GetValueOrDefault(),
                 Imbalance = () => (MassFlow(feed) - MassFlow(liquid) - MassFlow(purge)) / MassFlow(feed)
             };
+        }
+
+        // Global Broyden wrote only the stream's total mass flow property, which the stream never took, and could
+        // not move a loop's flow: it failed both loops before its tear vector carried each compound's flow.
+        private static void RequireTheGlobalMethods(Dictionary<(AccelMethod, bool), Outcome> results, double answer, double tol)
+        {
+            foreach (var method in new[] { AccelMethod.GlobalBroyden, AccelMethod.GlobalAnderson })
+                foreach (var legacy in new[] { true, false })
+                {
+                    var o = results[(method, legacy)];
+                    Require(o.Solved, $"{method} (legacy {legacy}) did not solve: " + o.Error);
+                    Check($"{method} (legacy {legacy}), answer (mol/s)", o.Answer, answer, tol);
+                }
         }
 
         private static void Require(bool condition, string message)

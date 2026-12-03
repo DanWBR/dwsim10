@@ -35,7 +35,8 @@ namespace DWSIM.Engine.SmokeTests
     /// share streams - is the classic test of a sequential-modular solver's tear convergence. Every
     /// acceleration method is put on all three recycles at once and the flowsheet is solved from the
     /// sample as saved, with its own tolerances and with tighter ones. Each method that converges must
-    /// land on the same products, and Anderson must converge, in both legacy modes.
+    /// land on the same products; Anderson and both flowsheet-level methods must converge, in both legacy modes,
+    /// and Global Anderson must take fewer calculations than Wegstein.
     /// </summary>
     [TestFixture]
     public class CavettRecycleAccelerationTests
@@ -43,7 +44,7 @@ namespace DWSIM.Engine.SmokeTests
         private static readonly AccelMethod[] Methods =
         {
             AccelMethod.None, AccelMethod.Wegstein, AccelMethod.Dominant_Eigenvalue,
-            AccelMethod.GlobalBroyden, AccelMethod.Anderson
+            AccelMethod.GlobalBroyden, AccelMethod.Anderson, AccelMethod.GlobalAnderson
         };
 
         [OneTimeSetUp]
@@ -157,9 +158,10 @@ namespace DWSIM.Engine.SmokeTests
                                 $"{kv.Key.Item1} (legacy {kv.Key.Item2}): {product.Key} is {value}, substitution gives {product.Value}");
                 }
 
-            foreach (var legacy in new[] { true, false })
-                Assert.That(results[(AccelMethod.Anderson, legacy)].Solved,
-                            $"Anderson (legacy {legacy}) did not solve the Cavett problem: " + results[(AccelMethod.Anderson, legacy)].Error);
+            foreach (var method in new[] { AccelMethod.Anderson, AccelMethod.GlobalBroyden, AccelMethod.GlobalAnderson })
+                foreach (var legacy in new[] { true, false })
+                    Assert.That(results[(method, legacy)].Solved,
+                                $"{method} (legacy {legacy}) did not solve the Cavett problem: " + results[(method, legacy)].Error);
         }
 
         [Test]
@@ -171,7 +173,15 @@ namespace DWSIM.Engine.SmokeTests
         [Test]
         public void EveryMethodSolvesTheCavettProblemAtTightTolerances()
         {
-            AgreeAndConverge(Compare("tight: 1e-5 kg/s, 1e-3 K, 1 Pa", 1.0E-05, 1.0E-03, 1.0), 1.0E-3);
+            var results = Compare("tight: 1e-5 kg/s, 1e-3 K, 1 Pa", 1.0E-05, 1.0E-03, 1.0);
+            AgreeAndConverge(results, 1.0E-3);
+
+            // the recycles share streams, which a method on one recycle cannot see and one over all of them can:
+            // Global Anderson took 90 unit operation calculations here, Wegstein 150 and plain substitution 330
+            foreach (var legacy in new[] { true, false })
+                Assert.That(results[(AccelMethod.GlobalAnderson, legacy)].Calculations,
+                            Is.LessThan(results[(AccelMethod.Wegstein, legacy)].Calculations),
+                            $"Global Anderson (legacy {legacy}) took more calculations than Wegstein");
         }
     }
 }

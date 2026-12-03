@@ -53,10 +53,8 @@ Namespace SpecialOps
         <NonSerialized> <Xml.Serialization.XmlIgnore> Private m_PrevErrorNorm As Double = 0.0
         <NonSerialized> <Xml.Serialization.XmlIgnore> Private m_PrevPassAccelerated As Boolean = False
 
-        ' Anderson's history: the scaled tear state the inlet brought (g) and the residual g - x of the
-        ' last passes of this solve, oldest first, and the scale they were taken in.
-        <NonSerialized> <Xml.Serialization.XmlIgnore> Private m_AndersonG As New List(Of Double())
-        <NonSerialized> <Xml.Serialization.XmlIgnore> Private m_AndersonF As New List(Of Double())
+        ' Anderson's history of this solve, and the scale of its tear vector.
+        <NonSerialized> <Xml.Serialization.XmlIgnore> Private m_Anderson As MathOps.MathEx.Anderson = Nothing
         <NonSerialized> <Xml.Serialization.XmlIgnore> Private m_AndersonScale As Double() = Nothing
 
         Protected m_MaxIterations As Integer = 50
@@ -186,7 +184,7 @@ Namespace SpecialOps
             End Set
         End Property
 
-        ''' <summary>Gets or sets the convergence acceleration method (None, Wegstein, Dominant_Eigenvalue or GlobalBroyden).</summary>
+        ''' <summary>Gets or sets the convergence acceleration method (None, Wegstein, Dominant_Eigenvalue, GlobalBroyden, Anderson or GlobalAnderson).</summary>
         Public Property AccelerationMethod() As AccelMethod Implements Interfaces.IRecycle.AccelerationMethod
             Get
                 Return m_AccelMethod
@@ -257,43 +255,49 @@ Namespace SpecialOps
 
         End Sub
 
+        ''' <summary>The keys of the tear vector in <see cref="Values"/> and <see cref="Errors"/>; each compound's mass flow is the prefix and its name.</summary>
+        Public Const TearTemperature As String = "Temperature"
+        Public Const TearPressure As String = "Pressure"
+        Public Const TearEnthalpy As String = "Enthalpy"
+        Public Const TearMassFlowPrefix As String = "MassFlow/"
+
         ''' <summary>
-        ''' Copies the converged inlet stream properties (temperature, pressure, mass flow, enthalpy, composition)
-        ''' to the connected outlet stream so that the recycle loop is closed with the last iterated values.
+        ''' Writes the tear state a flowsheet-level method (Global Broyden, Global Anderson) left in
+        ''' <see cref="Values"/> to the outlet stream: temperature, pressure, enthalpy and each compound's mass flow,
+        ''' which set the total flow and the composition together. Setting only the stream's total mass flow
+        ''' property, as this did before, never reached it: the stream kept its compound flows, the next pass
+        ''' read the flow it had before, and Global Broyden could not move the flow of a loop at all.
         ''' </summary>
         Public Sub SetOutletStreamProperties() Implements Interfaces.IRecycle.SetOutletStreamProperties
 
-            Dim msfrom, msto As MaterialStream
+            If Not Me.GraphicObject.OutputConnectors(0).IsAttached Then Exit Sub
+            If Not Values.ContainsKey(TearTemperature) Then Exit Sub
 
-            If Me.GraphicObject.InputConnectors(0).IsAttached Then
-                msfrom = FlowSheet.SimulationObjects(Me.GraphicObject.InputConnectors(0).AttachedConnector.AttachedFrom.Name)
-            Else
-                msfrom = Nothing
-            End If
+            Dim msto As MaterialStream = FlowSheet.SimulationObjects(Me.GraphicObject.OutputConnectors(0).AttachedConnector.AttachedTo.Name)
+            msto.PropertyPackage.CurrentMaterialStream = msto
 
-            If Me.GraphicObject.OutputConnectors(0).IsAttached Then
-                msto = FlowSheet.SimulationObjects(Me.GraphicObject.OutputConnectors(0).AttachedConnector.AttachedTo.Name)
-                With msto
+            Dim cnames As String() = msto.Phases(0).Compounds.Keys.ToArray
+            Dim flows(cnames.Length - 1) As Double
+            For i As Integer = 0 To cnames.Length - 1
+                Dim w As Double = 0.0
+                If Values.TryGetValue(TearMassFlowPrefix & cnames(i), w) AndAlso w.IsValid Then
+                    flows(i) = Math.Max(w, 0.0)
+                Else
+                    flows(i) = msto.Phases(0).Compounds(cnames(i)).MassFlow.GetValueOrDefault
+                End If
+            Next
 
-                    .PropertyPackage.CurrentMaterialStream = msto
-                    .Phases(0).Properties.temperature = Values("Temperature")
-                    .Phases(0).Properties.pressure = Values("Pressure")
-                    .Phases(0).Properties.massflow = Values("MassFlow")
-                    .Phases(0).Properties.enthalpy = Values("Enthalpy")
-
-                    For Each comp In .Phases(0).Compounds.Values
-                        comp.MoleFraction = msfrom.Phases(0).Compounds(comp.Name).MoleFraction.GetValueOrDefault
-                    Next
-
-                    .CalcOverallCompMassFractions()
-
-                    .AtEquilibrium = False
-
-                End With
-            End If
-
+            WriteOutletState(msto, Values(TearTemperature), Values(TearPressure), Values(TearEnthalpy),
+                             msto.Phases(0).Properties.entropy.GetValueOrDefault, flows)
 
         End Sub
+
+        ''' <summary>True for the methods the flowsheet solver runs over every recycle at once.</summary>
+        Private ReadOnly Property IsGlobalMethod As Boolean
+            Get
+                Return Me.AccelerationMethod = AccelMethod.GlobalBroyden OrElse Me.AccelerationMethod = AccelMethod.GlobalAnderson
+            End Get
+        End Property
 
         ''' <summary>
         ''' Executes one dynamic-mode step by directly assigning the inlet stream properties to the outlet stream.
@@ -429,38 +433,30 @@ Namespace SpecialOps
                 Me.ConvergenceHistory.Entalpia0 = Me.ConvergenceHistory.Entalpia
                 Me.ConvergenceHistory.Entalpia = Hnew
 
-                If Me.Errors.Count = 0 Then
-                    Me.Errors.Add("Temperature", .temperature.GetValueOrDefault)
-                    Me.Errors.Add("Pressure", .pressure.GetValueOrDefault)
-                    Me.Errors.Add("MassFlow", Wsum)
-                    Me.Errors.Add("Enthalpy", .enthalpy.GetValueOrDefault)
-                Else
-                    Me.Errors("Temperature") = Me.Values("Temperature") - .temperature.GetValueOrDefault
-                    Me.Errors("Pressure") = Me.Values("Pressure") - .pressure.GetValueOrDefault
-                    ' A signed residual for Broyden, matching the other three: a sum of absolute
-                    ' compound-flow differences can never go negative, so Broyden could only ever push
-                    ' the flow one way (issue #63). The convergence test keeps Werr via ConvergenceHistory.
-                    Me.Errors("MassFlow") = Me.Values("MassFlow") - Wsum
-                    Me.Errors("Enthalpy") = Me.Values("Enthalpy") - .enthalpy.GetValueOrDefault
-                End If
-
             End With
 
+            ' The tear vector the flowsheet-level methods (Global Broyden, Global Anderson) step: Values is
+            ' the state the outlet ran this pass with, Errors the signed difference outlet - inlet, over
+            ' temperature, pressure, enthalpy and each compound's mass flow - the same variables Wegstein
+            ' and Anderson move here, so that composition is converged too and not copied from the inlet.
+            ' Both are rebuilt in the same order on every pass, which the solver relies on.
+            Me.Values.Clear()
+            Me.Errors.Clear()
             With oms.Phases(0).Properties
-
-                If Me.Values.Count = 0 Then
-                    Me.Values.Add("Temperature", .temperature.GetValueOrDefault)
-                    Me.Values.Add("Pressure", .pressure.GetValueOrDefault)
-                    Me.Values.Add("MassFlow", Wsum2)
-                    Me.Values.Add("Enthalpy", .enthalpy.GetValueOrDefault)
-                Else
-                    Me.Values("Temperature") = .temperature.GetValueOrDefault
-                    Me.Values("Pressure") = .pressure.GetValueOrDefault
-                    Me.Values("MassFlow") = Wsum2
-                    Me.Values("Enthalpy") = .enthalpy.GetValueOrDefault
-                End If
-
+                Me.Values.Add(TearTemperature, .temperature.GetValueOrDefault)
+                Me.Values.Add(TearPressure, .pressure.GetValueOrDefault)
+                Me.Values.Add(TearEnthalpy, .enthalpy.GetValueOrDefault)
             End With
+            With ems.Phases(0).Properties
+                Me.Errors.Add(TearTemperature, Me.Values(TearTemperature) - .temperature.GetValueOrDefault)
+                Me.Errors.Add(TearPressure, Me.Values(TearPressure) - .pressure.GetValueOrDefault)
+                Me.Errors.Add(TearEnthalpy, Me.Values(TearEnthalpy) - .enthalpy.GetValueOrDefault)
+            End With
+            Dim cnames As String() = ems.Phases(0).Compounds.Keys.ToArray
+            For i = 0 To cnames.Length - 1
+                Me.Values.Add(TearMassFlowPrefix & cnames(i), v2(i))
+                Me.Errors.Add(TearMassFlowPrefix & cnames(i), v2(i) - v1(i))
+            Next
 
             Dim copydata As Boolean = True
 
@@ -498,7 +494,7 @@ Namespace SpecialOps
             Dim haveprevious As Boolean = Me.IterationCount > 0 AndAlso m_PrevInletFlows IsNot Nothing AndAlso
                 m_PrevInletFlows.Length = v1.Length AndAlso m_PrevOutletFlows IsNot Nothing AndAlso m_PrevOutletFlows.Length = v2.Length
 
-            If haveprevious AndAlso Me.AccelerationMethod <> AccelMethod.GlobalBroyden Then
+            If haveprevious AndAlso Not IsGlobalMethod Then
 
                 With Me.ConvergenceHistory
 
@@ -598,7 +594,7 @@ Namespace SpecialOps
                     If Not Tnew.IsValid Or Not Pnew.IsValid Or Not Wnew.Sum.IsValid Or Not ems.PropertyPackage.RET_VMOL(PropertyPackages.Phase.Mixture).Sum.IsValid Then copydata = False
                 End If
 
-                If Not Me.AccelerationMethod = AccelMethod.GlobalBroyden And copydata Then
+                If Not IsGlobalMethod And copydata Then
 
                     If Not ems.Calculated And Not ems.AtEquilibrium Then
                         Throw New Exception(FlowSheet.GetTranslatedString("RecycleStreamNotCalculated"))
@@ -620,7 +616,7 @@ Namespace SpecialOps
                 ' enthalpy and entropy go along with the temperature because that flash may be run at
                 ' pressure and enthalpy (a single-compound outlet always is), and an outlet flashed at
                 ' the enthalpy it happened to carry never meets the inlet.
-                If Not Me.AccelerationMethod = AccelMethod.GlobalBroyden Then
+                If Not IsGlobalMethod Then
 
                     If Not oms.Calculated And Not oms.AtEquilibrium Then
                         Throw New Exception(FlowSheet.GetTranslatedString("RecycleStreamNotCalculated"))
@@ -705,197 +701,74 @@ Namespace SpecialOps
 
         End Function
 
-        ''' <summary>Clears Anderson's history, at the start of every solve and whenever its step cannot be taken.</summary>
+        ''' <summary>Anderson's state, made when first needed (a copy of the block made by deserialization has none).</summary>
+        Private ReadOnly Property AndersonMixer As MathOps.MathEx.Anderson
+            Get
+                If m_Anderson Is Nothing Then m_Anderson = New MathOps.MathEx.Anderson()
+                Return m_Anderson
+            End Get
+        End Property
+
+        ''' <summary>Clears Anderson's history, at the start of every solve.</summary>
         Private Sub ResetAndersonHistory()
-            m_AndersonG.Clear()
-            m_AndersonF.Clear()
+            AndersonMixer.Reset()
             m_AndersonScale = Nothing
         End Sub
 
         ''' <summary>
-        ''' One Anderson step (Walker and Ni, SIAM J. Numer. Anal. 49 (2011) 1715, doi:10.1137/10078356X)
-        ''' on the whole tear vector. <paramref name="g"/> is what the inlet brought on this pass and
-        ''' <paramref name="x"/> what the outlet carried, both as [T, P, H, compound mass flows]; the
-        ''' residual is f = g - x. With the differences of the last m passes, dF and dG, the coefficients
-        ''' gamma minimise |f - dF gamma| and the outlet gets x - dX gamma + beta (f - dF gamma), where
-        ''' dX = dG - dF and beta is the smoothing factor (1, the undamped step g - dG gamma, by default).
-        ''' Unlike Wegstein it couples the variables, so a loop whose flows, temperature and composition
-        ''' move together is extrapolated as one. The variables are scaled - temperature, pressure and
-        ''' enthalpy by their own size, the flows by the total flow - so that none dominates the fit.
-        ''' This is Anderson's type II (Fang and Saad, Numer. Linear Algebra Appl. 16 (2009) 197,
-        ''' doi:10.1002/nla.617), which fitted the three test loops better than type I did. The history
-        ''' restarts when the residual grows (see below). Returns Nothing on the first pass of a solve, or
-        ''' when the fit cannot be solved; the outlet then gets the inlet as it is.
+        ''' One Anderson step (<see cref="MathOps.MathEx.Anderson"/>, type II) on the whole tear vector.
+        ''' <paramref name="g"/> is what the inlet brought on this pass and <paramref name="x"/> what the outlet
+        ''' carried, both as [T, P, H, compound mass flows]. Unlike Wegstein it couples the variables, so a loop
+        ''' whose flows, temperature and composition move together is extrapolated as one. The variables are
+        ''' scaled - temperature, pressure and enthalpy by their own size, the flows by the total flow - so that
+        ''' none dominates the fit; the history restarts when the residual grows, which on the Cavett problem,
+        ''' where three recycles share streams, took Anderson from 1050 unit operation calculations to 240.
+        ''' Returns Nothing on the first pass of a solve, or when the fit cannot be solved; the outlet then
+        ''' gets the inlet as it is.
         ''' </summary>
         Private Function AndersonStep(g As Double(), x As Double(), totalflow As Double) As Double()
 
             Dim n As Integer = g.Length
 
             If m_AndersonScale Is Nothing OrElse m_AndersonScale.Length <> n Then
-                ResetAndersonHistory()
-                m_AndersonScale = New Double(n - 1) {}
-                For i As Integer = 0 To 2
-                    m_AndersonScale(i) = Math.Max(Math.Abs(g(i)), 1.0)
-                Next
-                Dim wscale As Double = Math.Max(Math.Abs(totalflow), 0.000000000001)
-                For i As Integer = 3 To n - 1
-                    m_AndersonScale(i) = wscale
-                Next
+                AndersonMixer.Reset()
+                m_AndersonScale = TearScale(g, totalflow)
             End If
 
             Dim gs As Double() = New Double(n - 1) {}
-            Dim fs As Double() = New Double(n - 1) {}
+            Dim xs As Double() = New Double(n - 1) {}
             For i As Integer = 0 To n - 1
                 gs(i) = g(i) / m_AndersonScale(i)
-                fs(i) = (g(i) - x(i)) / m_AndersonScale(i)
-                If Not gs(i).IsValid OrElse Not fs(i).IsValid Then
-                    ResetAndersonHistory()
-                    Return Nothing
-                End If
+                xs(i) = x(i) / m_AndersonScale(i)
             Next
 
-            ' Restart: when the residual grew since the last pass, the history describes a loop that is no
-            ' longer the one being solved - another recycle of the flowsheet moved its inlet, or the step
-            ' overshot - and combining it only extrapolates further. It is dropped, and this pass starts a
-            ' new one. On the Cavett problem, where three recycles share streams, this took Anderson from
-            ' 1050 unit operation calculations to 240 (Wegstein: 150).
-            If m_AndersonF.Count > 0 Then
-                Dim nowsq As Double = 0.0, lastsq As Double = 0.0
-                Dim last As Double() = m_AndersonF(m_AndersonF.Count - 1)
-                For i As Integer = 0 To n - 1
-                    nowsq += fs(i) * fs(i)
-                    lastsq += last(i) * last(i)
-                Next
-                If nowsq > lastsq Then
-                    m_AndersonG.Clear()
-                    m_AndersonF.Clear()
-                End If
-            End If
+            AndersonMixer.Depth = Math.Min(Math.Max(AndersonDepth, 1), 20)
+            AndersonMixer.Beta = If(SmoothingFactor > 0.0 AndAlso SmoothingFactor <= 1.0, SmoothingFactor, 1.0)
+            Dim nxt As Double() = AndersonMixer.NextPoint(xs, gs)
+            If nxt Is Nothing Then Return Nothing
 
-            m_AndersonG.Add(gs)
-            m_AndersonF.Add(fs)
-            Dim depth As Integer = Math.Min(Math.Max(AndersonDepth, 1), 20)
-            While m_AndersonG.Count > depth + 1
-                m_AndersonG.RemoveAt(0)
-                m_AndersonF.RemoveAt(0)
-            End While
-
-            Dim mk As Integer = m_AndersonG.Count - 1
-            If mk < 1 Then Return Nothing
-
-            ' the differences between consecutive passes, column j from pass j to pass j + 1
-            Dim dF(mk - 1)() As Double, dG(mk - 1)() As Double
-            For j As Integer = 0 To mk - 1
-                dF(j) = New Double(n - 1) {}
-                dG(j) = New Double(n - 1) {}
-                For i As Integer = 0 To n - 1
-                    dF(j)(i) = m_AndersonF(j + 1)(i) - m_AndersonF(j)(i)
-                    dG(j)(i) = m_AndersonG(j + 1)(i) - m_AndersonG(j)(i)
-                Next
-            Next
-
-            ' normal equations of the least-squares fit, with a slight Tikhonov term so that two passes
-            ' that barely differ do not make the system singular
-            Dim A(mk - 1, mk - 1) As Double, b(mk - 1) As Double
-            Dim diagmax As Double = 0.0
-            For j As Integer = 0 To mk - 1
-                For l As Integer = 0 To mk - 1
-                    Dim s As Double = 0.0
-                    For i As Integer = 0 To n - 1
-                        s += dF(j)(i) * dF(l)(i)
-                    Next
-                    A(j, l) = s
-                Next
-                Dim sb As Double = 0.0
-                For i As Integer = 0 To n - 1
-                    sb += dF(j)(i) * fs(i)
-                Next
-                b(j) = sb
-                diagmax = Math.Max(diagmax, A(j, j))
-            Next
-            If Not diagmax > 0.0 Then
-                ' the residual did not move: nothing to extrapolate from, start again from this pass
-                m_AndersonG.RemoveRange(0, mk)
-                m_AndersonF.RemoveRange(0, mk)
-                Return Nothing
-            End If
-            For j As Integer = 0 To mk - 1
-                A(j, j) += 0.0000000001 * diagmax
-            Next
-
-            Dim gamma As Double() = SolveSmallSystem(A, b, mk)
-            If gamma Is Nothing Then
-                m_AndersonG.RemoveRange(0, mk)
-                m_AndersonF.RemoveRange(0, mk)
-                Return Nothing
-            End If
-
-            Dim beta As Double = SmoothingFactor
-            If Not (beta > 0.0 AndAlso beta <= 1.0) Then beta = 1.0
-
-            Dim xnew As Double() = New Double(n - 1) {}
             For i As Integer = 0 To n - 1
-                Dim dFg As Double = 0.0, dGg As Double = 0.0
-                For j As Integer = 0 To mk - 1
-                    dFg += dF(j)(i) * gamma(j)
-                    dGg += dG(j)(i) * gamma(j)
-                Next
-                Dim xs As Double = gs(i) - fs(i)
-                Dim v As Double = (xs - (dGg - dFg) + beta * (fs(i) - dFg)) * m_AndersonScale(i)
-                If Not v.IsValid Then
-                    ResetAndersonHistory()
-                    Return Nothing
-                End If
-                xnew(i) = v
+                nxt(i) *= m_AndersonScale(i)
             Next
-
-            Return xnew
+            Return nxt
 
         End Function
 
-        ''' <summary>Gaussian elimination with partial pivoting of a small dense system; Nothing when it is singular.</summary>
-        Private Shared Function SolveSmallSystem(A As Double(,), b As Double(), n As Integer) As Double()
-
-            Dim M(n - 1, n - 1) As Double, r(n - 1) As Double
-            For i As Integer = 0 To n - 1
-                For j As Integer = 0 To n - 1
-                    M(i, j) = A(i, j)
-                Next
-                r(i) = b(i)
+        ''' <summary>
+        ''' The scale of a tear vector [T, P, H, compound mass flows]: temperature, pressure and enthalpy by their own
+        ''' size (at least 1), every flow by the total flow, so that the variables of a fit are of comparable size.
+        ''' </summary>
+        Public Shared Function TearScale(v As Double(), totalflow As Double) As Double()
+            Dim n As Integer = v.Length
+            Dim scale As Double() = New Double(n - 1) {}
+            For i As Integer = 0 To Math.Min(2, n - 1)
+                scale(i) = Math.Max(Math.Abs(v(i)), 1.0)
             Next
-
-            For k As Integer = 0 To n - 1
-                Dim p As Integer = k
-                For i As Integer = k + 1 To n - 1
-                    If Math.Abs(M(i, k)) > Math.Abs(M(p, k)) Then p = i
-                Next
-                If Not Math.Abs(M(p, k)) > 0.0 Then Return Nothing
-                If p <> k Then
-                    For j As Integer = 0 To n - 1
-                        Dim t As Double = M(k, j) : M(k, j) = M(p, j) : M(p, j) = t
-                    Next
-                    Dim tr As Double = r(k) : r(k) = r(p) : r(p) = tr
-                End If
-                For i As Integer = k + 1 To n - 1
-                    Dim f As Double = M(i, k) / M(k, k)
-                    For j As Integer = k To n - 1
-                        M(i, j) -= f * M(k, j)
-                    Next
-                    r(i) -= f * r(k)
-                Next
+            Dim wscale As Double = Math.Max(Math.Abs(totalflow), 0.000000000001)
+            For i As Integer = 3 To n - 1
+                scale(i) = wscale
             Next
-
-            Dim xs(n - 1) As Double
-            For i As Integer = n - 1 To 0 Step -1
-                Dim s As Double = r(i)
-                For j As Integer = i + 1 To n - 1
-                    s -= M(i, j) * xs(j)
-                Next
-                xs(i) = s / M(i, i)
-                If Not xs(i).IsValid Then Return Nothing
-            Next
-            Return xs
-
+            Return scale
         End Function
 
         ''' <summary>
