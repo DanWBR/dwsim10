@@ -23,6 +23,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
 using DWSIM.UI.Shared.Avalonia;
+using DWSIM.Localization;
 
 namespace DWSIM.Extensions.SolidCraft
 {
@@ -95,7 +96,7 @@ namespace DWSIM.Extensions.SolidCraft
 
         void UpdateState()
         {
-            elapsed.Text = (Job.Finished ? "Time: " : "Elapsed: ") + CadJob.Duration(Job.Elapsed);
+            elapsed.Text = (Job.Finished ? L10n.T("Time: {0}", CadJob.Duration(Job.Elapsed)) : L10n.T("Elapsed: {0}", CadJob.Duration(Job.Elapsed)));
             if (!Job.Finished)
             {
                 step.Text = Job.Step;

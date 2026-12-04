@@ -26,6 +26,7 @@ using System.Windows.Forms;
 using AeroWizard;
 using DWSIM.ExtensionMethods;
 using DWSIM.Interfaces;
+using DWSIM.Localization;
 
 namespace DWSIM.Extensions.SolidCraft
 {
@@ -128,7 +129,7 @@ namespace DWSIM.Extensions.SolidCraft
             if (DexpiImport.IsDexpi(session.File) && DexpiImport.FindConverter() == null)
             {
                 lblReadStatus.Text = DexpiImport.MissingText;
-                if (MessageBox.Show(this, DexpiImport.MissingText + Environment.NewLine + Environment.NewLine + "Open the download page?", Text,
+                if (MessageBox.Show(this, L10n.T("{0}Open the download page?", (DexpiImport.MissingText + Environment.NewLine + Environment.NewLine)), Text,
                         MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
                     DexpiImport.OpenDownloadPage();
                 return;
@@ -137,14 +138,14 @@ namespace DWSIM.Extensions.SolidCraft
             var token = reading.Token;
             SetBusy(true);
             var dexpi = DexpiImport.IsDexpi(session.File);
-            work.Start(dexpi ? "Reading the DEXPI model" : "Checking the AI Assistant's model");
+            work.Start(dexpi ? L10n.T("Reading the DEXPI model") : L10n.T("Checking the AI Assistant's model"));
             try
             {
                 var model = dexpi ? (object)DexpiImport.Program : await work.Model(token, "a drawing");
-                if (model == null) { btnRead.Text = "Read with the local model"; return; }
-                btnRead.Text = "Read the drawing";
+                if (model == null) { btnRead.Text = L10n.T("Read with the local model"); return; }
+                btnRead.Text = L10n.T("Read the drawing");
                 await Task.Run(() => session.Read(token, s => BeginInvoke((Action)(() => { if (!token.IsCancellationRequested) work.Step(s); }))));
-                work.Step("Matching the compounds and the property package");
+                work.Step(L10n.T("Matching the compounds and the property package"));
                 session.Propose();
                 work.Stop();
                 lblReadStatus.Text = string.Format(CultureInfo.CurrentCulture, "{0} items and {1} lines read by {3} in {2}. Check them on the next pages.",
@@ -154,13 +155,13 @@ namespace DWSIM.Extensions.SolidCraft
             catch (Exception ex) when (token.IsCancellationRequested || ex is OperationCanceledException)
             {
                 work.Stop();
-                lblReadStatus.Text = "Reading cancelled.";
+                lblReadStatus.Text = L10n.T("Reading cancelled.");
             }
             catch (Exception ex)
             {
                 work.Stop();
-                lblReadStatus.Text = "The drawing could not be read: " + ex.GetBaseException().Message + " (the details are in the flowsheet's log)";
-                session.Flowsheet.ShowMessage("Import Flowsheet from Drawing: " + ex, IFlowsheet.MessageType.GeneralError);
+                lblReadStatus.Text = L10n.T("The drawing could not be read: {0} (the details are in the flowsheet's log)", ex.GetBaseException().Message);
+                session.Flowsheet.ShowMessage(L10n.T("Import Flowsheet from Drawing: {0}", ex), IFlowsheet.MessageType.GeneralError);
             }
             finally
             {
@@ -196,17 +197,17 @@ namespace DWSIM.Extensions.SolidCraft
 
         private void btnOpenReading_Click(object sender, EventArgs e)
         {
-            using (var d = new OpenFileDialog { Filter = "Drawing readings (*.json)|*.json" })
+            using (var d = new OpenFileDialog { Filter = L10n.T("Drawing readings") + " (*.json)|*.json" })
             {
                 if (d.ShowDialog(this) != DialogResult.OK) return;
                 try
                 {
                     session.Open(File.ReadAllText(d.FileName));
                     txtFile.Text = session.File;
-                    lblReadStatus.Text = session.Reading.Items.Count + " items and " + session.Reading.Lines.Count + " lines in the saved reading.";
+                    lblReadStatus.Text = L10n.T("{0} items and {1} lines in the saved reading.", session.Reading.Items.Count, session.Reading.Lines.Count);
                     Loaded();
                 }
-                catch (Exception ex) { lblReadStatus.Text = "The reading could not be opened: " + ex.Message; }
+                catch (Exception ex) { lblReadStatus.Text = L10n.T("The reading could not be opened: {0}", ex.Message); }
             }
         }
 
@@ -214,7 +215,7 @@ namespace DWSIM.Extensions.SolidCraft
         {
             if (session.Reading == null) return;
             TakeProcessPage();
-            using (var d = new SaveFileDialog { Filter = "Drawing readings (*.json)|*.json", FileName = Path.GetFileNameWithoutExtension(session.File) + " - reading.json" })
+            using (var d = new SaveFileDialog { Filter = L10n.T("Drawing readings") + " (*.json)|*.json", FileName = Path.GetFileNameWithoutExtension(session.File) + " - reading.json" })
             {
                 if (d.ShowDialog(this) != DialogResult.OK) return;
                 session.SaveReading(d.FileName);
@@ -315,7 +316,7 @@ namespace DWSIM.Extensions.SolidCraft
             var u = session.Reading.Units;
             colLineT.HeaderText = "T (" + u.Temperature + ")";
             colLineP.HeaderText = "P (" + u.Pressure + ")";
-            colLineW.HeaderText = "Mass flow (" + u.MassFlow + ")";
+            colLineW.HeaderText = L10n.T("Mass flow ({0})", u.MassFlow);
             var ends = new List<object> { BatteryLimit };
             ends.AddRange(session.Reading.Items.Select(i => (object)i.Tag));
             colLineFrom.Items.Clear(); colLineFrom.Items.AddRange(ends.ToArray());
@@ -455,10 +456,10 @@ namespace DWSIM.Extensions.SolidCraft
         {
             loading = true;
             var p = session.Reading.Process;
-            txtDescription.Text = (session.Reading.TitleBlock.Count > 0 ? "Drawing: " + session.Reading.DrawingName() + Environment.NewLine : "") +
-                (p.Description.Length > 0 ? p.Description : "The drawing's text does not tell the process.") +
-                (p.Evidence.Length > 0 ? Environment.NewLine + "Evidence: " + p.Evidence : "") +
-                (p.Confidence.Length > 0 ? Environment.NewLine + "Confidence: " + p.Confidence : "");
+            txtDescription.Text = (session.Reading.TitleBlock.Count > 0 ? L10n.T("Drawing: {0}", session.Reading.DrawingName()) + Environment.NewLine : "") +
+                (p.Description.Length > 0 ? p.Description : L10n.T("The drawing's text does not tell the process.")) +
+                (p.Evidence.Length > 0 ? Environment.NewLine + L10n.T("Evidence: {0}", p.Evidence) : "") +
+                (p.Confidence.Length > 0 ? Environment.NewLine + L10n.T("Confidence: {0}", p.Confidence) : "");
             var k = Array.FindIndex(DrawingImport.ProcessClasses, c => string.Equals(c.Class, p.Class, StringComparison.OrdinalIgnoreCase));
             cbClass.SelectedIndex = k + 1;
             cbPackage.SelectedItem = session.Setup.PropertyPackage;
@@ -522,7 +523,7 @@ namespace DWSIM.Extensions.SolidCraft
             var type = AppDomain.CurrentDomain.GetAssemblies()
                 .Select(a => { try { return a.GetTypes().FirstOrDefault(t => t.Name == "FormSimulWizard" && typeof(Form).IsAssignableFrom(t)); } catch (Exception) { return null; } })
                 .FirstOrDefault(t => t != null);
-            if (type == null) { MessageBox.Show(this, "The Simulation Wizard is not available here.", Text); return; }
+            if (type == null) { MessageBox.Show(this, L10n.T("The Simulation Wizard is not available here."), Text); return; }
             try
             {
                 session.ApplyCompoundsAndPackage();
@@ -535,7 +536,7 @@ namespace DWSIM.Extensions.SolidCraft
                 session.TakeCompoundsAndPackage();
                 FillProcess();
             }
-            catch (Exception ex) { MessageBox.Show(this, "The Simulation Wizard could not be opened: " + ex.GetBaseException().Message, Text); }
+            catch (Exception ex) { MessageBox.Show(this, L10n.T("The Simulation Wizard could not be opened: {0}", ex.GetBaseException().Message), Text); }
         }
 
         #endregion
@@ -551,8 +552,8 @@ namespace DWSIM.Extensions.SolidCraft
             Fill(dgvIssues, issues);
             btnBuild.Enabled = session.Built == null && !issues.Any(i => i.Level == ImportIssue.Levels.Error);
             if (session.Built == null) lblSummary.Text = issues.Any(i => i.Level == ImportIssue.Levels.Error)
-                ? "Correct the errors on the earlier pages before building."
-                : "Ready to build" + (issues.Count > 0 ? "; the warnings above are worth a look." : ".");
+                ? L10n.T("Correct the errors on the earlier pages before building.")
+                : issues.Count > 0 ? L10n.T("Ready to build; the warnings above are worth a look.") : L10n.T("Ready to build.");
         }
 
         static void Fill(DataGridView grid, IEnumerable<ImportIssue> issues)
@@ -568,7 +569,7 @@ namespace DWSIM.Extensions.SolidCraft
         private void chkUpdate_CheckedChanged(object sender, EventArgs e)
         {
             session.UpdateExisting = chkUpdate.Checked;
-            btnBuild.Text = chkUpdate.Checked ? "Update the flowsheet" : "Build the flowsheet";
+            btnBuild.Text = chkUpdate.Checked ? L10n.T("Update the flowsheet") : L10n.T("Build the flowsheet");
             if (session.Built == null) FillChecks();
         }
 
@@ -589,7 +590,7 @@ namespace DWSIM.Extensions.SolidCraft
             }
             catch (Exception ex)
             {
-                lblSummary.Text = "The flowsheet could not be built: " + ex.GetBaseException().Message;
+                lblSummary.Text = L10n.T("The flowsheet could not be built: {0}", ex.GetBaseException().Message);
             }
             finally { UseWaitCursor = false; }
         }
@@ -608,13 +609,13 @@ namespace DWSIM.Extensions.SolidCraft
             for (var i = 0; i < clbFit.Items.Count; i++) ((DrawingImportFit.Parameter)clbFit.Items[i]).Use = clbFit.GetItemChecked(i);
             reading = new CancellationTokenSource();
             var token = reading.Token;
-            btnFit.Text = "Stop";
+            btnFit.Text = L10n.T("Stop");
             clbFit.Enabled = wpBuild.AllowBack = wpBuild.AllowNext = wpBuild.AllowCancel = false;
             UseWaitCursor = true;
             try
             {
                 await Task.Run(() => session.Fit(token, s => BeginInvoke((Action)(() => lblSummary.Text = s.Trim()))));
-                lblSummary.Text = "Solving the flowsheet at the fitted values...";
+                lblSummary.Text = L10n.T("Solving the flowsheet at the fitted values...");
                 lblSummary.Refresh();
                 session.FinishFit();
                 lblSummary.Text = session.Summary();
@@ -623,12 +624,12 @@ namespace DWSIM.Extensions.SolidCraft
             }
             catch (Exception ex)
             {
-                lblSummary.Text = "The fit failed: " + ex.GetBaseException().Message;
+                lblSummary.Text = L10n.T("The fit failed: {0}", ex.GetBaseException().Message);
             }
             finally
             {
                 reading = null;
-                btnFit.Text = "Fit to the table";
+                btnFit.Text = L10n.T("Fit to the table");
                 clbFit.Enabled = wpBuild.AllowBack = wpBuild.AllowNext = wpBuild.AllowCancel = true;
                 UseWaitCursor = false;
             }
@@ -651,7 +652,7 @@ namespace DWSIM.Extensions.SolidCraft
     {
         internal static void Show(IFlowsheet fs)
         {
-            using (var d = new SaveFileDialog { Title = "Export DEXPI Process Model", Filter = "DEXPI models (*.xml)|*.xml", FileName = DexpiExportExtender.SuggestedName(fs) })
+            using (var d = new SaveFileDialog { Title = L10n.T("Export DEXPI Process Model"), Filter = "DEXPI models (*.xml)|*.xml", FileName = DexpiExportExtender.SuggestedName(fs) })
             {
                 if (d.ShowDialog(Form.ActiveForm) != DialogResult.OK) return;
                 DexpiExportExtender.Export(fs, d.FileName);

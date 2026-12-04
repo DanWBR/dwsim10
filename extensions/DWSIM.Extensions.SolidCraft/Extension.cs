@@ -25,6 +25,7 @@ using System.Threading.Tasks;
 using DWSIM.Interfaces;
 using DWSIM.Interfaces.Enums;
 using Newtonsoft.Json.Linq;
+using DWSIM.Localization;
 
 namespace DWSIM.Extensions.SolidCraft
 {
@@ -67,11 +68,11 @@ namespace DWSIM.Extensions.SolidCraft
                     try
                     {
                         var aside = CadTools.SetAside(CadTools.ExistingOutputs(r));
-                        if (aside != null) fs.ShowMessage(r.Title + ": the files of the earlier export were moved to " + aside + ".", IFlowsheet.MessageType.Information);
+                        if (aside != null) fs.ShowMessage(L10n.T("{0}: the files of the earlier export were moved to {1}.", r.Title, aside), IFlowsheet.MessageType.Information);
                     }
                     catch (Exception ex)
                     {
-                        fs.ShowMessage(r.Title + ": the files of the earlier export could not be moved (" + ex.Message + "); close them in CADCraft or the program that has them open, then export again.",
+                        fs.ShowMessage(L10n.T("{0}: the files of the earlier export could not be moved ({1}); close them in CADCraft or the program that has them open, then export again.", r.Title, ex.Message),
                             IFlowsheet.MessageType.GeneralError);
                         return;
                     }
@@ -87,41 +88,41 @@ namespace DWSIM.Extensions.SolidCraft
             switch (r.Tool)
             {
                 case CadTool.PlantModel:
-                    Background(fs, r, "3D plant model", "Building the 3D plant model with SolidCraft...", () =>
+                    Background(fs, r, L10n.T("3D plant model"), L10n.T("Building the 3D plant model with SolidCraft..."), () =>
                     {
                         var res = PlantModelExtender.Export(fs, folder, open, r.Output);
                         return res.Success ? null : "SolidCraft could not build the model: " + res.Error;
                     });
                     break;
                 case CadTool.UpdatePlantModel:
-                    Background(fs, r, "3D plant model", null, () => UpdateDataExtender.Update(fs, folder, r.Output));
+                    Background(fs, r, L10n.T("3D plant model"), null, () => UpdateDataExtender.Update(fs, folder, r.Output));
                     break;
                 case CadTool.ResetLayout:
                     ResetLayoutExtender.Reset(fs, r.Output);
                     break;
                 case CadTool.ProcessFlowDiagram:
-                    Background(fs, r, "Process flow diagram", "Drawing the process flow diagram with CADCraft...", () =>
+                    Background(fs, r, L10n.T("Process flow diagram"), L10n.T("Drawing the process flow diagram with CADCraft..."), () =>
                     {
                         var res = ProcessFlowDiagramExtender.Export(fs, folder, open, null, false, r.OutputBase);
                         return res.Drawing != null ? null : "CADCraft could not draw the process flow diagram: " + res.Error;
                     });
                     break;
                 case CadTool.PipingAndInstrumentation:
-                    Background(fs, r, "P&ID", "Drawing the P&ID with CADCraft...", () =>
+                    Background(fs, r, L10n.T("P&ID"), L10n.T("Drawing the P&ID with CADCraft..."), () =>
                     {
                         var res = ProcessFlowDiagramExtender.Export(fs, folder, open, null, true, r.OutputBase);
                         return res.Drawing != null ? null : "CADCraft could not draw the P&ID: " + res.Error;
                     });
                     break;
                 case CadTool.EquipmentDrawings:
-                    Background(fs, r, "Equipment drawings", "Drawing the equipment with CADCraft...", () =>
+                    Background(fs, r, L10n.T("Equipment drawings"), L10n.T("Drawing the equipment with CADCraft..."), () =>
                     {
                         var res = EquipmentDrawingsExtender.Export(fs, folder, open, r.Output, r.ChosenTags);
                         return res.Drawings.Count > 0 ? null : "CADCraft could not draw the equipment: " + res.Error;
                     });
                     break;
                 case CadTool.PipingIsometrics:
-                    Background(fs, r, "Piping isometrics", "Drawing the piping isometrics with CADCraft...", () =>
+                    Background(fs, r, L10n.T("Piping isometrics"), L10n.T("Drawing the piping isometrics with CADCraft..."), () =>
                     {
                         ReadMovesFirst(fs, r);
                         var res = PipingIsometricsExtender.Export(fs, folder, open, r.Output, r.ChosenTags);
@@ -129,14 +130,14 @@ namespace DWSIM.Extensions.SolidCraft
                     });
                     break;
                 case CadTool.DataSheets:
-                    Background(fs, r, "Data sheets", "Writing the data sheets with CADCraft...", () =>
+                    Background(fs, r, L10n.T("Data sheets"), L10n.T("Writing the data sheets with CADCraft..."), () =>
                     {
                         var res = DataSheetsExtender.Export(fs, folder, open, r.Output, r.ChosenTags);
                         return res.Drawings.Count > 0 ? null : "CADCraft could not write the data sheets: " + res.Error;
                     });
                     break;
                 case CadTool.PlotPlan:
-                    Background(fs, r, "Plot plan", "Drawing the plot plan with CADCraft...", () =>
+                    Background(fs, r, L10n.T("Plot plan"), L10n.T("Drawing the plot plan with CADCraft..."), () =>
                     {
                         ReadMovesFirst(fs, r);
                         var res = PlotPlanExtender.Export(fs, folder, open, null, r.OutputBase);
@@ -144,7 +145,7 @@ namespace DWSIM.Extensions.SolidCraft
                     });
                     break;
                 case CadTool.AllDrawings:
-                    Background(fs, r, "All drawings", "Drawing all the drawings with CADCraft...", () =>
+                    Background(fs, r, L10n.T("All drawings"), L10n.T("Drawing all the drawings with CADCraft..."), () =>
                     {
                         ReadMovesFirst(fs, r);
                         return AllDrawingsExtender.Export(fs, folder, open, r.Output);
@@ -160,11 +161,11 @@ namespace DWSIM.Extensions.SolidCraft
             var solidcraft = SolidCraftRunner.FindInstallFolder();
             if (solidcraft == null)
             {
-                fs.ShowMessage(r.Title + ": SolidCraft was not found, so the places of the items moved in the 3D model could not be read; the drawings use the places DWSIM has.",
+                fs.ShowMessage(L10n.T("{0}: SolidCraft was not found, so the places of the items moved in the 3D model could not be read; the drawings use the places DWSIM has.", r.Title),
                     IFlowsheet.MessageType.Warning);
                 return;
             }
-            CadJob.Report("SolidCraft: reading the places of the items moved in the 3D model");
+            CadJob.Report(L10n.T("SolidCraft: reading the places of the items moved in the 3D model"));
             PlantModelExtender.ReadMoves(fs, solidcraft, r.Design);
         }
 
@@ -222,12 +223,12 @@ namespace DWSIM.Extensions.SolidCraft
             // design exported last time (so a move made in SolidCraft is never lost to a new export)
             if (File.Exists(outputBase + ".sc"))
             {
-                CadJob.Report("SolidCraft: reading the places of the items moved in the last design");
+                CadJob.Report(L10n.T("SolidCraft: reading the places of the items moved in the last design"));
                 ReadMoves(fs, solidcraftFolder, outputBase + ".sc");
             }
             var layout = PlantLayout.Load(fs);
 
-            CadJob.Report("Building the 3D model of the flowsheet");
+            CadJob.Report(L10n.T("Building the 3D model of the flowsheet"));
             var options = ExportOptions.Load();
             var model = PlantModelBuilder.Build(fs, name, layout, options);
 
@@ -241,7 +242,7 @@ namespace DWSIM.Extensions.SolidCraft
             }
             catch (Exception ex)
             {
-                fs.ShowMessage("3D plant model: the line list could not be written (" + ex.Message + ").", IFlowsheet.MessageType.Warning);
+                fs.ShowMessage(L10n.T("3D plant model: the line list could not be written ({0}).", ex.Message), IFlowsheet.MessageType.Warning);
             }
             // the model for a browser, for whoever has no SolidCraft
             var viewer = outputBase + " - 3D viewer.html";
@@ -249,7 +250,7 @@ namespace DWSIM.Extensions.SolidCraft
             catch (Exception ex)
             {
                 viewer = null;
-                fs.ShowMessage("3D plant model: the web viewer could not be written (" + ex.Message + ").", IFlowsheet.MessageType.Warning);
+                fs.ShowMessage(L10n.T("3D plant model: the web viewer could not be written ({0}).", ex.Message), IFlowsheet.MessageType.Warning);
             }
             // where the model runs into itself
             var clashes = ClashCheck.Find(model);
@@ -268,9 +269,9 @@ namespace DWSIM.Extensions.SolidCraft
                             : string.Format(CultureInfo.InvariantCulture, "{0} and {1} overlap ({2:0} mm).", c.A, c.B, c.Amount)),
                     IFlowsheet.MessageType.Warning);
             if (clashes.Count > 10)
-                fs.ShowMessage("3D plant model: " + (clashes.Count - 10) + " more clashes, listed in " + outputBase + " - clashes.csv.", IFlowsheet.MessageType.Warning);
+                fs.ShowMessage(L10n.T("3D plant model: {0} more clashes, listed in {1} - clashes.csv.", clashes.Count - 10, outputBase), IFlowsheet.MessageType.Warning);
             if (clashes.Count > 0)
-                fs.ShowMessage("3D plant model: move the items in SolidCraft and export again to clear the clashes; the new places are kept.", IFlowsheet.MessageType.Information);
+                fs.ShowMessage(L10n.T("3D plant model: move the items in SolidCraft and export again to clear the clashes; the new places are kept."), IFlowsheet.MessageType.Information);
 
             foreach (var run in model.Pipes.Where(r => r.Hydraulics != null && r.Hydraulics.Check.Length > 0))
                 fs.ShowMessage(string.Format(CultureInfo.InvariantCulture, "3D plant model: line {0} ({1}, {2:0} m, {3} bends): {4}; pressure drop {5:0.###} bar, which the simulation does not include.",
@@ -305,35 +306,32 @@ namespace DWSIM.Extensions.SolidCraft
             var result = SolidCraftRunner.Run(solidcraftFolder, commands, extras, outputBase, options, model, title);
 
             foreach (var w in model.Warnings)
-                fs.ShowMessage("3D plant model: " + w, IFlowsheet.MessageType.Information);
+                fs.ShowMessage(L10n.T("3D plant model: {0}", w), IFlowsheet.MessageType.Information);
             foreach (var s in result.Skipped)
-                fs.ShowMessage("3D plant model: left out " + s, IFlowsheet.MessageType.Warning);
+                fs.ShowMessage(L10n.T("3D plant model: left out {0}", s), IFlowsheet.MessageType.Warning);
 
             if (!result.Success)
             {
-                fs.ShowMessage("SolidCraft could not build the model: " + result.Error + " The script is in " + result.Script + ".",
+                fs.ShowMessage(L10n.T("SolidCraft could not build the model: {0} The script is in {1}.", result.Error, result.Script),
                     IFlowsheet.MessageType.GeneralError);
                 return result;
             }
 
             if (result.AnimationError != null)
-                fs.ShowMessage("3D plant model: the labels and the flow animation were left out: " + result.AnimationError, IFlowsheet.MessageType.Warning);
+                fs.ShowMessage(L10n.T("3D plant model: the labels and the flow animation were left out: {0}", result.AnimationError), IFlowsheet.MessageType.Warning);
             if (result.RenderError != null)
-                fs.ShowMessage("3D plant model: the photorealistic picture could not be rendered: " + result.RenderError, IFlowsheet.MessageType.Warning);
+                fs.ShowMessage(L10n.T("3D plant model: the photorealistic picture could not be rendered: {0}", result.RenderError), IFlowsheet.MessageType.Warning);
             if (result.ArrangementError != null)
-                fs.ShowMessage("3D plant model: the general arrangement drawing could not be made: " + result.ArrangementError, IFlowsheet.MessageType.Warning);
+                fs.ShowMessage(L10n.T("3D plant model: the general arrangement drawing could not be made: {0}", result.ArrangementError), IFlowsheet.MessageType.Warning);
             else if (result.ArrangementDxfError != null)
-                fs.ShowMessage("3D plant model: the general arrangement was saved as PDF, but SolidCraft could not write its DXF: " + result.ArrangementDxfError, IFlowsheet.MessageType.Warning);
+                fs.ShowMessage(L10n.T("3D plant model: the general arrangement was saved as PDF, but SolidCraft could not write its DXF: {0}", result.ArrangementDxfError), IFlowsheet.MessageType.Warning);
 
-            fs.ShowMessage(string.Format("3D plant model: {0} items and {1} lines saved to {2} (SolidCraft design, STEP, line list, material take-off{3}{4}).",
-                model.Equipment.Count(e => e.Visible), model.Pipes.Count, outputFolder,
-                (result.Picture != null ? ", picture" : "") + (result.Render != null ? ", rendering" : "") + (viewer != null ? ", web viewer" : "")
-                    + (result.Gltf != null ? ", glTF model" : "") + (result.Arrangement != null ? ", general arrangement drawing" : ""),
-                result.Animation != null ? ", flow animation: play the \"" + FlowAnimation.StudyName + "\" motion study in SolidCraft" : ""),
+            fs.ShowMessage(L10n.T("3D plant model: {0} items and {1} lines saved to {2} (SolidCraft design, STEP, line list, material take-off{3}{4}).", model.Equipment.Count(e => e.Visible), model.Pipes.Count, outputFolder, (result.Picture != null ? ", picture" : "") + (result.Render != null ? ", rendering" : "") + (viewer != null ? ", web viewer" : "")
+                    + (result.Gltf != null ? ", glTF model" : "") + (result.Arrangement != null ? ", general arrangement drawing" : ""), result.Animation != null ? ", flow animation: play the \"" + FlowAnimation.StudyName + "\" motion study in SolidCraft" : ""),
                 IFlowsheet.MessageType.Information);
 
             if (result.AnimationError == null)
-                foreach (var note in replayNotes) fs.ShowMessage("3D plant model: " + note, IFlowsheet.MessageType.Information);
+                foreach (var note in replayNotes) fs.ShowMessage(L10n.T("3D plant model: {0}", note), IFlowsheet.MessageType.Information);
 
             // the design holds the layout as it is now: nothing in it is left to read
             PlantLayout.MarkRead(fs, result.Design);
@@ -351,7 +349,7 @@ namespace DWSIM.Extensions.SolidCraft
         {
             var warnings = new List<string>();
             var moves = PlantLayout.ReadMoves(solidcraftFolder, design, warnings);
-            foreach (var w in warnings) fs.ShowMessage("3D plant model: " + w, IFlowsheet.MessageType.Warning);
+            foreach (var w in warnings) fs.ShowMessage(L10n.T("3D plant model: {0}", w), IFlowsheet.MessageType.Warning);
             if (moves == null) return 0;
             var layout = PlantLayout.Load(fs);
             var kept = 0;
@@ -365,7 +363,7 @@ namespace DWSIM.Extensions.SolidCraft
             if (kept > 0)
             {
                 PlantLayout.Save(fs, layout);
-                fs.ShowMessage("3D plant model: the places of " + kept + " items moved in SolidCraft are kept with the simulation; save it to keep them.",
+                fs.ShowMessage(L10n.T("3D plant model: the places of {0} items moved in SolidCraft are kept with the simulation; save it to keep them.", kept),
                     IFlowsheet.MessageType.Information);
             }
             PlantLayout.MarkRead(fs, design);
@@ -431,7 +429,7 @@ namespace DWSIM.Extensions.SolidCraft
         /// <summary>Sends the data; returns null when they reached the model, else the reason.</summary>
         public static string Update(IFlowsheet fs, string folder, string modelFolder = null)
         {
-            CadJob.Report("Building the 3D model data");
+            CadJob.Report(L10n.T("Building the 3D model data"));
             var name = PlantModelExtender.ModelName(fs);
             var outputBase = Path.Combine(modelFolder ?? PlantModelExtender.OutputFolder(fs), name);
             var model = PlantModelBuilder.Build(fs, name, PlantLayout.Load(fs), ExportOptions.Load());
@@ -442,7 +440,7 @@ namespace DWSIM.Extensions.SolidCraft
             HashSet<string> savedParameters = null;
             if (File.Exists(outputBase + ".sc"))
             {
-                CadJob.Report("SolidCraft: reading the saved design");
+                CadJob.Report(L10n.T("SolidCraft: reading the saved design"));
                 var design = SolidCraftRunner.Query(folder, outputBase + ".sc", new JArray
                 {
                     new JObject { ["command"] = "document.metadata", ["params"] = new JObject() },
@@ -458,8 +456,7 @@ namespace DWSIM.Extensions.SolidCraft
             var resized = new List<string>();
             var cmds = SolidCraftScript.DataCommands(model, drawnSizes, resized);
             if (resized.Count > 0)
-                fs.ShowMessage("3D plant model: the current flow asks for another size on " + resized.Count + " lines: " + string.Join(", ", resized) +
-                    ". They keep their drawn size in the model; export the model again to redraw them.", IFlowsheet.MessageType.Warning);
+                fs.ShowMessage(L10n.T("3D plant model: the current flow asks for another size on {0} lines: {1}. They keep their drawn size in the model; export the model again to redraw them.", resized.Count, string.Join(", ", resized)), IFlowsheet.MessageType.Warning);
 
             try
             {
@@ -475,7 +472,7 @@ namespace DWSIM.Extensions.SolidCraft
                 ? "; " + rewritten + " labels show the new values"
                 : allLabels > 0 ? "; the labels keep the values the model was exported with: export it again to have labels that follow the data" : "";
 
-            CadJob.Report("Sending the data to SolidCraft");
+            CadJob.Report(L10n.T("Sending the data to SolidCraft"));
             var items = cmds.Count(c => c.Subject != SolidCraftScript.LabelsSubject);
             if (LiveLink.TryRun(folder, name, cmds, out var failed, out var why, out var labels))
             {
@@ -485,10 +482,10 @@ namespace DWSIM.Extensions.SolidCraft
             }
             if (!File.Exists(outputBase + ".sc"))
             {
-                fs.ShowMessage("3D plant model: " + why + ", and there is no exported model yet: use Export 3D Plant Model first.", IFlowsheet.MessageType.Warning);
-                return "There is no exported 3D model in " + Path.GetDirectoryName(outputBase) + " yet: export it first.";
+                fs.ShowMessage(L10n.T("3D plant model: {0}, and there is no exported model yet: use Export 3D Plant Model first.", why), IFlowsheet.MessageType.Warning);
+                return L10n.T("There is no exported 3D model in {0} yet: export it first.", Path.GetDirectoryName(outputBase));
             }
-            CadJob.Report("SolidCraft: writing the data into the saved design");
+            CadJob.Report(L10n.T("SolidCraft: writing the data into the saved design"));
             // the update rewrites the design: it stays read only if it was read before
             var wasRead = !PlantLayout.DesignChanged(fs, outputBase + ".sc");
             // the live link may have trimmed the labels to another design: start again from the model
@@ -502,8 +499,8 @@ namespace DWSIM.Extensions.SolidCraft
             fs.ShowMessage(error == null
                 ? "3D plant model: " + why + "; the data were written into the saved model (" + outputBase + ".sc)" +
                     (missing > 0 ? ", " + missing + " items not in it" : "") + Labels(savedLabels) + "."
-                : "3D plant model: the data could not be written (" + error + ").", error == null ? IFlowsheet.MessageType.Information : IFlowsheet.MessageType.Warning);
-            return error == null ? null : "The data could not be written: " + error;
+                : L10n.T("3D plant model: the data could not be written ({0}).", error), error == null ? IFlowsheet.MessageType.Information : IFlowsheet.MessageType.Warning);
+            return error == null ? null : L10n.T("The data could not be written: {0}", error);
         }
     }
 
@@ -563,17 +560,15 @@ namespace DWSIM.Extensions.SolidCraft
             var result = ProcessFlowDiagram.Export(fs, cadcraftFolder, outputBase ?? Path.Combine(outputFolder, name + (pid ? " - PID" : " - PFD")), options.Style, title, pid, highlights);
 
             foreach (var f in result.Failed.Take(5))
-                fs.ShowMessage(what + ": left out " + f, IFlowsheet.MessageType.Warning);
+                fs.ShowMessage(L10n.T("{0}: left out {1}", what, f), IFlowsheet.MessageType.Warning);
             if (result.Failed.Count > 5)
-                fs.ShowMessage(what + ": " + (result.Failed.Count - 5) + " more drawing steps left out.", IFlowsheet.MessageType.Warning);
+                fs.ShowMessage(L10n.T("{0}: {1} more drawing steps left out.", what, result.Failed.Count - 5), IFlowsheet.MessageType.Warning);
             if (result.Drawing == null)
             {
                 fs.ShowMessage("CADCraft could not draw the " + (pid ? "P&ID" : "process flow diagram") + ": " + result.Error, IFlowsheet.MessageType.GeneralError);
                 return result;
             }
-            fs.ShowMessage(string.Format("{0}: {1} items and {2} lines on an {3} sheet ({4}), saved to {5} (DXF{6}{7}{8}).",
-                what, result.Units, result.Streams, result.Sheet, options.Style, outputFolder,
-                result.Dwg != null ? ", DWG" : "", result.Pdf != null ? ", PDF" : "", result.Png != null ? ", PNG" : ""),
+            fs.ShowMessage(L10n.T("{0}: {1} items and {2} lines on an {3} sheet ({4}), saved to {5} (DXF{6}{7}{8}).", what, result.Units, result.Streams, result.Sheet, options.Style, outputFolder, result.Dwg != null ? ", DWG" : "", result.Pdf != null ? ", PDF" : "", result.Png != null ? ", PNG" : ""),
                 IFlowsheet.MessageType.Information);
             if (!DrawingSheets.FontInstalled())
             {
@@ -650,6 +645,7 @@ namespace DWSIM.Extensions.SolidCraft
             {
                 Owner = options.DrawingOwner ?? "",
                 Project = string.IsNullOrWhiteSpace(project) ? name : project,
+                // L10n: the title block of the drawing, which stays in English like the rest of the drawing
                 Title = "GENERAL ARRANGEMENT",
                 Subtitle = item.Tag + (string.IsNullOrWhiteSpace(item.Description) ? "" : " - " + item.Description.ToUpperInvariant()),
                 Number = "GA-" + item.Tag,
@@ -659,13 +655,13 @@ namespace DWSIM.Extensions.SolidCraft
             }, only);
 
             foreach (var f in result.Failed.Take(5))
-                fs.ShowMessage("Equipment drawings: left out " + f, IFlowsheet.MessageType.Warning);
+                fs.ShowMessage(L10n.T("Equipment drawings: left out {0}", f), IFlowsheet.MessageType.Warning);
             if (result.Drawings.Count == 0)
             {
-                fs.ShowMessage("CADCraft could not draw the equipment: " + result.Error, IFlowsheet.MessageType.GeneralError);
+                fs.ShowMessage(L10n.T("CADCraft could not draw the equipment: {0}", result.Error), IFlowsheet.MessageType.GeneralError);
                 return result;
             }
-            fs.ShowMessage(string.Format("Equipment drawings: {0} general arrangement drawings saved to {1} ({2}).", result.Drawings.Count, outputFolder, DrawingSheets.FormatsText(options)),
+            fs.ShowMessage(L10n.T("Equipment drawings: {0} general arrangement drawings saved to {1} ({2}).", result.Drawings.Count, outputFolder, DrawingSheets.FormatsText(options)),
                 IFlowsheet.MessageType.Information);
             if (openInApp) CADCraftSession.OpenInApp(cadcraftFolder, result.Drawings[0]);
             return result;
@@ -708,6 +704,7 @@ namespace DWSIM.Extensions.SolidCraft
             {
                 Owner = options.DrawingOwner ?? "",
                 Project = string.IsNullOrWhiteSpace(project) ? name : project,
+                // L10n: the title block of the drawing, which stays in English like the rest of the drawing
                 Title = "PIPING ISOMETRIC",
                 Subtitle = number,
                 Number = "ISO-" + id,
@@ -717,13 +714,13 @@ namespace DWSIM.Extensions.SolidCraft
             }, only);
 
             foreach (var f in result.Failed.Take(5))
-                fs.ShowMessage("Piping isometrics: left out " + f, IFlowsheet.MessageType.Warning);
+                fs.ShowMessage(L10n.T("Piping isometrics: left out {0}", f), IFlowsheet.MessageType.Warning);
             if (result.Drawings.Count == 0)
             {
-                fs.ShowMessage("CADCraft could not draw the isometrics: " + result.Error, IFlowsheet.MessageType.GeneralError);
+                fs.ShowMessage(L10n.T("CADCraft could not draw the isometrics: {0}", result.Error), IFlowsheet.MessageType.GeneralError);
                 return result;
             }
-            fs.ShowMessage(string.Format("Piping isometrics: {0} drawings saved to {1} ({2}).", result.Drawings.Count, outputFolder, DrawingSheets.FormatsText(options)),
+            fs.ShowMessage(L10n.T("Piping isometrics: {0} drawings saved to {1} ({2}).", result.Drawings.Count, outputFolder, DrawingSheets.FormatsText(options)),
                 IFlowsheet.MessageType.Information);
             if (openInApp) CADCraftSession.OpenInApp(cadcraftFolder, result.Drawings[0]);
             return result;
@@ -775,13 +772,13 @@ namespace DWSIM.Extensions.SolidCraft
             }, only);
 
             foreach (var f in result.Failed.Take(5))
-                fs.ShowMessage("Data sheets: left out " + f, IFlowsheet.MessageType.Warning);
+                fs.ShowMessage(L10n.T("Data sheets: left out {0}", f), IFlowsheet.MessageType.Warning);
             if (result.Drawings.Count == 0)
             {
-                fs.ShowMessage("CADCraft could not write the data sheets: " + result.Error, IFlowsheet.MessageType.GeneralError);
+                fs.ShowMessage(L10n.T("CADCraft could not write the data sheets: {0}", result.Error), IFlowsheet.MessageType.GeneralError);
                 return result;
             }
-            fs.ShowMessage(string.Format("Data sheets: {0} sheets saved to {1} ({2}).", result.Drawings.Count, outputFolder, DrawingSheets.FormatsText(options)),
+            fs.ShowMessage(L10n.T("Data sheets: {0} sheets saved to {1} ({2}).", result.Drawings.Count, outputFolder, DrawingSheets.FormatsText(options)),
                 IFlowsheet.MessageType.Information);
             if (openInApp) CADCraftSession.OpenInApp(cadcraftFolder, result.Drawings[0]);
             return result;
@@ -825,6 +822,7 @@ namespace DWSIM.Extensions.SolidCraft
             {
                 Owner = options.DrawingOwner ?? "",
                 Project = string.IsNullOrWhiteSpace(project) ? name : project,
+                // L10n: the title block of the drawing, which stays in English like the rest of the drawing
                 Title = "PLOT PLAN",
                 Subtitle = string.IsNullOrWhiteSpace(project) ? name : project,
                 Number = "PP-001",
@@ -834,13 +832,13 @@ namespace DWSIM.Extensions.SolidCraft
             };
             var result = PlotPlan.Export(fs, cadcraftFolder, outputBase ?? Path.Combine(outputFolder, name + " - Plot Plan"), name, options.Style, title);
             foreach (var f in result.Failed.Take(5))
-                fs.ShowMessage("Plot plan: " + f, IFlowsheet.MessageType.Warning);
+                fs.ShowMessage(L10n.T("Plot plan: {0}", f), IFlowsheet.MessageType.Warning);
             if (result.Drawing == null)
             {
-                fs.ShowMessage("CADCraft could not draw the plot plan: " + result.Error, IFlowsheet.MessageType.GeneralError);
+                fs.ShowMessage(L10n.T("CADCraft could not draw the plot plan: {0}", result.Error), IFlowsheet.MessageType.GeneralError);
                 return result;
             }
-            fs.ShowMessage(string.Format("Plot plan: {0} items on a {1} sheet, saved to {2} ({3}).", result.Items, result.Sheet, outputFolder, DrawingSheets.FormatsText(options)),
+            fs.ShowMessage(L10n.T("Plot plan: {0} items on a {1} sheet, saved to {2} ({3}).", result.Items, result.Sheet, outputFolder, DrawingSheets.FormatsText(options)),
                 IFlowsheet.MessageType.Information);
             if (openInApp) CADCraftSession.OpenInApp(cadcraftFolder, result.Drawing);
             return result;
@@ -894,7 +892,7 @@ namespace DWSIM.Extensions.SolidCraft
                 if (!string.IsNullOrEmpty(tag)) tags[CadTools.Safe(tag)] = tag;
             }
 
-            void Part(int i, string what) => CadJob.Stage(string.Format(CultureInfo.InvariantCulture, "Part {0} of {1}: {2}", i, parts, what));
+            void Part(int i, string what) => CadJob.Stage(L10n.T("Part {0} of {1}: {2}", i, parts, what));
             string Subject(string pdf, string prefix)
             {
                 var stem = Path.GetFileNameWithoutExtension(pdf);
@@ -946,7 +944,7 @@ namespace DWSIM.Extensions.SolidCraft
             if (options.DrawingSet && options.SavePdf)
             {
                 CadJob.Check();
-                CadJob.Report("Binding the drawing set");
+                CadJob.Report(L10n.T("Binding the drawing set"));
                 var path = Path.Combine(outputFolder, CadTools.DrawingSetFile(name));
                 var project = fs.FlowsheetOptions?.SimulationName;
                 try
@@ -955,17 +953,16 @@ namespace DWSIM.Extensions.SolidCraft
                     if (bound > 0)
                     {
                         set = path;
-                        fs.ShowMessage("All drawings: the drawing set " + path + " has the drawing list and " + bound + " drawings.", IFlowsheet.MessageType.Information);
+                        fs.ShowMessage(L10n.T("All drawings: the drawing set {0} has the drawing list and {1} drawings.", path, bound), IFlowsheet.MessageType.Information);
                     }
                 }
                 catch (Exception ex)
                 {
-                    fs.ShowMessage("All drawings: the drawing set could not be bound (" + ex.Message + ").", IFlowsheet.MessageType.Warning);
+                    fs.ShowMessage(L10n.T("All drawings: the drawing set could not be bound ({0}).", ex.Message), IFlowsheet.MessageType.Warning);
                 }
             }
 
-            fs.ShowMessage(string.Format("All drawings: {0} of {1} kinds of drawing saved to {2}{3}.", made, parts, outputFolder,
-                missing.Count > 0 ? "; " + string.Join(", ", missing) + (missing.Count == 1 ? " was" : " were") + " not made" : ""),
+            fs.ShowMessage(L10n.T("All drawings: {0} of {1} kinds of drawing saved to {2}{3}.", made, parts, outputFolder, missing.Count > 0 ? "; " + string.Join(", ", missing) + (missing.Count == 1 ? " was" : " were") + " not made" : ""),
                 missing.Count > 0 ? IFlowsheet.MessageType.Warning : IFlowsheet.MessageType.Information);
             if (openSet && set != null) CadJob.Open(set);
             return null;
@@ -1038,12 +1035,12 @@ namespace DWSIM.Extensions.SolidCraft
             try
             {
                 var result = DexpiExport.ExportProcessModel(fs, file);
-                fs.ShowMessage("DEXPI export: " + result + ".", IFlowsheet.MessageType.Information);
-                foreach (var note in result.Notes) fs.ShowMessage("DEXPI export: " + note, IFlowsheet.MessageType.Information);
+                fs.ShowMessage(L10n.T("DEXPI export: {0}.", result), IFlowsheet.MessageType.Information);
+                foreach (var note in result.Notes) fs.ShowMessage(L10n.T("DEXPI export: {0}", note), IFlowsheet.MessageType.Information);
             }
             catch (Exception ex)
             {
-                fs.ShowMessage("DEXPI export: the model could not be written: " + ex.GetBaseException().Message, IFlowsheet.MessageType.GeneralError);
+                fs.ShowMessage(L10n.T("DEXPI export: the model could not be written: {0}", ex.GetBaseException().Message), IFlowsheet.MessageType.GeneralError);
             }
         }
 
@@ -1083,12 +1080,12 @@ namespace DWSIM.Extensions.SolidCraft
             try
             {
                 var result = DexpiPlantExport.ExportPlantModel(fs, file);
-                fs.ShowMessage("DEXPI P&ID export: " + result + ".", IFlowsheet.MessageType.Information);
-                foreach (var note in result.Notes) fs.ShowMessage("DEXPI P&ID export: " + note, IFlowsheet.MessageType.Information);
+                fs.ShowMessage(L10n.T("DEXPI P&ID export: {0}.", result), IFlowsheet.MessageType.Information);
+                foreach (var note in result.Notes) fs.ShowMessage(L10n.T("DEXPI P&ID export: {0}", note), IFlowsheet.MessageType.Information);
             }
             catch (Exception ex)
             {
-                fs.ShowMessage("DEXPI P&ID export: the model could not be written: " + ex.GetBaseException().Message, IFlowsheet.MessageType.GeneralError);
+                fs.ShowMessage(L10n.T("DEXPI P&ID export: the model could not be written: {0}", ex.GetBaseException().Message), IFlowsheet.MessageType.GeneralError);
             }
         }
 
@@ -1195,8 +1192,7 @@ namespace DWSIM.Extensions.SolidCraft
             }
             catch (Exception ex)
             {
-                fs.ShowMessage("3D plant model: the layout was reset, but the last design could not be set aside (" + ex.Message +
-                    "); close it in SolidCraft before the next export.", IFlowsheet.MessageType.Warning);
+                fs.ShowMessage(L10n.T("3D plant model: the layout was reset, but the last design could not be set aside ({0}); close it in SolidCraft before the next export.", ex.Message), IFlowsheet.MessageType.Warning);
             }
         }
     }

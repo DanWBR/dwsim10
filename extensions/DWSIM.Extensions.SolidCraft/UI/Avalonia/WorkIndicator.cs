@@ -19,6 +19,7 @@ using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Threading;
+using DWSIM.Localization;
 
 namespace DWSIM.Extensions.SolidCraft
 {
@@ -83,7 +84,7 @@ namespace DWSIM.Extensions.SolidCraft
             }
             catch (Exception ex)
             {
-                ModelText.Text = "The AI Assistant's model could not be read: " + ex.GetBaseException().Message;
+                ModelText.Text = L10n.T("The AI Assistant's model could not be read: {0}", ex.GetBaseException().Message);
             }
         }
 

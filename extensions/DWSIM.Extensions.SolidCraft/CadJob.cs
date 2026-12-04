@@ -24,6 +24,7 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using DWSIM.Interfaces;
+using DWSIM.Localization;
 
 namespace DWSIM.Extensions.SolidCraft
 {
@@ -86,7 +87,7 @@ namespace DWSIM.Extensions.SolidCraft
         public static string Shorten(string text, int length = 500)
         {
             text = (text ?? "").Trim();
-            return text.Length <= length ? text : text.Substring(0, length).TrimEnd() + "... (the flowsheet messages have all of it)";
+            return text.Length <= length ? text : text.Substring(0, length).TrimEnd() + L10n.T("... (the flowsheet messages have all of it)");
         }
 
         /// <summary>
@@ -103,12 +104,12 @@ namespace DWSIM.Extensions.SolidCraft
                 {
                     var error = work();
                     failed = error != null;
-                    outcome = error == null ? "Finished in " + Duration(DateTime.Now - started) + ". The flowsheet messages list what was saved." : error;
+                    outcome = error == null ? L10n.T("Finished in {0}. The flowsheet messages list what was saved.", Duration(DateTime.Now - started)) : error;
                 }
                 catch (OperationCanceledException)
                 {
-                    outcome = "Cancelled after " + Duration(DateTime.Now - started) + ".";
-                    fs.ShowMessage(what + ": cancelled.", IFlowsheet.MessageType.Warning);
+                    outcome = L10n.T("Cancelled after {0}.", Duration(DateTime.Now - started));
+                    fs.ShowMessage(L10n.T("{0}: cancelled.", what), IFlowsheet.MessageType.Warning);
                 }
                 catch (Exception ex)
                 {
@@ -129,7 +130,7 @@ namespace DWSIM.Extensions.SolidCraft
         public void Cancel()
         {
             if (finished || cancel.IsCancellationRequested) return;
-            step = "Cancelling...";
+            step = L10n.T("Cancelling...");
             cancel.Cancel();
             lock (processes)
                 foreach (var p in processes) Kill(p);
@@ -148,7 +149,7 @@ namespace DWSIM.Extensions.SolidCraft
             var job = Current;
             if (job == null) return;
             job.stage = text;
-            if (text != null && !job.Cancelled) job.step = "Preparing...";
+            if (text != null && !job.Cancelled) job.step = L10n.T("Preparing...");
         }
 
         /// <summary>Ends the job of this thread when it was cancelled.</summary>

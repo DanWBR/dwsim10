@@ -30,6 +30,7 @@ using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using DWSIM.Interfaces;
 using DWSIM.UI.Shared.Avalonia;
+using DWSIM.Localization;
 
 namespace DWSIM.Extensions.SolidCraft
 {
@@ -73,7 +74,7 @@ namespace DWSIM.Extensions.SolidCraft
             Height = 780;
             frame = new WizardFrame(() => Close(), IsometricImportSession.Steps, IsometricImportSession.StepTexts,
                 new Control[] { IsometricPage(), RoutePage(), PipePage() },
-                "The pipe segment changes only when the profile is put in it on the last step.")
+                L10n.T("The pipe segment changes only when the profile is put in it on the last step."))
             {
                 Ready = () => session.Reading != null && reading == null,
                 // the edits on the route page are taken when it is left, forwards or back
@@ -145,7 +146,7 @@ namespace DWSIM.Extensions.SolidCraft
                 Title = "The piping isometric",
                 // a line drawn over several sheets: one PDF with a page per sheet, or a file per sheet
                 AllowMultiple = true,
-                FileTypeFilter = new[] { new FilePickerFileType("Isometrics (*.png, *.jpg, *.pdf, *.dxf, *.dwg)") { Patterns = DrawingImportClient.Extensions.Select(x => "*" + x).ToArray() }, FilePickerFileTypes.All }
+                FileTypeFilter = new[] { new FilePickerFileType(L10n.T("Isometrics") + " (*.png, *.jpg, *.pdf, *.dxf, *.dwg)") { Patterns = DrawingImportClient.Extensions.Select(x => "*" + x).ToArray() }, FilePickerFileTypes.All }
             });
             var paths = picked.Select(x => x.TryGetLocalPath()).Where(x => x != null).ToList();
             if (paths.Count == 0) return;
@@ -165,7 +166,7 @@ namespace DWSIM.Extensions.SolidCraft
             reading = new CancellationTokenSource();
             var token = reading.Token;
             SetBusy(true);
-            work.Start("Checking the AI Assistant's model");
+            work.Start(L10n.T("Checking the AI Assistant's model"));
             try
             {
                 var model = await work.Model(token, "an isometric");
@@ -185,8 +186,8 @@ namespace DWSIM.Extensions.SolidCraft
             catch (Exception ex)
             {
                 work.Stop();
-                readStatus.Text = "The isometric could not be read: " + ex.GetBaseException().Message + " (the details are in the flowsheet's log)";
-                session.Flowsheet.ShowMessage("Import Pipe Segment from Piping Isometric: " + ex, IFlowsheet.MessageType.GeneralError);
+                readStatus.Text = L10n.T("The isometric could not be read: {0} (the details are in the flowsheet's log)", ex.GetBaseException().Message);
+                session.Flowsheet.ShowMessage(L10n.T("Import Pipe Segment from Piping Isometric: {0}", ex), IFlowsheet.MessageType.GeneralError);
             }
             finally
             {
@@ -224,7 +225,7 @@ namespace DWSIM.Extensions.SolidCraft
             var picked = await Storage.OpenFilePickerAsync(new FilePickerOpenOptions
             {
                 Title = "A saved isometric reading",
-                FileTypeFilter = new[] { new FilePickerFileType("Isometric readings (*.json)") { Patterns = new[] { "*.json" } } }
+                FileTypeFilter = new[] { new FilePickerFileType(L10n.T("Isometric readings") + " (*.json)") { Patterns = new[] { "*.json" } } }
             });
             var path = picked.FirstOrDefault()?.TryGetLocalPath();
             if (path == null) return;
@@ -232,10 +233,10 @@ namespace DWSIM.Extensions.SolidCraft
             {
                 session.Open(File.ReadAllText(path));
                 file.Text = session.File;
-                readStatus.Text = session.Reading.Legs.Count + " legs in the saved reading.";
+                readStatus.Text = L10n.T("{0} legs in the saved reading.", session.Reading.Legs.Count);
                 Loaded();
             }
-            catch (Exception ex) { readStatus.Text = "The reading could not be opened: " + ex.Message; }
+            catch (Exception ex) { readStatus.Text = L10n.T("The reading could not be opened: {0}", ex.Message); }
         }
 
         async Task SaveReading()
@@ -246,7 +247,7 @@ namespace DWSIM.Extensions.SolidCraft
             {
                 Title = "Save the isometric reading",
                 SuggestedFileName = Path.GetFileNameWithoutExtension(IsometricImport.Files(session.File).FirstOrDefault() ?? "isometric") + " - reading.json",
-                FileTypeChoices = new[] { new FilePickerFileType("Isometric readings (*.json)") { Patterns = new[] { "*.json" } } }
+                FileTypeChoices = new[] { new FilePickerFileType(L10n.T("Isometric readings") + " (*.json)") { Patterns = new[] { "*.json" } } }
             });
             var path = picked?.TryGetLocalPath();
             if (path != null) session.SaveReading(path);
@@ -455,14 +456,14 @@ namespace DWSIM.Extensions.SolidCraft
                 var straight = s.TipoSegmento == "Tubulaosimples";
                 sections.Children.Add(new TextBlock
                 {
-                    Text = (straight ? "Straight pipe" : s.TipoSegmento) + " | " + s.Quantidade + " | " +
+                    Text = (straight ? L10n.T("Straight pipe") : s.TipoSegmento) + " | " + s.Quantidade + " | " +
                         (straight ? s.Comprimento.ToString("0.000", CultureInfo.CurrentCulture) + " | " + s.Elevacao.ToString("0.000", CultureInfo.CurrentCulture) : " | ") + " | " +
                         s.DE.ToString("0.###", CultureInfo.CurrentCulture) + " / " + s.DI.ToString("0.###", CultureInfo.CurrentCulture) + " | " + s.Material,
                 });
             }
             var errors = session.Issues.Any(i => i.Level == ImportIssue.Levels.Error);
             apply.IsEnabled = session.Sections.Count > 0 && !errors;
-            summary.Text = session.Sections.Count == 0 ? "No sections: correct the route first." : IsometricImport.Summary(session.Sections) + (errors ? ". Correct the errors above first." : ".");
+            summary.Text = session.Sections.Count == 0 ? L10n.T("No sections: correct the route first.") : IsometricImport.Summary(session.Sections) + (errors ? ". Correct the errors above first." : ".");
         }
 
         void Apply()
@@ -471,9 +472,9 @@ namespace DWSIM.Extensions.SolidCraft
             {
                 var obj = session.Apply(target.SelectedItem as string ?? IsometricImportSession.NewPipe);
                 FillPipe();
-                summary.Text = "The hydraulic profile of " + obj.GraphicObject.Tag + " now has " + session.Sections.Count + " sections: " + IsometricImport.Summary(session.Sections) + ".";
+                summary.Text = L10n.T("The hydraulic profile of {0} now has {1} sections: {2}.", obj.GraphicObject.Tag, session.Sections.Count, IsometricImport.Summary(session.Sections));
             }
-            catch (Exception ex) { summary.Text = "The profile could not be made: " + ex.GetBaseException().Message; }
+            catch (Exception ex) { summary.Text = L10n.T("The profile could not be made: {0}", ex.GetBaseException().Message); }
         }
 
         #endregion

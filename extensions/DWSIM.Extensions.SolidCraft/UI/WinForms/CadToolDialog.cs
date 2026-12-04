@@ -22,6 +22,7 @@ using System.IO;
 using System.Linq;
 using System.Windows.Forms;
 using DWSIM.ExtensionMethods;
+using DWSIM.Localization;
 
 namespace DWSIM.Extensions.SolidCraft
 {
@@ -67,7 +68,7 @@ namespace DWSIM.Extensions.SolidCraft
 
             gbDrawing.Visible = gbTitle.Visible = r.IsDrawing;
             cbStandard.Items.AddRange(CadTools.Standards);
-            cbPlantLayout.Items.AddRange(CadTools.PlantLayouts);
+            cbPlantLayout.Items.AddRange(CadTools.PlantLayoutTexts);
             cbStatus.Items.AddRange(CadTools.Statuses);
             lblClearance.Visible = tbClearance.Visible = r.ShowsClearance;
             chkDrawingSet.Visible = r.ShowsDrawingSet;
@@ -75,7 +76,7 @@ namespace DWSIM.Extensions.SolidCraft
             gbItems.Visible = r.ShowsItems;
             if (r.ShowsItems)
             {
-                gbItems.Text = r.Tool == CadTool.PipingIsometrics ? "Lines to draw" : r.Tool == CadTool.DataSheets ? "Data sheets to write" : "Items to draw";
+                gbItems.Text = r.Tool == CadTool.PipingIsometrics ? L10n.T("Lines to draw") : r.Tool == CadTool.DataSheets ? L10n.T("Data sheets to write") : L10n.T("Items to draw");
                 foreach (var item in r.Items) clbItems.Items.Add(item, item.Checked);
                 clbItems.ItemCheck += (s, args) => ResetOverwrite();
             }
@@ -86,8 +87,8 @@ namespace DWSIM.Extensions.SolidCraft
             chkReadMoves.Checked = r.ReadMoves;
 
             gbModel.Visible = gbRender.Visible = r.ShowsModelOptions;
-            lblRackHeight.Text = "Top of the pipe rack (" + r.LengthUnits + ")";
-            lblItemGap.Text = "Smallest gap between items (" + r.LengthUnits + ")";
+            lblRackHeight.Text = L10n.T("Top of the pipe rack ({0})", r.LengthUnits);
+            lblItemGap.Text = L10n.T("Smallest gap between items ({0})", r.LengthUnits);
             cbResolution.Items.AddRange(CadTools.RenderSizes.Select(s => s.Text).ToArray());
             samples = CadTools.RenderSamples.ToList();
             if (!samples.Any(s => s.Samples == o.RenderSamples)) samples.Add((o.RenderSamples, o.RenderSamples.ToString(CultureInfo.CurrentCulture)));
@@ -162,7 +163,7 @@ namespace DWSIM.Extensions.SolidCraft
 
         private void btnProgramFolder_Click(object sender, EventArgs e)
         {
-            using (var dialog = new FolderBrowserDialog { Description = "The folder that holds " + CADCraftSession.Exe(Request.ProgramExe), ShowNewFolderButton = false })
+            using (var dialog = new FolderBrowserDialog { Description = L10n.T("The folder that holds {0}", CADCraftSession.Exe(Request.ProgramExe)), ShowNewFolderButton = false })
             {
                 if (Directory.Exists(tbProgramFolder.Text)) dialog.SelectedPath = tbProgramFolder.Text;
                 if (dialog.ShowDialog(this) == DialogResult.OK) tbProgramFolder.Text = dialog.SelectedPath;
@@ -197,7 +198,7 @@ namespace DWSIM.Extensions.SolidCraft
 
         private void btnLogo_Click(object sender, EventArgs e)
         {
-            using (var dialog = new OpenFileDialog { Filter = "Drawings and pictures (*.dxf, *.dwg, *.png, *.jpg, *.bmp)|*.dxf;*.dwg;*.png;*.jpg;*.jpeg;*.bmp", Title = "The logo for the title block" })
+            using (var dialog = new OpenFileDialog { Filter = "Drawings and pictures (*.dxf, *.dwg, *.png, *.jpg, *.bmp)|*.dxf;*.dwg;*.png;*.jpg;*.jpeg;*.bmp", Title = L10n.T("The logo for the title block") })
             {
                 try
                 {
@@ -253,7 +254,7 @@ namespace DWSIM.Extensions.SolidCraft
             var n = samples[cbSamples.SelectedIndex].Samples;
             lblRenderTime.Enabled = chkRender.Checked;
             lblRenderTime.ForeColor = CadTools.RenderSeconds(width, height, n) > CadTools.LongRenderSeconds ? Color.DarkOrange : SystemColors.GrayText;
-            lblRenderTime.Text = "Render time: " + CadTools.RenderTimeText(width, height, n) + ", longer on a slower one.";
+            lblRenderTime.Text = L10n.T("Render time: {0}, longer on a slower one.", CadTools.RenderTimeText(width, height, n));
         }
 
         private void btnPreview_Click(object sender, EventArgs e)
@@ -297,7 +298,7 @@ namespace DWSIM.Extensions.SolidCraft
                 o.DrawingOwner = tbOwner.Text;
                 if (r.ShowsClearance)
                 {
-                    if (!TryRead(tbClearance.Text, out var clearance)) return "The line clearance is not a number.";
+                    if (!TryRead(tbClearance.Text, out var clearance)) return L10n.T("The line clearance is not a number.");
                     o.LineClearance = Math.Max(1, Math.Min(15, clearance));
                 }
                 o.ProjectNumber = tbProjectNumber.Text.Trim();
@@ -310,7 +311,7 @@ namespace DWSIM.Extensions.SolidCraft
                 o.Status = cbStatus.Text.Trim();
                 o.RevisionText = tbRevisionText.Text.Trim();
                 o.Logo = tbLogo.Text.Trim();
-                if (o.Logo.Length > 0 && !File.Exists(o.Logo)) return "The logo was not found: " + o.Logo;
+                if (o.Logo.Length > 0 && !File.Exists(o.Logo)) return L10n.T("The logo was not found: {0}", o.Logo);
             }
             if (r.ShowsModelOptions)
             {
@@ -322,13 +323,13 @@ namespace DWSIM.Extensions.SolidCraft
                 o.DynamicReplay = chkDynamicReplay.Checked;
                 o.Gltf = chkGltf.Checked;
                 o.Arrangement = chkArrangement.Checked;
-                if (!TryRead(tbRackHeight.Text, out var rack)) return "The top of the pipe rack is not a number.";
-                if (!TryRead(tbItemGap.Text, out var gap)) return "The gap between items is not a number.";
+                if (!TryRead(tbRackHeight.Text, out var rack)) return L10n.T("The top of the pipe rack is not a number.");
+                if (!TryRead(tbItemGap.Text, out var gap)) return L10n.T("The gap between items is not a number.");
                 o.RackHeight = Math.Max(2.5, Math.Min(30, r.FromLength(rack)));
                 o.ItemGap = Math.Max(0.5, Math.Min(20, r.FromLength(gap)));
                 o.PlantLayout = CadTools.PlantLayouts[Math.Max(0, cbPlantLayout.SelectedIndex)];
                 o.Render = chkRender.Checked;
-                if (!CadTools.TryReadSize(cbResolution.Text, out var width, out var height)) return "The resolution is the width and the height in pixels, such as 2000 x 1250.";
+                if (!CadTools.TryReadSize(cbResolution.Text, out var width, out var height)) return L10n.T("The resolution is the width and the height in pixels, such as 2000 x 1250.");
                 o.RenderWidth = width;
                 o.RenderHeight = height;
                 o.RenderSamples = samples[Math.Max(0, cbSamples.SelectedIndex)].Samples;
@@ -349,7 +350,7 @@ namespace DWSIM.Extensions.SolidCraft
             {
                 lblOverwrite.Text = CadTools.OverwriteWarning(existing);
                 gbOverwrite.Visible = true;
-                btnRun.Text = "Replace";
+                btnRun.Text = L10n.T("Replace");
                 return;
             }
             r.KeepOldCopies = existing.Count > 0 && chkKeepCopy.Checked;

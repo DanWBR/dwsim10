@@ -26,6 +26,7 @@ using System.Windows.Forms;
 using AeroWizard;
 using DWSIM.ExtensionMethods;
 using DWSIM.Interfaces;
+using DWSIM.Localization;
 
 namespace DWSIM.Extensions.SolidCraft
 {
@@ -108,8 +109,8 @@ namespace DWSIM.Extensions.SolidCraft
             try
             {
                 var model = await work.Model(token, "an isometric");
-                if (model == null) { btnRead.Text = "Read with the local model"; return; }
-                btnRead.Text = "Read the isometric";
+                if (model == null) { btnRead.Text = L10n.T("Read with the local model"); return; }
+                btnRead.Text = L10n.T("Read the isometric");
                 await Task.Run(() => session.Read(token, s => BeginInvoke((Action)(() => { if (!token.IsCancellationRequested) work.Step(s); }))));
                 session.Propose();
                 work.Stop();
@@ -120,13 +121,13 @@ namespace DWSIM.Extensions.SolidCraft
             catch (Exception ex) when (token.IsCancellationRequested || ex is OperationCanceledException)
             {
                 work.Stop();
-                lblReadStatus.Text = "Reading cancelled.";
+                lblReadStatus.Text = L10n.T("Reading cancelled.");
             }
             catch (Exception ex)
             {
                 work.Stop();
-                lblReadStatus.Text = "The isometric could not be read: " + ex.GetBaseException().Message + " (the details are in the flowsheet's log)";
-                session.Flowsheet.ShowMessage("Import Pipe Segment from Piping Isometric: " + ex, IFlowsheet.MessageType.GeneralError);
+                lblReadStatus.Text = L10n.T("The isometric could not be read: {0} (the details are in the flowsheet's log)", ex.GetBaseException().Message);
+                session.Flowsheet.ShowMessage(L10n.T("Import Pipe Segment from Piping Isometric: {0}", ex), IFlowsheet.MessageType.GeneralError);
             }
             finally
             {
@@ -176,10 +177,10 @@ namespace DWSIM.Extensions.SolidCraft
                 {
                     session.Open(File.ReadAllText(d.FileName));
                     txtFile.Text = session.File;
-                    lblReadStatus.Text = session.Reading.Legs.Count + " legs in the saved reading.";
+                    lblReadStatus.Text = L10n.T("{0} legs in the saved reading.", session.Reading.Legs.Count);
                     Loaded();
                 }
-                catch (Exception ex) { lblReadStatus.Text = "The reading could not be opened: " + ex.Message; }
+                catch (Exception ex) { lblReadStatus.Text = L10n.T("The reading could not be opened: {0}", ex.Message); }
             }
         }
 
@@ -355,7 +356,7 @@ namespace DWSIM.Extensions.SolidCraft
                     s.TipoSegmento == "Tubulaosimples" ? s.Elevacao.ToString("0.000", CultureInfo.CurrentCulture) : "",
                     s.DE.ToString("0.###", CultureInfo.CurrentCulture) + " / " + s.DI.ToString("0.###", CultureInfo.CurrentCulture), s.Material);
             btnApply.Enabled = session.Sections.Count > 0 && !session.Issues.Any(i => i.Level == ImportIssue.Levels.Error);
-            lblSummary.Text = session.Sections.Count == 0 ? "No sections: correct the route first." : IsometricImport.Summary(session.Sections) +
+            lblSummary.Text = session.Sections.Count == 0 ? L10n.T("No sections: correct the route first.") : IsometricImport.Summary(session.Sections) +
                 (session.Issues.Any(i => i.Level == ImportIssue.Levels.Error) ? ". Correct the errors above first." : ".");
         }
 
@@ -365,9 +366,9 @@ namespace DWSIM.Extensions.SolidCraft
             {
                 var obj = session.Apply(cbTarget.SelectedItem as string ?? IsometricImportSession.NewPipe);
                 FillPipe();
-                lblSummary.Text = "The hydraulic profile of " + obj.GraphicObject.Tag + " now has " + session.Sections.Count + " sections: " + IsometricImport.Summary(session.Sections) + ".";
+                lblSummary.Text = L10n.T("The hydraulic profile of {0} now has {1} sections: {2}.", obj.GraphicObject.Tag, session.Sections.Count, IsometricImport.Summary(session.Sections));
             }
-            catch (Exception ex) { lblSummary.Text = "The profile could not be made: " + ex.GetBaseException().Message; }
+            catch (Exception ex) { lblSummary.Text = L10n.T("The profile could not be made: {0}", ex.GetBaseException().Message); }
         }
 
         #endregion

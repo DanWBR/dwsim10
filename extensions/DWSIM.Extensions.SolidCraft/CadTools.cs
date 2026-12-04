@@ -21,6 +21,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using DWSIM.Interfaces;
+using DWSIM.Localization;
 using Newtonsoft.Json;
 
 namespace DWSIM.Extensions.SolidCraft
@@ -83,7 +84,7 @@ namespace DWSIM.Extensions.SolidCraft
         public bool OpenInApp = true;
 
         /// <summary>The label of the button that runs the tool.</summary>
-        public string RunText = "Export";
+        public string RunText = L10n.T("Export");
 
         /// <summary>The options of the drawings and of the 3D model, kept in the settings.</summary>
         public ExportOptions Options;
@@ -109,8 +110,8 @@ namespace DWSIM.Extensions.SolidCraft
         /// <summary>What the dialogs say about <see cref="Design"/>.</summary>
         public string DesignText => Design == null ? ""
             : DesignChanged
-                ? "The 3D model (" + Path.GetFileName(Design) + ") was saved in SolidCraft after DWSIM last read the places of its items: items moved there since then are not in the drawings unless they are read first."
-                : "The places of the items in the 3D model (" + Path.GetFileName(Design) + ") are the ones DWSIM has: nothing was moved in SolidCraft since they were read.";
+                ? L10n.T("The 3D model ({0}) was saved in SolidCraft after DWSIM last read the places of its items: items moved there since then are not in the drawings unless they are read first.", Path.GetFileName(Design))
+                : L10n.T("The places of the items in the 3D model ({0}) are the ones DWSIM has: nothing was moved in SolidCraft since they were read.", Path.GetFileName(Design));
 
         public bool ShowsItems => Items != null;
 
@@ -119,7 +120,7 @@ namespace DWSIM.Extensions.SolidCraft
 
         public bool ShowsDrawingSet => Tool == CadTool.AllDrawings;
 
-        public string OpenInAppText => Tool == CadTool.AllDrawings ? "Open the drawing set when finished" : "Open in " + Program + " when finished";
+        public string OpenInAppText => Tool == CadTool.AllDrawings ? L10n.T("Open the drawing set when finished") : L10n.T("Open in {0} when finished", Program);
 
         public bool HasProgram => !string.IsNullOrEmpty(Program);
 
@@ -150,17 +151,17 @@ namespace DWSIM.Extensions.SolidCraft
             if (!ProgramFoundIn(folder))
             {
                 level = 2;
-                return string.IsNullOrWhiteSpace(folder) ? Program + " was not found on this computer: choose the folder that holds " + exe + "." : exe + " is not in this folder.";
+                return string.IsNullOrWhiteSpace(folder) ? L10n.T("{0} was not found on this computer: choose the folder that holds {1}.", Program, exe) : L10n.T("{0} is not in this folder.", exe);
             }
             var version = CadTools.ProgramVersion(Path.Combine(folder.Trim(), exe));
             var needed = Program == "SolidCraft" ? CadTools.MinSolidCraft : CadTools.MinCADCraft;
             if (version != null && version < needed)
             {
                 level = 1;
-                return exe + " " + version + " found in this folder, but DWSIM needs " + Program + " " + needed.ToString(2) + " or newer: parts of the export may fail. Update " + Program + ".";
+                return L10n.T("{0} {1} found in this folder, but DWSIM needs {2} {3} or newer: parts of the export may fail. Update {2}.", exe, version, Program, needed.ToString(2));
             }
             level = 0;
-            return exe + (version != null ? " " + version : "") + " found in this folder.";
+            return version != null ? L10n.T("{0} {1} found in this folder.", exe, version) : L10n.T("{0} found in this folder.", exe);
         }
 
         /// <summary>The flowsheet the dialog is for (the render preview builds its camera from it).</summary>
@@ -267,7 +268,7 @@ namespace DWSIM.Extensions.SolidCraft
                     items = tool == CadTool.EquipmentDrawings
                         ? EquipmentDrawings.Items(fs, model).Select(e => (e.Tag, e.Tag + (string.IsNullOrWhiteSpace(e.Description) ? "" : "  (" + e.Description + ")"), e.Name)).ToList()
                         : model.Pipes.Where(p => !string.IsNullOrEmpty(p.Tag)).GroupBy(p => p.Tag)
-                            .Select(g => (g.Key, "Line " + g.Key + "  (" + g.First().Size + ")", fs.GetFlowsheetSimulationObject(g.Key)?.Name)).ToList();
+                            .Select(g => (g.Key, L10n.T("Line {0}", g.Key) + "  (" + g.First().Size + ")", fs.GetFlowsheetSimulationObject(g.Key)?.Name)).ToList();
                 }
             }
             catch (Exception) { return null; }
@@ -301,66 +302,66 @@ namespace DWSIM.Extensions.SolidCraft
         {
             var name = PlantModelExtender.ModelName(fs);
             var drawings = ProcessFlowDiagramExtender.DrawingsFolder(fs);
-            var r = new CadToolRequest { Tool = tool, Options = ExportOptions.Load(), OutputLabel = "Output folder", ModelName = name, Flowsheet = fs };
+            var r = new CadToolRequest { Tool = tool, Options = ExportOptions.Load(), OutputLabel = L10n.T("Output folder"), ModelName = name, Flowsheet = fs };
             var units = fs.FlowsheetOptions?.SelectedUnitSystem?.distance;
             if (!string.IsNullOrWhiteSpace(units)) r.LengthUnits = units;
             switch (tool)
             {
                 case CadTool.PlantModel:
-                    r.Title = "3D Plant Model";
-                    r.Description = "Builds the 3D model of the flowsheet and saves it as a SolidCraft design, a STEP file, a picture, the line list, the material take-off and a web viewer.";
+                    r.Title = L10n.T("3D Plant Model");
+                    r.Description = L10n.T("Builds the 3D model of the flowsheet and saves it as a SolidCraft design, a STEP file, a picture, the line list, the material take-off and a web viewer.");
                     r.Output = PlantModelExtender.OutputFolder(fs);
                     break;
                 case CadTool.UpdatePlantModel:
-                    r.Title = "Update 3D Plant Model Data";
-                    r.Description = "Sends the operating data of the solved flowsheet to the 3D model without building it again: to SolidCraft when the model is open there, otherwise into the saved design.";
+                    r.Title = L10n.T("Update 3D Plant Model Data");
+                    r.Description = L10n.T("Sends the operating data of the solved flowsheet to the 3D model without building it again: to SolidCraft when the model is open there, otherwise into the saved design.");
                     r.Output = PlantModelExtender.OutputFolder(fs);
-                    r.OutputLabel = "3D model folder";
-                    r.RunText = "Update";
+                    r.OutputLabel = L10n.T("3D model folder");
+                    r.RunText = L10n.T("Update");
                     break;
                 case CadTool.ResetLayout:
-                    r.Title = "Reset 3D Plant Layout";
-                    r.Description = "Forgets the places of the items kept with the simulation, so the next 3D model follows the flowsheet drawing again. The last design is kept aside, renamed.";
+                    r.Title = L10n.T("Reset 3D Plant Layout");
+                    r.Description = L10n.T("Forgets the places of the items kept with the simulation, so the next 3D model follows the flowsheet drawing again. The last design is kept aside, renamed.");
                     r.Output = PlantModelExtender.OutputFolder(fs);
-                    r.OutputLabel = "3D model folder";
-                    r.RunText = "Reset";
+                    r.OutputLabel = L10n.T("3D model folder");
+                    r.RunText = L10n.T("Reset");
                     break;
                 case CadTool.ProcessFlowDiagram:
-                    r.Title = "Process Flow Diagram";
-                    r.Description = "Draws the process flow diagram of the flowsheet with its stream table, saved as DXF, DWG, PDF and PNG.";
+                    r.Title = L10n.T("Process Flow Diagram");
+                    r.Description = L10n.T("Draws the process flow diagram of the flowsheet with its stream table, saved as DXF, DWG, PDF and PNG.");
                     r.OutputIsFile = true;
                     r.Output = Path.Combine(drawings, name + " - PFD.dxf");
                     break;
                 case CadTool.PipingAndInstrumentation:
-                    r.Title = "Piping and Instrumentation Diagram";
-                    r.Description = "Draws the P&ID of the flowsheet with line numbers, control loops, indicators, relief valves and a legend sheet, saved as DXF, DWG, PDF and PNG.";
+                    r.Title = L10n.T("Piping and Instrumentation Diagram");
+                    r.Description = L10n.T("Draws the P&ID of the flowsheet with line numbers, control loops, indicators, relief valves and a legend sheet, saved as DXF, DWG, PDF and PNG.");
                     r.OutputIsFile = true;
                     r.Output = Path.Combine(drawings, name + " - PID.dxf");
                     break;
                 case CadTool.EquipmentDrawings:
-                    r.Title = "Equipment Drawings";
-                    r.Description = "Draws the general arrangement of each vessel, column, tank, exchanger, pump and compressor, one drawing each, saved as DXF, DWG, PDF and PNG.";
+                    r.Title = L10n.T("Equipment Drawings");
+                    r.Description = L10n.T("Draws the general arrangement of each vessel, column, tank, exchanger, pump and compressor, one drawing each, saved as DXF, DWG, PDF and PNG.");
                     r.Output = drawings;
                     break;
                 case CadTool.PipingIsometrics:
-                    r.Title = "Piping Isometrics";
-                    r.Description = "Draws the isometric of each line of the 3D plant model with its line data, welds, spools and bill of materials, saved as DXF, DWG, PDF and PNG.";
+                    r.Title = L10n.T("Piping Isometrics");
+                    r.Description = L10n.T("Draws the isometric of each line of the 3D plant model with its line data, welds, spools and bill of materials, saved as DXF, DWG, PDF and PNG.");
                     r.Output = drawings;
                     break;
                 case CadTool.DataSheets:
-                    r.Title = "Data Sheets";
-                    r.Description = "Writes the data sheets of the equipment, the control loops and the local indicators, saved as DXF, DWG, PDF and PNG.";
+                    r.Title = L10n.T("Data Sheets");
+                    r.Description = L10n.T("Writes the data sheets of the equipment, the control loops and the local indicators, saved as DXF, DWG, PDF and PNG.");
                     r.Output = drawings;
                     break;
                 case CadTool.PlotPlan:
-                    r.Title = "Plot Plan";
-                    r.Description = "Draws the plot plan of the 3D plant model with the equipment coordinates, the pipe rack, the road and the battery limit, saved as DXF, DWG, PDF and PNG.";
+                    r.Title = L10n.T("Plot Plan");
+                    r.Description = L10n.T("Draws the plot plan of the 3D plant model with the equipment coordinates, the pipe rack, the road and the battery limit, saved as DXF, DWG, PDF and PNG.");
                     r.OutputIsFile = true;
                     r.Output = Path.Combine(drawings, name + " - Plot Plan.dxf");
                     break;
                 case CadTool.AllDrawings:
-                    r.Title = "All Drawings";
-                    r.Description = "Draws the process flow diagram, the P&ID, the equipment drawings, the piping isometrics, the data sheets and the plot plan into one folder, and binds their PDFs into one drawing set that opens with a drawing list.";
+                    r.Title = L10n.T("All Drawings");
+                    r.Description = L10n.T("Draws the process flow diagram, the P&ID, the equipment drawings, the piping isometrics, the data sheets and the plot plan into one folder, and binds their PDFs into one drawing set that opens with a drawing list.");
                     r.Output = drawings;
                     break;
             }
@@ -376,7 +377,7 @@ namespace DWSIM.Extensions.SolidCraft
                     r.ReadMoves = r.DesignChanged;
                 }
             }
-            if (r.OutputIsFile) r.OutputLabel = "Drawing file";
+            if (r.OutputIsFile) r.OutputLabel = L10n.T("Drawing file");
             if (tool == CadTool.PlantModel || tool == CadTool.UpdatePlantModel)
             {
                 r.Program = "SolidCraft";
@@ -423,11 +424,11 @@ namespace DWSIM.Extensions.SolidCraft
         /// <summary>The render sample counts offered in the dialogs; 0 is SolidCraft's own.</summary>
         public static readonly (int Samples, string Text)[] RenderSamples =
         {
-            (16, "16 (draft)"),
-            (0, "64 (SolidCraft default)"),
+            (16, L10n.T("16 (draft)")),
+            (0, L10n.T("64 (SolidCraft default)")),
             (256, "256"),
             (1024, "1024"),
-            (4096, "4096 (final)")
+            (4096, L10n.T("4096 (final)"))
         };
 
         /// <summary>
@@ -443,7 +444,7 @@ namespace DWSIM.Extensions.SolidCraft
             var t = RenderSeconds(width, height, samples);
             var text = t < 90 ? "1 min" : t < 5400 ? Math.Round(t / 60).ToString(CultureInfo.InvariantCulture) + " min"
                 : (t / 3600).ToString("0.#", CultureInfo.InvariantCulture) + " h";
-            return "about " + text + " on a recent graphics card";
+            return L10n.T("about {0} on a recent graphics card", text);
         }
 
         /// <summary>Renders longer than this get the estimate in the warning colour.</summary>
@@ -455,13 +456,13 @@ namespace DWSIM.Extensions.SolidCraft
         /// </summary>
         public static readonly (string Id, string Text, double Yaw, double Pitch)[] RenderViews =
         {
-            ("iso", "Isometric, front right", -0.785, 0.55),
-            ("iso-front-left", "Isometric, front left", 0.785, 0.55),
-            ("iso-back-left", "Isometric, back left", 2.356, 0.55),
-            ("iso-back-right", "Isometric, back right", -2.356, 0.55),
-            ("front", "Front elevation", 0, 0.05),
-            ("side", "Side elevation", -1.5708, 0.05),
-            ("plan", "Plan, from above", 0, 1.5)
+            ("iso", L10n.T("Isometric, front right"), -0.785, 0.55),
+            ("iso-front-left", L10n.T("Isometric, front left"), 0.785, 0.55),
+            ("iso-back-left", L10n.T("Isometric, back left"), 2.356, 0.55),
+            ("iso-back-right", L10n.T("Isometric, back right"), -2.356, 0.55),
+            ("front", L10n.T("Front elevation"), 0, 0.05),
+            ("side", L10n.T("Side elevation"), -1.5708, 0.05),
+            ("plan", L10n.T("Plan, from above"), 0, 1.5)
         };
 
         /// <summary>Reads a picture size, "1920 x 1080" (x, X, * or a comma between); false when it is not two whole numbers.</summary>
@@ -528,14 +529,14 @@ namespace DWSIM.Extensions.SolidCraft
             var design = Path.Combine(output, r.ModelName + ".sc");
             var picture = Path.Combine(output, r.ModelName + " - render preview.png");
             var options = r.Options;
-            var job = new CadJob(new CadToolRequest { Tool = CadTool.PlantModel, Title = "Render Preview", Output = output, Program = "SolidCraft" });
+            var job = new CadJob(new CadToolRequest { Tool = CadTool.PlantModel, Title = L10n.T("Render Preview"), Output = output, Program = "SolidCraft" });
             CadToolPrompt.Watch(job);
-            job.Start(fs, "Render preview", () =>
+            job.Start(fs, L10n.T("Render preview"), () =>
             {
-                CadJob.Report("Building the 3D model of the flowsheet");
+                CadJob.Report(L10n.T("Building the 3D model of the flowsheet"));
                 var model = PlantModelBuilder.Build(fs, r.ModelName, PlantLayout.Load(fs), options);
                 var error = SolidCraftRunner.Preview(folder, design, SolidCraftScript.CreateRenderSetup(model, 16), picture, 800, 500);
-                if (error != null) return "SolidCraft could not render the preview: " + error;
+                if (error != null) return L10n.T("SolidCraft could not render the preview: {0}", error);
                 CadJob.Open(picture);
                 return null;
             });
@@ -545,6 +546,9 @@ namespace DWSIM.Extensions.SolidCraft
 
         /// <summary>The plant layouts of the 3D model, in the order of <see cref="PlantLayoutKind"/>.</summary>
         public static readonly string[] PlantLayouts = { "Compact", "Medium", "Sparse" };
+
+        /// <summary>The plant layouts as the dialogs show them (the options keep <see cref="PlantLayouts"/>).</summary>
+        public static string[] PlantLayoutTexts => new[] { L10n.T("Compact"), L10n.T("Medium"), L10n.T("Sparse") };
 
         /// <summary>The document statuses offered for the title block (another can be typed).</summary>
         public static readonly string[] Statuses = { "PRELIMINARY", "FOR REVIEW", "FOR APPROVAL", "APPROVED", "FOR CONSTRUCTION", "AS BUILT" };
@@ -614,9 +618,10 @@ namespace DWSIM.Extensions.SolidCraft
         public static string OverwriteWarning(List<string> files)
         {
             var names = files.Select(Path.GetFileName).ToList();
-            var shown = string.Join(", ", names.Take(6)) + (names.Count > 6 ? " and " + (names.Count - 6) + " more" : "");
-            return (names.Count == 1 ? "1 file" : names.Count + " files") + " from an earlier export will be replaced: " + shown +
-                ". Changes made to them in CADCraft or another CAD program are lost unless the old files are kept.";
+            var shown = names.Count > 6 ? L10n.T("{0} and {1} more", string.Join(", ", names.Take(6)), names.Count - 6) : string.Join(", ", names);
+            return L10n.N("{0} file from an earlier export will be replaced: {1}. Changes made to it in CADCraft or another CAD program are lost unless the old file is kept.",
+                "{0} files from an earlier export will be replaced: {1}. Changes made to them in CADCraft or another CAD program are lost unless the old files are kept.",
+                names.Count, names.Count, shown);
         }
 
         /// <summary>Moves the files to a "Superseded" folder, named by date and time, next to them; returns the folder, or null when there was nothing to move.</summary>
@@ -633,19 +638,20 @@ namespace DWSIM.Extensions.SolidCraft
         public static string Validate(CadToolRequest r)
         {
             if (!r.ProgramFound)
-                return r.Program + " was not found in " + (string.IsNullOrWhiteSpace(r.ProgramFolder) ? "the folder given" : r.ProgramFolder) +
-                    ": choose the folder that holds " + CADCraftSession.Exe(r.ProgramExe) + ".";
-            if (string.IsNullOrWhiteSpace(r.Output)) return "Choose where to save the output.";
-            if (r.Items != null && !r.Items.Any(i => i.Checked)) return "Choose at least one " + (r.Tool == CadTool.PipingIsometrics ? "line." : "item.");
-            if (r.ShowsDrawingSet && r.Options.DrawingSet && !r.Options.SavePdf) return "The drawing set is bound from the PDF files: tick PDF, or leave the drawing set out.";
+                return string.IsNullOrWhiteSpace(r.ProgramFolder)
+                    ? L10n.T("{0} was not found in the folder given: choose the folder that holds {1}.", r.Program, CADCraftSession.Exe(r.ProgramExe))
+                    : L10n.T("{0} was not found in {1}: choose the folder that holds {2}.", r.Program, r.ProgramFolder, CADCraftSession.Exe(r.ProgramExe));
+            if (string.IsNullOrWhiteSpace(r.Output)) return L10n.T("Choose where to save the output.");
+            if (r.Items != null && !r.Items.Any(i => i.Checked)) return r.Tool == CadTool.PipingIsometrics ? L10n.T("Choose at least one line.") : L10n.T("Choose at least one item.");
+            if (r.ShowsDrawingSet && r.Options.DrawingSet && !r.Options.SavePdf) return L10n.T("The drawing set is bound from the PDF files: tick PDF, or leave the drawing set out.");
             try
             {
                 var full = Path.GetFullPath(r.Output);
-                if (r.OutputIsFile && string.IsNullOrWhiteSpace(Path.GetFileNameWithoutExtension(full))) return "Give the drawing a file name.";
+                if (r.OutputIsFile && string.IsNullOrWhiteSpace(Path.GetFileNameWithoutExtension(full))) return L10n.T("Give the drawing a file name.");
             }
             catch (Exception ex)
             {
-                return "The output path is not valid (" + ex.Message + ").";
+                return L10n.T("The output path is not valid ({0}).", ex.Message);
             }
             return null;
         }

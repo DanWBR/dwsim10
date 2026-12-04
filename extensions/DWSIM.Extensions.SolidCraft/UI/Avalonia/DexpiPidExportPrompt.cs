@@ -19,6 +19,7 @@ using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Platform.Storage;
 using DWSIM.Interfaces;
+using DWSIM.Localization;
 
 namespace DWSIM.Extensions.SolidCraft
 {
@@ -44,7 +45,7 @@ namespace DWSIM.Extensions.SolidCraft
             }
             catch (Exception ex)
             {
-                try { fs.ShowMessage("DEXPI P&ID export could not open: " + ex.GetBaseException().Message, IFlowsheet.MessageType.GeneralError); } catch { }
+                try { fs.ShowMessage(L10n.T("DEXPI P&ID export could not open: {0}", ex.GetBaseException().Message), IFlowsheet.MessageType.GeneralError); } catch { }
             }
         }
     }

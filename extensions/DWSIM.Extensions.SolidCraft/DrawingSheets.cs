@@ -22,6 +22,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using Newtonsoft.Json.Linq;
+using DWSIM.Localization;
 
 namespace DWSIM.Extensions.SolidCraft
 {
@@ -173,7 +174,7 @@ namespace DWSIM.Extensions.SolidCraft
             var o = ExportOptions.Load();
             foreach (var ext in Extensions) if (File.Exists(outputBase + ext)) File.Delete(outputBase + ext);
             // a drawing of many keeps its "drawing 3 of 10" in the window
-            if (string.IsNullOrEmpty(what)) CadJob.Report("CADCraft: saving " + FormatsText(o));
+            if (string.IsNullOrEmpty(what)) CadJob.Report(L10n.T("CADCraft: saving {0}", FormatsText(o)));
             if (o.SavePdf) session.Execute("plot", new JObject { ["path"] = outputBase + ".pdf", ["layout"] = layout }, 300);
             // CADCraft leaves raster images out of its PDFs: a picture logo is stamped on the page
             var picture = pictureLogo;

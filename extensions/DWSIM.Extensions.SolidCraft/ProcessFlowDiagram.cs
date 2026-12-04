@@ -27,6 +27,7 @@ using DWSIM.Interfaces.Enums.GraphicObjects;
 using Newtonsoft.Json.Linq;
 using Converter = DWSIM.SharedClasses.SystemsOfUnits.Converter;
 using ObjectType = DWSIM.Interfaces.Enums.GraphicObjects.ObjectType;
+using DWSIM.Localization;
 
 namespace DWSIM.Extensions.SolidCraft
 {
@@ -497,7 +498,7 @@ namespace DWSIM.Extensions.SolidCraft
             }
 
             File.Delete(outputBase + ".dxf");
-            CadJob.Report(pid ? "CADCraft: drawing the P&ID" : "CADCraft: drawing the process flow diagram");
+            CadJob.Report(pid ? L10n.T("CADCraft: drawing the P&ID") : L10n.T("CADCraft: drawing the process flow diagram"));
             using (var session = new CADCraftSession(cadcraftFolder))
             {
                 if (session.Tool("new_drawing", new JObject { ["metric"] = true }, "new drawing") == null)
@@ -540,7 +541,7 @@ namespace DWSIM.Extensions.SolidCraft
 
                 if (pid)
                 {
-                    CadJob.Report("CADCraft: drawing the legend sheet");
+                    CadJob.Report(L10n.T("CADCraft: drawing the legend sheet"));
                     try
                     {
                         Legend(session, outputBase, style, title, units, actuated,

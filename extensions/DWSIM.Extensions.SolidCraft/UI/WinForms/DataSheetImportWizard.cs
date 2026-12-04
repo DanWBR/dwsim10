@@ -25,6 +25,7 @@ using System.Windows.Forms;
 using AeroWizard;
 using DWSIM.ExtensionMethods;
 using DWSIM.Interfaces;
+using DWSIM.Localization;
 
 namespace DWSIM.Extensions.SolidCraft
 {
@@ -74,7 +75,7 @@ namespace DWSIM.Extensions.SolidCraft
 
         private void btnBrowse_Click(object sender, EventArgs e)
         {
-            using (var d = new OpenFileDialog { Filter = "Data sheets (*.pdf, *.png, *.jpg, *.dxf, *.dwg)|" + string.Join(";", DrawingImportClient.Extensions.Select(x => "*" + x)) + "|All files|*.*" })
+            using (var d = new OpenFileDialog { Filter = L10n.T("Data sheets") + " (*.pdf, *.png, *.jpg, *.dxf, *.dwg)|" + string.Join(";", DrawingImportClient.Extensions.Select(x => "*" + x)) + "|" + L10n.T("All files") + "|*.*" })
             {
                 if (d.ShowDialog(this) != DialogResult.OK) return;
                 txtFile.Text = d.FileName;
@@ -101,12 +102,12 @@ namespace DWSIM.Extensions.SolidCraft
             reading = new CancellationTokenSource();
             var token = reading.Token;
             SetBusy(true);
-            work.Start("Checking the AI Assistant's model");
+            work.Start(L10n.T("Checking the AI Assistant's model"));
             try
             {
                 var model = await work.Model(token, "a data sheet");
-                if (model == null) { btnRead.Text = "Read with the local model"; return; }
-                btnRead.Text = "Read the data sheet";
+                if (model == null) { btnRead.Text = L10n.T("Read with the local model"); return; }
+                btnRead.Text = L10n.T("Read the data sheet");
                 await Task.Run(() => session.Read(token, s => BeginInvoke((Action)(() => { if (!token.IsCancellationRequested) work.Step(s); }))));
                 session.Loaded();
                 work.Stop();
@@ -117,13 +118,13 @@ namespace DWSIM.Extensions.SolidCraft
             catch (Exception ex) when (token.IsCancellationRequested || ex is OperationCanceledException)
             {
                 work.Stop();
-                lblReadStatus.Text = "Reading cancelled.";
+                lblReadStatus.Text = L10n.T("Reading cancelled.");
             }
             catch (Exception ex)
             {
                 work.Stop();
-                lblReadStatus.Text = "The data sheet could not be read: " + ex.GetBaseException().Message + " (the details are in the flowsheet's log)";
-                session.Flowsheet.ShowMessage("Set Equipment up from Data Sheet: " + ex, IFlowsheet.MessageType.GeneralError);
+                lblReadStatus.Text = L10n.T("The data sheet could not be read: {0} (the details are in the flowsheet's log)", ex.GetBaseException().Message);
+                session.Flowsheet.ShowMessage(L10n.T("Set Equipment up from Data Sheet: {0}", ex), IFlowsheet.MessageType.GeneralError);
             }
             finally
             {
@@ -159,17 +160,17 @@ namespace DWSIM.Extensions.SolidCraft
 
         private void btnOpenReading_Click(object sender, EventArgs e)
         {
-            using (var d = new OpenFileDialog { Filter = "Data sheet readings (*.json)|*.json" })
+            using (var d = new OpenFileDialog { Filter = L10n.T("Data sheet readings") + " (*.json)|*.json" })
             {
                 if (d.ShowDialog(this) != DialogResult.OK) return;
                 try
                 {
                     session.Open(File.ReadAllText(d.FileName));
                     txtFile.Text = session.File;
-                    lblReadStatus.Text = session.Reading.Fields.Count + " values in the saved reading.";
+                    lblReadStatus.Text = L10n.T("{0} values in the saved reading.", session.Reading.Fields.Count);
                     Loaded();
                 }
-                catch (Exception ex) { lblReadStatus.Text = "The reading could not be opened: " + ex.Message; }
+                catch (Exception ex) { lblReadStatus.Text = L10n.T("The reading could not be opened: {0}", ex.Message); }
             }
         }
 
@@ -177,7 +178,7 @@ namespace DWSIM.Extensions.SolidCraft
         {
             if (session.Reading == null) return;
             if (wizard.SelectedPage == wpValues) TakeValues();
-            using (var d = new SaveFileDialog { Filter = "Data sheet readings (*.json)|*.json", FileName = Path.GetFileNameWithoutExtension(session.File) + " - reading.json" })
+            using (var d = new SaveFileDialog { Filter = L10n.T("Data sheet readings") + " (*.json)|*.json", FileName = Path.GetFileNameWithoutExtension(session.File) + " - reading.json" })
             {
                 if (d.ShowDialog(this) != DialogResult.OK) return;
                 session.SaveReading(d.FileName);
@@ -289,10 +290,10 @@ namespace DWSIM.Extensions.SolidCraft
             Fill(session.Issues);
             var supported = DataSheetImport.Supported(session.Reading.EquipmentType);
             btnApply.Enabled = supported && (session.Target == null || session.Changes.Count > 0);
-            btnApply.Text = session.Target == null ? "Make the new equipment" : "Make the ticked changes";
-            lblSummary.Text = !supported ? "This kind of equipment is not set up from a data sheet yet." :
-                session.Target == null ? "A new " + session.Reading.EquipmentType.Replace("_", " ") + " with its inlet and outlet streams, set up from the sheet." :
-                session.Changes.Count(c => c.Use) + " of " + session.Changes.Count + " changes ticked for " + session.Target.GraphicObject.Tag + ".";
+            btnApply.Text = session.Target == null ? L10n.T("Make the new equipment") : L10n.T("Make the ticked changes");
+            lblSummary.Text = !supported ? L10n.T("This kind of equipment is not set up from a data sheet yet.") :
+                session.Target == null ? L10n.T("A new {0} with its inlet and outlet streams, set up from the sheet.", session.Reading.EquipmentType.Replace("_", " ")) :
+                L10n.T("{0} of {1} changes ticked for {2}.", session.Changes.Count(c => c.Use), session.Changes.Count, session.Target.GraphicObject.Tag);
         }
 
         void Fill(IEnumerable<ImportIssue> issues)
@@ -320,7 +321,7 @@ namespace DWSIM.Extensions.SolidCraft
         {
             UseWaitCursor = true;
             btnApply.Enabled = false;
-            lblSummary.Text = "Making the changes and solving the flowsheet...";
+            lblSummary.Text = L10n.T("Making the changes and solving the flowsheet...");
             lblSummary.Refresh();
             try
             {
@@ -334,12 +335,12 @@ namespace DWSIM.Extensions.SolidCraft
                 cbTarget.SelectedItem = session.Target.GraphicObject.Tag;
                 loading = false;
             }
-            catch (Exception ex) { lblSummary.Text = "The changes could not be made: " + ex.GetBaseException().Message; }
+            catch (Exception ex) { lblSummary.Text = L10n.T("The changes could not be made: {0}", ex.GetBaseException().Message); }
             finally
             {
                 UseWaitCursor = false;
                 btnApply.Enabled = true;
-                btnApply.Text = "Make the ticked changes";
+                btnApply.Text = L10n.T("Make the ticked changes");
             }
         }
 

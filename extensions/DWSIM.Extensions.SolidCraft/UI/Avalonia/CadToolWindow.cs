@@ -29,6 +29,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using DWSIM.UI.Shared.Avalonia;
+using DWSIM.Localization;
 
 namespace DWSIM.Extensions.SolidCraft
 {
@@ -179,7 +180,7 @@ namespace DWSIM.Extensions.SolidCraft
                 if (r.ShowsDrawingSet)
                 {
                     drawingSet = new CheckBox { Content = "One PDF with a drawing list" };
-                    rows.Add(("Drawing set", drawingSet));
+                    rows.Add((L10n.T("Drawing set"), drawingSet));
                 }
                 root.Children.Add(Group("Drawing", Rows(rows.ToArray())));
 
@@ -207,7 +208,7 @@ namespace DWSIM.Extensions.SolidCraft
                     b.Click += (_, _) => { foreach (var c in itemChecks) c.IsChecked = value; };
                     return b;
                 }
-                root.Children.Add(Group(r.Tool == CadTool.PipingIsometrics ? "Lines to draw" : r.Tool == CadTool.DataSheets ? "Data sheets to write" : "Items to draw", new StackPanel
+                root.Children.Add(Group(r.Tool == CadTool.PipingIsometrics ? L10n.T("Lines to draw") : r.Tool == CadTool.DataSheets ? L10n.T("Data sheets to write") : L10n.T("Items to draw"), new StackPanel
                 {
                     Spacing = 6,
                     Children =
@@ -251,10 +252,10 @@ namespace DWSIM.Extensions.SolidCraft
                 foreach (var c in new[] { labels, flowAnimation, insulation, platforms, instruments, dynamicReplay, gltf, arrangement }) checks.Children.Add(c);
                 rackHeight = Short();
                 itemGap = Short();
-                plantLayout = new ComboBox { ItemsSource = CadTools.PlantLayouts, MinWidth = 160 };
+                plantLayout = new ComboBox { ItemsSource = CadTools.PlantLayoutTexts, MinWidth = 160 };
                 ToolTip.SetTip(plantLayout, "Compact: the flowsheet's columns and rows, each as wide as its largest item. Medium: the same with room for access. Sparse: the flowsheet drawing scaled up.");
                 root.Children.Add(Group("3D model", Rows((null, checks), ("Plant layout", plantLayout),
-                    ("Top of the pipe rack (" + r.LengthUnits + ")", rackHeight), ("Smallest gap between items (" + r.LengthUnits + ")", itemGap))));
+                    (L10n.T("Top of the pipe rack ({0})", r.LengthUnits), rackHeight), (L10n.T("Smallest gap between items ({0})", r.LengthUnits), itemGap))));
 
                 render = new CheckBox { Content = "Render a photorealistic picture of the model (path tracing)" };
                 // a preset, or a size typed as "width x height"
@@ -282,7 +283,7 @@ namespace DWSIM.Extensions.SolidCraft
             }
 
             overwriteText = new TextBlock { Foreground = Brushes.DarkOrange, TextWrapping = TextWrapping.Wrap };
-            keepCopy = new CheckBox { Content = "Keep the old files: move them to a \"Superseded\" folder first" };
+            keepCopy = new CheckBox { Content = L10n.T("Keep the old files: move them to a \"Superseded\" folder first") };
             overwrite = Group("Files from an earlier export", new StackPanel { Spacing = 6, Children = { overwriteText, keepCopy } });
             overwrite.IsVisible = false;
             root.Children.Add(overwrite);
@@ -378,7 +379,7 @@ namespace DWSIM.Extensions.SolidCraft
             var n = Samples[samples.SelectedIndex].Samples;
             renderTime.Opacity = render.IsChecked == true ? 1 : 0.5;
             renderTime.Foreground = CadTools.RenderSeconds(width, height, n) > CadTools.LongRenderSeconds ? Brushes.DarkOrange : Brushes.Gray;
-            renderTime.Text = "Render time: " + CadTools.RenderTimeText(width, height, n) + ", longer on a slower one.";
+            renderTime.Text = L10n.T("Render time: {0}, longer on a slower one.", CadTools.RenderTimeText(width, height, n));
         }
 
         /// <summary>The preview needs the design the 3D model saved last, in the output folder.</summary>
@@ -415,7 +416,7 @@ namespace DWSIM.Extensions.SolidCraft
             if (Storage == null) return;
             var picked = await Storage.OpenFolderPickerAsync(new FolderPickerOpenOptions
             {
-                Title = "The folder that holds " + CADCraftSession.Exe(Request.ProgramExe),
+                Title = L10n.T("The folder that holds {0}", CADCraftSession.Exe(Request.ProgramExe)),
                 SuggestedStartLocation = await Folder(programFolder.Text)
             });
             var path = picked.FirstOrDefault()?.TryGetLocalPath();
@@ -462,7 +463,7 @@ namespace DWSIM.Extensions.SolidCraft
             {
                 Title = "The logo for the title block",
                 SuggestedStartLocation = await Folder(folder),
-                FileTypeFilter = new[] { new FilePickerFileType("Drawings and pictures (DXF, DWG, PNG, JPEG, BMP)") { Patterns = new[] { "*.dxf", "*.dwg", "*.png", "*.jpg", "*.jpeg", "*.bmp" } } }
+                FileTypeFilter = new[] { new FilePickerFileType(L10n.T("Drawings and pictures (DXF, DWG, PNG, JPEG, BMP)")) { Patterns = new[] { "*.dxf", "*.dwg", "*.png", "*.jpg", "*.jpeg", "*.bmp" } } }
             });
             var path = picked.FirstOrDefault()?.TryGetLocalPath();
             if (path != null) logo.Text = path;
@@ -501,7 +502,7 @@ namespace DWSIM.Extensions.SolidCraft
                 o.DrawingOwner = owner.Text ?? "";
                 if (clearance != null)
                 {
-                    if (!TryRead(clearance.Text, out var c)) return "The line clearance is not a number.";
+                    if (!TryRead(clearance.Text, out var c)) return L10n.T("The line clearance is not a number.");
                     o.LineClearance = Math.Max(1, Math.Min(15, c));
                 }
                 o.ProjectNumber = projectNumber.Text?.Trim() ?? "";
@@ -514,7 +515,7 @@ namespace DWSIM.Extensions.SolidCraft
                 o.Status = (status.SelectedIndex >= 0 ? CadTools.Statuses[status.SelectedIndex] : status.Text)?.Trim() ?? "";
                 o.RevisionText = revisionText.Text?.Trim() ?? "";
                 o.Logo = logo.Text?.Trim() ?? "";
-                if (o.Logo.Length > 0 && !File.Exists(o.Logo)) return "The logo was not found: " + o.Logo;
+                if (o.Logo.Length > 0 && !File.Exists(o.Logo)) return L10n.T("The logo was not found: {0}", o.Logo);
             }
             if (r.ShowsModelOptions)
             {
@@ -526,13 +527,13 @@ namespace DWSIM.Extensions.SolidCraft
                 o.DynamicReplay = dynamicReplay.IsChecked == true;
                 o.Gltf = gltf.IsChecked == true;
                 o.Arrangement = arrangement.IsChecked == true;
-                if (!TryRead(rackHeight.Text, out var rack)) return "The top of the pipe rack is not a number.";
-                if (!TryRead(itemGap.Text, out var gap)) return "The gap between items is not a number.";
+                if (!TryRead(rackHeight.Text, out var rack)) return L10n.T("The top of the pipe rack is not a number.");
+                if (!TryRead(itemGap.Text, out var gap)) return L10n.T("The gap between items is not a number.");
                 o.RackHeight = Math.Max(2.5, Math.Min(30, r.FromLength(rack)));
                 o.ItemGap = Math.Max(0.5, Math.Min(20, r.FromLength(gap)));
                 o.PlantLayout = CadTools.PlantLayouts[Math.Max(0, plantLayout.SelectedIndex)];
                 o.Render = render.IsChecked == true;
-                if (!CadTools.TryReadSize(ResolutionText, out var width, out var height)) return "The resolution is the width and the height in pixels, such as 2000 x 1250.";
+                if (!CadTools.TryReadSize(ResolutionText, out var width, out var height)) return L10n.T("The resolution is the width and the height in pixels, such as 2000 x 1250.");
                 o.RenderWidth = width;
                 o.RenderHeight = height;
                 o.RenderSamples = Samples[Math.Max(0, samples.SelectedIndex)].Samples;

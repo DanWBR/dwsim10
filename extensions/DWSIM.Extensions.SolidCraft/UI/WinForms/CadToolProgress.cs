@@ -20,6 +20,7 @@ using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
 using DWSIM.ExtensionMethods;
+using DWSIM.Localization;
 
 namespace DWSIM.Extensions.SolidCraft
 {
@@ -61,7 +62,7 @@ namespace DWSIM.Extensions.SolidCraft
 
         void UpdateState()
         {
-            lblElapsed.Text = (Job.Finished ? "Time: " : "Elapsed: ") + CadJob.Duration(Job.Elapsed);
+            lblElapsed.Text = (Job.Finished ? L10n.T("Time: {0}", CadJob.Duration(Job.Elapsed)) : L10n.T("Elapsed: {0}", CadJob.Duration(Job.Elapsed)));
             if (!Job.Finished)
             {
                 lblStep.Text = Job.Step;

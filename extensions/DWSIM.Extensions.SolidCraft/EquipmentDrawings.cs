@@ -22,6 +22,7 @@ using System.IO;
 using System.Linq;
 using DWSIM.Interfaces;
 using Newtonsoft.Json.Linq;
+using DWSIM.Localization;
 
 namespace DWSIM.Extensions.SolidCraft
 {
@@ -74,7 +75,7 @@ namespace DWSIM.Extensions.SolidCraft
             {
                 foreach (var item in items)
                 {
-                    CadJob.Report(string.Format(CultureInfo.InvariantCulture, "CADCraft: drawing {0} of {1}, {2}", items.IndexOf(item) + 1, items.Count, item.Tag));
+                    CadJob.Report(L10n.T("CADCraft: drawing {0} of {1}, {2}", items.IndexOf(item) + 1, items.Count, item.Tag));
                     try
                     {
                         var outputBase = Path.Combine(outputFolder, name + " - GA " + Safe(item.Tag));

@@ -25,6 +25,7 @@ using DWSIM.Interfaces.Enums;
 using DWSIM.Interfaces.Enums.GraphicObjects;
 using Newtonsoft.Json.Linq;
 using Converter = DWSIM.SharedClasses.SystemsOfUnits.Converter;
+using DWSIM.Localization;
 
 namespace DWSIM.Extensions.SolidCraft
 {
@@ -107,7 +108,7 @@ namespace DWSIM.Extensions.SolidCraft
             {
                 foreach (var sheet in sheets)
                 {
-                    CadJob.Report(string.Format(CultureInfo.InvariantCulture, "CADCraft: data sheet {0} of {1}, {2}", sheets.IndexOf(sheet) + 1, sheets.Count, sheet.Tag));
+                    CadJob.Report(L10n.T("CADCraft: data sheet {0} of {1}, {2}", sheets.IndexOf(sheet) + 1, sheets.Count, sheet.Tag));
                     try
                     {
                         var file = Draw(session, sheet, Path.Combine(outputFolder, name + " - DS " + Safe(sheet.Tag)), style, titleFor(sheet.Kind, sheet.Subtitle, sheet.Number), temp);

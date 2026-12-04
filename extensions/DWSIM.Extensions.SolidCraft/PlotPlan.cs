@@ -23,6 +23,7 @@ using System.Linq;
 using DWSIM.Interfaces;
 using DWSIM.Interfaces.Enums.GraphicObjects;
 using Newtonsoft.Json.Linq;
+using DWSIM.Localization;
 
 namespace DWSIM.Extensions.SolidCraft
 {
@@ -287,7 +288,7 @@ namespace DWSIM.Extensions.SolidCraft
             }
 
             File.Delete(outputBase + ".dxf");
-            CadJob.Report("CADCraft: drawing the plot plan");
+            CadJob.Report(L10n.T("CADCraft: drawing the plot plan"));
             using (var session = new CADCraftSession(cadcraftFolder))
             {
                 if (session.Tool("new_drawing", new JObject { ["metric"] = true }, "new drawing") == null)

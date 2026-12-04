@@ -17,6 +17,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using DWSIM.Localization;
 
 namespace DWSIM.Extensions.SolidCraft
 {
@@ -74,7 +75,7 @@ namespace DWSIM.Extensions.SolidCraft
         public async void ShowModel()
         {
             if (ModelLabel == null) return;
-            ModelLabel.Text = "Asking the AI Assistant which model it reads with...";
+            ModelLabel.Text = L10n.T("Asking the AI Assistant which model it reads with...");
             try
             {
                 var m = await Task.Run(() => DrawingImportClient.Model(CancellationToken.None));
@@ -82,7 +83,7 @@ namespace DWSIM.Extensions.SolidCraft
             }
             catch (Exception ex)
             {
-                if (!ModelLabel.IsDisposed) ModelLabel.Text = "The AI Assistant's model could not be read: " + ex.GetBaseException().Message;
+                if (!ModelLabel.IsDisposed) ModelLabel.Text = L10n.T("The AI Assistant's model could not be read: {0}", ex.GetBaseException().Message);
             }
         }
 

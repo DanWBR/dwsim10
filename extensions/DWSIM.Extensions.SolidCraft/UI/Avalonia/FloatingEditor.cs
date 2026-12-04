@@ -21,6 +21,7 @@ using Avalonia.Controls;
 using Avalonia.Threading;
 using DWSIM.Interfaces;
 using DWSIM.UI.Shared.Avalonia;
+using DWSIM.Localization;
 
 namespace DWSIM.Extensions.SolidCraft.Viewer3D
 {
@@ -60,7 +61,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             if (fs.SimulationObjects.TryGetValue(id, out var obj) && obj.GraphicObject != null) tag = obj.GraphicObject.Tag;
             var window = new Window
             {
-                Title = tag + " - DWSIM",
+                Title = L10n.T("{0} - DWSIM", tag),
                 Width = 560,
                 Height = 760,
                 Content = content,

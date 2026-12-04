@@ -22,6 +22,7 @@ using System.IO;
 using System.Linq;
 using DWSIM.Interfaces;
 using Newtonsoft.Json.Linq;
+using DWSIM.Localization;
 
 namespace DWSIM.Extensions.SolidCraft
 {
@@ -100,7 +101,7 @@ namespace DWSIM.Extensions.SolidCraft
                 var runs = only == null ? model.Pipes : model.Pipes.Where(r => only.Contains(r.Tag)).ToList();
                 foreach (var run in runs)
                 {
-                    CadJob.Report(string.Format(CultureInfo.InvariantCulture, "CADCraft: drawing {0} of {1}, line {2}", runs.IndexOf(run) + 1, runs.Count, run.Tag));
+                    CadJob.Report(L10n.T("CADCraft: drawing {0} of {1}, line {2}", runs.IndexOf(run) + 1, runs.Count, run.Tag));
                     try
                     {
                         if (!numbers.TryGetValue(run.Tag ?? "", out var n))

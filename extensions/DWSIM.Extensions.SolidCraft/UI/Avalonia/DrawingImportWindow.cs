@@ -32,6 +32,7 @@ using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using DWSIM.Interfaces;
 using DWSIM.UI.Shared.Avalonia;
+using DWSIM.Localization;
 
 namespace DWSIM.Extensions.SolidCraft
 {
@@ -82,7 +83,7 @@ namespace DWSIM.Extensions.SolidCraft
             Height = 780;
             frame = new WizardFrame(() => Close(), DrawingImportSession.Steps, DrawingImportSession.StepTexts,
                 new[] { DrawingPage(), ItemsPage(), LinesPage(), ProcessPage(), BuildPage() },
-                "Nothing is added to the simulation until the flowsheet is built on the last step.")
+                L10n.T("Nothing is added to the simulation until the flowsheet is built on the last step."))
             {
                 Ready = () => session.Reading != null && reading == null,
                 // the process page's choices are taken when it is left, forwards or back
@@ -122,7 +123,7 @@ namespace DWSIM.Extensions.SolidCraft
             };
             var browse = new Button { Content = "Browse...", Margin = new Thickness(6, 0, 0, 0) };
             browse.Click += async (_, _) => await BrowseDrawing();
-            kind = new ComboBox { ItemsSource = new[] { "Detect", "Process flow diagram (PFD)", "Piping and instrumentation diagram (P&ID)" }, SelectedIndex = 0, MinWidth = 320 };
+            kind = new ComboBox { ItemsSource = new[] { L10n.T("Detect"), L10n.T("Process flow diagram (PFD)"), L10n.T("Piping and instrumentation diagram (P&ID)") }, SelectedIndex = 0, MinWidth = 320 };
             read = new Button { Content = "Read the drawing", IsEnabled = false };
             read.Click += async (_, _) => await Read();
             cancelRead = new Button { Content = "Cancel", IsEnabled = false };
@@ -200,7 +201,7 @@ namespace DWSIM.Extensions.SolidCraft
             session.Kind = kind.SelectedIndex == 1 ? "pfd" : kind.SelectedIndex == 2 ? "pid" : "auto";
             if (DexpiImport.IsDexpi(session.File) && DexpiImport.FindConverter() == null)
             {
-                readStatus.Text = DexpiImport.MissingText + " The download page was opened in the browser.";
+                readStatus.Text = L10n.T("{0} The download page was opened in the browser.", DexpiImport.MissingText);
                 DexpiImport.OpenDownloadPage();
                 return;
             }
@@ -208,14 +209,14 @@ namespace DWSIM.Extensions.SolidCraft
             var token = reading.Token;
             SetBusy(true);
             var dexpi = DexpiImport.IsDexpi(session.File);
-            work.Start(dexpi ? "Reading the DEXPI model" : "Checking the AI Assistant's model");
+            work.Start(dexpi ? L10n.T("Reading the DEXPI model") : L10n.T("Checking the AI Assistant's model"));
             try
             {
                 var model = dexpi ? (object)DexpiImport.Program : await work.Model(token, "a drawing");
                 if (model == null) { read.Content = "Read with the local model"; return; }
                 read.Content = "Read the drawing";
                 await Task.Run(() => session.Read(token, s => Dispatcher.UIThread.Post(() => { if (!token.IsCancellationRequested) work.Step(s); })));
-                work.Step("Matching the compounds and the property package");
+                work.Step(L10n.T("Matching the compounds and the property package"));
                 session.Propose();
                 work.Stop();
                 readStatus.Text = string.Format(CultureInfo.CurrentCulture, "{0} items and {1} lines read by {3} in {2}. Check them on the next pages.",
@@ -230,8 +231,8 @@ namespace DWSIM.Extensions.SolidCraft
             catch (Exception ex)
             {
                 work.Stop();
-                readStatus.Text = "The drawing could not be read: " + ex.GetBaseException().Message + " (the details are in the flowsheet's log)";
-                session.Flowsheet.ShowMessage("Import Flowsheet from Drawing: " + ex, IFlowsheet.MessageType.GeneralError);
+                readStatus.Text = L10n.T("The drawing could not be read: {0} (the details are in the flowsheet's log)", ex.GetBaseException().Message);
+                session.Flowsheet.ShowMessage(L10n.T("Import Flowsheet from Drawing: {0}", ex), IFlowsheet.MessageType.GeneralError);
             }
             finally
             {
@@ -262,7 +263,7 @@ namespace DWSIM.Extensions.SolidCraft
             var picked = await Storage.OpenFilePickerAsync(new FilePickerOpenOptions
             {
                 Title = "A saved drawing reading",
-                FileTypeFilter = new[] { new FilePickerFileType("Drawing readings") { Patterns = new[] { "*.json" } } }
+                FileTypeFilter = new[] { new FilePickerFileType(L10n.T("Drawing readings")) { Patterns = new[] { "*.json" } } }
             });
             var path = picked.FirstOrDefault()?.TryGetLocalPath();
             if (path == null) return;
@@ -270,10 +271,10 @@ namespace DWSIM.Extensions.SolidCraft
             {
                 session.Open(File.ReadAllText(path));
                 file.Text = session.File;
-                readStatus.Text = session.Reading.Items.Count + " items and " + session.Reading.Lines.Count + " lines in the saved reading.";
+                readStatus.Text = L10n.T("{0} items and {1} lines in the saved reading.", session.Reading.Items.Count, session.Reading.Lines.Count);
                 Loaded();
             }
-            catch (Exception ex) { readStatus.Text = "The reading could not be opened: " + ex.Message; }
+            catch (Exception ex) { readStatus.Text = L10n.T("The reading could not be opened: {0}", ex.Message); }
         }
 
         async Task SaveReading()
@@ -285,7 +286,7 @@ namespace DWSIM.Extensions.SolidCraft
                 Title = "Save the reading",
                 SuggestedFileName = Path.GetFileNameWithoutExtension(session.File) + " - reading.json",
                 DefaultExtension = "json",
-                FileTypeChoices = new[] { new FilePickerFileType("Drawing readings") { Patterns = new[] { "*.json" } } }
+                FileTypeChoices = new[] { new FilePickerFileType(L10n.T("Drawing readings")) { Patterns = new[] { "*.json" } } }
             });
             var path = picked?.TryGetLocalPath();
             if (path != null) session.SaveReading(path);
@@ -423,7 +424,7 @@ namespace DWSIM.Extensions.SolidCraft
         void FillLines()
         {
             var u = session.Reading.Units;
-            Header(linesGrid, "Build", "Stream / line", "From", "To", "T (" + u.Temperature + ")", "P (" + u.Pressure + ")", "Mass flow (" + u.MassFlow + ")", "Vapor fraction");
+            Header(linesGrid, "Build", "Stream / line", "From", "To", "T (" + u.Temperature + ")", "P (" + u.Pressure + ")", L10n.T("Mass flow ({0})", u.MassFlow), "Vapor fraction");
             var ends = new List<string> { BatteryLimit };
             ends.AddRange(session.Reading.Items.Select(i => i.Tag));
             var row = 0;
@@ -529,9 +530,9 @@ namespace DWSIM.Extensions.SolidCraft
         {
             loading = true;
             var p = session.Reading.Process;
-            description.Text = (session.Reading.TitleBlock.Count > 0 ? "Drawing: " + session.Reading.DrawingName() + "\n" : "") +
-                (p.Description.Length > 0 ? p.Description : "The drawing's text does not tell the process.") +
-                (p.Evidence.Length > 0 ? "\nEvidence: " + p.Evidence : "") + (p.Confidence.Length > 0 ? "\nConfidence: " + p.Confidence : "");
+            description.Text = (session.Reading.TitleBlock.Count > 0 ? L10n.T("Drawing: {0}", session.Reading.DrawingName()) + "\n" : "") +
+                (p.Description.Length > 0 ? p.Description : L10n.T("The drawing's text does not tell the process.")) +
+                (p.Evidence.Length > 0 ? "\n" + L10n.T("Evidence: {0}", p.Evidence) : "") + (p.Confidence.Length > 0 ? "\n" + L10n.T("Confidence: {0}", p.Confidence) : "");
             processClass.SelectedIndex = Array.FindIndex(DrawingImport.ProcessClasses, c => string.Equals(c.Class, p.Class, StringComparison.OrdinalIgnoreCase)) + 1;
             package.SelectedItem = session.Setup.PropertyPackage;
             var u = session.Reading.Units;
@@ -574,7 +575,7 @@ namespace DWSIM.Extensions.SolidCraft
                 session.TakeCompoundsAndPackage();
                 FillProcess();
             }
-            catch (Exception ex) { description.Text = "The Simulation Wizard could not be opened: " + ex.GetBaseException().Message; }
+            catch (Exception ex) { description.Text = L10n.T("The Simulation Wizard could not be opened: {0}", ex.GetBaseException().Message); }
         }
 
         #endregion
@@ -593,7 +594,7 @@ namespace DWSIM.Extensions.SolidCraft
             update.IsCheckedChanged += (_, _) =>
             {
                 session.UpdateExisting = update.IsChecked == true;
-                build.Content = session.UpdateExisting ? "Update the flowsheet" : "Build the flowsheet";
+                build.Content = session.UpdateExisting ? L10n.T("Update the flowsheet") : L10n.T("Build the flowsheet");
                 if (session.Built == null) FillChecks();
             };
             build = new Button { Content = "Build the flowsheet" };
@@ -663,7 +664,7 @@ namespace DWSIM.Extensions.SolidCraft
             var errors = list.Any(i => i.Level == ImportIssue.Levels.Error);
             build.IsEnabled = session.Built == null && !errors;
             if (session.Built == null)
-                summary.Text = errors ? "Correct the errors on the earlier pages before building." : "Ready to build" + (list.Count > 0 ? "; the warnings above are worth a look." : ".");
+                summary.Text = errors ? L10n.T("Correct the errors on the earlier pages before building.") : list.Count > 0 ? L10n.T("Ready to build; the warnings above are worth a look.") : L10n.T("Ready to build.");
         }
 
         async Task BuildFlowsheet()
@@ -683,7 +684,7 @@ namespace DWSIM.Extensions.SolidCraft
             }
             catch (Exception ex)
             {
-                summary.Text = "The flowsheet could not be built: " + ex.GetBaseException().Message;
+                summary.Text = L10n.T("The flowsheet could not be built: {0}", ex.GetBaseException().Message);
             }
         }
 
@@ -720,7 +721,7 @@ namespace DWSIM.Extensions.SolidCraft
             }
             catch (Exception ex)
             {
-                summary.Text = "The fit failed: " + ex.GetBaseException().Message;
+                summary.Text = L10n.T("The fit failed: {0}", ex.GetBaseException().Message);
             }
             finally
             {
@@ -839,7 +840,7 @@ namespace DWSIM.Extensions.SolidCraft
             catch (Exception ex)
             {
                 Console.WriteLine("Drawing import: " + ex);
-                try { fs.ShowMessage("Import Flowsheet from Drawing could not open: " + ex.GetBaseException().Message, IFlowsheet.MessageType.GeneralError); } catch { }
+                try { fs.ShowMessage(L10n.T("Import Flowsheet from Drawing could not open: {0}", ex.GetBaseException().Message), IFlowsheet.MessageType.GeneralError); } catch { }
             }
         }
     }
@@ -866,7 +867,7 @@ namespace DWSIM.Extensions.SolidCraft
             }
             catch (Exception ex)
             {
-                try { fs.ShowMessage("DEXPI export could not open: " + ex.GetBaseException().Message, IFlowsheet.MessageType.GeneralError); } catch { }
+                try { fs.ShowMessage(L10n.T("DEXPI export could not open: {0}", ex.GetBaseException().Message), IFlowsheet.MessageType.GeneralError); } catch { }
             }
         }
     }

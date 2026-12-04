@@ -15,6 +15,7 @@
 
 using System.Windows.Forms;
 using DWSIM.Interfaces;
+using DWSIM.Localization;
 
 namespace DWSIM.Extensions.SolidCraft
 {
@@ -23,7 +24,7 @@ namespace DWSIM.Extensions.SolidCraft
     {
         internal static void Show(IFlowsheet fs)
         {
-            using (var d = new SaveFileDialog { Title = "Export DEXPI P&ID Model", Filter = "DEXPI models (*.xml)|*.xml", FileName = DexpiPidExportExtender.SuggestedName(fs) })
+            using (var d = new SaveFileDialog { Title = L10n.T("Export DEXPI P&ID Model"), Filter = "DEXPI models (*.xml)|*.xml", FileName = DexpiPidExportExtender.SuggestedName(fs) })
             {
                 if (d.ShowDialog(Form.ActiveForm) != DialogResult.OK) return;
                 DexpiPidExportExtender.Export(fs, d.FileName);
