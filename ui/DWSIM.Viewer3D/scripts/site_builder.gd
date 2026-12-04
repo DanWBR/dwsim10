@@ -208,7 +208,7 @@ func build_bar(style: StyleBox) -> PanelContainer:
 	# the hint wraps at the width of the buttons, so a long one does not stretch the bar
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_hint.custom_minimum_size = Vector2(1, 0)
-	_hint.add_theme_font_size_override("font_size", 11)
+	_hint.add_theme_font_size_override("font_size", 12)
 	_hint.add_theme_color_override("font_color", Color(0.27, 0.32, 0.38))
 	vb.add_child(_hint)
 	bar.visible = false
@@ -244,7 +244,7 @@ func build_bar(style: StyleBox) -> PanelContainer:
 	note.text = "Rough estimates in US dollars of 2026, for planning; not a quote."
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.custom_minimum_size = Vector2(240, 0)
-	note.add_theme_font_size_override("font_size", 10)
+	note.add_theme_font_size_override("font_size", 12)
 	note.add_theme_color_override("font_color", Color(0.4, 0.45, 0.5))
 	bv.add_child(note)
 	budget_panel.visible = false
@@ -375,7 +375,7 @@ func _fill(c: String) -> void:
 				b.gui_input.connect(func(ev):
 					if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_RIGHT:
 						_edit_prop(k))
-		b.add_theme_font_size_override("font_size", 11)
+		b.add_theme_font_size_override("font_size", 12)
 		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		b.expand_icon = true

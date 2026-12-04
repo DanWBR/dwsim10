@@ -544,7 +544,7 @@ func build_panel(style: StyleBox) -> PanelContainer:
 	_hint.text = "Click: a group. Ctrl+click: more groups. Alt+click: single islands. Double click: frame. Cut: the plane splits the selection."
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_hint.custom_minimum_size = Vector2(320, 0)
-	_hint.add_theme_font_size_override("font_size", 11)
+	_hint.add_theme_font_size_override("font_size", 12)
 	_hint.add_theme_color_override("font_color", Color(0.27, 0.32, 0.38))
 	v.add_child(_hint)
 	return panel

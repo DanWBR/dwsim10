@@ -110,12 +110,12 @@ func _run_cube() -> void:
 	await _click(main.panels_button.global_position + main.panels_button.size / 2.0)
 	await _wait(0.3)
 	log["panels_hidden"] = count.call()
-	log["button_hidden"] = main.panels_button.text
+	log["button_hidden"] = main.panels_button.tooltip_text
 	await _grab("cube_panels_hidden")
 	await _click(main.panels_button.global_position + main.panels_button.size / 2.0)
 	await _wait(0.3)
 	log["panels_after"] = count.call()
-	log["button_after"] = main.panels_button.text
+	log["button_after"] = main.panels_button.tooltip_text
 	var f := FileAccess.open(out_dir.path_join("selftest_cube.json"), FileAccess.WRITE)
 	f.store_string(JSON.stringify(log))
 	f.close()
@@ -1631,6 +1631,10 @@ func _run_twin(item: String) -> void:
 	var tw = main.twin3d
 	var log := {}
 	await _wait(1.0)
+	# the banner folds its details under the arrow of its first line: open them
+	log["details_folded"] = not tw._details.visible
+	tw.set_details(true)
+	await _wait(0.3)
 	await _shot("twin_banner")
 	log["banner_visible"] = tw.banner.visible
 	log["title"] = tw._title.text
@@ -1844,6 +1848,11 @@ func _twin_label_texts() -> Dictionary:
 ## and sent, then the walk with the path on the ground to the point.
 func _twin_round(tw, log: Dictionary) -> void:
 	var r := {}
+	# the round is a menu of the bottom row (the clipboard), tinted while it waits to be seen
+	r["clipboard_shown"] = main.dock.buttons["round"].visible
+	r["clipboard_tinted"] = main.dock._attention.has("round")
+	await _click(main.dock.buttons["round"].get_global_rect().get_center())
+	await _wait(0.4)
 	r["panel_visible"] = tw.round_panel.visible
 	r["title"] = tw._round_title.text
 	r["what"] = tw._round_what.text
@@ -1909,10 +1918,10 @@ func _run_ask(tag: String) -> void:
 	var b: Button = main.ask_button
 	log["available"] = main.assistant_available
 	log["visible"] = b.visible
-	log["text_plant"] = b.text
+	log["text_plant"] = b.tooltip_text
 	main._set_selection([id], true)
 	await _wait(0.3)
-	log["text_item"] = b.text
+	log["text_item"] = b.tooltip_text
 	var mode: Button = main.mode_button
 	log["mode_rect"] = [mode.global_position.x, mode.global_position.y, mode.size.x, mode.size.y]
 	log["ask_rect"] = [b.global_position.x, b.global_position.y, b.size.x, b.size.y]

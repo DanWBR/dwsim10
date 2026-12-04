@@ -56,7 +56,7 @@ func add_rows(g: GridContainer, owner_main: Node) -> void:
 	_status = Label.new()
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status.custom_minimum_size = Vector2(200, 0)
-	_status.add_theme_font_size_override("font_size", 11)
+	_status.add_theme_font_size_override("font_size", 12)
 	_status.add_theme_color_override("font_color", Color(0.27, 0.32, 0.38))
 	_status.text = "Stopped."
 	v.add_child(_status)
@@ -95,7 +95,7 @@ func add_rows(g: GridContainer, owner_main: Node) -> void:
 	_view_status = Label.new()
 	_view_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_view_status.custom_minimum_size = Vector2(200, 0)
-	_view_status.add_theme_font_size_override("font_size", 11)
+	_view_status.add_theme_font_size_override("font_size", 12)
 	_view_status.add_theme_color_override("font_color", Color(0.27, 0.32, 0.38))
 	_view_status.text = "Stopped."
 	vv.add_child(_view_status)

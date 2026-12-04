@@ -197,6 +197,8 @@ var selected: Array = []
 var hud: CanvasLayer
 var title_label: Label
 var status_label: Label
+## The second line of the title strip, while a plant model or a point cloud reports something.
+var title_note: Label
 var info_panel: PanelContainer
 var info_text: RichTextLabel
 var card: PanelContainer
@@ -318,6 +320,7 @@ func _ready() -> void:
 	var env_panel := surroundings.build_panel(_panel_style())
 	_glass(env_panel)
 	env_panel.name = "environment_panel"
+	env_panel.set_meta("dock_match", true)
 	plant_model.add_rows(env_panel.get_child(0) as GridContainer, self)
 	point_cloud.add_rows(env_panel.get_child(0) as GridContainer, self)
 	field_station = _FieldStation.new()
@@ -1897,11 +1900,13 @@ func _update_ask_button() -> void:
 		return
 	ask_button.visible = assistant_available or assistant_chat != null and assistant_chat.available
 	var tag := selection_tag()
-	ask_button.text = ("Ask the assistant about " + tag if tag != "" else "Ask the assistant about the plant") + " - Shift+Enter"
+	if ask_button.icon == null and dock != null:
+		ask_button.icon = dock.icon("sparkles")
+	var what := ("Ask the assistant about " + tag if tag != "" else "Ask the assistant about the plant") + " (Shift+Enter)"
 	if assistant_chat != null and assistant_chat.available:
-		ask_button.tooltip_text = "Asks the DWSIM Assistant about the selected item, or about the plant when nothing is selected, in a chat panel of this window (F12 opens it too)."
+		ask_button.tooltip_text = what + ", in a chat panel of this window (F12 opens it too)."
 	else:
-		ask_button.tooltip_text = "Opens the DWSIM Assistant in the DWSIM window with a question about the selected item, or about the plant when nothing is selected."
+		ask_button.tooltip_text = what + ", in the DWSIM window."
 
 
 ## The tag of the selected item, or "" when nothing is selected (a line belongs to its item).
@@ -1978,51 +1983,66 @@ func fly_to(id: String, seconds := 1.2) -> void:
 	rig.glide_to(f[0], f[1], seconds)
 
 
-## The panels down the left side (the title, the palette and the environment panel): as wide as the
-## widest of them, and shrunk all alike when the window is too short or too narrow for them.
-func _left_column(size: Vector2) -> void:
-	var col: Array = [title_panel]
-	if tools != null and tools.palette_panel != null:
-		col.append(tools.palette_panel)
-	var ep := hud.get_node_or_null("environment_panel") as Control
-	if ep != null:
-		col.append(ep)
-	var width := PANEL_W
-	for c in col:
-		var pc := c as PanelContainer
-		var st := pc.get_theme_stylebox("panel")
-		width = maxf(width, (pc.get_child(0) as Control).get_combined_minimum_size().x + (st.get_minimum_size().x if st != null else 0.0))
-	var tall := 0.0
-	var gaps := 12.0
-	for c in col:
-		var pc := c as PanelContainer
-		if pc.custom_minimum_size.x != width or pc.size.x != width:
-			pc.custom_minimum_size.x = width
-			pc.size = Vector2(width, 0.0)
-		elif pc.size.y > pc.get_combined_minimum_size().y + 0.5:
-			# wider, a wrapped text takes fewer lines: the panel comes down to its height
-			pc.size.y = pc.get_combined_minimum_size().y
-		if pc.visible:
-			tall += pc.size.y
-			gaps += 12.0
-	var x := left_x()
-	var fy: float = dock.floor_at(x, x + width, size) if dock != null else size.y
-	var s := clampf(minf((fy - gaps) / maxf(tall, 1.0), size.x * 0.45 / width), 0.5, 1.0)
-	var y := 12.0
-	for c in col:
-		var pc := c as PanelContainer
-		pc.scale = Vector2(s, s)
-		if pc == ep:
-			pc.position = Vector2(x, fy - pc.size.y * s - 12)
-		else:
-			pc.position = Vector2(x, y)
-			if pc.visible:
-				y += pc.size.y * s + 12.0
+## Which panel stands where; the dock places them on every frame (dock.gd, layout), in this order
+## within each region. The lists may hold nulls: a panel a module has not made yet.
+func dock_regions() -> Dictionary:
+	var tw = twin3d
+	return {
+		"title": title_panel,
+		"top": [tw.banner if tw != null else null],
+		"right": [info_panel,
+			model_review.panel if model_review != null else null,
+			cloud_tools.panel if cloud_tools != null else null,
+			cloud_bridge.panel if cloud_bridge != null else null,
+			cloud_check.panel if cloud_check != null else null],
+		"bottom_right": [editor.panel if editor != null else null,
+			site_builder.budget_panel if site_builder != null else null],
+		"bar": [tw.time_bar if tw != null else null],
+		"bottom": [site_builder.bar if site_builder != null else null,
+			site_builder.flyout if site_builder != null else null,
+			crew.panel if crew != null else null,
+			live.trend_panel if live != null else null],
+		"left": [tools.palette_panel if tools != null else null,
+			tw.maint_panel if tw != null else null],
+		"left_bottom": [hazard.legend_panel if hazard != null else null,
+			hud.get_node_or_null("environment_panel")],
+	}
+
+
+## The title strip in a room of the window: the name gives up its width first (it trims), then the
+## counts; the strip is as narrow as what it shows.
+func fit_title(room: float) -> void:
+	var row := title_label.get_parent() as HBoxContainer
+	var font := title_label.get_theme_font("font")
+	var name_w := font.get_string_size(title_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, title_label.get_theme_font_size("font_size")).x + 2.0
+	var sfont := status_label.get_theme_font("font")
+	var status_w := sfont.get_string_size(status_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, status_label.get_theme_font_size("font_size")).x + 2.0
+	var st := title_panel.get_theme_stylebox("panel")
+	var others := (st.get_minimum_size().x if st != null else 0.0)
+	var gap := float(row.get_theme_constant("separation"))
+	for c in [mode_button, ask_button]:
+		if (c as Control).visible:
+			others += (c as Control).get_combined_minimum_size().x + gap
+	others += gap
+	var left := maxf(room - others, 120.0)
+	var nw := minf(name_w, maxf(left * 0.6, left - status_w))
+	var sw := minf(status_w, maxf(left - nw, 0.0))
+	title_label.custom_minimum_size.x = roundf(nw)
+	status_label.custom_minimum_size.x = roundf(sw)
+	status_label.visible = sw > 24.0
+	var w := nw + sw + others
+	title_note.custom_minimum_size.x = maxf(w - (st.get_minimum_size().x if st != null else 0.0), 0.0) if title_note.visible else 0.0
+	title_panel.size = Vector2.ZERO
 
 
 ## Where the panels of the left side start: right of the left bar.
 func left_x() -> float:
 	return (dock.left_edge() if dock != null else 0.0) + 12.0
+
+
+## Where a panel beside the left column starts (the chat): right of the column's panels.
+func beside_column_x() -> float:
+	return (dock.column_right if dock != null else 0.0) + 12.0
 
 
 ## Where a panel that spans [x0, x1] stands on: above the bottom bar when it crosses it, else 12 above
@@ -2143,39 +2163,58 @@ func _build_hud() -> void:
 	hud = CanvasLayer.new()
 	add_child(hud)
 
+	# the title strip: one line with the name, the counts, the mode and the assistant; a second line
+	# only while a plant model or a point cloud has something to say (loading, not found)
 	var top := PanelContainer.new()
 	title_panel = top
-	top.add_theme_stylebox_override("panel", _panel_style())
-	_glass(top)
-	top.position = Vector2(12, 12)
+	top.name = "title_panel"
+	var top_style := _panel_style()
+	top_style.content_margin_top = 5
+	top_style.content_margin_bottom = 5
+	top.add_theme_stylebox_override("panel", top_style)
+	_glass(top, 0.0)
 	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 2)
 	top.add_child(vb)
+	var row := HBoxContainer.new()
+	row.name = "title_row"
+	row.add_theme_constant_override("separation", 10)
+	vb.add_child(row)
 	title_label = Label.new()
 	title_label.add_theme_font_size_override("font_size", 14)
 	title_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	title_label.custom_minimum_size = Vector2(PANEL_W - 20, 0)
+	title_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	title_label.add_theme_color_override("font_color", Color(0.11, 0.15, 0.2))
-	vb.add_child(title_label)
+	row.add_child(title_label)
 	status_label = Label.new()
 	status_label.add_theme_color_override("font_color", Color(0.27, 0.32, 0.38))
-	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	status_label.custom_minimum_size = Vector2(PANEL_W - 20, 0)
-	vb.add_child(status_label)
+	status_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	status_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	row.add_child(status_label)
 	mode_button = Button.new()
 	mode_button.name = "mode_button"
 	mode_button.focus_mode = Control.FOCUS_NONE
-	mode_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	mode_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	mode_button.add_theme_constant_override("icon_max_width", 14)
+	mode_button.add_theme_constant_override("h_separation", 6)
 	mode_button.pressed.connect(func(): set_edit_mode(not edit_mode))
-	vb.add_child(mode_button)
+	row.add_child(mode_button)
 	ask_button = Button.new()
 	ask_button.name = "ask_button"
 	ask_button.focus_mode = Control.FOCUS_NONE
-	ask_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	ask_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	ask_button.visible = false
-	ask_button.add_theme_color_override("font_color", Color(0.05, 0.3, 0.6))
-	ask_button.add_theme_color_override("font_hover_color", Color(0.24, 0.5, 0.84))
+	ask_button.add_theme_constant_override("icon_max_width", 16)
+	ask_button.add_theme_color_override("icon_normal_color", Color(0.05, 0.3, 0.6))
+	ask_button.add_theme_color_override("icon_hover_color", Color(0.24, 0.5, 0.84))
 	ask_button.pressed.connect(ask_assistant)
-	vb.add_child(ask_button)
+	row.add_child(ask_button)
+	title_note = Label.new()
+	title_note.name = "title_note"
+	title_note.add_theme_color_override("font_color", Color(0.27, 0.32, 0.38))
+	title_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	title_note.visible = false
+	vb.add_child(title_note)
 	hud.add_child(top)
 
 	info_panel = PanelContainer.new()
@@ -2216,10 +2255,10 @@ func _build_hud() -> void:
 			gridc.columns = 2
 			gridc.add_theme_constant_override("h_separation", 12)
 			gridc.add_theme_constant_override("v_separation", 1)
-			for row in g[1]:
+			for keys in g[1]:
 				for i in 2:
 					var l := Label.new()
-					l.text = row[i]
+					l.text = keys[i]
 					l.add_theme_font_size_override("font_size", FONT_SIZE)
 					l.add_theme_color_override("font_color", Color(0.11, 0.15, 0.2) if i == 0 else Color(0.27, 0.32, 0.38))
 					if i == 0:
@@ -2255,17 +2294,13 @@ func _build_hud() -> void:
 	hud.add_child(toast)
 	view_cube = ViewCube.new(self)
 	hud.add_child(view_cube)
-	panels_button = Button.new()
-	panels_button.name = "panels_button"
-	panels_button.focus_mode = Control.FOCUS_NONE
-	panels_button.tooltip_text = "Folds every panel down to its title, to see more of the plant; click again to open them."
-	panels_button.pressed.connect(toggle_panels)
-	_update_panels_button()
-	hud.add_child(panels_button)
 	dock = _Dock.new(self)
 	dock.name = "dock"
 	add_child(dock)
 	dock.build(hud)
+	# the button that folds every panel down to its title, in the bottom row
+	panels_button = dock.buttons["fold"]
+	_update_panels_button()
 	_update_title()
 
 
@@ -2306,16 +2341,22 @@ func set_edit_mode(on: bool) -> void:
 func _update_mode_button() -> void:
 	if mode_button == null:
 		return
+	if dock != null:
+		mode_button.icon = dock.icon("pencil" if edit_mode else "lock")
 	if edit_mode:
-		mode_button.text = "Edit mode - F3 locks the layout"
+		mode_button.text = "Edit mode"
 		mode_button.tooltip_text = "Equipment can be moved, turned, added, connected and deleted. Click (or F3) to go back to simulation mode."
 		mode_button.add_theme_color_override("font_color", Color(0.75, 0.33, 0.02))
 		mode_button.add_theme_color_override("font_hover_color", Color(0.85, 0.4, 0.05))
+		mode_button.add_theme_color_override("icon_normal_color", Color(0.75, 0.33, 0.02))
+		mode_button.add_theme_color_override("icon_hover_color", Color(0.85, 0.4, 0.05))
 	else:
-		mode_button.text = "Simulation mode - F3 to edit"
+		mode_button.text = "Simulation"
 		mode_button.tooltip_text = "The layout is locked, so that a drag moves the view and does not move the equipment. Click (or F3) to edit the layout."
 		mode_button.add_theme_color_override("font_color", Color(0.11, 0.35, 0.2))
 		mode_button.add_theme_color_override("font_hover_color", Color(0.05, 0.3, 0.6))
+		mode_button.add_theme_color_override("icon_normal_color", Color(0.11, 0.35, 0.2))
+		mode_button.add_theme_color_override("icon_hover_color", Color(0.05, 0.3, 0.6))
 
 
 ## In simulation mode, the keys that would move, build or delete something only say how to edit.
@@ -2334,8 +2375,10 @@ func _locked_key(event: InputEvent) -> bool:
 
 
 func _update_panels_button() -> void:
-	if panels_button != null:
-		panels_button.text = "Expand all" if _folds.any(func(f): return not f["open"]) else "Collapse all"
+	if panels_button != null and dock != null:
+		var folded := _folds.any(func(f): return not f["open"])
+		panels_button.icon = dock.icon("arrows-maximize" if folded else "arrows-minimize")
+		panels_button.tooltip_text = "Open every panel again" if folded else "Fold every panel down to its title, to see more of the plant"
 
 
 ## Puts the content of a panel under a title button that folds it. A folded panel shows only its
@@ -2438,39 +2481,12 @@ func _process(delta: float) -> void:
 		if _dock_clock <= 0.0:
 			_dock_clock = 0.25
 			dock.refresh()
-	if model_review != null and model_review.panel != null and model_review.panel.visible:
-		model_review.panel.position = Vector2(size.x - model_review.panel.size.x - 12, 12)
-	if cloud_tools != null and cloud_tools.panel != null and cloud_tools.panel.visible:
-		cloud_tools.panel.position = Vector2(size.x - cloud_tools.panel.size.x - 12, 12)
-	if cloud_bridge != null and cloud_bridge.panel != null and cloud_bridge.panel.visible:
-		cloud_bridge.panel.position = Vector2(size.x - cloud_bridge.panel.size.x - 12, 12)
-	if cloud_check != null and cloud_check.panel != null and cloud_check.panel.visible:
-		cloud_check.panel.position = Vector2(size.x - cloud_check.panel.size.x - 12, 12)
-	view_cube.position = Vector2(size.x - view_cube.size.x - 12, size.y - view_cube.size.y - 12)
-	panels_button.position = Vector2(size.x - panels_button.size.x - 12, view_cube.position.y - panels_button.size.y - 6)
-	# the room of the top right corner, down to the button over the cube (and above the Place panel,
-	# when it shows)
-	var card_bottom := panels_button.position.y
-	if editor != null and editor.panel != null and editor.panel.visible:
-		card_bottom = minf(card_bottom, size.y - editor.panel.size.y - 12.0)
-	# the help of the keys, when its menu is open, as large as the window lets it be
-	_fit(card, Vector2(size.x - left_x() - 12.0, size.y - 24.0 - (size.y - dock.bottom_bar.position.y if dock != null else 0.0)))
-	# the panels of the bottom right corner stand to the left of the cube
-	var corner := view_cube.size.x + 24.0
-	# the properties of the selection, in the top right corner
-	var info_top := 12.0
-	var info_right: float = size.x - 12.0
-	_fit(info_panel, Vector2(size.x, card_bottom - info_top - 12.0))
-	info_panel.position = Vector2(info_right - info_panel.size.x * info_panel.scale.x, info_top)
-	# the digital twin's banner, between the title panel and the card (or the properties beside it)
-	if twin3d != null:
-		var tw_right: float = size.x
-		if info_panel.visible and info_top < 100.0:
-			tw_right = minf(tw_right, info_panel.position.x)
-		twin3d.place(title_panel.position.x + title_panel.size.x * title_panel.scale.x + 12.0, tw_right - 12.0)
-		twin3d.place_round(title_panel.position.x, title_panel.position.y + (title_panel.size.y * title_panel.scale.y + 12.0 if title_panel.visible else 0.0))
-	# the message at the top centre, over the panels (below the hint of the field operator)
-	toast.position = Vector2((size.x - toast.size.x) / 2.0, 100.0 if field_mode != null and field_mode.active else 12.0)
+	# the message at the top centre, under the title strip and the panels beside it (and below the hint
+	# of the field operator)
+	var toast_y: float = dock.top_band if dock != null else 12.0
+	if field_mode != null and field_mode.active:
+		toast_y = maxf(toast_y, 100.0)
+	toast.position = Vector2((size.x - toast.size.x) / 2.0, toast_y)
 	_update_hover()
 	# the waves of the flow are drawn by a shader, which the low-power mode does not redraw
 	OS.low_processor_usage_mode = not animate
@@ -2483,61 +2499,6 @@ func _process(delta: float) -> void:
 			(n as Node3D).rotate_object_local(n.get_meta("spin_axis", Vector3.UP), float(n.get_meta("spin", 1.0)) * delta)
 		for n in get_tree().get_nodes_in_group("blink"):
 			(n as Node3D).visible = fmod(t * float(n.get_meta("rate", 1.0)) + float(n.get_meta("phase", 0.0)), 1.0) < 0.6
-	if crew != null and crew.panel != null:
-		var cx := (size.x - crew.panel.size.x) / 2.0
-		var base := floor_y(cx, cx + crew.panel.size.x)
-		if site_builder != null and site_builder.bar.visible:
-			var sb := site_builder.bar
-			var sx := (size.x - sb.size.x) / 2.0
-			base = floor_y(sx, sx + sb.size.x)
-			sb.position = Vector2(sx, base - sb.size.y)
-			base -= sb.size.y + 12.0
-			var fo := site_builder.flyout
-			fo.position = Vector2((size.x - fo.size.x) / 2.0, base - fo.size.y)
-			if fo.visible:
-				base -= fo.size.y + 12.0
-		crew.panel.position = Vector2(cx, base - crew.panel.size.y)
-	_left_column(size)
-	if editor != null and editor.panel != null:
-		var ex := size.x - editor.panel.size.x - corner
-		editor.panel.position = Vector2(ex, floor_y(ex, ex + editor.panel.size.x) - editor.panel.size.y)
-	if site_builder != null and site_builder.budget_panel != null:
-		var bp := site_builder.budget_panel
-		var bx := size.x - bp.size.x - corner
-		var below := floor_y(bx, bx + bp.size.x)
-		if editor != null and editor.panel != null and editor.panel.visible:
-			below = minf(below, editor.panel.position.y - 12.0)
-		bp.position = Vector2(bx, below - bp.size.y)
-	if twin3d != null:
-		var bottom := size.y - 12.0
-		for c in [crew.panel if crew != null else null, site_builder.bar if site_builder != null else null]:
-			if c != null and c.visible:
-				bottom = minf(bottom, c.position.y - 12.0)
-		# between the bottom bar and the view cube, its middle on the bar's middle; when the room there
-		# is too short, on a line of its own above the settings and the cube
-		var tl: float = dock.bottom_end() + 12.0
-		var tr := minf(view_cube.position.x, panels_button.position.x if panels_button.visible else size.x) - 12.0
-		if twin3d.time_bar != null and bottom >= size.y - 12.0:
-			if tr - tl >= twin3d.time_bar_need():
-				bottom = roundf(dock.bottom_middle() + twin3d.time_bar.size.y / 2.0)
-			else:
-				tl = left_x()
-				tr = size.x - 12.0
-				bottom = view_cube.position.y - 12.0
-				if panels_button.visible:
-					bottom = minf(bottom, panels_button.position.y - 12.0)
-				var ep := hud.get_node_or_null("environment_panel") as Control
-				if ep != null and ep.visible:
-					bottom = minf(bottom, ep.position.y - 12.0)
-		twin3d.place_time(tl, tr, bottom)
-	# the legend of a study's colours, at the left side above the settings
-	if hazard != null and is_instance_valid(hazard.legend_panel) and hazard.legend_panel.visible:
-		var lp: Control = hazard.legend_panel
-		var ep2 := hud.get_node_or_null("environment_panel") as Control
-		var ly := floor_y(left_x(), left_x() + lp.size.x)
-		if ep2 != null and ep2.visible:
-			ly = ep2.position.y - 12.0
-		lp.position = Vector2(left_x(), ly - lp.size.y)
 	if _toast_time > 0.0:
 		_toast_time -= delta
 		if _toast_time <= 0.0:
@@ -2580,15 +2541,18 @@ func _update_title() -> void:
 			text += " (" + c + ")"
 	if point_cloud != null and point_cloud.has_clouds():
 		text += ", " + point_cloud.summary()
-	if plant_model != null and plant_model.status != "":
-		text += "\n" + plant_model.status
-	if point_cloud != null and point_cloud.status != "":
-		text += "\n" + point_cloud.status
 	if state != "connected":
 		text += "  (" + state + ")"
 	if warnings.size() > 0:
 		text += "  -  %d warnings" % warnings.size()
 	status_label.text = text
+	var notes := []
+	if plant_model != null and plant_model.status != "":
+		notes.append(plant_model.status)
+	if point_cloud != null and point_cloud.status != "":
+		notes.append(point_cloud.status)
+	title_note.text = "\n".join(notes)
+	title_note.visible = not notes.is_empty()
 
 
 func _show_info() -> void:

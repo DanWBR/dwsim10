@@ -123,4 +123,5 @@ func _process(delta: float) -> void:
 	else:
 		_log.add_theme_color_override("font_color", Color(1, 1, 1))
 	if _panel.visible:
-		_panel.position = Vector2((size.x - _panel.size.x) / 2.0, size.y - _panel.size.y - 140.0)
+		var qx := (size.x - _panel.size.x) / 2.0
+		_panel.position = Vector2(qx, minf(size.y - 140.0, main.floor_y(qx, qx + _panel.size.x) - 100.0) - _panel.size.y)

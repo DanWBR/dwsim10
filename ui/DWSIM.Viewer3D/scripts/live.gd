@@ -672,7 +672,5 @@ func on_trend(m: Dictionary) -> void:
 	_chart.forecast = tw.get("forecast", {}) if twin_mode and tw.get("forecast", {}) is Dictionary else {}
 	_chart.whatif = tw.get("whatif", {}) if twin_mode and tw.get("whatif", {}) is Dictionary else {}
 	_chart.queue_redraw()
-	var vs: Vector2 = main.get_viewport().get_visible_rect().size
-	# bottom middle: the info panel and the shortcut card hold the right side
-	trend_panel.position = Vector2((vs.x - 440.0) / 2.0, vs.y - 262.0)
+	# the dock places it at the bottom centre (dock.gd)
 	trend_panel.visible = true

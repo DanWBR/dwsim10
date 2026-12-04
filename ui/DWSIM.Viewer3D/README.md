@@ -50,13 +50,31 @@ d3d12=no accesskit=no` (the platform defaults override those two in the profile)
 Godot's buildroot toolchain `godot-2023.08.x-4`, so the template needs glibc 2.28 like the
 official one.
 
+## Bars and panels
+
+A column of icons runs down the left edge and a row of icons along the bottom, and they meet at a
+button in the bottom left corner that hides and shows both. The column opens the menus of what goes
+in the scene or shows on it: Equipment, Site, Layers and Surroundings. The row holds the edit lock,
+the Selection and View menus, the walk, the flyby, following a person, the chat, the round of the
+digital twin (when it has one), a button that folds every panel and the help of the keys (F1). A
+row of a menu does what its key does, a switch stays in its menu so that the next one can change
+too, and Esc or a click on the scene closes the menu. The icons are Tabler Icons (MIT).
+
+The title strip at the top left shows the name of the simulation, its counts, the mode and the
+assistant on one line. The panels stand in regions that `dock.gd` lays out on every frame: the
+properties of the selection and the tools of the point cloud down the right edge, the palette and
+the settings in the column beside the icons, the build bar, the rounds log and the trends at the
+bottom centre, and the banner of the digital twin beside the title strip. The banner shows one line
+with the source, the plant time and how far the model is off; its arrow opens the state, the
+reconciliation and the optimum, and it turns red while the reconciliation suspects a transmitter.
+
 ## Controls
 
 With the mouse over an item or a line, the window tints it, draws a box at its limits (seen
 through the other items too) and shows its tag and size (width x depth x height). Left click selects (Ctrl adds), a double click opens the item's editor, Shift+F frames it, right drag turns the view, middle
 drag (or Shift + right drag) moves the view, and the wheel zooms. Keys 1 to 4 are the isometric views,
 5 is the plan, 6 and 7 the front and right side, Q and E turn the view by 90 degrees, F fits the
-plant, I, R and G show or hide the insulation, pipe rack and grid, and F1 the card of shortcuts.
+plant, I, R and G show or hide the insulation, pipe rack and grid, and F1 opens the help of the keys.
 Only the selected items show their tags, so that the tags do not crowd the plant; L (or All labels
 in the panel, which the window keeps between runs) shows the tags of every item, and
 `--all-labels` does the same for one run (pictures).
@@ -65,8 +83,8 @@ in the panel, which the window keeps between runs) shows the tags of every item,
 
 The window opens in simulation mode, where the layout is locked: a drag on an item moves the view
 as a drag on the ground does, the palette, the Place panel and the build bar of the site stay
-hidden, and the keys that move, build or delete only show a message. F3, or the mode button under
-the title, switches to edit mode and back. A field station and a screen of the control room stay in
+hidden, and the keys that move, build or delete only show a message. F3, the lock of the bottom row or
+the mode button of the title strip switches to edit mode and back. A field station and a screen of the control room stay in
 simulation mode. Everything below works in edit mode.
 
 Dragging an item moves it over the ground on a 0.5 m grid (Alt drags freely), the arrow keys nudge

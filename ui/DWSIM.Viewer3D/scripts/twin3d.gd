@@ -29,6 +29,10 @@ var _opt: Label
 var _viewing: Label
 var _maint_button: Button
 var _alarm_line: Label
+## The lines under the banner's first one (the state, the reconciliation, the optimum), folded
+## until the user opens them with the arrow of the first line.
+var _details: VBoxContainer
+var _more: Button
 var _banner_style: StyleBoxFlat
 var _banner_border := []
 ## instrument or object id -> {ring, color}
@@ -87,6 +91,14 @@ func _build_banner() -> void:
 	_maint_button.visible = false
 	_maint_button.pressed.connect(func(): maint_panel.visible = not maint_panel.visible)
 	row.add_child(_maint_button)
+	_more = Button.new()
+	_more.name = "twin_details_button"
+	_more.flat = true
+	_more.focus_mode = Control.FOCUS_NONE
+	_more.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_more.add_theme_constant_override("icon_max_width", 16)
+	_more.pressed.connect(func(): set_details(not _details.visible))
+	row.add_child(_more)
 	_viewing = _label(12, GHOST)
 	_viewing.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_viewing.custom_minimum_size = Vector2(BANNER_W - 20.0, 0)
@@ -97,13 +109,18 @@ func _build_banner() -> void:
 	_alarm_line.custom_minimum_size = Vector2(BANNER_W - 20.0, 0)
 	_alarm_line.visible = false
 	vb.add_child(_alarm_line)
-	_status = _label(11, SOFT)
+	_details = VBoxContainer.new()
+	_details.name = "twin_details"
+	_details.add_theme_constant_override("separation", 2)
+	_details.visible = false
+	vb.add_child(_details)
+	_status = _label(12, SOFT)
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status.custom_minimum_size = Vector2(BANNER_W - 20.0, 0)
-	vb.add_child(_status)
+	_details.add_child(_status)
 	_recon_row = HBoxContainer.new()
 	_recon_row.add_theme_constant_override("separation", 8)
-	vb.add_child(_recon_row)
+	_details.add_child(_recon_row)
 	_recon = _label(12, INK)
 	_recon.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_recon.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -118,8 +135,32 @@ func _build_banner() -> void:
 	_opt = _label(12, INK)
 	_opt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_opt.custom_minimum_size = Vector2(BANNER_W - 20.0, 0)
-	vb.add_child(_opt)
+	_details.add_child(_opt)
+	# the dock gives the banner its width (dock.gd, the "top" region)
+	banner.set_meta("dock_fit", fit_banner)
 	main.hud.add_child(banner)
+	set_details(false)
+
+
+## Opens or folds the lines under the banner's first one.
+func set_details(open: bool) -> void:
+	_details.visible = open
+	_more.icon = main.dock.icon("chevron-up" if open else "chevron-down") if main.dock != null else null
+	_more.tooltip_text = "Fold the details of the twin" if open else "The state of the twin, the latest reconciliation and the latest optimum"
+	banner.size = Vector2(banner.custom_minimum_size.x, 0.0)
+	_tint_more()
+
+
+## The arrow of the details turns red while the reconciliation suspects a transmitter, so that the
+## folded banner still says so.
+func _tint_more() -> void:
+	if _more == null:
+		return
+	var r = twin.get("recon", null)
+	var bad: bool = r is Dictionary and r.has("passed") and not bool(r["passed"])
+	var c := BAD_COLOR if bad and not _details.visible else INK
+	for k in ["icon_normal_color", "icon_hover_color", "icon_pressed_color", "icon_hover_pressed_color"]:
+		_more.add_theme_color_override(k, c)
 
 
 ## The twin part of a values message (null or {} when the flowsheet has no twin).
@@ -162,6 +203,7 @@ func _update_banner() -> void:
 	_status.visible = not lines.is_empty()
 	_update_recon()
 	_update_opt()
+	_tint_more()
 	banner.visible = true
 
 
@@ -338,19 +380,15 @@ func _process(delta: float) -> void:
 	_flash_tick(delta)
 
 
-## At the top, between the title panel on the left and the card of the keys (or the properties of the
-## selection) on the right, as wide as the room up to BANNER_W; main's layout calls it on every frame.
-func place(left: float, right: float) -> void:
-	if not banner.visible:
-		return
-	var w := clampf(right - left, 320.0, BANNER_W)
+## The banner as wide as the room the dock gives it, up to BANNER_W.
+func fit_banner(room: float) -> void:
+	var w := clampf(room, 320.0, BANNER_W)
 	if absf(banner.custom_minimum_size.x - w) > 0.5:
 		banner.custom_minimum_size.x = w
 		for l in [_status, _opt, _viewing, _alarm_line]:
 			l.custom_minimum_size.x = w - 20.0
 	# the wrapped labels ask for less height once they have their width: the panel shrinks to them
 	banner.size = Vector2(w, 0.0)
-	banner.position = Vector2(roundf(left + maxf(0.0, (right - left - w) / 2.0)), 12.0)
 
 
 ## An answer to a twin.* request.
@@ -422,11 +460,11 @@ func _build_round_panel() -> void:
 	_round_what.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_round_what.custom_minimum_size = Vector2(main.PANEL_W - 20.0, 0)
 	vb.add_child(_round_what)
-	_round_why = _label(11, SOFT)
+	_round_why = _label(12, SOFT)
 	_round_why.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_round_why.custom_minimum_size = Vector2(main.PANEL_W - 20.0, 0)
 	vb.add_child(_round_why)
-	_round_where = _label(11, SOFT)
+	_round_where = _label(12, SOFT)
 	vb.add_child(_round_where)
 	_round_state = _label(12, INK)
 	_round_state.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -464,15 +502,9 @@ func _button(text: String, tip: String, action: Callable) -> Button:
 	return b
 
 
-## Below the title panel on the left; main's layout calls it on every frame.
-func place_round(left: float, top: float) -> void:
-	if round_panel != null and round_panel.visible:
-		round_panel.size = Vector2(main.PANEL_W, 0.0)
-		round_panel.position = Vector2(left, top)
-		top += round_panel.size.y + 12.0
-	if maint_panel != null and maint_panel.visible:
-		maint_panel.size = Vector2(main.PANEL_W, 0.0)
-		maint_panel.position = Vector2(left, top)
+## What the round was the last time it changed, so that a new round or a new verdict calls the
+## user to the clipboard of the bottom row.
+var _round_key := ""
 
 
 func _update_round() -> void:
@@ -480,7 +512,10 @@ func _update_round() -> void:
 	var r = f.get("round", null) if f is Dictionary else null
 	round = r if r is Dictionary else {}
 	if round.is_empty():
-		round_panel.visible = false
+		# the round's menu closes with it
+		if main.dock != null and main.dock.is_open("round"):
+			main.dock.close()
+		_round_key = ""
 		_set_beacon("")
 		return
 	var state := str(round.get("state", ""))
@@ -511,7 +546,13 @@ func _update_round() -> void:
 	_round_cancel.visible = open and can_act
 	_round_read_row.visible = open and can_act
 	_round_units.text = units
-	round_panel.visible = true
+	# the round shows in its menu (the clipboard of the bottom row); a new round or a new verdict
+	# tints the clipboard and says so
+	var key := "%s|%s|%s" % [str(round.get("tag", "")), str(round.get("since", "")), state]
+	if key != _round_key:
+		_round_key = key
+		if main.dock != null and (state == "proposed" or state == "done"):
+			main.dock.call_attention("round", _round_title.text + (": a field reading" if state == "proposed" else ": the verdict") + " (the clipboard at the bottom)")
 	_set_beacon(str(round.get("at", "")) if open else "")
 
 
@@ -690,7 +731,7 @@ func _build_time_bar() -> void:
 	time_bar = PanelContainer.new()
 	time_bar.name = "twin_time"
 	time_bar.add_theme_stylebox_override("panel", main._panel_style())
-	main._glass(time_bar, 640.0)
+	main._glass(time_bar, 0.0)
 	time_bar.visible = false
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
@@ -732,10 +773,11 @@ func _build_time_bar() -> void:
 	# on by default on the screens of a control room, off in the window of the flowsheet
 	_follow.button_pressed = main.link != null and main.link.is_view()
 	row.add_child(_follow)
+	time_bar.set_meta("dock_need", time_bar_need)
+	time_bar.set_meta("dock_fit", fit_time)
 	main.hud.add_child(time_bar)
 
 
-## At the bottom centre, above whatever main keeps there; main's layout calls it on every frame.
 ## The narrowest the time bar gets (its slider at its shortest).
 func time_bar_need() -> float:
 	if time_bar == null:
@@ -743,17 +785,13 @@ func time_bar_need() -> float:
 	return time_bar.get_combined_minimum_size().x - _slider.custom_minimum_size.x + 120.0
 
 
-func place_time(left: float, right: float, bottom: float) -> void:
-	if time_bar == null or not time_bar.visible:
-		return
-	# the slider gives up width when the room is short
+## The time bar in a room the dock gives it: the slider gives up width when the room is short.
+func fit_time(room: float) -> void:
 	var others := time_bar.get_combined_minimum_size().x - _slider.custom_minimum_size.x
-	var sw := clampf(right - left - others, 120.0, 300.0)
+	var sw := clampf(room - others, 120.0, 300.0)
 	if absf(_slider.custom_minimum_size.x - sw) > 0.5:
 		_slider.custom_minimum_size.x = sw
-	time_bar.size = Vector2(0, 0)
-	var x := clampf((left + right - time_bar.size.x) / 2.0, left, maxf(left, right - time_bar.size.x))
-	time_bar.position = Vector2(roundf(x), roundf(bottom - time_bar.size.y))
+	time_bar.size = Vector2.ZERO
 
 
 func _update_time_bar() -> void:
@@ -955,6 +993,7 @@ class Spark extends Control:
 func _build_maint_panel() -> void:
 	maint_panel = PanelContainer.new()
 	maint_panel.name = "twin_maint"
+	maint_panel.set_meta("dock_match", true)
 	maint_panel.add_theme_stylebox_override("panel", main._panel_style())
 	main._glass(maint_panel)
 	maint_panel.visible = false
@@ -1063,9 +1102,9 @@ func _work_order(id: String, it: Dictionary) -> void:
 		p.add_child(vb)
 		var title := _label(12, INK)
 		vb.add_child(title)
-		var line1 := _label(11, INK)
+		var line1 := _label(12, INK)
 		vb.add_child(line1)
-		var line2 := _label(11, INK)
+		var line2 := _label(12, INK)
 		vb.add_child(line2)
 		var spark := Spark.new()
 		spark.custom_minimum_size = Vector2(170, 34)

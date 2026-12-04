@@ -598,7 +598,7 @@ func _write(who: String, note: String) -> void:
 	for l in _log:
 		var lab := Label.new()
 		lab.text = l
-		lab.add_theme_font_size_override("font_size", 11)
+		lab.add_theme_font_size_override("font_size", 12)
 		lab.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		lab.custom_minimum_size = Vector2(main.PANEL_W * 1.6 - 20.0, 0)
 		lab.add_theme_color_override("font_color", Color(0.2, 0.26, 0.33))

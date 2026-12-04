@@ -31,7 +31,7 @@ func build(owner_main: Node, style: StyleBox) -> void:
 	note.text = "Connect to the simulation DWSIM runs on another computer, to watch it. Its 3D window shows the address and the password under Screens." if _view else "Connect to the simulation the board operator runs in DWSIM. The board's 3D window shows the address and the password under Field station."
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.custom_minimum_size = Vector2(320, 0)
-	note.add_theme_font_size_override("font_size", 11)
+	note.add_theme_font_size_override("font_size", 12)
 	note.add_theme_color_override("font_color", Color(0.27, 0.32, 0.38))
 	v.add_child(note)
 	var g := GridContainer.new()

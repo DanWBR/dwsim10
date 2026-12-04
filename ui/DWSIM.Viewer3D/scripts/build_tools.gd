@@ -79,6 +79,9 @@ func _flat(c: Color) -> StandardMaterial3D:
 
 func build_panel(style: StyleBox) -> PanelContainer:
 	palette_panel = PanelContainer.new()
+	palette_panel.name = "palette_panel"
+	# as wide as the other panels of the left column (dock.gd)
+	palette_panel.set_meta("dock_match", true)
 	palette_panel.add_theme_stylebox_override("panel", style)
 	var outer := VBoxContainer.new()
 	palette_panel.add_child(outer)
@@ -89,7 +92,7 @@ func build_panel(style: StyleBox) -> PanelContainer:
 	_button(tools, "Delete", delete_selection)
 	_tool_label = Label.new()
 	_tool_label.add_theme_color_override("font_color", Color(0.27, 0.32, 0.38))
-	_tool_label.add_theme_font_size_override("font_size", 11)
+	_tool_label.add_theme_font_size_override("font_size", 12)
 	_tool_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_tool_label.custom_minimum_size = Vector2(200, 0)
 	outer.add_child(_tool_label)

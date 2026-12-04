@@ -606,9 +606,12 @@ func _show_prompt() -> void:
 	_prompt.visible = text != ""
 	var size: Vector2 = get_viewport().get_visible_rect().size
 	_prompt.reset_size()
-	_prompt.position = Vector2((size.x - _prompt.size.x) / 2.0, size.y - 110.0)
+	# at the bottom centre, above the bottom row of icons where they cross it
+	var px := (size.x - _prompt.size.x) / 2.0
+	_prompt.position = Vector2(px, minf(size.y - 110.0, main.floor_y(px, px + _prompt.size.x) - _prompt.size.y - 40.0))
 	if _panel.visible:
-		_panel.position = Vector2((size.x - _panel.size.x) / 2.0, size.y - _panel.size.y - 40.0)
+		var qx := (size.x - _panel.size.x) / 2.0
+		_panel.position = Vector2(qx, minf(size.y - 40.0, main.floor_y(qx, qx + _panel.size.x) - 28.0) - _panel.size.y)
 
 
 # --- reading a dial -------------------------------------------------------------------------------

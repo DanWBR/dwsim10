@@ -95,7 +95,7 @@ func build_ui(parent: Node) -> void:
 	_status = Label.new()
 	_status.name = "chat_status"
 	_status.add_theme_color_override("font_color", Color(0.4, 0.45, 0.5))
-	_status.add_theme_font_size_override("font_size", 11)
+	_status.add_theme_font_size_override("font_size", 12)
 	_status.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	box.add_child(_status)
 
@@ -299,17 +299,15 @@ func _process(delta: float) -> void:
 func _place() -> void:
 	var size: Vector2 = main._viewport_size()
 	var h := clampf(size.y - 160.0, 240.0, 620.0)
-	var tp: Control = main.title_panel
-	var x := tp.position.x + tp.size.x * tp.scale.x + 12.0
+	# beside the panels of the left column, under the title strip
+	var x: float = main.beside_column_x()
+	var top: float = main.dock.column_top if main.dock != null else 12.0
 	if x + PANEL_W > size.x - 12.0:
-		# a narrow window: the panel stands under the title panel
+		# a narrow window: the panel stands over the column
 		x = main.left_x()
-		h = minf(h, size.y - (tp.position.y + tp.size.y * tp.scale.y) - 24.0)
-	panel.custom_minimum_size = Vector2(PANEL_W, h)
-	panel.size = Vector2(PANEL_W, h)
 	# above the bottom bar, where the panel crosses it
 	var base: float = main.floor_y(x, x + PANEL_W)
-	h = minf(h, base - 12.0)
+	h = minf(h, base - top)
 	panel.custom_minimum_size = Vector2(PANEL_W, h)
 	panel.size = Vector2(PANEL_W, h)
 	panel.position = Vector2(x, base - h)
@@ -456,7 +454,7 @@ func _add_note(text: String, bad: bool) -> void:
 	var l := Label.new()
 	l.text = text
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.add_theme_font_size_override("font_size", 11)
+	l.add_theme_font_size_override("font_size", 12)
 	l.add_theme_color_override("font_color", Color(0.65, 0.12, 0.12) if bad else Color(0.42, 0.46, 0.52))
 	shown.append({"who": "note", "text": text})
 	_append(l)

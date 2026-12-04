@@ -298,7 +298,7 @@ func build_panel(style: StyleBox) -> PanelContainer:
 	_size_box.add_child(st)
 	_size_note = Label.new()
 	_size_note.add_theme_color_override("font_color", Color(0.27, 0.32, 0.38))
-	_size_note.add_theme_font_size_override("font_size", 11)
+	_size_note.add_theme_font_size_override("font_size", 12)
 	_size_box.add_child(_size_note)
 	var sg := GridContainer.new()
 	sg.columns = 2

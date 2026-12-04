@@ -40,6 +40,8 @@ var bars_shown := true
 var buttons := {}
 var _icons := {}
 var _rows: Array = []
+## The groups that ask to be looked at.
+var _attention := {}
 
 
 func _init(owner_node) -> void:
@@ -124,7 +126,13 @@ func _groups() -> Array:
 			"on": func(): return m.follow != null and m.follow.active},
 		{"id": "chat", "bar": "bottom", "icon": "message-chatbot", "title": "Chat with the DWSIM Assistant", "key": [KEY_F12], "hint": "F12",
 			"show": func(): return m.assistant_chat != null and m.assistant_chat.available},
-		{"id": "help", "bar": "bottom", "icon": "keyboard", "title": "Keys and mouse", "hint": "F1"},
+		{"id": "round", "bar": "bottom", "icon": "clipboard-check", "title": "Round from the twin",
+			"panel": func(): return m.twin3d.round_panel if m.twin3d != null else null,
+			"show": func(): return m.twin3d != null and not m.twin3d.round.is_empty()},
+		{"id": "fold", "bar": "bottom", "icon": "arrows-minimize", "title": "Fold the panels down to their titles",
+			"action": func(): m.toggle_panels()},
+		{"id": "help", "bar": "bottom", "icon": "keyboard", "title": "Keys and mouse", "hint": "F1",
+			"panel": func(): return m.card},
 	]
 
 
@@ -200,7 +208,7 @@ func build(hud: CanvasLayer) -> void:
 		b.name = "dock_" + str(g["id"])
 		b.set_meta("group", g)
 		# a switch and a menu show whether they are on (open)
-		b.toggle_mode = g.has("on") or g.has("rows") or g["id"] == "help"
+		b.toggle_mode = g.has("on") or g.has("rows") or g.has("panel")
 		b.pressed.connect(_on_bar_button.bind(b))
 		buttons[str(g["id"])] = b
 		if g["bar"] == "left":
@@ -251,8 +259,10 @@ func refresh() -> void:
 			b.visible = not g.has("show") or bool((g["show"] as Callable).call())
 		if g.has("on"):
 			b.set_pressed_no_signal(bool((g["on"] as Callable).call()))
-		elif g.has("rows") or id == "help":
+		elif g.has("rows") or g.has("panel"):
 			b.set_pressed_no_signal(_flyout_id == id)
+		# a group that asks to be looked at (a new round of the twin) is tinted until it opens
+		b.add_theme_stylebox_override("normal", _button_box(Color(0.92, 0.6, 0.08, 0.35) if _attention.has(id) else Color(1, 1, 1, 0)))
 	if buttons.has("edit"):
 		var e: Button = buttons["edit"]
 		e.icon = icon("pencil" if main.edit_mode else "lock")
@@ -265,11 +275,14 @@ func refresh() -> void:
 func _on_bar_button(b: Button) -> void:
 	var g: Dictionary = b.get_meta("group")
 	var id := str(g["id"])
-	if g.has("rows") or id == "help":
+	if g.has("rows") or g.has("panel"):
 		if _flyout_id == id:
 			close()
 		else:
 			open(id)
+	elif g.has("action"):
+		close()
+		(g["action"] as Callable).call()
 	elif g.has("key"):
 		close()
 		press(g["key"])
@@ -296,12 +309,15 @@ func open(id: String) -> void:
 		return
 	_flyout_id = id
 	_flyout_from = b
-	if id == "help":
-		main.card.visible = true
-		main.card.move_to_front()
+	_attention.erase(id)
+	var g: Dictionary = b.get_meta("group")
+	if g.has("panel"):
+		var panel: Control = (g["panel"] as Callable).call()
+		if panel != null:
+			panel.visible = true
+			panel.move_to_front()
 		refresh()
 		return
-	var g: Dictionary = b.get_meta("group")
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 1)
 	var head := Label.new()
@@ -329,8 +345,32 @@ func close() -> void:
 			flyout.remove_child(c)
 			c.queue_free()
 		flyout.visible = false
-	if main.card != null:
-		main.card.visible = false
+	for id in buttons.keys():
+		var g: Dictionary = (buttons[id] as Button).get_meta("group")
+		if g.has("panel"):
+			var panel = (g["panel"] as Callable).call()
+			if panel != null and is_instance_valid(panel):
+				(panel as Control).visible = false
+
+
+## The panel or the list of the open menu.
+func _menu_panel() -> Control:
+	if _flyout_id == "" or not buttons.has(_flyout_id):
+		return null
+	var g: Dictionary = (buttons[_flyout_id] as Button).get_meta("group")
+	if g.has("panel"):
+		return (g["panel"] as Callable).call()
+	return flyout
+
+
+## Tints the icon of a group until the user opens it (a new round of the twin), and says so.
+func call_attention(id: String, message := "") -> void:
+	if not buttons.has(id) or _flyout_id == id:
+		return
+	_attention[id] = true
+	if message != "":
+		main._show_toast(message)
+	refresh()
 
 
 func is_open(id := "") -> bool:
@@ -459,28 +499,213 @@ func bottom_end() -> float:
 	return bottom_bar.position.x + bottom_bar.size.x if bottom_bar.visible else left_edge()
 
 
-## Places the bars in the bottom left corner and the open menu beside its button.
+## The narrowest a panel of the top gets beside the title strip; narrower, it goes under the strip.
+const TOP_MIN := 360.0
+
+## Where the left column of panels starts and ends, as the last layout left them (for the panels
+## that stand beside the column, such as the chat).
+var column_top := GAP
+## The bottom of the band at the top (the title strip and the panels beside it), where a message of
+## the window can show without covering them.
+var top_band := GAP
+var column_right := 0.0
+
+
+## Places everything the window shows over the plant, on every frame: the bars, the open menu and
+## the panels of each region that main.dock_regions() names, in the order it gives them.
+##
+## - "title": the title strip, at the top left beside the column of icons.
+## - "top": beside the title strip when the room there is wide enough (else under the strip); a
+##   panel with the meta "dock_fit" (a Callable taking a width) fits itself to the room.
+## - "right": down the right edge from the top, each one shrunk to the room it has.
+## - "bottom_right": up from the bottom, left of the view cube.
+## - "bar": on the line of the bottom row of icons, right of it, when it fits there (its meta
+##   "dock_need" gives the narrowest it gets); else it joins the bottom centre.
+## - "bottom": up from the bottom, in the middle.
+## - "left": down the left side under the title; "left_bottom": up from the bottom of that side.
+##   The two share the column and shrink alike when the window is short; the panels with the meta
+##   "dock_match" take the width of the widest of them.
 func layout(size: Vector2) -> void:
+	_place_bars(size)
+	var R: Dictionary = main.dock_regions()
+	var lx := left_edge() + GAP
+	# the view cube and the panels of the bottom right corner, up from the bottom
+	var cube: Control = main.view_cube
+	cube.position = Vector2(size.x - GAP - cube.size.x, size.y - GAP - cube.size.y)
+	var br_y := size.y - GAP
+	for p in _shown(R.get("bottom_right", [])):
+		var x: float = cube.position.x - GAP - p.size.x
+		br_y = minf(br_y, floor_at(x, x + p.size.x, size) - GAP)
+		p.position = Vector2(roundf(x), roundf(br_y - p.size.y))
+		br_y = p.position.y - GAP
+	var right_floor := minf(cube.position.y, br_y + GAP) - GAP
+	# the right column, down from the top
+	var y := GAP
+	var right_w := 0.0
+	for p in _shown(R.get("right", [])):
+		main._fit(p, Vector2(size.x * 0.45, maxf(right_floor - y, 60.0)))
+		var w: float = p.size.x * p.scale.x
+		p.position = Vector2(roundf(size.x - GAP - w), roundf(y))
+		y += p.size.y * p.scale.y + GAP
+		right_w = maxf(right_w, w)
+	var right_edge := size.x - GAP - (right_w + GAP if right_w > 0.0 else 0.0)
+	# the title strip
+	var top_y := GAP
+	var title: Control = R.get("title")
+	if title != null and title.visible:
+		main.fit_title(right_edge - lx)
+		title.position = Vector2(lx, GAP)
+		top_y = GAP + title.size.y + GAP
+	# the panels of the top: beside the strip, or under it
+	top_band = top_y
+	for p in _shown(R.get("top", [])):
+		var left: float = (title.position.x + title.size.x + GAP) if title != null and title.visible else lx
+		if right_edge - left >= TOP_MIN:
+			_fit_width(p, right_edge - left)
+			p.position = Vector2(roundf(left + maxf(0.0, (right_edge - left - p.size.x) / 2.0)), GAP)
+			top_band = maxf(top_band, GAP + p.size.y + GAP)
+		else:
+			_fit_width(p, right_edge - lx)
+			p.position = Vector2(lx, top_y)
+			top_y += p.size.y + GAP
+			top_band = maxf(top_band, top_y)
+	var left_bottom := _shown(R.get("left_bottom", []))
+	_column(_shown(R.get("left", [])), left_bottom, lx, top_y, size)
+	# what stands on the bottom of the window already: the cube, the corner on the right and the
+	# bottom of the left column
+	var blocks: Array = [Rect2(cube.position, cube.size)]
+	for p in _shown(R.get("bottom_right", [])) + left_bottom:
+		blocks.append(Rect2(p.position, p.size * p.scale))
+	# the bar line, right of the bottom row; a panel that does not fit there joins the bottom centre
+	var bottom: Array = []
+	for p in _shown(R.get("bar", [])):
+		var tl := bottom_end() + GAP
+		var line := Rect2(tl, bottom_bar.position.y, size.x - tl, bottom_bar.size.y)
+		var tr := size.x - GAP
+		for b in blocks:
+			if (b as Rect2).intersects(line) and (b as Rect2).position.x > tl:
+				tr = minf(tr, (b as Rect2).position.x - GAP)
+		var need: float = float((p.get_meta("dock_need") as Callable).call()) if p.has_meta("dock_need") else p.get_combined_minimum_size().x
+		if bottom_bar.visible and tr - tl >= need:
+			_fit_width(p, tr - tl)
+			p.position = Vector2(roundf(tl + maxf(0.0, (tr - tl - p.size.x) / 2.0)), roundf(bottom_middle() - p.size.y / 2.0))
+			blocks.append(Rect2(p.position, p.size))
+		else:
+			_fit_width(p, minf(size.x - 2.0 * GAP, 720.0))
+			bottom.append(p)
+	# the bottom centre, up from what stands under it: in the middle of the room right of the left
+	# column, shrunk when wider than that room
+	bottom.append_array(_shown(R.get("bottom", [])))
+	var room_l := maxf(column_right, left_edge()) + GAP
+	var room := size.x - GAP - room_l
+	var by := INF
+	for p in bottom:
+		p.scale = Vector2.ONE
+		if p.size.x > room:
+			main._fit(p, Vector2(room, p.size.y))
+		var pw: float = p.size.x * p.scale.x
+		var x: float = room_l + maxf(0.0, (room - pw) / 2.0)
+		var fy := floor_at(x, x + pw, size)
+		for b in blocks:
+			if (b as Rect2).position.x < x + pw and (b as Rect2).end.x > x:
+				fy = minf(fy, (b as Rect2).position.y)
+		by = minf(by, fy - GAP)
+		p.position = Vector2(roundf(x), roundf(by - p.size.y * p.scale.y))
+		by = p.position.y - GAP
+	_place_menu(size)
+
+
+## The panels in a list that show (a list may hold nulls and freed panels).
+func _shown(list: Array) -> Array:
+	var out := []
+	for p in list:
+		if p != null and is_instance_valid(p) and (p as Control).visible:
+			out.append(p)
+	return out
+
+
+## Gives a panel a width: its own "dock_fit" when it has one, else no wider than the room.
+func _fit_width(p: Control, room: float) -> void:
+	if p.has_meta("dock_fit"):
+		(p.get_meta("dock_fit") as Callable).call(room)
+	else:
+		p.size = Vector2.ZERO
+		if p.size.x > room:
+			main._fit(p, Vector2(room, p.size.y))
+
+
+## The left column: the first list down from the top, the second up from the bottom (above the
+## bottom row of icons), all of them shrunk alike when the room is short.
+func _column(down: Array, up: Array, x: float, top: float, size: Vector2) -> void:
+	var width: float = main.PANEL_W
+	for p in down + up:
+		if p.has_meta("dock_match"):
+			var pc := p as PanelContainer
+			var st := pc.get_theme_stylebox("panel")
+			width = maxf(width, (pc.get_child(0) as Control).get_combined_minimum_size().x + (st.get_minimum_size().x if st != null else 0.0))
+	var tall := 0.0
+	var gaps := 0.0
+	var widest := 0.0
+	for p in down + up:
+		var pc := p as Control
+		if pc.has_meta("dock_match"):
+			if pc.custom_minimum_size.x != width or pc.size.x != width:
+				pc.custom_minimum_size.x = width
+				pc.size = Vector2(width, 0.0)
+			elif pc.size.y > pc.get_combined_minimum_size().y + 0.5:
+				# wider, a wrapped text takes fewer lines: the panel comes down to its height
+				pc.size.y = pc.get_combined_minimum_size().y
+		tall += pc.size.y
+		gaps += GAP
+		widest = maxf(widest, pc.size.x)
+	var fy := floor_at(x, x + widest, size)
+	var s := clampf(minf((fy - top - gaps) / maxf(tall, 1.0), size.x * 0.45 / maxf(widest, 1.0)), 0.5, 1.0)
+	column_top = top
+	column_right = x + widest * s if widest > 0.0 else x - GAP
+	var y := top
+	for p in down:
+		var pc := p as Control
+		pc.scale = Vector2(s, s)
+		pc.position = Vector2(x, roundf(y))
+		y += pc.size.y * s + GAP
+	y = fy - GAP
+	for p in up:
+		var pc := p as Control
+		pc.scale = Vector2(s, s)
+		pc.position = Vector2(x, roundf(y - pc.size.y * s))
+		y = pc.position.y - GAP
+
+
+## The bars in the bottom left corner: the row starts where the column ends and shares its foot
+## (the corner button's line).
+func _place_bars(size: Vector2) -> void:
 	left_bar.size = Vector2.ZERO
 	bottom_bar.size = Vector2.ZERO
 	left_bar.position = Vector2(GAP, size.y - GAP - left_bar.size.y)
-	# the row starts where the column ends and shares its foot (the corner button's line)
 	bottom_bar.size.y = BUTTON + 8.0
 	bottom_bar.position = Vector2(left_bar.position.x + left_bar.size.x, size.y - GAP - bottom_bar.size.y)
-	var menu: Control = main.card if _flyout_id == "help" else flyout
+
+
+## The open menu beside its button: right of the column for an icon of the column, above the row
+## for an icon of the row.
+func _place_menu(size: Vector2) -> void:
+	var menu := _menu_panel()
 	if _flyout_id == "" or menu == null or not menu.visible or _flyout_from == null:
 		return
-	menu.size = Vector2.ZERO
+	if menu == main.card:
+		main._fit(menu, Vector2(size.x - left_edge() - 2.0 * GAP, bottom_bar.position.y - 2.0 * GAP))
+	else:
+		menu.size = Vector2.ZERO
+	var w: float = menu.size.x * menu.scale.x
+	var h: float = menu.size.y * menu.scale.y
 	var from := _flyout_from
 	var at: Vector2
 	if from.get_parent() == _left_box:
-		# beside the column, level with the button, kept above the row
 		at = Vector2(left_edge() + 6.0, from.global_position.y)
-		at.y = minf(at.y, bottom_bar.position.y - 6.0 - menu.size.y)
+		at.y = minf(at.y, bottom_bar.position.y - 6.0 - h)
 	else:
-		# above the row, starting at the button
-		at = Vector2(from.global_position.x, bottom_bar.position.y - 6.0 - menu.size.y)
-		at.x = minf(at.x, size.x - GAP - menu.size.x)
+		at = Vector2(from.global_position.x, bottom_bar.position.y - 6.0 - h)
+		at.x = minf(at.x, size.x - GAP - w)
 	menu.position = Vector2(roundf(at.x), roundf(maxf(GAP, at.y)))
 
 
