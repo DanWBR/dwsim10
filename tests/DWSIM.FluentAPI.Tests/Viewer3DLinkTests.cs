@@ -906,6 +906,11 @@ namespace DWSIM.FluentAPI.Tests
                 Assert.That(args, Does.StartWith("--rendering-method gl_compatibility -- "));
                 Assert.That(args, Does.Contain("--dwsim-port=" + link.Port));
                 Assert.That(args, Does.Contain("--dwsim-token=" + link.Token));
+
+                // the folder of the catalogs goes in quotes, so that a space doesn't split it
+                args = ViewerLauncher.Arguments(link, false, @"C:\Program Files\DWSIM\locales\");
+                Assert.That(args, Does.EndWith(" \"--locales=C:\\Program Files\\DWSIM\\locales\""));
+                Assert.That(ViewerLauncher.Arguments(link, false, ""), Does.Not.Contain("--locales"));
             }
         }
 

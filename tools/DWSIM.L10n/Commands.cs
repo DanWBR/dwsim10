@@ -39,6 +39,11 @@ namespace DWSIM.Tools.L10n
             var shared = new SourceScanner(config);
             foreach (var domain in Selected(config, onlyDomains))
             {
+                if (!string.IsNullOrEmpty(domain.TemplateTool))
+                {
+                    output.WriteLine("{0,-12} the template comes from {1}", domain.Name, domain.TemplateTool);
+                    continue;
+                }
                 var scanner = domain.TextMembers.Count > 0 ? new SourceScanner(config.WithTextMembers(domain.TextMembers)) : shared;
                 var pot = NewTemplate(domain.Name);
                 var index = new Dictionary<string, PoEntry>(StringComparer.Ordinal);

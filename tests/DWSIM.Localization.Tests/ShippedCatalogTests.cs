@@ -93,6 +93,29 @@ namespace DWSIM.Localization.Tests
         }
 
         [Test]
+        public void ExtractLeavesATemplateThatAnotherScriptWrites()
+        {
+            var dir = Path.Combine(Path.GetTempPath(), "l10n-tool-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(Path.Combine(dir, "locales", "templates"));
+            try
+            {
+                var pot = "msgid \"\"\nmsgstr \"\"\n\"Project-Id-Version: DWSIM 3D\\n\"\n\nmsgid \"Walk\"\nmsgstr \"\"\n";
+                File.WriteAllText(Path.Combine(dir, "locales", "templates", "viewer3d.pot"), pot);
+                File.WriteAllText(Path.Combine(dir, "l10n.json"),
+                    "{ \"root\": \".\", \"locales\": \"locales\", \"domains\": [ { \"name\": \"viewer3d\", \"templateTool\": \"make_pot.py\" } ] }");
+                var config = Config.Load(Path.Combine(dir, "l10n.json"));
+                var output = new StringWriter();
+                Assert.That(Commands.Extract(config, new List<string>(), output), Is.EqualTo(0));
+                Assert.That(output.ToString(), Does.Contain("make_pot.py"));
+                Assert.That(File.ReadAllText(config.TemplatePath("viewer3d")), Is.EqualTo(pot));
+
+                Assert.That(Commands.Merge(config, new List<string>(), new List<string> { "pt-BR" }, TextWriter.Null), Is.EqualTo(0));
+                Assert.That(PoFile.Load(config.CatalogPath("pt-BR", "viewer3d")).Entries.Select(e => e.Id), Does.Contain("Walk"));
+            }
+            finally { Directory.Delete(dir, true); }
+        }
+
+        [Test]
         public void SeedAndSkipTemplates()
         {
             var dir = Path.Combine(Path.GetTempPath(), "l10n-seed-" + Guid.NewGuid().ToString("N"));

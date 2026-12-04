@@ -2,8 +2,8 @@
 
 DWSIM keeps its translations in gettext catalogs (`.po` files). The code writes its texts in
 English, and the English text is the key of each entry, so that a translator sees what to
-translate and the code doesn't need a name for every text. The DWSIM 3D window uses the same
-format in `ui/DWSIM.Viewer3D/locales`.
+translate and the code doesn't need a name for every text. The catalogs of the DWSIM 3D window
+are here too (the `viewer3d` domain), so that the same merge, check and glossary cover them.
 
 ## Layout
 
@@ -16,8 +16,16 @@ locales/
 ```
 
 The domains of the core are `engine` (the strings that the engine reads by key: log messages,
-object and property names) and `avalonia` (the cross-platform interface). The classic edition and
-the extensions have their own `l10n.json` and their own domains.
+object and property names), `avalonia` (the cross-platform interface), `reports` (the report
+generator, whose documents have their own language), `extensions` (the CAD tools and the assistant
+in `extensions/`) and `viewer3d` (the 3D window). The classic edition and the Plus extensions have
+their own `l10n.json` and their own domains.
+
+The 3D window is a Godot program, so the tool can't read its scripts: `templateTool` in
+`l10n.json` names the script that writes its template (`ui/DWSIM.Viewer3D/tools/make_pot.py`), and
+extract leaves that template alone, while merge and check work on it as on the others. DWSIM itself
+doesn't load `viewer3d.po` (`L10n.OtherPrograms`), because its translations would take the place of
+DWSIM's own. DWSIM passes the folder of the catalogs to the window with `--locales=<folder>`.
 
 ## How the code uses the catalogs
 

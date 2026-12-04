@@ -10,7 +10,7 @@
 ## click on its icon closes it.
 ##
 ## The texts are English and go through Godot's translation (the controls translate their own text),
-## so that a language added under res://locales shows here without changes to this script.
+## so that a language added to the catalogs (locales/<language>/viewer3d.po) shows here without changes to this script.
 extends Node
 
 ## The side of a button of the bars, and the gap around the bars.

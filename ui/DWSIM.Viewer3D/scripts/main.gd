@@ -285,7 +285,7 @@ func _ready() -> void:
 		get_tree().quit(_ModelConvert.run(convert[0], convert[1]))
 		return
 	get_window().title = "DWSIM 3D Designer/Viewer"
-	# the language of DWSIM (--lang=pt-BR), from the files of res://locales
+	# the language of DWSIM (--lang=pt-BR), from the catalogs of DWSIM (--locales=<folder>; see locales.gd)
 	Locales.setup()
 	# the buttons of the panels show the icon of their text beside it (UiTheme.BUTTON_ICONS)
 	get_tree().node_added.connect(_on_node_added)

@@ -327,6 +327,20 @@ msgstr[1] ""{0} arquivos""
         }
 
         [Test]
+        public void TheCatalogsOfOtherProgramsStayOut()
+        {
+            // the 3D window has its own translation of a text that DWSIM translates too, and a
+            // language that only the 3D window has
+            Write("app/pt-BR/viewer3d.po", "msgid \"Pressure\"\nmsgstr \"Pressão (3D)\"\n\nmsgid \"Walk\"\nmsgstr \"Caminhar\"\n");
+            Write("app/fr/viewer3d.po", "msgid \"Walk\"\nmsgstr \"Marcher\"\n");
+            L10n.SetFolders(new[] { Path.Combine(_root, "app"), _user });
+            L10n.SetLanguage("pt-BR");
+            Assert.That(L10n.T("Pressure"), Is.EqualTo("Pressão"));
+            Assert.That(L10n.T("Walk"), Is.EqualTo("Walk"));
+            Assert.That(L10n.AvailableLanguages(), Is.EqualTo(new[] { "en", "pt", "pt-BR" }));
+        }
+
+        [Test]
         public void NormalizesLanguageCodes()
         {
             Assert.That(L10n.Normalize("pt_br"), Is.EqualTo("pt-BR"));

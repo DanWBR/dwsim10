@@ -1,8 +1,14 @@
-"""Writes locales/messages.pot: every text of the DWSIM 3D window that a language file translates.
+"""Writes locales/templates/viewer3d.pot of DWSIMCore: every text of the DWSIM 3D window that a language file translates.
 
 Run it from anywhere (python tools/make_pot.py); it reads the scripts of the window and the C# files
 of DWSIM that name the texts the window gets from DWSIM (the palette groups and the categories of the
-site), and writes the template that a translator copies to a new language file (locales/pt_BR.po).
+site), and writes the template of the viewer3d domain. The catalogs live with the other ones of DWSIM
+(locales/<language>/viewer3d.po), so that the same merge, check and glossary cover them:
+
+    dotnet run --project tools/DWSIM.L10n -- merge --config locales/l10n.json --domain viewer3d
+
+The builds of DWSIM copy them next to the program, and DWSIM tells the window where they are
+(--locales=<folder>); see scripts/locales.gd.
 
 The English text is the key (msgid). The window finds a text when:
 - the code passes it to tr("...") or TranslationServer.translate("...");
@@ -22,7 +28,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJECT = os.path.dirname(HERE)
 SCRIPTS = os.path.join(PROJECT, 'scripts')
-OUT = os.path.join(PROJECT, 'locales', 'messages.pot')
+OUT = os.path.normpath(os.path.join(PROJECT, '..', '..', 'locales', 'templates', 'viewer3d.pot'))
 SOLIDCRAFT = os.path.normpath(os.path.join(PROJECT, '..', '..', 'extensions', 'DWSIM.Extensions.SolidCraft', 'Viewer3D'))
 
 SKIP_FILES = {'selftest.gd'}
@@ -384,7 +390,7 @@ def main():
         add(text, ref)
 
     out = ['# The texts of the DWSIM 3D window (ui/DWSIM.Viewer3D), written by tools/make_pot.py.',
-           '# Copy it to locales/<language>.po and fill in each msgstr.',
+           '# The merge of tools/DWSIM.L10n brings locales/<language>/viewer3d.po up to date with it.',
            'msgid ""', 'msgstr ""',
            '"Project-Id-Version: DWSIM 3D\\n"',
            '"MIME-Version: 1.0\\n"',

@@ -79,6 +79,13 @@ namespace DWSIM.Tools.L10n
         /// </summary>
         public List<string> TextMembers { get; set; } = new List<string>();
 
+        /// <summary>
+        /// The script, relative to the root, that writes the template of a domain whose texts this
+        /// tool can't read (the GDScript of the 3D window). When it is set, extract leaves the
+        /// template alone, and merge and check work on it as on any other.
+        /// </summary>
+        public string TemplateTool { get; set; } = "";
+
         /// <summary>The English .resx files whose entries the code reads by key.</summary>
         public List<ResxSource> Resx { get; set; } = new List<ResxSource>();
 

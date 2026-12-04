@@ -49,6 +49,14 @@ namespace DWSIM.Localization
 
         private const string TemplatesFolder = "templates";
 
+        /// <summary>
+        /// The domains of other programs whose catalogs live beside the ones of DWSIM, so that the
+        /// same merge, check and glossary cover them, but which DWSIM doesn't read: the 3D window
+        /// (Godot) reads locales/&lt;language&gt;/viewer3d.po itself. Its texts and their
+        /// translations would otherwise take the place of DWSIM's ones.
+        /// </summary>
+        public static readonly IReadOnlyCollection<string> OtherPrograms = new[] { "viewer3d" };
+
         private static readonly object _lock = new object();
         private static readonly List<string> _folders = new List<string>();
         private static readonly Dictionary<string, Translator> _cache = new Dictionary<string, Translator>(StringComparer.OrdinalIgnoreCase);
@@ -150,7 +158,7 @@ namespace DWSIM.Localization
                 {
                     var name = Path.GetFileName(dir);
                     if (string.Equals(name, TemplatesFolder, StringComparison.OrdinalIgnoreCase)) continue;
-                    if (Directory.GetFiles(dir, "*.po").Length > 0) found.Add(Normalize(name));
+                    if (Files(dir, "*.po").Any()) found.Add(Normalize(name));
                 }
             }
             found.Remove(SourceLanguage);
@@ -266,7 +274,9 @@ namespace DWSIM.Localization
         private static IEnumerable<string> Files(string dir, string pattern)
         {
             if (!Directory.Exists(dir)) return Enumerable.Empty<string>();
-            var files = Directory.GetFiles(dir, pattern);
+            var files = Directory.GetFiles(dir, pattern)
+                .Where(f => !OtherPrograms.Contains(Path.GetFileNameWithoutExtension(f), StringComparer.OrdinalIgnoreCase))
+                .ToArray();
             Array.Sort(files, StringComparer.OrdinalIgnoreCase);
             return files;
         }

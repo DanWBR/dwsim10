@@ -95,17 +95,27 @@ maps the English text of a button to a Tabler icon in `assets/icons`, and the wi
 the button when the button appears and again when its text changes (Start and Stop of one button).
 
 The window speaks the language of DWSIM. DWSIM passes its culture with `--lang=pt-BR`, and
-`scripts/locales.gd` loads every `.po` file of `locales/` and picks the one of that language (or of
-its base language), and English when it does not have one. The English text is the key, so the
-code keeps writing English: Godot translates the texts of the controls and of the 3D labels when it
-draws them, and a text that the code puts together from parts goes through `tr()`. Names that come
-from DWSIM (the equipment, the properties) stay as DWSIM sends them.
+The catalogs of the window live with the other ones of DWSIM, in `locales/<language>/viewer3d.po` of
+DWSIMCore, so that the same merge, check and glossary cover them. The builds of DWSIM copy them next
+to the program, and DWSIM passes that folder with `--locales=<folder>` and its language with
+`--lang=<code>`. `scripts/locales.gd` loads the `viewer3d.po` of each language folder (and a `.po`
+put in `res://locales`, if any) and picks the one of that language (or of its base language), and
+English when it does not have one. When the window runs from the sources without `--locales`, it
+reads the catalogs of the repository. The English text is the key, so the code keeps writing
+English: Godot translates the texts of the controls and of the 3D labels when it draws them, and a
+text that the code puts together from parts goes through `tr()`. Names that come from DWSIM (the
+equipment, the properties) stay as DWSIM sends them.
 
-To add a language, run `python tools/make_pot.py`, which writes `locales/messages.pot` with every
-text of the window, copy it to `locales/<code>.po` (for example `es.po`), fill in the `msgstr`
-lines and export again. The export takes every `.po` of `locales/`. When the code gains a text, run
-`make_pot.py` again and add the new entries to each `.po`. Run the window with `--lang=<code>` to
-see it in that language without DWSIM.
+When the code gains a text, run `python tools/make_pot.py`, which writes
+`locales/templates/viewer3d.pot` of DWSIMCore with every text of the window, and then bring the
+catalogs up to date and check them from the root of DWSIMCore:
+
+    dotnet run --project tools/DWSIM.L10n -- merge --config locales/l10n.json --domain viewer3d
+    dotnet run --project tools/DWSIM.L10n -- check --config locales/l10n.json --domain viewer3d
+
+To add a language, run the merge with `--language <code>`, which writes `locales/<code>/viewer3d.po`,
+and fill in the `msgstr` lines. Run the window with `--lang=<code>` to see it in that language
+without DWSIM.
 
 ## Controls
 

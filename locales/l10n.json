@@ -33,6 +33,21 @@
       "sources": [ "engine/DWSIM.Reports/**/*.cs" ],
       "exclude": [ "engine/DWSIM.Reports/bin/**", "engine/DWSIM.Reports/obj/**" ],
       "textMembers": [ "DisplayName", "Description" ]
+    },
+    {
+      // the extensions of the core: the CAD tools (SolidCraft/CADCraft, the 3D window launcher)
+      // and the assistant; the texts the Avalonia and engine templates already have stay there
+      "name": "extensions",
+      "sources": [ "extensions/**/*.cs", "extensions/**/*.vb" ],
+      "exclude": [ "extensions/*/bin/**", "extensions/*/obj/**" ],
+      "textMembers": [ "DisplayText", "Description" ],
+      "skipTemplates": [ "locales/templates/engine.pot", "locales/templates/avalonia.pot" ]
+    },
+    {
+      // the 3D window (Godot): ui/DWSIM.Viewer3D/tools/make_pot.py reads its GDScript and writes
+      // the template; DWSIM doesn't load these catalogs itself (L10n.OtherPrograms)
+      "name": "viewer3d",
+      "templateTool": "ui/DWSIM.Viewer3D/tools/make_pot.py"
     }
   ],
   "calls": [

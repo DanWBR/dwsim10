@@ -102,12 +102,27 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         /// window reads (port, token, language and the title).
         /// </summary>
         public static string Arguments(FlowsheetLink link, bool compatibilityRenderer = false)
+            => Arguments(link, compatibilityRenderer, LocalesFolder());
+
+        /// <summary>
+        /// The command line of the window, with the folder of the translation catalogs that it reads
+        /// (locales/&lt;language&gt;/viewer3d.po); an empty folder leaves the option out.
+        /// </summary>
+        public static string Arguments(FlowsheetLink link, bool compatibilityRenderer, string localesFolder)
         {
             var godot = compatibilityRenderer ? "--rendering-method gl_compatibility " : "";
-            // the window speaks the language of DWSIM when it has a file for it (res://locales)
+            // the window speaks the language of DWSIM when the catalogs have a file of the window for it
             var lang = (DWSIM.GlobalSettings.Settings.UILanguage ?? "").Trim();
             return godot + "-- --dwsim-port=" + link.Port + " --dwsim-token=" + link.Token
-                + (lang.Length > 0 ? " --lang=" + lang : "");
+                + (lang.Length > 0 ? " --lang=" + lang : "")
+                + (string.IsNullOrEmpty(localesFolder) ? "" : " \"--locales=" + localesFolder.TrimEnd('\\', '/') + "\"");
+        }
+
+        /// <summary>The catalogs that the builds of DWSIM copy next to the program, when they are there.</summary>
+        public static string LocalesFolder()
+        {
+            var folder = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "locales");
+            return Directory.Exists(folder) ? folder : "";
         }
 
         /// <summary>
