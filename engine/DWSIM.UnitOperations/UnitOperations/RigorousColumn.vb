@@ -7388,10 +7388,15 @@ Namespace UnitOperations
             'default estimates, whatever its solving method, so that a predictor can cost iterations but never a solution
             If Not _predictorFallback AndAlso Predictors.ColumnPredictors.IsPredictor(InitialEstimatesProvider) Then
                 Try
+                    _columnSolverEntered = False
+                    _predictorFailed = False
                     CalculateFromEstimates(args)
                 Catch oex As OperationCanceledException
                     Throw
-                Catch ex As Exception
+                Catch ex As Exception When _predictorFailed OrElse (_columnSolverEntered AndAlso PredictionWasUsed())
+                    ' the predictor itself failed, or the column solver failed from predicted profiles; an error before
+                    ' the solver (a feed missing, a specification the column cannot take) or a start that was the
+                    ' default anyway is not solved again
                     FlowSheet?.ShowMessage(GraphicObject?.Tag & ": the column did not converge from the predicted estimates (" & ex.Message &
                                            "). DWSIM will solve it again from the default estimates.", IFlowsheet.MessageType.Warning)
                     _predictorFallback = True
@@ -7407,6 +7412,23 @@ Namespace UnitOperations
             CalculateFromEstimates(args)
 
         End Sub
+
+        ' set when CalculateFromEstimates hands the column to its solver
+        <NonSerialized> <Xml.Serialization.XmlIgnore> Private _columnSolverEntered As Boolean = False
+
+        ' set when the initial estimates provider throws
+        <NonSerialized> <Xml.Serialization.XmlIgnore> Private _predictorFailed As Boolean = False
+
+        ' whether the profiles the solver started from were predicted: the predictors say so; another provider registered
+        ' under a predictor's name is taken at its word
+        Private Function PredictionWasUsed() As Boolean
+            Dim provider = Column.ExternalInitialEstimatesProviders(InitialEstimatesProvider)
+            If Not TypeOf provider Is Predictors.SecantInitialEstimatesProvider AndAlso
+               Not TypeOf provider Is Predictors.NearestNeighborInitialEstimatesProvider AndAlso
+               Not TypeOf provider Is Predictors.ChainedInitialEstimatesProvider Then Return True
+            Dim info = Predictors.ColumnPredictors.GetLastPrediction(Me)
+            Return info IsNot Nothing AndAlso info.Source <> "default"
+        End Function
 
         ''' <summary>True while a column that failed from a predicted estimate is solved again from the default one.</summary>
         <Xml.Serialization.XmlIgnore> Public ReadOnly Property SolvedByPredictorFallback As Boolean
@@ -7428,7 +7450,12 @@ Namespace UnitOperations
             Dim inputdata As ColumnSolverInputData
 
             If Not _predictorFallback AndAlso InitialEstimatesProvider <> "" AndAlso Column.ExternalInitialEstimatesProviders.ContainsKey(InitialEstimatesProvider) Then
-                inputdata = Column.ExternalInitialEstimatesProviders(InitialEstimatesProvider).GetInitialEstimates(Me)
+                Try
+                    inputdata = Column.ExternalInitialEstimatesProviders(InitialEstimatesProvider).GetInitialEstimates(Me)
+                Catch exp As Exception
+                    _predictorFailed = True
+                    Throw
+                End Try
             ElseIf InitialEstimatesProvider = "Internal 2 (Experimental)" Then
                 inputdata = GetSolverInputData_New()
             ElseIf InitialEstimatesProvider = "Internal 3 (Robust)" Then
@@ -7494,6 +7521,7 @@ Namespace UnitOperations
             End If
 
             Dim so As ColumnSolverOutputData = Nothing
+            _columnSolverEntered = True
 
             If TypeOf Me Is DistillationColumn Then
                 Dim solvererror = True

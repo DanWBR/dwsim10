@@ -1,4 +1,4 @@
-'    Initial estimates for rigorous columns predicted from the columns' own converged solutions.
+﻿'    Initial estimates for rigorous columns predicted from the columns' own converged solutions.
 '
 '    This file is part of DWSIM.
 '
@@ -27,8 +27,18 @@ Namespace UnitOperations.Auxiliary.SepOps.Predictors
     ''' </summary>
     Public NotInheritable Class ColumnPredictorSettings
 
-        ''' <summary>Store every converged column solution, whatever provider the column uses, so that the bank forms by itself.</summary>
+        ''' <summary>
+        ''' Store every converged column solution of a flowsheet in which some column uses a predictor, whatever provider the
+        ''' column that converged uses, so that the bank forms by itself. A flowsheet with no predictor stores nothing.
+        ''' </summary>
         Public Shared Property EnablePassiveCollection As Boolean = True
+        ''' <summary>
+        ''' The most solutions kept in all the banks together, and the most columns with a history; past them the oldest
+        ''' go first. A solution of a 100-stage column with 30 compounds takes about 50 kB.
+        ''' </summary>
+        Public Shared Property MaxStoredSolutions As Integer = 2000
+        ''' <summary>The most columns whose history (for P1) is kept; past it the one solved longest ago is forgotten.</summary>
+        Public Shared Property MaxColumnsWithHistory As Integer = 200
         ''' <summary>P1 applies only when the new input lies within this cosine of the direction of the last change.</summary>
         Public Shared Property SecantMinCosine As Double = 0.9
         ''' <summary>P1 never extrapolates further than this many times the last step.</summary>
@@ -122,6 +132,13 @@ Namespace UnitOperations.Auxiliary.SepOps.Predictors
         Private Sub New()
         End Sub
 
+        ''' <summary>The solutions kept in the banks and the columns with a history.</summary>
+        Public Shared Function StoredCounts() As (Solutions As Integer, ColumnsWithHistory As Integer)
+            SyncLock Gate
+                Return (Bank.Values.Sum(Function(l) l.Count), History.Count)
+            End SyncLock
+        End Function
+
         ''' <summary>Forgets every history, bank and scale (a benchmark starts each configuration from nothing).</summary>
         Public Shared Sub Clear()
             SyncLock Gate
@@ -141,8 +158,13 @@ Namespace UnitOperations.Auxiliary.SepOps.Predictors
             End SyncLock
         End Function
 
+        ' an identity for each flowsheet instance: clones of one flowsheet solved in parallel carry the same names and tags
+        Private Shared ReadOnly FlowsheetIds As New System.Runtime.CompilerServices.ConditionalWeakTable(Of Object, String)
+
         Private Shared Function ColumnId(column As Column) As String
-            Return If(column.Name, "") & "|" & If(column.GraphicObject IsNot Nothing, column.GraphicObject.Tag, "")
+            Dim fsid As String = ""
+            If column.FlowSheet IsNot Nothing Then fsid = FlowsheetIds.GetValue(column.FlowSheet, Function(f) Guid.NewGuid().ToString("N"))
+            Return fsid & "|" & If(column.Name, "") & "|" & If(column.GraphicObject IsNot Nothing, column.GraphicObject.Tag, "")
         End Function
 
         ' ---------------------------------------------------------------- the problem: structure and inputs
@@ -251,6 +273,7 @@ Namespace UnitOperations.Auxiliary.SepOps.Predictors
         ''' </summary>
         Public Shared Sub Record(column As Column, input As ColumnSolverInputData, state As ColumnState, iterations As Integer, method As String)
             If Not ColumnPredictorSettings.EnablePassiveCollection Then Exit Sub
+            If Not PredictorInUse(column) Then Exit Sub
             If Not IsValidState(state) Then Exit Sub
             Dim key = StructureKey(column, input)
             Dim uk = InputVectorWithKinds(input)
@@ -271,7 +294,39 @@ Namespace UnitOperations.Auxiliary.SepOps.Predictors
                 If Not Bank.TryGetValue(key, b) Then b = New List(Of ColumnSolutionEntry) : Bank(key) = b
                 b.Add(entry)
                 While b.Count > Math.Max(ColumnPredictorSettings.BankMaxEntriesPerKey, 1) : b.RemoveAt(0) : End While
+                Trim()
             End SyncLock
+        End Sub
+
+        ''' <summary>True when the column, or another column of its flowsheet, starts from one of the predictors.</summary>
+        Private Shared Function PredictorInUse(column As Column) As Boolean
+            If IsPredictor(column.InitialEstimatesProvider) Then Return True
+            Dim fs = column.FlowSheet
+            If fs Is Nothing Then Return False
+            Try
+                Return fs.SimulationObjects.Values.OfType(Of Column).Any(Function(c) IsPredictor(c.InitialEstimatesProvider))
+            Catch ex As InvalidOperationException
+                ' the flowsheet's objects changed while being read: count it as in use, as the column is being solved
+                Return True
+            End Try
+        End Function
+
+        ''' <summary>Holds the banks and the histories to their caps, the oldest out first (called under the lock).</summary>
+        Private Shared Sub Trim()
+            Dim total As Integer = Bank.Values.Sum(Function(l) l.Count)
+            While total > Math.Max(ColumnPredictorSettings.MaxStoredSolutions, 1)
+                Dim oldest = Bank.Where(Function(kv) kv.Value.Count > 0).OrderBy(Function(kv) kv.Value(0).Stamp).First()
+                oldest.Value.RemoveAt(0)
+                If oldest.Value.Count = 0 Then
+                    Bank.Remove(oldest.Key)
+                    Scales.Remove(oldest.Key)
+                End If
+                total -= 1
+            End While
+            While History.Count > Math.Max(ColumnPredictorSettings.MaxColumnsWithHistory, 1)
+                Dim stale = History.OrderBy(Function(kv) If(kv.Value.Count > 0, kv.Value(kv.Value.Count - 1).Stamp, Date.MinValue)).First().Key
+                History.Remove(stale)
+            End While
         End Sub
 
         ''' <summary>Copies a column's final profiles (<c>Tf</c>, <c>Lf</c>, <c>Vf</c>, <c>xf</c>, <c>yf</c>, <c>LSSf</c>, <c>VSSf</c>).</summary>

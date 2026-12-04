@@ -118,6 +118,21 @@ namespace DWSIM.FluentAPI.Tests
         }
 
         // A column with a loose tolerance is never warm-started: the default start is the only one that repeats there.
+        // nothing is kept for a flowsheet with no predictor; the collection starts when one of its columns uses one
+        public static void RunCollectionOnlyWithAPredictor()
+        {
+            ColumnPredictors.Clear();
+            var c = Build();
+            foreach (var f in new[] { 100.0, 110.0 }) { SetFeed(c, f); Solve(c, ""); }
+            var none = ColumnPredictors.StoredCounts();
+            Console.WriteLine($"  default estimates: {none.Solutions} solutions kept");
+            Require(none.Solutions == 0 && none.ColumnsWithHistory == 0, "a flowsheet with no predictor filled the bank");
+            foreach (var f in new[] { 120.0, 130.0 }) { SetFeed(c, f); Solve(c, ColumnPredictorSettings.ChainedName); }
+            var some = ColumnPredictors.StoredCounts();
+            Console.WriteLine($"  with a predictor: {some.Solutions} solutions kept");
+            Require(some.Solutions == 2 && some.ColumnsWithHistory == 1, "a column on a predictor was not recorded");
+        }
+
         public static void RunLooseTolerance()
         {
             ColumnPredictors.Clear();
