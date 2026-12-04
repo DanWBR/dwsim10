@@ -4448,7 +4448,7 @@ public partial class FlowsheetView : UserControl
         // ends and the whole window freezes (dwsim10 issue #92), so check for it before embedding.
         if (OperatingSystem.IsLinux() && !LinuxEmbeddedBrowserAvailable())
         {
-            AppendLog(L10n.T("{0}(libwebkit2gtk-4.0-37), which is not installed.", $"'{title}' opens in your web browser: the panel needs WebKitGTK 4.0 "));
+            AppendLog(L10n.T("'{0}' opens in your web browser: the panel needs WebKitGTK 4.0 (libwebkit2gtk-4.0-37), which is not installed.", title));
             try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
             catch (Exception ex) { AppendLog(L10n.T("Could not open '{0}': {1}", title, ex.Message)); }
             return;

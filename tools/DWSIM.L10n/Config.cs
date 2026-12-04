@@ -112,6 +112,13 @@ namespace DWSIM.Tools.L10n
         /// <summary>The properties whose assignment to a literal is a text ("Text", "Header").</summary>
         public List<string> Properties { get; set; } = new List<string>();
 
+        /// <summary>
+        /// The properties whose declaration returns a text: C# <c>DisplayText =&gt; "..."</c>,
+        /// <c>{ get { return "..."; } }</c> or <c>{ get; } = "..."</c>, and VB <c>Property DisplayText
+        /// As String</c> with <c>Return "..."</c> in its getter (the menu texts of the extensions).
+        /// </summary>
+        public List<string> TextMembers { get; set; } = new List<string>();
+
         /// <summary>The AXAML attributes that hold texts ("Text", "ToolTip.Tip").</summary>
         public List<string> XamlAttributes { get; set; } = new List<string>();
 

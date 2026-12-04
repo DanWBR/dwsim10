@@ -6188,8 +6188,8 @@ msgstr "Não foi possível abrir '{0}': {1}"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
 #, csharp-format
-msgid "{0}(libwebkit2gtk-4.0-37), which is not installed."
-msgstr "{0}(libwebkit2gtk-4.0-37), que não está instalado."
+msgid "'{0}' opens in your web browser: the panel needs WebKitGTK 4.0 (libwebkit2gtk-4.0-37), which is not installed."
+msgstr "'{0}' abre no navegador: o painel precisa do WebKitGTK 4.0 (libwebkit2gtk-4.0-37), que não está instalado."
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
 #, csharp-format

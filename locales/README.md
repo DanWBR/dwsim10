@@ -81,7 +81,10 @@ dotnet run --project tools/DWSIM.L10n -- check --verbose
   files and the entries of the English `.resx` files. A call may also name `listArgs`, the
   arguments that hold lists of options (`new List<string> { "Molar", "Mass" }`), and a domain may
   name `literalFiles`, the files whose every literal is a text (the options of the drop-downs, and
-  the names that the windows show but the engine keeps). It leaves out the texts that the code
+  the names that the windows show but the engine keeps). The configuration may also list
+  `textMembers`, the names of properties whose getter returns a text (`DisplayText => "..."` in C#,
+  or `Return "..."` in a VB `Property Description As String`), and the extractor then takes the
+  literal that the getter returns. It leaves out the texts that the code
   builds at run time (`$"..."` and concatenations), and it reports how many it left out. With
   `--verbose`, it lists each of them with its file and line, so that the code can pass the text
   to `L10n.T("... {0}", value)` instead.

@@ -138,6 +138,27 @@ class A {
         }
 
         [Test]
+        public void TextMembersGiveTheTextTheyReturn()
+        {
+            var config = new Config { TextMembers = { "DisplayText", "Description" } };
+            var cs = "public string DisplayText => \"Digital Twin\";\n" +
+                     "public string Description { get { return \"Runs the model\"; } }\n" +
+                     "public string DisplayText { get; } = \"Pipe Network\";\n" +
+                     "public string Description => \"Item \" + n;\n" +
+                     "var x = item.DisplayText == \"Other\";\n";
+            var scanner = new SourceScanner(config);
+            Assert.That(scanner.Scan("A.cs", cs).Select(f => f.Id), Is.EquivalentTo(new[] { "Digital Twin", "Runs the model", "Pipe Network" }));
+            Assert.That(scanner.Skipped, Is.EqualTo(1));
+
+            var vb = "Public ReadOnly Property DisplayText As String Implements IExtender.DisplayText\r\n" +
+                     "    Get\r\n        Return \"Solution Inspector\"\r\n    End Get\r\nEnd Property\r\n" +
+                     "Public ReadOnly Property Description As String\r\n" +
+                     "    Get\r\n        Return _description\r\n    End Get\r\nEnd Property\r\n" +
+                     "Function F() As String\r\n    Return \"not a member\"\r\nEnd Function\r\n";
+            Assert.That(new SourceScanner(config).Scan("A.vb", vb).Select(f => f.Id), Is.EqualTo(new[] { "Solution Inspector" }));
+        }
+
+        [Test]
         public void FormResxGivesTheTextsTheFormShowsInEnglish()
         {
             var dir = Path.Combine(Path.GetTempPath(), "dwsim-formresx-" + Guid.NewGuid().ToString("N"));

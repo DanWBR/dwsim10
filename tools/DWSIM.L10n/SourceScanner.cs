@@ -57,6 +57,10 @@ namespace DWSIM.Tools.L10n
         private readonly Regex _csAssign;
         private readonly Regex _vbAssign;
         private readonly Regex _lookup;
+        private readonly Regex _csMember;
+        private readonly Regex _vbMember;
+        private static readonly Regex VbReturn = new Regex(@"\bReturn[ \t]+", RegexOptions.Compiled);
+        private static readonly Regex VbEndProperty = new Regex(@"\bEnd[ \t]+Property\b", RegexOptions.Compiled);
         private static readonly Regex Localize = new Regex(@"^\s*\.\s*Localize\s*\(\s*\)", RegexOptions.Compiled);
         private static readonly Regex Letter = new Regex(@"\p{L}", RegexOptions.Compiled);
         private static readonly Regex TranslatorNote = new Regex(@"(?://|')\s*L10n:\s*(.+?)\s*$", RegexOptions.Compiled);
@@ -82,6 +86,15 @@ namespace DWSIM.Tools.L10n
                 _csAssign = new Regex(@"(?<![\w])(?:" + names + @")\s*=(?![=>])\s*", RegexOptions.Compiled);
                 // VB: only at the start of a statement, because "=" is also the comparison of VB
                 _vbAssign = new Regex(@"(?:^|:)[ \t]*(?:[\w()]*\.)*(?:" + names + @")[ \t]*=[ \t]*", RegexOptions.Compiled | RegexOptions.Multiline);
+            }
+            if (config.TextMembers.Count > 0)
+            {
+                var names = string.Join("|", config.TextMembers.Select(Regex.Escape));
+                // C#: "DisplayText => ", "DisplayText { get { return ", "DisplayText { get; } = ",
+                // "DisplayText { get => "
+                _csMember = new Regex(@"(?<![\w.])(?:" + names + @")\s*(?:=>|\{\s*get\s*(?:=>|\{\s*return\b)|\{\s*get\s*;\s*(?:(?:private\s+|protected\s+|internal\s+)?set\s*;\s*)?\}\s*=)\s*", RegexOptions.Compiled);
+                // VB: the declaration; the scan takes the first Return of its getter
+                _vbMember = new Regex(@"\bProperty[ \t]+(?:" + names + @")\b(?:\(\))?[ \t]+As[ \t]+String\b", RegexOptions.Compiled | RegexOptions.IgnoreCase);
             }
         }
 
@@ -268,6 +281,36 @@ namespace DWSIM.Tools.L10n
                                   : next == ';' || next == ',' || next == '}' || next == ')' || next == ']';
                     if (lit.Extractable && ends) Add(lit, null, lit.Value, null);
                     else if (!used.Contains(lit.Start)) Skip(lit.Start);
+                }
+            }
+
+            // members that return a text: DisplayText => "..."
+            if (!vb && _csMember != null)
+            {
+                foreach (Match m in _csMember.Matches(masked))
+                {
+                    var at = m.Index + m.Length;
+                    if (!byStart.TryGetValue(at, out var lit) || used.Contains(lit.Start)) continue;
+                    lit = Chain(lit);
+                    var next = NextNonBlank(masked, lit.End, false);
+                    if (lit.Extractable && (next == ';' || next == '}')) Add(lit, null, lit.Value, null);
+                    else Skip(lit.Start);
+                }
+            }
+            if (vb && _vbMember != null)
+            {
+                foreach (Match m in _vbMember.Matches(masked))
+                {
+                    var end = VbEndProperty.Match(masked, m.Index + m.Length);
+                    var limit = end.Success ? end.Index : masked.Length;
+                    var ret = VbReturn.Match(masked, m.Index + m.Length);
+                    if (!ret.Success || ret.Index >= limit) continue;
+                    var at = ret.Index + ret.Length;
+                    if (!byStart.TryGetValue(at, out var lit) || used.Contains(lit.Start)) continue;
+                    lit = Chain(lit);
+                    var next = NextNonBlank(masked, lit.End, true);
+                    if (lit.Extractable && (next == '\0' || next == '\n')) Add(lit, null, lit.Value, null);
+                    else Skip(lit.Start);
                 }
             }
 
