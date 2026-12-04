@@ -736,6 +736,13 @@ func _build_time_bar() -> void:
 
 
 ## At the bottom centre, above whatever main keeps there; main's layout calls it on every frame.
+## The narrowest the time bar gets (its slider at its shortest).
+func time_bar_need() -> float:
+	if time_bar == null:
+		return 0.0
+	return time_bar.get_combined_minimum_size().x - _slider.custom_minimum_size.x + 120.0
+
+
 func place_time(left: float, right: float, bottom: float) -> void:
 	if time_bar == null or not time_bar.visible:
 		return

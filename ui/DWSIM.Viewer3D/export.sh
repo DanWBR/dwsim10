@@ -54,6 +54,6 @@ for rid in "${rids[@]}"; do
             exit 1
             ;;
     esac
-    cp "$here/LICENSE-NOTICE.txt" "$here/licenses/GODOT-LICENSE.txt" "$here/licenses/GODOT-COPYRIGHT.txt" "$dest/"
+    cp "$here/LICENSE-NOTICE.txt" "$here/licenses/GODOT-LICENSE.txt" "$here/licenses/GODOT-COPYRIGHT.txt" "$here/licenses/TABLER-ICONS-LICENSE.txt" "$dest/"
     echo "$rid: $(du -sh "$dest" | cut -f1)"
 done

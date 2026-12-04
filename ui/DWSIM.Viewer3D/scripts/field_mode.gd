@@ -564,9 +564,19 @@ func _tell_position(delta: float) -> void:
 
 func _process(_delta: float) -> void:
 	if _hint != null and _hint.visible:
+		# at the top centre, right of the title panel; it wraps to the room there when it is short
 		var size: Vector2 = get_viewport().get_visible_rect().size
-		_hint.reset_size()
-		_hint.position = Vector2((size.x - _hint.size.x) / 2.0, 18.0)
+		var tp: Control = main.title_panel
+		var left: float = tp.position.x + tp.size.x * tp.scale.x + 12.0 if tp.visible else 12.0
+		var room := maxf(size.x - 12.0 - left, 160.0)
+		var font := _hint.get_theme_font("font")
+		var st := _hint.get_theme_stylebox("normal")
+		var natural := font.get_string_size(_hint.text, HORIZONTAL_ALIGNMENT_LEFT, -1, _hint.get_theme_font_size("font_size")).x 			+ (st.get_minimum_size().x if st != null else 0.0) + 2.0
+		var w := minf(natural, room)
+		_hint.autowrap_mode = TextServer.AUTOWRAP_OFF if natural <= room else TextServer.AUTOWRAP_WORD_SMART
+		_hint.custom_minimum_size.x = w
+		_hint.size = Vector2(w, 0.0)
+		_hint.position = Vector2(roundf(maxf(left, (size.x - w) / 2.0)), 18.0)
 
 
 ## The camera behind the operator's head, turned and tilted, at its distance.

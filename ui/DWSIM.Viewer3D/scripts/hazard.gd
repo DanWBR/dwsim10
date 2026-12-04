@@ -53,9 +53,14 @@ void fragment() {
 """
 
 
+## The legend of the colours, which the window places at its left side (main._process).
+var legend_panel: Control
+
+
 func clear() -> void:
 	for c in get_children():
 		c.queue_free()
+	legend_panel = null
 	_anim.clear()
 	kinds.clear()
 	_bounds.clear()
@@ -866,7 +871,7 @@ func _text_item(it: Dictionary) -> void:
 	_keep(at)
 
 
-## The legend of the colours, in a corner of the window: a title and a swatch with a line for each entry.
+## The legend of the colours, at the left side of the window: a title and a swatch with a line for each entry.
 func _legend(lg: Dictionary) -> void:
 	var entries: Array = lg.get("items", [])
 	if entries.is_empty():
@@ -910,12 +915,9 @@ func _legend(lg: Dictionary) -> void:
 		l.add_theme_font_size_override("font_size", 13)
 		row.add_child(l)
 		box.add_child(row)
+	panel.name = "hazard_legend"
 	layer.add_child(panel)
-	panel.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	panel.offset_left = 16
-	panel.offset_top = -16
-	panel.offset_bottom = -16
+	legend_panel = panel
 
 
 # --- the flame of a flare -----------------------------------------------------------------------

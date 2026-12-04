@@ -1,6 +1,6 @@
 # Assets of DWSIM 3D
 
-Every asset here is under the Creative Commons CC0 1.0 Universal licence (public domain dedication).
+Every asset here, except the icons, is under the Creative Commons CC0 1.0 Universal licence (public domain dedication).
 CC0 asks for no credit; the sources are listed so they can be found again.
 
 ## Ground textures (ambientCG, CC0 1.0)
@@ -61,3 +61,7 @@ Mono Ogg Vorbis; the long recordings were cut to 60 s with a 2 s crossfade at th
 | `models/realistic/plants/*` | A grass clump and a dense shrub generated for DWSIM with Meshy on a paid plan; released under CC0. Drawn on crossed cards by `tools/tree_cards.py` (the shrub from pictures of its full model made by `tools/bake_cards.gd`) |
 | `models/realistic/pets/shiba-animations.glb` | The Shiba Inu of the Ultimate Animated Animal Pack by Quaternius, CC0, https://quaternius.com/packs/ultimateanimatedanimals.html: the mascot, with its skeleton and its 12 animations, the glTF packed into a .glb, and a vest added by `tools/pet_gear.py` |
 | `models/realistic/people/animations.glb` | Universal Animation Library (Standard) by Quaternius, CC0, https://quaternius.com/packs/universalanimationlibrary.html: 12 of its animations on its mannequin skeleton, kept by `tools/ual_animations.py` |
+
+## Icons (Tabler Icons, MIT)
+
+The icons of the bars, `icons/*.svg`, are Tabler Icons 3.41.1 (outline), https://tabler.io/icons, under the MIT License (`licenses/TABLER-ICONS-LICENSE.txt`). Their stroke is white, so that the buttons tint them.

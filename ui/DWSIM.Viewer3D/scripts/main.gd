@@ -24,6 +24,7 @@ const _ModelReview = preload("res://scripts/model_review.gd")
 const _LabelBox = preload("res://scripts/label_box.gd")
 const _LiveView = preload("res://scripts/live.gd")
 const _Twin3D = preload("res://scripts/twin3d.gd")
+const _Dock = preload("res://scripts/dock.gd")
 ## The border of the equipment tags: a slate grey, so the study labels keep their colours.
 const TAG_ACCENT := Color(0.36, 0.43, 0.52)
 
@@ -31,45 +32,58 @@ const TAG_ACCENT := Color(0.36, 0.43, 0.52)
 const PANEL_W := 280.0
 const FONT_SIZE := 12
 
+## The keys and the mouse, in groups, for the help of the bottom bar (F1): two columns of groups.
 const SHORTCUTS := [
-	["1-4", "Isometric views"],
-	["5", "Plan"],
-	["6 / 7", "Front / right side"],
-	["Q / E", "Turn 90 degrees"],
-	["F", "Fit the plant"],
-	["L", "All labels (else the selected ones)"],
-	["I", "Insulation"],
-	["R", "Pipe rack"],
-	["G", "Grid"],
-	["F3", "Edit mode on / off (for P to U below)"],
-	["P", "Equipment palette"],
-	["C", "Connect nozzles"],
-	["Del", "Delete the selection"],
-	["Drag", "Move on a 0.5 m grid (Alt: free)"],
-	["Arrows", "Nudge the selection 0.5 m (Shift: 0.1 m)"],
-	["PgUp / PgDn", "Raise / lower 0.5 m"],
-	["T / Shift+T", "Turn the selection"],
-	["Ctrl+Z / Y", "Undo / redo"],
-	["U", "Build bar of the site"],
-	["← → / ↑ ↓", "Move the plant / zoom, when the selection stays put (Shift: turn and tilt, Ctrl+↑↓: up and down)"],
-	["Drag the ground", "Move the view (Shift or Alt: turn it)"],
-	["Double click", "Open the editor (Enter too)"],
-	["Shift+Enter", "Ask the DWSIM Assistant about the selection (or the plant)"],
-	["F12", "Chat with the DWSIM Assistant in this window"],
-	["Shift+F", "Frame the selection"],
-	["A", "Animation on / off"],
-	["V", "Values on the plant"],
-	["H", "Live gauges, twin labels and trends"],
-	["B", "Flyby of the plant (Esc stops)"],
-	["F2", "Walk the plant (field operator)"],
-	["J / Shift+J", "Follow a person / first or third person (Esc: back)"],
-	["O", "The site around the plant"],
-	["K", "Rounds and maintenance log"],
-	["N", "Noon / night"],
-	["W", "Next weather"],
-	["M", "Sound on / off"],
-	["Esc", "Clear the selection"],
-	["F1", "This card"],
+	["View", [
+		["1-4", "Isometric views"],
+		["5", "Plan"],
+		["6 / 7", "Front / right side"],
+		["Q / E", "Turn 90 degrees"],
+		["F", "Fit the plant"],
+		["Shift+F", "Frame the selection"],
+		["Drag the ground", "Move the view (Shift or Alt: turn it)"],
+		["← → / ↑ ↓", "Move the plant / zoom, when the selection stays put (Shift: turn and tilt, Ctrl+↑↓: up and down)"],
+	]],
+	["Selection", [
+		["Double click", "Open the editor (Enter too)"],
+		["Shift+Enter", "Ask the DWSIM Assistant about the selection (or the plant)"],
+		["F12", "Chat with the DWSIM Assistant in this window"],
+		["Esc", "Clear the selection"],
+	]],
+	["Edit mode (F3)", [
+		["F3", "Edit mode on / off"],
+		["P", "Equipment palette"],
+		["U", "Build bar of the site"],
+		["C", "Connect nozzles"],
+		["Del", "Delete the selection"],
+		["Drag", "Move on a 0.5 m grid (Alt: free)"],
+		["Arrows", "Nudge the selection 0.5 m (Shift: 0.1 m)"],
+		["PgUp / PgDn", "Raise / lower 0.5 m"],
+		["T / Shift+T", "Turn the selection"],
+		["Ctrl+Z / Y", "Undo / redo"],
+	]],
+	["Modes", [
+		["F2", "Walk the plant (field operator)"],
+		["B", "Flyby of the plant (Esc stops)"],
+		["J / Shift+J", "Follow a person / first or third person (Esc: back)"],
+		["K", "Rounds and maintenance log"],
+	]],
+	["Layers", [
+		["L", "All labels (else the selected ones)"],
+		["V", "Values on the plant"],
+		["H", "Live gauges, twin labels and trends"],
+		["I", "Insulation"],
+		["R", "Pipe rack"],
+		["G", "Grid"],
+		["O", "The site around the plant"],
+		["A", "Animation on / off"],
+	]],
+	["Surroundings", [
+		["N", "Noon / night"],
+		["W", "Next weather"],
+		["M", "Sound on / off"],
+		["F1", "This help"],
+	]],
 ]
 const KEY_VIEWS := {KEY_1: "IsoSE", KEY_2: "IsoSW", KEY_3: "IsoNW", KEY_4: "IsoNE", KEY_5: "Plan", KEY_6: "Front", KEY_7: "Right"}
 
@@ -190,6 +204,9 @@ var toast: Label
 ## The view cube and the button that folds and opens the panels, in the bottom right corner.
 var view_cube: ViewCube
 var panels_button: Button
+## The bars of icons on the left and at the bottom, with their menus (dock.gd).
+var dock
+var _dock_clock := 0.0
 ## The panels that fold under their title (_foldable): {panel, body, head, title, open}.
 var _folds: Array = []
 var _close_dialog: ConfirmationDialog
@@ -673,8 +690,6 @@ func _on_message(m: Dictionary) -> void:
 					tools.palette_panel.visible = false
 				if edit_panel != null:
 					edit_panel.visible = false
-				# the keys of the layout editor do not apply here (F1 still shows the card)
-				card.visible = false
 				set_edit_mode(false)
 				_field_on_scene = true
 			if link.role == "window":
@@ -1567,6 +1582,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	# the keys move the view again
 	if event is InputEventMouseButton and event.pressed and get_viewport().gui_get_focus_owner() != null:
 		get_viewport().gui_get_focus_owner().release_focus()
+	# a menu of the bars closes first (Esc, a click on the scene); F1 opens the help
+	if dock != null and dock.handle(event):
+		return
 	if flyby != null and flyby.active:
 		# during a flyby only B and Esc count: they stop it
 		if event is InputEventKey and event.pressed and (event.keycode == KEY_B or event.keycode == KEY_ESCAPE):
@@ -1706,7 +1724,6 @@ func _unhandled_input(event: InputEvent) -> void:
 				KEY_I: insulation_root.visible = not insulation_root.visible
 				KEY_R: rack_root.visible = not rack_root.visible
 				KEY_G: grid.visible = not grid.visible
-				KEY_F1: card.visible = not card.visible
 				KEY_F3: set_edit_mode(not edit_mode)
 				KEY_F2:
 					if link != null and link.is_view():
@@ -1988,17 +2005,31 @@ func _left_column(size: Vector2) -> void:
 		if pc.visible:
 			tall += pc.size.y
 			gaps += 12.0
-	var s := clampf(minf((size.y - gaps) / maxf(tall, 1.0), size.x * 0.45 / width), 0.5, 1.0)
+	var x := left_x()
+	var fy: float = dock.floor_at(x, x + width, size) if dock != null else size.y
+	var s := clampf(minf((fy - gaps) / maxf(tall, 1.0), size.x * 0.45 / width), 0.5, 1.0)
 	var y := 12.0
 	for c in col:
 		var pc := c as PanelContainer
 		pc.scale = Vector2(s, s)
 		if pc == ep:
-			pc.position = Vector2(12, size.y - pc.size.y * s - 12)
+			pc.position = Vector2(x, fy - pc.size.y * s - 12)
 		else:
-			pc.position = Vector2(12, y)
+			pc.position = Vector2(x, y)
 			if pc.visible:
 				y += pc.size.y * s + 12.0
+
+
+## Where the panels of the left side start: right of the left bar.
+func left_x() -> float:
+	return (dock.left_edge() if dock != null else 0.0) + 12.0
+
+
+## Where a panel that spans [x0, x1] stands on: above the bottom bar when it crosses it, else 12 above
+## the bottom of the window.
+func floor_y(x0: float, x1: float) -> float:
+	var size := _viewport_size()
+	return (dock.floor_at(x0, x1, size) if dock != null else size.y) - 12.0
 
 
 ## Shrinks a panel, all of it alike, so that it fits in a room of the window (down to half its size);
@@ -2162,26 +2193,45 @@ func _build_hud() -> void:
 	info_panel.add_child(info_text)
 	hud.add_child(info_panel)
 
+	# the help of the keys and the mouse (F1, or the keyboard at the bottom): closed until asked for
 	card = PanelContainer.new()
+	card.name = "keys_card"
 	card.add_theme_stylebox_override("panel", _panel_style())
-	_glass(card)
-	var gridc := GridContainer.new()
-	gridc.columns = 2
-	gridc.add_theme_constant_override("h_separation", 12)
-	gridc.add_theme_constant_override("v_separation", 1)
-	for row in SHORTCUTS:
-		for i in 2:
-			var l := Label.new()
-			l.text = row[i]
-			l.add_theme_font_size_override("font_size", 11)
-			l.add_theme_color_override("font_color", Color(0.11, 0.15, 0.2) if i == 0 else Color(0.27, 0.32, 0.38))
-			if i == 1:
-				l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-				l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-				l.custom_minimum_size = Vector2(150, 0)
-			gridc.add_child(l)
-	card.add_child(gridc)
-	_foldable(card, "Keys", true)
+	_glass(card, 0.0)
+	var columns := HBoxContainer.new()
+	columns.add_theme_constant_override("separation", 20)
+	card.add_child(columns)
+	var half := ceili(SHORTCUTS.size() / 2.0)
+	for c in 2:
+		var col := VBoxContainer.new()
+		col.add_theme_constant_override("separation", 6)
+		columns.add_child(col)
+		for g in SHORTCUTS.slice(c * half, (c + 1) * half):
+			var head := Label.new()
+			head.text = g[0]
+			head.add_theme_font_size_override("font_size", 13)
+			head.add_theme_color_override("font_color", Color(0.05, 0.3, 0.6))
+			col.add_child(head)
+			var gridc := GridContainer.new()
+			gridc.columns = 2
+			gridc.add_theme_constant_override("h_separation", 12)
+			gridc.add_theme_constant_override("v_separation", 1)
+			for row in g[1]:
+				for i in 2:
+					var l := Label.new()
+					l.text = row[i]
+					l.add_theme_font_size_override("font_size", FONT_SIZE)
+					l.add_theme_color_override("font_color", Color(0.11, 0.15, 0.2) if i == 0 else Color(0.27, 0.32, 0.38))
+					if i == 0:
+						# the keys are the same in every language
+						l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+						l.custom_minimum_size = Vector2(96, 0)
+					else:
+						l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+						l.custom_minimum_size = Vector2(200, 0)
+					gridc.add_child(l)
+			col.add_child(gridc)
+	card.visible = false
 	hud.add_child(card)
 
 	_hover_tip = Label.new()
@@ -2212,6 +2262,10 @@ func _build_hud() -> void:
 	panels_button.pressed.connect(toggle_panels)
 	_update_panels_button()
 	hud.add_child(panels_button)
+	dock = _Dock.new(self)
+	dock.name = "dock"
+	add_child(dock)
+	dock.build(hud)
 	_update_title()
 
 
@@ -2378,6 +2432,12 @@ func _process(delta: float) -> void:
 	_prop_impostors(delta)
 	_declutter_labels(delta)
 	var size := _viewport_size()
+	if dock != null:
+		dock.layout(size)
+		_dock_clock -= delta
+		if _dock_clock <= 0.0:
+			_dock_clock = 0.25
+			dock.refresh()
 	if model_review != null and model_review.panel != null and model_review.panel.visible:
 		model_review.panel.position = Vector2(size.x - model_review.panel.size.x - 12, 12)
 	if cloud_tools != null and cloud_tools.panel != null and cloud_tools.panel.visible:
@@ -2388,27 +2448,23 @@ func _process(delta: float) -> void:
 		cloud_check.panel.position = Vector2(size.x - cloud_check.panel.size.x - 12, 12)
 	view_cube.position = Vector2(size.x - view_cube.size.x - 12, size.y - view_cube.size.y - 12)
 	panels_button.position = Vector2(size.x - panels_button.size.x - 12, view_cube.position.y - panels_button.size.y - 6)
-	# the card of the shortcuts, between the top and the button over the cube
-	# (and above the Place panel, when it shows)
+	# the room of the top right corner, down to the button over the cube (and above the Place panel,
+	# when it shows)
 	var card_bottom := panels_button.position.y
 	if editor != null and editor.panel != null and editor.panel.visible:
 		card_bottom = minf(card_bottom, size.y - editor.panel.size.y - 12.0)
-	_fit(card, Vector2(size.x * 0.4, card_bottom - 24.0))
-	card.position = Vector2(size.x - card.size.x * card.scale.x - 12, 12)
+	# the help of the keys, when its menu is open, as large as the window lets it be
+	_fit(card, Vector2(size.x - left_x() - 12.0, size.y - 24.0 - (size.y - dock.bottom_bar.position.y if dock != null else 0.0)))
 	# the panels of the bottom right corner stand to the left of the cube
 	var corner := view_cube.size.x + 24.0
-	# the properties of the selection, below the card and above the Place panel too
-	# (or to the left of the card, when the card leaves too little room below it)
-	var info_top: float = card.position.y + (card.size.y * card.scale.y + 12 if card.visible else 0)
+	# the properties of the selection, in the top right corner
+	var info_top := 12.0
 	var info_right: float = size.x - 12.0
-	if card.visible and card_bottom - info_top - 12.0 < info_panel.size.y * 0.75:
-		info_top = 12.0
-		info_right = card.position.x - 12.0
 	_fit(info_panel, Vector2(size.x, card_bottom - info_top - 12.0))
 	info_panel.position = Vector2(info_right - info_panel.size.x * info_panel.scale.x, info_top)
 	# the digital twin's banner, between the title panel and the card (or the properties beside it)
 	if twin3d != null:
-		var tw_right: float = card.position.x if card.visible else size.x
+		var tw_right: float = size.x
 		if info_panel.visible and info_top < 100.0:
 			tw_right = minf(tw_right, info_panel.position.x)
 		twin3d.place(title_panel.position.x + title_panel.size.x * title_panel.scale.x + 12.0, tw_right - 12.0)
@@ -2428,37 +2484,60 @@ func _process(delta: float) -> void:
 		for n in get_tree().get_nodes_in_group("blink"):
 			(n as Node3D).visible = fmod(t * float(n.get_meta("rate", 1.0)) + float(n.get_meta("phase", 0.0)), 1.0) < 0.6
 	if crew != null and crew.panel != null:
-		var above := 12.0
+		var cx := (size.x - crew.panel.size.x) / 2.0
+		var base := floor_y(cx, cx + crew.panel.size.x)
 		if site_builder != null and site_builder.bar.visible:
 			var sb := site_builder.bar
-			sb.position = Vector2((size.x - sb.size.x) / 2.0, size.y - sb.size.y - 12)
-			above = sb.size.y + 24.0
+			var sx := (size.x - sb.size.x) / 2.0
+			base = floor_y(sx, sx + sb.size.x)
+			sb.position = Vector2(sx, base - sb.size.y)
+			base -= sb.size.y + 12.0
 			var fo := site_builder.flyout
-			fo.position = Vector2((size.x - fo.size.x) / 2.0, size.y - above - fo.size.y)
+			fo.position = Vector2((size.x - fo.size.x) / 2.0, base - fo.size.y)
 			if fo.visible:
-				above += fo.size.y + 12.0
-		crew.panel.position = Vector2((size.x - crew.panel.size.x) / 2.0, size.y - crew.panel.size.y - above)
+				base -= fo.size.y + 12.0
+		crew.panel.position = Vector2(cx, base - crew.panel.size.y)
 	_left_column(size)
 	if editor != null and editor.panel != null:
-		editor.panel.position = Vector2(size.x - editor.panel.size.x - corner, size.y - editor.panel.size.y - 12)
+		var ex := size.x - editor.panel.size.x - corner
+		editor.panel.position = Vector2(ex, floor_y(ex, ex + editor.panel.size.x) - editor.panel.size.y)
 	if site_builder != null and site_builder.budget_panel != null:
 		var bp := site_builder.budget_panel
-		var below := 12.0
+		var bx := size.x - bp.size.x - corner
+		var below := floor_y(bx, bx + bp.size.x)
 		if editor != null and editor.panel != null and editor.panel.visible:
-			below += editor.panel.size.y + 12.0
-		bp.position = Vector2(size.x - bp.size.x - corner, size.y - bp.size.y - below)
+			below = minf(below, editor.panel.position.y - 12.0)
+		bp.position = Vector2(bx, below - bp.size.y)
 	if twin3d != null:
 		var bottom := size.y - 12.0
 		for c in [crew.panel if crew != null else null, site_builder.bar if site_builder != null else null]:
 			if c != null and c.visible:
 				bottom = minf(bottom, c.position.y - 12.0)
-		# between the settings at the bottom left and the view cube at the bottom right
-		var tl := 12.0
-		var ep := hud.get_node_or_null("environment_panel") as Control
-		if ep != null and ep.visible:
-			tl = ep.position.x + ep.size.x * ep.scale.x + 12.0
+		# between the bottom bar and the view cube, its middle on the bar's middle; when the room there
+		# is too short, on a line of its own above the settings and the cube
+		var tl: float = dock.bottom_end() + 12.0
 		var tr := minf(view_cube.position.x, panels_button.position.x if panels_button.visible else size.x) - 12.0
+		if twin3d.time_bar != null and bottom >= size.y - 12.0:
+			if tr - tl >= twin3d.time_bar_need():
+				bottom = roundf(dock.bottom_middle() + twin3d.time_bar.size.y / 2.0)
+			else:
+				tl = left_x()
+				tr = size.x - 12.0
+				bottom = view_cube.position.y - 12.0
+				if panels_button.visible:
+					bottom = minf(bottom, panels_button.position.y - 12.0)
+				var ep := hud.get_node_or_null("environment_panel") as Control
+				if ep != null and ep.visible:
+					bottom = minf(bottom, ep.position.y - 12.0)
 		twin3d.place_time(tl, tr, bottom)
+	# the legend of a study's colours, at the left side above the settings
+	if hazard != null and is_instance_valid(hazard.legend_panel) and hazard.legend_panel.visible:
+		var lp: Control = hazard.legend_panel
+		var ep2 := hud.get_node_or_null("environment_panel") as Control
+		var ly := floor_y(left_x(), left_x() + lp.size.x)
+		if ep2 != null and ep2.visible:
+			ly = ep2.position.y - 12.0
+		lp.position = Vector2(left_x(), ly - lp.size.y)
 	if _toast_time > 0.0:
 		_toast_time -= delta
 		if _toast_time <= 0.0:
@@ -2804,8 +2883,8 @@ func _run_offline() -> void:
 			set_equipment_visible(false)
 			rig.fit_points(_corners(), _aspect())
 		elif arg == "--hide-keys":
-			# the card of the keys (F1) off, for a picture of the whole plant
-			card.visible = false
+			# the help of the keys (F1) closed, for a picture of the whole plant
+			dock.close()
 		elif arg.begins_with("--zoom="):
 			# the view this many times wider (a check of the plant seen from far)
 			rig.view_size *= float(arg.get_slice("=", 1))

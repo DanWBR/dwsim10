@@ -303,11 +303,16 @@ func _place() -> void:
 	var x := tp.position.x + tp.size.x * tp.scale.x + 12.0
 	if x + PANEL_W > size.x - 12.0:
 		# a narrow window: the panel stands under the title panel
-		x = 12.0
+		x = main.left_x()
 		h = minf(h, size.y - (tp.position.y + tp.size.y * tp.scale.y) - 24.0)
 	panel.custom_minimum_size = Vector2(PANEL_W, h)
 	panel.size = Vector2(PANEL_W, h)
-	panel.position = Vector2(x, size.y - h - 12.0)
+	# above the bottom bar, where the panel crosses it
+	var base: float = main.floor_y(x, x + PANEL_W)
+	h = minf(h, base - 12.0)
+	panel.custom_minimum_size = Vector2(PANEL_W, h)
+	panel.size = Vector2(PANEL_W, h)
+	panel.position = Vector2(x, base - h)
 	# over the panels that open after it (the trend of the selection), so that the box stays free
 	if panel.get_index() != panel.get_parent().get_child_count() - 1:
 		panel.move_to_front()

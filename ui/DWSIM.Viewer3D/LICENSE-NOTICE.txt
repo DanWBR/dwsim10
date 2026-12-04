@@ -8,3 +8,6 @@ Copyright (c) 2014-present Godot Engine contributors.
 Copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur.
 The Godot license is in GODOT-LICENSE.txt and the licenses of the third-party components the
 engine includes are in GODOT-COPYRIGHT.txt.
+
+The icons of the bars (assets/icons) are Tabler Icons, which are MIT licensed:
+Copyright (c) 2020-2026 Pawel Kuna. The license is in TABLER-ICONS-LICENSE.txt.

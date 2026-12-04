@@ -83,7 +83,7 @@ func enter() -> void:
 	active = true
 	visible = true
 	panel.visible = true
-	main.card.visible = false
+	main.dock.close()
 	_shown = ""
 	refresh()
 
@@ -92,7 +92,6 @@ func leave() -> void:
 	active = false
 	visible = false
 	panel.visible = false
-	main.card.visible = true
 	_mark = null
 	_mesh.clear_surfaces()
 

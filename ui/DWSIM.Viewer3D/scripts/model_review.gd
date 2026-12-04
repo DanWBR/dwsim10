@@ -109,7 +109,7 @@ func enter() -> void:
 		main.cloud_check.leave()
 	active = true
 	panel.visible = true
-	main.card.visible = false
+	main.dock.close()
 	main.plant_model.visible = false
 	var path = info.get("islands")
 	_load(str(path) if path != null else "")
@@ -123,7 +123,6 @@ func enter() -> void:
 func leave() -> void:
 	active = false
 	panel.visible = false
-	main.card.visible = true
 	main.plant_model.visible = main.plant_model.show_model
 	if _root != null:
 		_root.visible = false

@@ -45,6 +45,10 @@ func _ready() -> void:
 		_run_mascot()
 	elif item_id == "panels":
 		_run_panels()
+	elif item_id.begins_with("audit"):
+		_run_audit(item_id)
+	elif item_id == "dock":
+		_run_dock()
 	elif item_id == "cloud":
 		_run_cloud()
 	elif item_id == "cloudmeasure":
@@ -156,6 +160,385 @@ func _run_panels() -> void:
 	var f := FileAccess.open(out_dir.path_join("selftest_panels.json"), FileAccess.WRITE)
 	f.store_string(JSON.stringify(log, " "))
 	f.close()
+	get_tree().quit()
+
+
+## The usability audit ("--selftest-item=audit:<name>"): once the scene is in, it presses the keys of
+## "--audit-keys=V,L" (Godot key names), waits "--audit-wait=<s>" (8 by default), then, at 1400x900
+## and at 1.0 and 1.5 of scale (and 1920x1080 at 1.0), measures what the user sees: the labels over
+## the plant (their rectangles on the screen, the pairs that cover each other, the ones under a
+## panel), the panels (outside the window, over each other, the share of the window they cover), the
+## rows of controls whose vertical centres differ, and the texts set smaller than 12 points. It
+## writes selftest_audit_<name>.json and a picture per case.
+func _run_audit(item: String) -> void:
+	var tag := item.substr(6) if item.length() > 6 else "scene"
+	var keys := []
+	var wait := 8.0
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--audit-keys="):
+			for k in arg.substr(13).split(",", false):
+				keys.append(k.strip_edges())
+		elif arg.begins_with("--audit-wait="):
+			wait = float(arg.substr(13))
+	OS.low_processor_usage_mode = false
+	for i in 600:
+		if not main.entries.is_empty():
+			break
+		await _wait(0.1)
+	await _wait(1.0)
+	for k in keys:
+		var code := OS.find_keycode_from_string(k)
+		if code != KEY_NONE:
+			_key(code)
+			await _wait(0.8)
+	await _wait(wait)
+	var log := {"scene": tag, "keys": keys, "cases": []}
+	for case in [[Vector2i(1400, 900), 1.0], [Vector2i(1400, 900), 1.5], [Vector2i(1920, 1080), 1.0]]:
+		get_window().size = case[0]
+		get_window().content_scale_factor = case[1]
+		await _wait(1.0)
+		var name := "audit_%s_%dx%d_%d" % [tag, case[0].x, case[0].y, int(case[1] * 100)]
+		var r := _audit_measure()
+		r["case"] = name
+		r["scale"] = case[1]
+		log["cases"].append(r)
+		await _grab(name)
+	_save_json("audit_" + tag + ".json", log)
+	get_tree().quit()
+
+
+## One measurement of the window as it is now (see _run_audit).
+func _audit_measure() -> Dictionary:
+	var size: Vector2 = main._viewport_size()
+	var scale: float = get_window().content_scale_factor
+	# the panels: the visible top controls of every layer drawn over the plant (the HUD and the
+	# layers of the studies, such as the legend of the flare), when they are more than a sliver
+	var panels := {}
+	var layers: Array = [main.hud]
+	var walk: Array = [main]
+	while not walk.is_empty():
+		var w: Node = walk.pop_back()
+		for k in w.get_children():
+			if k is CanvasLayer and k != main.hud and (k as CanvasLayer).visible:
+				layers.append(k)
+			elif not (k is SubViewport):
+				walk.append(k)
+	for layer in layers:
+		for c in layer.get_children():
+			if c is Control and (c as Control).is_visible_in_tree() and (c as Control).size.x > 24.0 and (c as Control).size.y > 12.0:
+				var cr := (c as Control).get_global_rect()
+				if cr.size.x * cr.size.y > 400.0:
+					var key := str(c.name) if layer == main.hud else str(layer.get_parent().name) + "/" + str(c.name)
+					panels[key] = cr
+	var outside := []
+	var covered := 0.0
+	var screen := Rect2(Vector2.ZERO, size)
+	for k in panels:
+		var pr: Rect2 = panels[k]
+		if pr.position.x < -1 or pr.position.y < -1 or pr.end.x > size.x + 1 or pr.end.y > size.y + 1:
+			outside.append(k)
+		covered += pr.intersection(screen).get_area()
+	var over := []
+	var pk := panels.keys()
+	for i in pk.size():
+		for j in range(i + 1, pk.size()):
+			var x := (panels[pk[i]] as Rect2).grow(-1).intersection((panels[pk[j]] as Rect2).grow(-1))
+			if x.get_area() > 0.0:
+				over.append({"a": pk[i], "b": pk[j], "area": roundf(x.get_area())})
+	# the labels over the plant, as rectangles on the screen
+	var labels := _audit_labels(size)
+	var pairs := []
+	var in_pair := {}
+	for i in labels.size():
+		for j in range(i + 1, labels.size()):
+			var x: Rect2 = (labels[i]["rect"] as Rect2).intersection(labels[j]["rect"])
+			if x.get_area() > 4.0:
+				pairs.append([labels[i]["text"], labels[j]["text"], roundf(x.get_area())])
+				in_pair[i] = true
+				in_pair[j] = true
+	var under := []
+	for l in labels:
+		for k in panels:
+			if (l["rect"] as Rect2).intersects(panels[k]):
+				under.append([l["text"], k])
+				break
+	var lab_out := []
+	for l in labels:
+		lab_out.append({"text": l["text"], "kind": l["kind"], "rect": [roundf(l["rect"].position.x), roundf(l["rect"].position.y), roundf(l["rect"].size.x), roundf(l["rect"].size.y)]})
+	# the rows of controls and the small texts, everywhere in the HUD
+	var rows := []
+	var small := []
+	for layer in layers:
+		_audit_controls(layer, scale, rows, small)
+	var pr_out := {}
+	for k in panels:
+		var pr: Rect2 = panels[k]
+		pr_out[k] = [roundf(pr.position.x), roundf(pr.position.y), roundf(pr.size.x), roundf(pr.size.y)]
+	return {
+		"points": [size.x, size.y],
+		"panels": pr_out,
+		"panels_outside": outside,
+		"panels_overlap": over,
+		"hud_share": snappedf(covered / maxf(1.0, size.x * size.y), 0.001),
+		"labels": labels.size(),
+		"labels_faded": _audit_faded,
+		"labels_overlapping": in_pair.size(),
+		"label_pairs": pairs.size(),
+		"label_pair_list": pairs.slice(0, 60),
+		"labels_under_panels": under.size(),
+		"labels_under_list": under.slice(0, 60),
+		"misaligned_rows": rows,
+		"small_texts": small.size(),
+		"small_text_list": small.slice(0, 40),
+		"label_rects": lab_out,
+	}
+
+
+## The labels the camera sees, with their rectangles in the HUD's points: Label3D and the light
+## panels of LabelBox (Sprite3D billboards), at a fixed size on the screen or in the world.
+## How many labels the declutter faded out at the last measure.
+var _audit_faded := 0
+
+
+func _audit_labels(size: Vector2) -> Array:
+	var cam := main.get_viewport().get_camera_3d()
+	var out := []
+	if cam == null:
+		return out
+	var proj := cam.get_camera_projection()
+	var ortho := cam.projection == Camera3D.PROJECTION_ORTHOGONAL
+	_audit_faded = 0
+	var stack: Array = [main]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		for c in n.get_children():
+			stack.append(c)
+		if not (n is Label3D or (n is Sprite3D and (n as Sprite3D).billboard != BaseMaterial3D.BILLBOARD_DISABLED and (n as Sprite3D).no_depth_test)):
+			continue
+		if n.get_viewport() != main.get_viewport():
+			continue
+		var g := n as GeometryInstance3D
+		# a label the declutter faded out doesn't take room on the screen
+		if not g.is_visible_in_tree():
+			continue
+		if g.transparency >= 0.99:
+			_audit_faded += 1
+			continue
+		var pos: Vector3 = g.global_position
+		if cam.is_position_behind(pos):
+			continue
+		# the size in the world (a billboard's AABB is grown to hold any turn, so it can't be used)
+		var ext := Vector2.ZERO
+		var centre_off := Vector2.ZERO
+		if n is Sprite3D:
+			var sp := n as Sprite3D
+			if sp.texture == null:
+				continue
+			var px: Vector2 = sp.region_rect.size if sp.region_enabled else sp.texture.get_size()
+			ext = px * sp.pixel_size
+			var off := sp.offset
+			if not sp.centered:
+				off += px * 0.5
+			centre_off = off * sp.pixel_size
+		else:
+			var lb := n as Label3D
+			var lines := lb.text.count("\n") + 1
+			var aabb: AABB = lb.get_aabb()
+			ext = Vector2(maxf(aabb.size.x, aabb.size.z), lb.font_size * lb.pixel_size * 1.25 * lines)
+			if lb.vertical_alignment == VERTICAL_ALIGNMENT_BOTTOM:
+				centre_off.y = ext.y * 0.5
+			elif lb.vertical_alignment == VERTICAL_ALIGNMENT_TOP:
+				centre_off.y = -ext.y * 0.5
+			# the declutter moves a label aside through its offset
+			centre_off += lb.offset * lb.pixel_size
+		var gs: Vector3 = g.global_basis.get_scale()
+		ext *= Vector2(gs.x, gs.y)
+		centre_off *= Vector2(gs.x, gs.y)
+		var fixed: bool = bool(n.get("fixed_size"))
+		# points per world unit at the label's place
+		var ppu: float
+		if ortho:
+			ppu = size.y / maxf(cam.size, 0.0001)
+			if fixed:
+				ppu = size.y * 0.5
+		else:
+			var depth := -(cam.global_transform.affine_inverse() * pos).z
+			ppu = size.y * proj.y.y / (2.0 * maxf(depth, 0.001))
+			if fixed:
+				ppu = size.y * proj.y.y * 0.5
+		var c2 := cam.unproject_position(pos) + Vector2(centre_off.x, -centre_off.y) * ppu
+		var wh := ext * ppu
+		var r := Rect2(c2 - wh * 0.5, wh)
+		if not Rect2(Vector2.ZERO, size).intersects(r) or wh.x < 2.0 or wh.y < 2.0:
+			continue
+		var text := ""
+		if n is Label3D:
+			text = (n as Label3D).text
+		elif n.has_meta("text"):
+			text = str(n.get_meta("text"))
+		else:
+			for v in n.get_children():
+				if v is SubViewport:
+					for p in v.get_children():
+						for l in p.get_children():
+							if l is Label:
+								text = (l as Label).text
+		out.append({"text": text.replace("\n", " | ").left(60), "kind": "label3d" if n is Label3D else "box", "rect": r})
+	return out
+
+
+## The rows of controls (the children of a box laid out in a row) whose vertical centres differ by
+## more than a pixel (in pixels of the screen), and the texts set smaller than 12 points.
+func _audit_controls(n: Node, scale: float, rows: Array, small: Array) -> void:
+	for c in n.get_children():
+		if not (c is Control) or not (c as Control).is_visible_in_tree():
+			continue
+		var ctl := c as Control
+		if ctl is HBoxContainer or ctl is HFlowContainer:
+			var by_line := {}
+			for k in ctl.get_children():
+				if k is Control and (k as Control).is_visible_in_tree() and (k as Control).size.y > 2.0:
+					var kr := (k as Control).get_global_rect()
+					var line := int(kr.position.y / 40.0) if ctl is HFlowContainer else 0
+					if not by_line.has(line):
+						by_line[line] = []
+					by_line[line].append([str(k.name), kr.get_center().y * scale])
+			for line in by_line:
+				var items: Array = by_line[line]
+				if items.size() < 2:
+					continue
+				var lo := 1e9
+				var hi := -1e9
+				for it in items:
+					lo = minf(lo, it[1])
+					hi = maxf(hi, it[1])
+				if hi - lo > 1.0:
+					rows.append({"row": str(ctl.name), "parent": str(ctl.get_parent().name), "spread_px": snappedf(hi - lo, 0.1), "items": items})
+		if ctl is Label or ctl is Button or ctl is LineEdit or ctl is RichTextLabel:
+			var fs := ctl.get_theme_font_size("font_size") if not (ctl is RichTextLabel) else ctl.get_theme_font_size("normal_font_size")
+			var txt := ""
+			if ctl is Label:
+				txt = (ctl as Label).text
+			elif ctl is Button:
+				txt = (ctl as Button).text
+			if fs < 12 and txt.strip_edges() != "":
+				small.append([txt.left(40), fs])
+		_audit_controls(ctl, scale, rows, small)
+
+
+## The bars self-test ("--selftest-item=dock"), at 100 % and 150 %: opens each menu of the bars and
+## takes its picture, checks that it stays in the window and that its rows have the text and the key
+## on one middle; runs a switch (Layers > Grid), a command (View > Plan) and the edit lock; closes a
+## menu with a second click on its icon, with Esc and with a click on the scene; hides and shows the
+## bars with the corner button. The checks and the measures go to selftest_dock.json.
+func _run_dock() -> void:
+	OS.low_processor_usage_mode = false
+	for i in 600:
+		if not main.entries.is_empty():
+			break
+		await _wait(0.1)
+	await _wait(1.0)
+	var d = main.dock
+	var win := get_window()
+	var checks := {}
+	var log := {}
+	for case in [[1400, 900, 1.0], [1400, 900, 1.5]]:
+		win.size = Vector2i(case[0], case[1])
+		win.content_scale_factor = case[2]
+		await _wait(0.8)
+		var f: float = case[2]
+		var tag := "%d" % int(round(f * 100.0))
+		var size: Vector2 = main._viewport_size()
+		var mid := func(c: Control) -> Vector2: return c.get_global_rect().get_center()
+		var click := func(c: Control) -> void:
+			await _click(mid.call(c) * f)
+			await _wait(0.3)
+		# the column's foot (the corner) and the row stand on one line
+		var spread := 0.0
+		for id in d.buttons.keys():
+			var b: Button = d.buttons[id]
+			if b.is_visible_in_tree() and b.get_parent() == d._bottom_box:
+				spread = maxf(spread, absf(mid.call(b).y - mid.call(d.corner).y) * f)
+		checks["%s: the corner and the bottom row share a middle" % tag] = spread <= 1.0
+		log["corner_spread_" + tag] = spread
+		for id in ["equipment", "site", "layers", "environment", "selection", "view", "help"]:
+			await click.call(d.buttons[id])
+			var menu: Control = main.card if id == "help" else d.flyout
+			var r := menu.get_global_rect()
+			var inside := Rect2(Vector2.ZERO, size).grow(0.5).encloses(r)
+			var row_spread := 0.0
+			for rb in d._rows:
+				var key := (rb as Control).get_child(0) as Label
+				# the middle of the key's text and the middle of the button (where its text stands)
+				row_spread = maxf(row_spread, absf(mid.call(key).y - mid.call(rb).y) * f)
+			var clear := not r.intersects(d.left_bar.get_global_rect().grow(-1.0)) and not r.intersects(d.bottom_bar.get_global_rect().grow(-1.0))
+			checks["%s: %s opens inside the window, clear of the bars" % [tag, id]] = d.is_open(id) and menu.visible and inside and clear
+			checks["%s: the rows of %s have their text and key on one middle" % [tag, id]] = row_spread <= 1.0
+			log["%s_%s" % [id, tag]] = {"rect": [r.position.x, r.position.y, r.size.x, r.size.y], "rows": d._rows.size(), "row_spread": row_spread}
+			await _grab("dock_%s_%s" % [id, tag])
+			await click.call(d.buttons[id])
+			checks["%s: a second click on the icon of %s closes it" % [tag, id]] = not d.is_open() and not menu.visible
+		if f != 1.0:
+			continue
+		# a switch: Layers > Grid turns the grid, and the menu stays open
+		await click.call(d.buttons["layers"])
+		var grid_row: Button = null
+		for rb in d._rows:
+			if (rb as Button).text == "Grid":
+				grid_row = rb
+		var grid_before: bool = main.grid.visible
+		await click.call(grid_row)
+		checks["Layers > Grid turns the grid"] = main.grid.visible != grid_before and grid_row.button_pressed == main.grid.visible
+		checks["a switch leaves its menu open"] = d.is_open("layers")
+		await click.call(grid_row)
+		# Esc closes the menu
+		_key(KEY_ESCAPE)
+		await _wait(0.3)
+		checks["Esc closes the menu"] = not d.is_open()
+		# a command: View > Plan looks from above and closes the menu
+		await click.call(d.buttons["view"])
+		for rb in d._rows:
+			if (rb as Button).text == "Plan":
+				await click.call(rb)
+				break
+		await _wait(1.2)
+		log["plan_view"] = [snappedf(main.rig.azimuth, 0.01), snappedf(main.rig.elevation, 0.01)]
+		checks["View > Plan looks from above and closes the menu"] = main.rig.elevation > 80.0 and not d.is_open()
+		# the rows that change the layout wait for edit mode; the lock opens it
+		await click.call(d.buttons["equipment"])
+		checks["Equipment rows are locked in simulation mode"] = d._rows.all(func(rb): return (rb as Button).disabled)
+		_key(KEY_ESCAPE)
+		await _wait(0.2)
+		await click.call(d.buttons["edit"])
+		checks["the lock turns edit mode on"] = main.edit_mode and d.buttons["edit"].button_pressed
+		await click.call(d.buttons["equipment"])
+		checks["Equipment rows unlock in edit mode"] = d._rows.all(func(rb): return not (rb as Button).disabled)
+		await _grab("dock_equipment_edit")
+		# a click on the scene closes the menu
+		await _click(Vector2(size.x * 0.6, size.y * 0.4) * f)
+		await _wait(0.3)
+		checks["a click on the scene closes the menu"] = not d.is_open()
+		await click.call(d.buttons["edit"])
+		checks["the lock turns edit mode off"] = not main.edit_mode
+		# F1 opens and closes the help
+		_key(KEY_F1)
+		await _wait(0.3)
+		var help_open: bool = d.is_open("help") and main.card.visible
+		_key(KEY_F1)
+		await _wait(0.3)
+		checks["F1 opens and closes the help"] = help_open and not main.card.visible
+		# the corner hides the bars and shows them again
+		await click.call(d.corner)
+		checks["the corner hides the bars"] = not d.bottom_bar.visible and not d.buttons["layers"].visible and d.corner.visible
+		await _grab("dock_hidden")
+		await click.call(d.corner)
+		checks["the corner shows the bars"] = d.bottom_bar.visible and d.buttons["layers"].visible
+	win.content_scale_factor = 1.0
+	var failed := []
+	for k in checks.keys():
+		if not checks[k]:
+			failed.append(k)
+	_save_json("selftest_dock.json", {"checks": checks, "failed": failed, "log": log})
 	get_tree().quit()
 
 
@@ -596,7 +979,7 @@ func _run_cloud_measure() -> void:
 	esc.pressed = true
 	Input.parse_input_event(esc)
 	await _wait(0.2)
-	checks["Esc leaves the measuring"] = not ct.active and not ct.panel.visible and main.card.visible
+	checks["Esc leaves the measuring"] = not ct.active and not ct.panel.visible
 	_cloud_measure_end(checks, notes, rows)
 
 

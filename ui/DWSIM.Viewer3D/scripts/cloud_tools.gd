@@ -136,7 +136,7 @@ func enter() -> void:
 	active = true
 	visible = true
 	panel.visible = true
-	main.card.visible = false
+	main.dock.close()
 	sync_place()
 	_show()
 
@@ -145,7 +145,6 @@ func leave() -> void:
 	active = false
 	visible = false
 	panel.visible = false
-	main.card.visible = true
 	clear()
 
 
