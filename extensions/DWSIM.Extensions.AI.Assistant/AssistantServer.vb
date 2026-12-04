@@ -66,6 +66,24 @@ Friend Module ReportExportHelper
         End Get
     End Property
 
+    ' the languages the assistant page has, as its two-letter codes
+    Private ReadOnly AssistantLanguages As String() = {"en", "pt", "es", "zh", "fr", "de", "ru", "ar", "hi", "ja", "ko", "it"}
+
+    ''' <summary>
+    ''' The address of an assistant page (<paramref name="path"/> is "/" or "/settings") with the auth
+    ''' token. When the interface language of DWSIM is one the assistant has, the address also carries
+    ''' it as ui_lang, so that the page and the replies follow the language of DWSIM.
+    ''' </summary>
+    Friend Function AssistantPageUrl(path As String) As String
+        Dim url = "http://localhost:5834" & path & "?token=" & AssistantToken
+        Dim lang = Global.DWSIM.Localization.L10n.Language
+        If Not String.IsNullOrEmpty(lang) Then
+            Dim code = lang.Split("-"c)(0).ToLowerInvariant()
+            If Array.IndexOf(AssistantLanguages, code) >= 0 Then url &= "&ui_lang=" & code
+        End If
+        Return url
+    End Function
+
     ''' <summary>Returns True when something is already listening on <paramref name="port"/>.</summary>
     Friend Function IsPortListening(port As Integer) As Boolean
         Try

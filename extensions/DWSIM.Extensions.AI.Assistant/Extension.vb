@@ -193,7 +193,7 @@ Public Class AIAssistantExtender
                          Return
                      End If
 
-                     Dim url = "http://localhost:5834/?token=" & ReportExportHelper.AssistantToken
+                     Dim url = ReportExportHelper.AssistantPageUrl("/")
 
                      fs.DisplayWebPanel("DWSIM Assistant", url)
 
@@ -317,7 +317,7 @@ Public Class AIAssistantSettingsExtender
         Task.Run(Sub()
                      If Not ReportExportHelper.EnsurePythonServerRunning() Then Return
 
-                     Dim url = "http://localhost:5834/settings?token=" & ReportExportHelper.AssistantToken
+                     Dim url = ReportExportHelper.AssistantPageUrl("/settings")
 
                      fs.DisplayWebPanel("DWSIM Assistant Settings", url)
                  End Sub)
