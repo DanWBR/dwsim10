@@ -572,6 +572,12 @@ func _needle(t: Dictionary, delta: float) -> void:
 	var value := lo
 	if gauges is Dictionary and gauges.has(t["id"]):
 		value = float(gauges[t["id"]])
+	if main.twin3d != null and main.twin3d.checks_gauge(str(t["id"])):
+		# the round of a digital twin reads the real gauge: the model's value would only be a guess
+		if bool(t["digital"]):
+			(t["number"] as Label3D).text = "?"
+			return
+		value = lo
 	var span := hi - lo
 	var shown: float = t["shown"]
 	shown += (value - shown) * minf(1.0, delta * 3.0)
@@ -609,6 +615,8 @@ func _show_prompt() -> void:
 func _start_reading(t: Dictionary) -> void:
 	reading = t
 	_title.text = "%s (%s)" % [t["tag"], t["units"]] if str(t["units"]) != "" else str(t["tag"])
+	if main.twin3d != null and main.twin3d.checks_gauge(str(t["id"])):
+		_title.text += ": type what the gauge in the plant reads"
 	_edit.text = ""
 	_show_log()
 	_panel.visible = true
@@ -632,6 +640,8 @@ func _on_submit(text: String) -> void:
 	var value := t.to_float()
 	round_log.append({"time": Time.get_time_string_from_system().substr(0, 5), "tag": reading["tag"], "value": value, "units": reading["units"]})
 	var m := {"type": "field.read", "gauge": reading["id"], "value": value}
+	if main.twin3d != null:
+		main.twin3d.field_read(str(reading["id"]), value)
 	sent.append(m)
 	if main.link != null:
 		main.link.send(m)

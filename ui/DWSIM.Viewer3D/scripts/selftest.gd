@@ -31,6 +31,8 @@ func _ready() -> void:
 		_run_field()
 	elif item_id == "hazard":
 		_run_hazard()
+	elif item_id.begins_with("twin"):
+		_run_twin(item_id)
 	elif item_id == "capture":
 		_run_capture()
 	elif item_id == "cube":
@@ -1235,6 +1237,270 @@ func _run_hazard() -> void:
 		f.store_string("\n".join(log) + "\n")
 		f.close()
 	get_tree().quit()
+
+
+## The digital twin self-test ("--selftest-item=twin", with the values of a twin in --dwsim-messages):
+## the banner with the reconciliation and the optimum, the rings around the instruments, then a click on
+## "Go to <suspect>" with mouse events; the view glides to the suspect and selects it. The banner's lines,
+## the rings, the selection and the view before and after go to selftest_twin.json, with pictures.
+func _run_twin(item: String) -> void:
+	OS.low_processor_usage_mode = false
+	var tw = main.twin3d
+	var log := {}
+	await _wait(1.0)
+	await _shot("twin_banner")
+	log["banner_visible"] = tw.banner.visible
+	log["title"] = tw._title.text
+	log["clock"] = tw._clock.text
+	log["status"] = tw._status.text
+	log["recon"] = tw._recon.text if tw._recon_row.visible else ""
+	log["opt"] = tw._opt.text if tw._opt.visible else ""
+	log["goto"] = tw._goto.text if tw._goto.visible else ""
+	var rings := {}
+	for id in tw._rings.keys():
+		rings[id] = {"color": tw._rings[id]["color"].to_html(false), "suspect": tw._rings[id]["suspect"]}
+	log["rings"] = rings
+	var labels := {}
+	for id in main.live._twin_labels.keys():
+		labels[id] = main.live._twin_labels[id]["text"]
+	log["labels"] = labels
+	log["view_before"] = [main.rig.target, main.rig.view_size]
+	if tw._goto.visible:
+		var r: Rect2 = tw._goto.get_global_rect()
+		var at := r.get_center()
+		log["goto_rect"] = [r.position, r.size]
+		_mouse_move(at, 0)
+		await get_tree().process_frame
+		_mouse_button(at, true)
+		await get_tree().process_frame
+		_mouse_button(at, false)
+		await _wait(1.8)
+		log["view_after"] = [main.rig.target, main.rig.view_size]
+		log["selected"] = main.selected
+		log["goto_id"] = tw._goto_id
+		await _shot("twin_goto", false)
+	if item == "twinround":
+		await _twin_round(tw, log)
+	if item == "twintime":
+		await _twin_time(tw, log)
+	if item == "twinmaint":
+		await _twin_maint(tw, log)
+	if item == "twinalarm":
+		await _twin_alarm(tw, log)
+	_save_json("selftest_twin.json", log)
+	get_tree().quit()
+
+
+## The alarms of the twin: an H alarm, which the view doesn't follow, then an HH alarm on the level of D-101,
+## which takes the view to its gauge and makes the banner flash.
+func _twin_alarm(tw, log: Dictionary) -> void:
+	var r := {}
+	r["follow_default"] = tw._follow.button_pressed
+	tw._follow.button_pressed = true
+	var t: Dictionary = tw.twin.duplicate(true)
+	t["alarms"] = [{"key": "a1", "id": "DG-31d80757-4b7f-40cf-9948-57168384216a", "obj": "MAT-d8539fe9-7b03-4854-96d5-01c92c88e9cf", "tag": "TI-103", "level": "H", "value": 46.1, "units": "C", "at": "07:40:02", "acked": false}]
+	tw.apply(t)
+	main.live.apply({"twin": t})
+	await _wait(0.5)
+	r["followed_after_h"] = tw.followed.duplicate()
+	var t2: Dictionary = t.duplicate(true)
+	t2["alarms"].append({"key": "a2", "id": "LG-ad8a5ec2-1e5b-4a42-8ebd-a920f9f1440c", "obj": "SEP-f8d73b89-4cc5-470b-af98-f14621a77350", "tag": "LIT-101", "level": "HH", "value": 1.92, "units": "m", "at": "07:41:10", "acked": false})
+	tw.apply(t2)
+	main.live.apply({"twin": t2})
+	await _wait(0.5)
+	r["followed"] = tw.followed.duplicate()
+	r["selected"] = main.selected
+	r["alarm_line"] = tw._alarm_line.text
+	r["flash"] = tw._flash
+	await _wait(1.2)
+	r["view_after"] = [main.rig.target, main.rig.view_size]
+	# the same alarm again doesn't move the view
+	tw.apply(t2)
+	r["followed_again"] = tw.followed.size()
+	await _shot("twin_alarm", false)
+	var row := []
+	for c in [tw._slider, tw._time_label, tw._now_button, tw._follow]:
+		row.append(c.get_global_rect().get_center().y)
+	r["bar_centres"] = row
+	log["alarm"] = r
+
+
+## The maintenance notes of the twin: a twin.maint answer from the test, the work order on the exchanger,
+## the panel opened from the banner and a click on a note, which takes the view to the equipment; the crew
+## of maintenance picks the work order first.
+func _twin_maint(tw, log: Dictionary) -> void:
+	var r := {}
+	var e101 := "RESF-e5544736-1b23-4aec-b545-d025a928f9eb"
+	var pts := []
+	for i in range(30):
+		var h := 5.0 - i * (5.0 / 29.0)
+		pts.append([h, 92.0 - (5.0 - h) * 2.0 + (0.4 if i % 3 == 0 else -0.3)])
+	tw.on_reply({"type": "twin.maint", "cleanAt": 70.0, "historian": true, "items": [
+		{"id": e101, "tag": "E-101", "name": "E-101 UA", "pct": 82.0, "limit": 70.0, "status": "soon", "rate": -48.0, "days": 0.25, "date": "2026-12-04 13:40", "when": "6 h", "hours": 5.0, "points": pts,
+			"text": "E-101 E-101 UA at 82 % of nominal, falling 48 % a day: it reaches 70 % about 2026-12-04 13:40 (6 h)."},
+		{"id": "SEP-f8d73b89-4cc5-470b-af98-f14621a77350", "tag": "D-101", "name": "D-101 level gain", "pct": 99.0, "limit": 70.0, "status": "steady", "hours": 5.0, "points": [],
+			"text": "D-101 D-101 level gain at 99 % of nominal: it holds over the last 5 h."}]})
+	main.rig.target = Vector3(-6, 2, -4)
+	main.rig.view_size = 30.0
+	await _wait(0.8)
+	r["button"] = [tw._maint_button.visible, tw._maint_button.text]
+	r["work_orders"] = tw._wo.keys()
+	var have: Dictionary = tw._wo.get(e101, {})
+	if not have.is_empty():
+		r["wo_text"] = [have["title"].text, have["line1"].text, have["line2"].text]
+		r["wo_visible"] = have["panel"].visible
+		r["wo_rect"] = [have["panel"].position, have["panel"].size]
+	r["urgent"] = tw.urgent().map(func(x): return x["id"])
+	await _shot("twin_maint_wo", false)
+	var at: Vector2 = tw._maint_button.get_global_rect().get_center()
+	_mouse_move(at, 0)
+	await get_tree().process_frame
+	_mouse_button(at, true)
+	await get_tree().process_frame
+	_mouse_button(at, false)
+	await _wait(0.4)
+	r["panel_visible"] = tw.maint_panel.visible
+	r["panel_rect"] = [tw.maint_panel.position, tw.maint_panel.size]
+	r["notes"] = tw._maint_list.get_children().map(func(c): return c.text)
+	var first: Button = tw._maint_list.get_child(0)
+	at = first.get_global_rect().get_center()
+	_mouse_move(at, 0)
+	await get_tree().process_frame
+	_mouse_button(at, true)
+	await get_tree().process_frame
+	_mouse_button(at, false)
+	await _wait(1.6)
+	r["selected"] = main.selected
+	r["view_after"] = [main.rig.target, main.rig.view_size]
+	var row := []
+	for c in [tw._title, tw._clock, tw._maint_button]:
+		row.append(c.get_global_rect().get_center().y)
+	r["banner_row_centres"] = row
+	await _shot("twin_maint_panel", false)
+	log["maint"] = r
+
+
+## The time bar of the twin: the answers of DWSIM come from the test (twin.span, then twin.at for the past,
+## the forecast and the optimum), the slider and the buttons are moved with mouse events or set as a drag
+## would, and the labels on the plant, the banner line and what the bar asked go to selftest_twin.json.
+func _twin_time(tw, log: Dictionary) -> void:
+	var r := {}
+	var tt := "6c94cf34-266d-409e-89fa-ca0159c58321"
+	var d101 := "SEP-f8d73b89-4cc5-470b-af98-f14621a77350"
+	var e101 := "RESF-e5544736-1b23-4aec-b545-d025a928f9eb"
+	tw.on_reply({"type": "twin.span", "past": 14.6, "ahead": 30.0, "whatif": false, "opt": true})
+	r["bar_visible"] = tw.time_bar.visible
+	r["range"] = [tw._slider.min_value, tw._slider.max_value]
+	r["whatif_disabled"] = tw._whatif_button.disabled
+	# a drag to ten minutes back
+	tw._slider.value = -10.0
+	await _wait(0.6)
+	r["asked_past"] = tw.at_sent.back() if not tw.at_sent.is_empty() else {}
+	tw.on_reply({"type": "twin.at", "min": -10.0, "kind": "history", "when": "07:24:39", "mirror": true, "tags": [
+		{"id": "MAT-271fbd20-a1c0-42de-baf8-b2d63baff5fd", "inst": tt, "label": "TT-101.Value", "role": "Measurement", "units": "C", "q": "Good", "plant": 46.2, "model": 46.1, "rel": 0.2},
+		{"id": d101, "label": "D-101.Temperature", "role": "Measurement", "units": "C", "q": "Good", "plant": 45.6, "model": 45.5, "rel": 0.2},
+		{"id": e101, "label": "E-101.OutletT", "role": "Measurement", "units": "C", "q": "Good", "plant": 46.2, "model": 46.1, "rel": 0.2}]})
+	await _wait(0.5)
+	r["viewing_past"] = tw._viewing.text
+	r["time_label_past"] = tw._time_label.text
+	r["labels_past"] = _twin_label_texts()
+	await _shot("twin_time_past", false)
+	# ahead: the forecast
+	tw._slider.value = 20.0
+	await _wait(0.6)
+	r["asked_ahead"] = tw.at_sent.back()
+	tw.on_reply({"type": "twin.at", "min": 20.0, "kind": "forecast", "when": "07:54:39", "ghost": [
+		{"id": d101, "label": "D-101.Temperature", "units": "C", "now": 44.4, "value": 47.1, "change": true},
+		{"id": e101, "label": "E-101.OutletT", "units": "C", "now": 45.0, "value": 45.0, "change": false}]})
+	await _wait(0.5)
+	r["viewing_ahead"] = tw._viewing.text
+	r["labels_ahead"] = _twin_label_texts()
+	await _shot("twin_time_ahead", false)
+	# the optimum, with a click on its button
+	var at: Vector2 = tw._opt_button.get_global_rect().get_center()
+	_mouse_move(at, 0)
+	await get_tree().process_frame
+	_mouse_button(at, true)
+	await get_tree().process_frame
+	_mouse_button(at, false)
+	await _wait(0.3)
+	r["asked_opt"] = tw.at_sent.back()
+	tw.on_reply({"type": "twin.at", "min": 0.0, "kind": "opt", "ghost": [
+		{"id": tt, "inst": "PID-bb71afe8-baff-4942-8fb7-7661b2336349", "label": "TIC-101.SP", "units": "C", "now": 45.0, "value": 48.9, "change": true},
+		{"id": e101, "label": "Cooling duty", "units": "kW", "now": 475.3, "value": 451.4, "change": true},
+		{"id": d101, "label": "D-101.Temperature", "units": "C", "now": 44.4, "value": 48.0, "change": true, "limit": true}]})
+	await _wait(0.5)
+	r["viewing_opt"] = tw._viewing.text
+	r["labels_opt"] = _twin_label_texts()
+	r["opt_pressed"] = tw._opt_button.button_pressed
+	var row := []
+	for c in [tw._slider, tw._time_label, tw._now_button, tw._whatif_button, tw._opt_button]:
+		row.append(c.get_global_rect().get_center().y)
+	r["bar_centres"] = row
+	await _shot("twin_time_opt", false)
+	# back to now
+	at = tw._now_button.get_global_rect().get_center()
+	_mouse_move(at, 0)
+	await get_tree().process_frame
+	_mouse_button(at, true)
+	await get_tree().process_frame
+	_mouse_button(at, false)
+	await _wait(0.3)
+	r["after_now"] = {"view": main.live.view_twin.size(), "ghost": main.live.ghost.size(), "label": tw._time_label.text, "slider": tw._slider.value, "viewing": tw._viewing.visible}
+	log["time"] = r
+
+
+func _twin_label_texts() -> Dictionary:
+	var out := {}
+	for id in main.live._twin_labels.keys():
+		out[id] = [main.live._twin_labels[id]["text"], main.live._twin_labels[id]["color"].to_html(false)]
+	return out
+
+
+## The round of the twin: the panel, the beacon over the point, a click on "I'm going", a reading typed
+## and sent, then the walk with the path on the ground to the point.
+func _twin_round(tw, log: Dictionary) -> void:
+	var r := {}
+	r["panel_visible"] = tw.round_panel.visible
+	r["title"] = tw._round_title.text
+	r["what"] = tw._round_what.text
+	r["state"] = tw._round_state.text
+	r["beacon"] = tw._beacon != null and is_instance_valid(tw._beacon)
+	r["beacon_for"] = tw._beacon_for
+	if tw._round_start.visible:
+		var at: Vector2 = tw._round_start.get_global_rect().get_center()
+		_mouse_move(at, 0)
+		await get_tree().process_frame
+		_mouse_button(at, true)
+		await get_tree().process_frame
+		_mouse_button(at, false)
+		await get_tree().process_frame
+	tw._round_edit.text = "42.1"
+	var send_at: Vector2 = tw._round_send.get_global_rect().get_center()
+	_mouse_move(send_at, 0)
+	await get_tree().process_frame
+	_mouse_button(send_at, true)
+	await get_tree().process_frame
+	_mouse_button(send_at, false)
+	await get_tree().process_frame
+	r["sent"] = tw.round_sent
+	# the centres of the reading row line up: the box, the units and the button
+	var row := []
+	for c in [tw._round_edit, tw._round_units, tw._round_send]:
+		row.append(c.get_global_rect().get_center().y)
+	r["read_row_centres"] = row
+	var brow := []
+	for c in [tw._round_go, tw._round_start, tw._round_cancel]:
+		if c.visible:
+			brow.append(c.get_global_rect().get_center().y)
+	r["button_row_centres"] = brow
+	await _shot("twin_round", false)
+	main.field_mode.enter()
+	await _wait(2.0)
+	r["walk_where"] = tw._round_where.text
+	r["path_dashes"] = tw._path.get_child_count() if tw._path != null and is_instance_valid(tw._path) else 0
+	await _shot("twin_round_walk", false)
+	log["round"] = r
 
 
 ## The assistant self-test ("ask:<tag>"): the ask button shows when DWSIM has the assistant; with

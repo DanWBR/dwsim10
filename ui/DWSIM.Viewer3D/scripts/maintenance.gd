@@ -71,10 +71,19 @@ func _start() -> void:
 	if units.is_empty():
 		return
 	var id := ""
-	for u in units:
-		if main.alarms.has(u) or main.errors.has(u):
-			id = u
-			break
+	var what := ""
+	# the work orders of a digital twin first, the most urgent one, then the units in alarm or in error
+	if main.twin3d != null:
+		for it in main.twin3d.urgent():
+			if units.has(str(it.get("id", ""))):
+				id = str(it["id"])
+				what = "work order from the twin, %s at %.0f %% of nominal" % [str(it.get("name", "")), float(it.get("pct", 0.0))]
+				break
+	if id == "":
+		for u in units:
+			if main.alarms.has(u) or main.errors.has(u):
+				id = u
+				break
 	if id == "":
 		id = units[_rng.randi() % units.size()]
 	var task: String = TASKS[_rng.randi() % TASKS.size()]
@@ -101,7 +110,8 @@ func _start() -> void:
 
 	var job := {"id": id, "task": task, "people": [], "t": 0.0, "dur": dur, "working": false,
 		"stand": stand, "fwd": fwd, "side": side, "on": false, "flip": 0.0, "last": 0.0,
-		"name": "Maintenance %d" % _count, "tag": str(main.entries[id]["data"].get("tag", id))}
+		"name": "Maintenance %d" % _count, "tag": str(main.entries[id]["data"].get("tag", id)),
+		"what": what if what != "" else WHAT[task]}
 	job["site"] = _barrier(stand, fwd, side)
 	job["fx"] = _effects(task, fwd)
 	job["bubble"] = _bubble()
@@ -418,7 +428,7 @@ func _step(j: Dictionary, p: Dictionary, delta: float) -> void:
 				var bubble: Label3D = j["bubble"]
 				bubble.text = "%s\n%s: %s" % [j["name"], j["tag"], j["task"]]
 				bubble.visible = true
-				main.crew._write(j["name"], "%s: %s" % [j["tag"], WHAT[j["task"]]])
+				main.crew._write(j["name"], "%s: %s" % [j["tag"], j["what"]])
 			var a: Array = ANIM[j["task"]]
 			_play(p, a[0], a[1])
 			if j["t"] >= float(j["dur"]):
@@ -426,7 +436,7 @@ func _step(j: Dictionary, p: Dictionary, delta: float) -> void:
 				(j["site"] as Node3D).visible = false
 				(j["fx"] as Node3D).visible = false
 				(j["bubble"] as Label3D).visible = false
-				main.crew._write(j["name"], "%s: %s, done" % [j["tag"], WHAT[j["task"]]])
+				main.crew._write(j["name"], "%s: %s, done" % [j["tag"], j["what"]])
 				p["i"] += 1
 		else:
 			_play(p, "holding-right")

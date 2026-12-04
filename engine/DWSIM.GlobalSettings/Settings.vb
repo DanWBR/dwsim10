@@ -166,6 +166,13 @@ Public Class Settings
     ''' </summary>
     Public Shared Property TwinTrendProvider As Func(Of Object, String, String)
 
+    ''' <summary>
+    ''' Set by a digital twin extension: answers a request of the 3D window about the twin (flowsheet,
+    ''' request JSON with "type" twin.*) with a reply JSON, or Nothing when the flowsheet does not have a
+    ''' twin. The 3D link forwards these requests (values at a time, a field reading, the maintenance notes).
+    ''' </summary>
+    Public Shared Property TwinRequestHandler As Func(Of Object, String, String)
+
     Public Shared DefaultEditFormLocation As Integer = 8
 
     Public Shared SolverBreakOnException As Boolean = False

@@ -380,6 +380,27 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         /// <summary>DWSIM: the history of an object: id, series (property to [[t, value]]) and, with a digital twin, twin.</summary>
         public const string Trend = "trend";
 
+        /// <summary>
+        /// window: a request about the digital twin; every type that starts with this prefix goes to
+        /// <c>GlobalSettings.Settings.TwinRequestHandler</c>, and its answer comes back with the same type.
+        /// </summary>
+        public const string TwinPrefix = "twin.";
+
+        /// <summary>window: {t} the twin's values at a plant time (ISO, UTC): recorded before now, forecast after it.</summary>
+        public const string TwinAt = "twin.at";
+
+        /// <summary>window: the plant times the twin can show: from the start of its history to the end of its forecast.</summary>
+        public const string TwinSpan = "twin.span";
+
+        /// <summary>window or field station: {tag, value, units?, note?} a reading taken in the field, for the reconciliation.</summary>
+        public const string TwinRead = "twin.read";
+
+        /// <summary>window or field station: {action: start|done|cancel, id?} the round the twin proposes.</summary>
+        public const string TwinRound = "twin.round";
+
+        /// <summary>window: the maintenance notes of the tracked parameters (health trend and the date to clean).</summary>
+        public const string TwinMaint = "twin.maint";
+
         /// <summary>{ids}: the selection, both ways.</summary>
         public const string Select = "select";
 

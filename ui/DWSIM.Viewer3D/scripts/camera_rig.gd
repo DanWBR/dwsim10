@@ -36,6 +36,13 @@ var _to_el := 0.0
 var _anim := -1.0
 const ANIM_TIME := 0.35
 
+var _glide := -1.0
+var _glide_time := 1.0
+var _from_target := Vector3.ZERO
+var _to_target := Vector3.ZERO
+var _from_size := 40.0
+var _to_size := 40.0
+
 
 func _ready() -> void:
 	camera = Camera3D.new()
@@ -109,6 +116,7 @@ func animate_to(az: float, el: float, animate := true) -> void:
 
 func orbit(dx: float, dy: float) -> void:
 	_anim = -1.0
+	_glide = -1.0
 	azimuth += dx * 0.3
 	elevation = clamp(elevation + dy * 0.3, 0.0, 90.0)
 	apply()
@@ -116,6 +124,7 @@ func orbit(dx: float, dy: float) -> void:
 
 ## Moves the view by a mouse drag of (dx, dy) pixels in a viewport of the given height.
 func pan(dx: float, dy: float, viewport_height: float) -> void:
+	_glide = -1.0
 	var k := view_size / maxf(viewport_height, 1.0)
 	target -= right() * dx * k - up() * dy * k
 	apply()
@@ -152,6 +161,31 @@ func fit_points(points: PackedVector3Array, aspect: float) -> void:
 	apply()
 
 
+## Moves the view smoothly to a new centre and height over some seconds (a jump to an alarm, the
+## suspect of a reconciliation), so the eye can follow where it goes.
+func glide_to(to_target: Vector3, to_size: float, seconds := 1.0) -> void:
+	_from_target = target
+	_to_target = to_target
+	_from_size = view_size
+	_to_size = clampf(to_size, 0.5, 20000.0)
+	_glide_time = maxf(seconds, 0.05)
+	_glide = 0.0
+
+
+## The centre and height that fit a box (Godot frame), without moving the view.
+func framing(box: AABB, aspect: float) -> Array:
+	var c := box.get_center()
+	var r := right()
+	var u := up()
+	var w := 0.0
+	var h := 0.0
+	for i in 8:
+		var d := box.get_endpoint(i) - c
+		w = max(w, abs(d.dot(r)))
+		h = max(h, abs(d.dot(u)))
+	return [c, max(2.0 * h, 2.0 * w / max(aspect, 0.1)) * 1.12 + 1.0]
+
+
 ## Fits a box (Godot frame) into the view.
 func fit(box: AABB, aspect: float) -> void:
 	target = box.get_center()
@@ -169,6 +203,14 @@ func fit(box: AABB, aspect: float) -> void:
 
 
 func _process(delta: float) -> void:
+	if _glide >= 0.0:
+		_glide = min(1.0, _glide + delta / _glide_time)
+		var g := _glide * _glide * (3.0 - 2.0 * _glide)
+		target = _from_target.lerp(_to_target, g)
+		view_size = lerp(_from_size, _to_size, g)
+		apply()
+		if _glide >= 1.0:
+			_glide = -1.0
 	if _anim < 0.0:
 		return
 	_anim = min(1.0, _anim + delta / ANIM_TIME)

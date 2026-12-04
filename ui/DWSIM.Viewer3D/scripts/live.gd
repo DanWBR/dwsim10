@@ -28,6 +28,11 @@ var _rotors := {}
 var _burners := {}
 var _duty_max := {}
 var _twin_root: Node3D
+## the twin at another moment (twin.at in the past), drawn in place of the live one; {} shows the live twin
+var view_twin := {}
+## the other state over the live one (twin.at ahead, the what-if or the optimum): [{id, inst, label, units, now, value, change, limit?}]
+var ghost := []
+const GHOST_COLOR := Color(0.52, 0.27, 0.78)
 var _twin_labels := {}
 var _materials := {}
 var trend_panel: PanelContainer
@@ -272,6 +277,23 @@ static func _fmt(v) -> String:
 	return "%.3f" % x
 
 
+## Where a tag shows: on its transmitter or gauge when the scene draws the instruments (in the real place
+## when a plant model gives it one), else on the object it measures.
+## A transmitter that is also a unit of the flowsheet has two entries: the unit, and the instrument
+## drawn on the line it measures ("<id>#2"); the instrument wins.
+func instrument_of(t: Dictionary) -> String:
+	var inst := str(t.get("inst", ""))
+	if inst != "":
+		for key in [inst, inst + "#2", inst + "#3"]:
+			if main.entries.has(key):
+				var d = main.entries[key].get("data", {})
+				if d is Dictionary and bool(d.get("inst", false)):
+					return key
+		if main.entries.has(inst):
+			return inst
+	return str(t.get("id", ""))
+
+
 ## A tag the reconciliation found suspect comes first, then the most deviating.
 static func _twin_order(a: Dictionary, b: Dictionary) -> bool:
 	var sa := bool(a.get("suspect", false))
@@ -287,19 +309,20 @@ static func _twin_order(a: Dictionary, b: Dictionary) -> bool:
 ## drawn again only when its text or colour changed, since each one is a small picture.
 func _draw_twin() -> void:
 	var wanted := {}
-	if not twin.is_empty():
-		var mirror := bool(twin.get("mirror", false))
+	var tw: Dictionary = view_twin if not view_twin.is_empty() else twin
+	if not tw.is_empty():
+		var mirror := bool(tw.get("mirror", false))
 		var by_id := {}
-		for t in twin.get("tags", []):
+		for t in tw.get("tags", []):
 			if not (t is Dictionary):
 				continue
-			var id := str(t.get("id", ""))
+			var id := instrument_of(t)
 			if not by_id.has(id):
 				by_id[id] = []
 			by_id[id].append(t)
 		# the parameters the twin follows, on the equipment they describe
 		var params_by_id := {}
-		for pp in twin.get("params", []):
+		for pp in tw.get("params", []):
 			if pp is Dictionary:
 				var pid := str(pp.get("id", ""))
 				if not params_by_id.has(pid):
@@ -307,6 +330,38 @@ func _draw_twin() -> void:
 				params_by_id[pid].append(pp)
 				if not by_id.has(pid):
 					by_id[pid] = []
+		# the latest optimum on the objects it moves and on those whose limit holds it
+		var opt_by_id := {}
+		var opt = tw.get("opt", null)
+		if opt is Dictionary:
+			for v in opt.get("vars", []):
+				if v is Dictionary and bool(v.get("changes", false)):
+					var vid := instrument_of(v)
+					if not opt_by_id.has(vid):
+						opt_by_id[vid] = []
+					opt_by_id[vid].append("%s  %s to %s %s at the optimum" % [str(v.get("tag", "")), _fmt(v.get("now", null)), _fmt(v.get("rec", null)), str(v.get("units", ""))])
+					if not by_id.has(vid):
+						by_id[vid] = []
+			for c in opt.get("active", []):
+				if c is Dictionary:
+					var cid := instrument_of(c)
+					if not opt_by_id.has(cid):
+						opt_by_id[cid] = []
+					var lim := ("max %s" % _fmt(c["max"])) if c.has("max") else ("min %s" % _fmt(c.get("min", null)))
+					opt_by_id[cid].append("%s  at its limit (%s %s) at the optimum" % [str(c.get("target", "")), lim, str(c.get("units", ""))])
+					if not by_id.has(cid):
+						by_id[cid] = []
+		# the other state: "-> value" on the objects, in purple, and a purple halo where it moves
+		var ghost_by_id := {}
+		for g in ghost:
+			if not (g is Dictionary):
+				continue
+			var gid := instrument_of(g)
+			if not ghost_by_id.has(gid):
+				ghost_by_id[gid] = []
+			ghost_by_id[gid].append(g)
+			if not by_id.has(gid):
+				by_id[gid] = []
 		for id in by_id.keys():
 			if not main.entries.has(id):
 				continue
@@ -341,6 +396,8 @@ func _draw_twin() -> void:
 					text += "  %+.1f %%" % float(t["rel"])
 				if str(t.get("q", "")) != "Good":
 					text += "  " + str(t.get("q", ""))
+				if t.has("norm") and (suspect or absf(float(t["norm"])) >= 2.0):
+					text += "  reconciled %s (%.1f sigmas)" % [_fmt(t.get("rec", null)), absf(float(t["norm"]))]
 				if suspect:
 					text += "  suspect (reconciliation)"
 				lines.append(text)
@@ -355,11 +412,26 @@ func _draw_twin() -> void:
 				if prank > worst:
 					worst = prank
 					worst_color = pc
+			if ghost.is_empty():
+				for ol in opt_by_id.get(id, []):
+					lines.append(ol)
+			var moves := false
+			for g in ghost_by_id.get(id, []):
+				var gl := "%s  -> %s %s" % [str(g.get("label", "")), _fmt(g.get("value", null)), str(g.get("units", ""))]
+				if g.has("now") and bool(g.get("change", false)):
+					gl += "  (now %s)" % _fmt(g["now"])
+				if bool(g.get("limit", false)):
+					gl += "  at its limit"
+				lines.append(gl)
+				moves = moves or bool(g.get("change", false))
 			if lines.is_empty():
 				continue
 			if not mirror and not any_suspect:
 				worst_color = Color(0.15, 0.38, 0.62)
-			wanted[id] = {"text": "\n".join(lines), "color": worst_color, "halo": mirror}
+			if ghost_by_id.has(id):
+				wanted[id] = {"text": "\n".join(lines), "color": GHOST_COLOR if moves else worst_color, "halo": moves}
+				continue
+			wanted[id] = {"text": "\n".join(lines), "color": worst_color, "halo": mirror and ghost.is_empty()}
 	for id in _twin_labels.keys():
 		if not wanted.has(id) or not main.entries.has(id):
 			_drop_twin(id)

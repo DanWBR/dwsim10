@@ -470,6 +470,42 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             try { return provider(fs); } catch (Exception) { return null; }
         }
 
+        /// <summary>
+        /// A request about the digital twin (twin.*), answered by the twin extension. Every window may ask
+        /// for the twin's values at a time, its span and its notes; a screen of the control room cannot
+        /// send a field reading, and the window and a field station can.
+        /// </summary>
+        JObject TwinRequest(string type, JObject m)
+        {
+            JObject r;
+            var handler = DWSIM.GlobalSettings.Settings.TwinRequestHandler;
+            if (handler == null) r = Error("this flowsheet doesn't have a digital twin", type);
+            else if (Role == RoleView && TwinWrites.Contains(type)) r = Error("a screen of the control room looks; it cannot " + type, type);
+            else
+            {
+                var request = (JObject)m.DeepClone();
+                request["who"] = Role == RoleWindow ? (string)m["who"] ?? "3D window" : StationName;
+                request["role"] = Role;
+                try
+                {
+                    var s = handler(fs, request.ToString(Newtonsoft.Json.Formatting.None));
+                    r = string.IsNullOrEmpty(s) ? Error("this flowsheet doesn't have a digital twin", type) : JObject.Parse(s);
+                    if (r["type"] == null) r["type"] = type;
+                }
+                catch (Exception ex)
+                {
+                    r = Error(ex.GetBaseException().Message, type);
+                }
+            }
+            if (m["ref"] != null) r["ref"] = m["ref"].DeepClone();
+            // the twin's view changes at once (a reading, a new round): the next sync sends it
+            if (TwinWrites.Contains(type)) lastTwin = null;
+            return r;
+        }
+
+        /// <summary>The twin requests that change something: a screen of the control room can't send them.</summary>
+        static readonly HashSet<string> TwinWrites = new HashSet<string> { SceneProtocol.TwinRead, SceneProtocol.TwinRound };
+
         /// <summary>Leaves out of a values message the items and lines whose values the window already has.</summary>
         void Prune(JObject values)
         {
@@ -2259,6 +2295,12 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 }
                 ConnectAssistant();
                 return null;
+            }
+            if (type.StartsWith(SceneProtocol.TwinPrefix, StringComparison.Ordinal))
+            {
+                answer = TwinRequest(type, message);
+                Send(answer);
+                return answer;
             }
             if (Role == RoleView && !ViewAllowed.Contains(type))
             {

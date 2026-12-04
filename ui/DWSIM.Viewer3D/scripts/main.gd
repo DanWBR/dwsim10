@@ -23,6 +23,7 @@ const _AssistantChat = preload("res://scripts/assistant_chat.gd")
 const _ModelReview = preload("res://scripts/model_review.gd")
 const _LabelBox = preload("res://scripts/label_box.gd")
 const _LiveView = preload("res://scripts/live.gd")
+const _Twin3D = preload("res://scripts/twin3d.gd")
 ## The border of the equipment tags: a slate grey, so the study labels keep their colours.
 const TAG_ACCENT := Color(0.36, 0.43, 0.52)
 
@@ -103,6 +104,10 @@ var surroundings: PlantEnvironment
 var life: PlantLife
 ## the gauges, machines and twin labels that follow the running plant (live.gd)
 var live
+## the digital twin's banner, rings, time bar, round and notes (twin3d.gd)
+var twin3d
+## "--focus=<id or tag>": the object the view goes to once the scene is in
+var _focus_arg := ""
 ## The physical effect of a release a process safety study shows (hazard.gd).
 var hazard: Node3D
 var alarms := {}
@@ -403,6 +408,11 @@ func _ready() -> void:
 	add_child(life)
 	live = _LiveView.new(self)
 	add_child(live)
+	twin3d = _Twin3D.new(self)
+	add_child(twin3d)
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--focus="):
+			_focus_arg = arg.substr(8)
 	hazard = _Hazard.new(self)
 	add_child(hazard)
 	props = PlantProps.new(self)
@@ -682,6 +692,12 @@ func _on_message(m: Dictionary) -> void:
 		"scene.full":
 			_load_scene(m.get("scene", {}))
 			_retint_highlight()
+			if _focus_arg != "":
+				var fid := find_entry(_focus_arg)
+				_focus_arg = ""
+				if fid != "":
+					_set_selection([fid], true)
+					fly_to(fid, 0.05)
 			if _field_on_scene:
 				_field_on_scene = false
 				field_mode.call_deferred("enter")
@@ -704,6 +720,8 @@ func _on_message(m: Dictionary) -> void:
 			_apply_values(m)
 			if live != null:
 				live.apply(m)
+			if twin3d != null:
+				twin3d.apply(m.get("twin", null))
 			if m.has("field"):
 				field_readings = m["field"]
 		"trend":
@@ -711,6 +729,8 @@ func _on_message(m: Dictionary) -> void:
 				live.on_trend(m)
 		"capture":
 			_capture_for_link(m)
+		"twin.at", "twin.span", "twin.read", "twin.round", "twin.maint":
+			twin3d.on_reply(m)
 		"camera":
 			_camera_from_link(m)
 		"env":
@@ -726,6 +746,9 @@ func _on_message(m: Dictionary) -> void:
 				_pending_select = str(m.get("id", ""))
 		"error":
 			var about := str(m.get("for", ""))
+			if about.begins_with("twin.") and twin3d != null:
+				twin3d.on_error(m)
+				return
 			if about == "file.info" or about == "file.get":
 				files.on_error(m)
 				return
@@ -1136,6 +1159,8 @@ func _after_change() -> void:
 		life.refresh()
 	if live != null:
 		live.refresh()
+	if twin3d != null:
+		twin3d.refresh()
 	if props != null:
 		props.refresh()
 	if surroundings != null:
@@ -1896,6 +1921,46 @@ func _focus(id: String) -> void:
 		rig.apply()
 
 
+## The entry of an object id or tag ("TT-101"), or "".
+func find_entry(name: String) -> String:
+	if entries.has(name):
+		return name
+	for id in entries.keys():
+		var d = entries[id].get("data", {})
+		if d is Dictionary and str(d.get("tag", "")) == name:
+			return id
+	return ""
+
+
+## The world bounds of an entry's solids (the item, or the path of a line).
+func entry_bounds(id: String) -> AABB:
+	var e: Dictionary = entries[id]
+	var box := AABB()
+	var first := true
+	if e["kind"] == "line":
+		for p in e["data"].get("path", []):
+			var v := SceneBuilder.vec(p)
+			box = AABB(v, Vector3.ZERO) if first else box.expand(v)
+			first = false
+		return box
+	for mi in e["node"].find_children("*", "MeshInstance3D", true, false):
+		var b: AABB = mi.global_transform * mi.get_aabb()
+		box = b if first else box.merge(b)
+		first = false
+	return box
+
+
+## Glides the view to an object, closer than a plant overview, so the eye can follow where it goes.
+func fly_to(id: String, seconds := 1.2) -> void:
+	if not entries.has(id):
+		return
+	var box := entry_bounds(id)
+	if box.size == Vector3.ZERO and box.position == Vector3.ZERO:
+		return
+	var f: Array = rig.framing(box.grow(maxf(4.0, box.size.length() * 0.6)), _aspect())
+	rig.glide_to(f[0], f[1], seconds)
+
+
 ## The panels down the left side (the title, the palette and the environment panel): as wide as the
 ## widest of them, and shrunk all alike when the window is too short or too narrow for them.
 func _left_column(size: Vector2) -> void:
@@ -2341,6 +2406,13 @@ func _process(delta: float) -> void:
 		info_right = card.position.x - 12.0
 	_fit(info_panel, Vector2(size.x, card_bottom - info_top - 12.0))
 	info_panel.position = Vector2(info_right - info_panel.size.x * info_panel.scale.x, info_top)
+	# the digital twin's banner, between the title panel and the card (or the properties beside it)
+	if twin3d != null:
+		var tw_right: float = card.position.x if card.visible else size.x
+		if info_panel.visible and info_top < 100.0:
+			tw_right = minf(tw_right, info_panel.position.x)
+		twin3d.place(title_panel.position.x + title_panel.size.x * title_panel.scale.x + 12.0, tw_right - 12.0)
+		twin3d.place_round(title_panel.position.x, title_panel.position.y + (title_panel.size.y * title_panel.scale.y + 12.0 if title_panel.visible else 0.0))
 	# the message at the top centre, over the panels (below the hint of the field operator)
 	toast.position = Vector2((size.x - toast.size.x) / 2.0, 100.0 if field_mode != null and field_mode.active else 12.0)
 	_update_hover()
@@ -2375,6 +2447,18 @@ func _process(delta: float) -> void:
 		if editor != null and editor.panel != null and editor.panel.visible:
 			below += editor.panel.size.y + 12.0
 		bp.position = Vector2(size.x - bp.size.x - corner, size.y - bp.size.y - below)
+	if twin3d != null:
+		var bottom := size.y - 12.0
+		for c in [crew.panel if crew != null else null, site_builder.bar if site_builder != null else null]:
+			if c != null and c.visible:
+				bottom = minf(bottom, c.position.y - 12.0)
+		# between the settings at the bottom left and the view cube at the bottom right
+		var tl := 12.0
+		var ep := hud.get_node_or_null("environment_panel") as Control
+		if ep != null and ep.visible:
+			tl = ep.position.x + ep.size.x * ep.scale.x + 12.0
+		var tr := minf(view_cube.position.x, panels_button.position.x if panels_button.visible else size.x) - 12.0
+		twin3d.place_time(tl, tr, bottom)
 	if _toast_time > 0.0:
 		_toast_time -= delta
 		if _toast_time <= 0.0:
