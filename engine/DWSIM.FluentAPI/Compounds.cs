@@ -96,7 +96,9 @@ namespace DWSIM.Automation.FluentAPI
             var cp = Newtonsoft.Json.JsonConvert.DeserializeObject<ConstantProperties>(json);
             if (cp == null || string.IsNullOrEmpty(cp.Name))
                 throw new InvalidDataException("Compound JSON missing required 'Name' field.");
-            cp.OriginalDB = "User";
+            // a file exported from a database keeps its OriginalDB: that flag decides in which units the
+            // equation coefficients are read (liquid density in kmol/m3 for ChemSep, kg/m3 for User)
+            if (string.IsNullOrWhiteSpace(cp.OriginalDB)) cp.OriginalDB = "User";
             cp.CurrentDB = "User";
 
             RegisterCompound(fs, cp);

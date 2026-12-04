@@ -428,7 +428,11 @@ Namespace PropertyPackages.Auxiliary
 
             sum2 = Vx.MultiplyY(l).SumY
 
-            lngc = VR.MultiplyConstY(-1 / r).AddConstY(1).AddY(VR.MultiplyConstY(1 / r).LogY.AddY(VQ.MultiplyConstY(-z / 2).MultiplyY(fi.DivideY(teta).NegateY.AddConstY(1).AddY(fi.DivideY(teta).LogY))))
+            ' fi_i/teta_i = (R_i/r)/(Q_i/q) does not depend on x_i, so a compound at x_i = 0 gets its
+            ' infinite-dilution value instead of 0/0
+            Dim rho = VR.MultiplyConstY(1 / r).DivideY(VQ.MultiplyConstY(1 / q))
+
+            lngc = VR.MultiplyConstY(-1 / r).AddConstY(1).AddY(VR.MultiplyConstY(1 / r).LogY.AddY(VQ.MultiplyConstY(-z / 2).MultiplyY(rho.NegateY.AddConstY(1).AddY(rho.LogY))))
             lngr = VQ.MultiplyY(S.LogY.NegateY.SubtractY(sum1).AddConstY(1))
             lng = lngc.AddY(lngr)
             g = lng.ExpY
@@ -522,7 +526,7 @@ Namespace PropertyPackages.Auxiliary
 
             Dim lng(n), dlngdT(n) As Double
             For i = 0 To n
-                Dim rho As Double = fi(i) / teta(i)
+                Dim rho As Double = (VR(i) / r) / (VQ(i) / q)
                 Dim lngc As Double = 1.0 - VR(i) / r + Math.Log(VR(i) / r) - (z / 2.0) * VQ(i) * (1.0 - rho + Math.Log(rho))
                 Dim lngr As Double = VQ(i) * (1.0 - Math.Log(S(i)) - sum1(i))
                 lng(i) = lngc + lngr
@@ -548,7 +552,7 @@ Namespace PropertyPackages.Auxiliary
                 Next
                 For i = 0 To n
                     ' combinatorial: rho_i = (R_i/Q_i)(q/r)
-                    Dim rho As Double = fi(i) / teta(i)
+                    Dim rho As Double = (VR(i) / r) / (VQ(i) / q)
                     Dim drho As Double = (VR(i) / VQ(i)) * (dqdx * r - q * drdx) / (r * r)
                     Dim dlngc As Double = VR(i) * drdx / (r * r) - drdx / r - (z / 2.0) * VQ(i) * drho * (1.0 / rho - 1.0)
                     ' residual

@@ -921,7 +921,9 @@ Namespace Databases
                 For Each cpath In cfiles
                     Dim comp = Newtonsoft.Json.JsonConvert.DeserializeObject(Of BaseClasses.ConstantProperties)(File.ReadAllText(cpath))
                     comp.CurrentDB = "User"
-                    comp.OriginalDB = "User"
+                    ' a file exported from a database keeps its OriginalDB: that flag decides in which units the
+                    ' equation coefficients are read (liquid density in kmol/m3 for ChemSep, kg/m3 for User)
+                    If String.IsNullOrWhiteSpace(comp.OriginalDB) Then comp.OriginalDB = "User"
                     comps.Add(comp)
                 Next
             Catch ex As Exception
