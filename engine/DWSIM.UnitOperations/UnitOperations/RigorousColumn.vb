@@ -2744,7 +2744,13 @@ Namespace UnitOperations
 
         End Sub
 
-        Public Shared ExternalInitialEstimatesProviders As New Dictionary(Of String, IExternalColumnInitialEstimatesProvider)
+        Public Shared ExternalInitialEstimatesProviders As New Dictionary(Of String, IExternalColumnInitialEstimatesProvider) From {
+            {Predictors.ColumnPredictorSettings.SecantName, New Predictors.SecantInitialEstimatesProvider()},
+            {Predictors.ColumnPredictorSettings.NearestName, New Predictors.NearestNeighborInitialEstimatesProvider()},
+            {Predictors.ColumnPredictorSettings.ChainedName, New Predictors.ChainedInitialEstimatesProvider()}}
+
+        'set while a column that failed from a predicted estimate is solved again from the default one
+        <NonSerialized> <Xml.Serialization.XmlIgnore> Private _predictorFallback As Boolean = False
 
         Public Shared ExternalColumnSolvers As New Dictionary(Of String, IExternalColumnSolver)
 
@@ -7378,6 +7384,42 @@ Namespace UnitOperations
                 Exit Sub
             End If
 
+            'a predictor only proposes the starting profiles: a column that fails from them is solved again from the
+            'default estimates, whatever its solving method, so that a predictor can cost iterations but never a solution
+            If Not _predictorFallback AndAlso Predictors.ColumnPredictors.IsPredictor(InitialEstimatesProvider) Then
+                Try
+                    CalculateFromEstimates(args)
+                Catch oex As OperationCanceledException
+                    Throw
+                Catch ex As Exception
+                    FlowSheet?.ShowMessage(GraphicObject?.Tag & ": the column did not converge from the predicted estimates (" & ex.Message &
+                                           "). DWSIM will solve it again from the default estimates.", IFlowsheet.MessageType.Warning)
+                    _predictorFallback = True
+                    Try
+                        CalculateFromEstimates(args)
+                    Finally
+                        _predictorFallback = False
+                    End Try
+                End Try
+                Exit Sub
+            End If
+
+            CalculateFromEstimates(args)
+
+        End Sub
+
+        ''' <summary>True while a column that failed from a predicted estimate is solved again from the default one.</summary>
+        <Xml.Serialization.XmlIgnore> Public ReadOnly Property SolvedByPredictorFallback As Boolean
+            Get
+                Return _predictorFallbackUsed
+            End Get
+        End Property
+        <NonSerialized> <Xml.Serialization.XmlIgnore> Private _predictorFallbackUsed As Boolean = False
+
+        Private Sub CalculateFromEstimates(Optional ByVal args As Object = Nothing)
+
+            _predictorFallbackUsed = _predictorFallback
+
             ColumnPropertiesProfile = ""
 
             'three-phase stages start each solution from the stability test
@@ -7385,7 +7427,7 @@ Namespace UnitOperations
 
             Dim inputdata As ColumnSolverInputData
 
-            If InitialEstimatesProvider <> "" AndAlso Column.ExternalInitialEstimatesProviders.ContainsKey(InitialEstimatesProvider) Then
+            If Not _predictorFallback AndAlso InitialEstimatesProvider <> "" AndAlso Column.ExternalInitialEstimatesProviders.ContainsKey(InitialEstimatesProvider) Then
                 inputdata = Column.ExternalInitialEstimatesProviders(InitialEstimatesProvider).GetInitialEstimates(Me)
             ElseIf InitialEstimatesProvider = "Internal 2 (Experimental)" Then
                 inputdata = GetSolverInputData_New()
@@ -7699,6 +7741,15 @@ Namespace UnitOperations
                         Next
                     Next
                 End If
+            End If
+
+            'the predictors' history and bank take every converged solution, whatever provider gave its estimates
+            If Vf.IsValid And Lf.IsValid And LSSf.IsValid And Tf.IsValid Then
+                Try
+                    Predictors.ColumnPredictors.Record(Me, inputdata, Predictors.ColumnPredictors.StateFromColumn(Me), ic, SolvingMethodName)
+                Catch ex As Exception
+                    'collection never stops a solve
+                End Try
             End If
 
             'update stage temperatures
