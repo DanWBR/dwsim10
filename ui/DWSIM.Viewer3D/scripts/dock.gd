@@ -42,6 +42,11 @@ var _icons := {}
 var _rows: Array = []
 ## The groups that ask to be looked at.
 var _attention := {}
+## The second level of the open menu (the tiles of a category) and the row that opened it.
+var sub: Control
+var _sub_from: Control
+## The search box of the open menu, when it has one.
+var _search: LineEdit
 
 
 func _init(owner_node) -> void:
@@ -55,20 +60,9 @@ func _init(owner_node) -> void:
 func _groups() -> Array:
 	var m = main
 	return [
-		{"id": "equipment", "bar": "left", "icon": "cube-plus", "title": "Equipment", "rows": [
-			{"icon": "cube-plus", "text": "Equipment palette", "key": [KEY_P], "hint": "P", "edit": true},
-			{"icon": "plug-connected", "text": "Connect nozzles", "key": [KEY_C], "hint": "C", "edit": true},
-			{"icon": "trash", "text": "Delete the selection", "key": [KEY_DELETE], "hint": "Del", "edit": true},
-			{"icon": "arrow-back-up", "text": "Undo", "key": [KEY_Z, false, true], "hint": "Ctrl+Z", "edit": true},
-			{"icon": "arrow-forward-up", "text": "Redo", "key": [KEY_Y, false, true], "hint": "Ctrl+Y", "edit": true},
-		]},
-		{"id": "site", "bar": "left", "icon": "building-community", "title": "Site", "rows": [
-			{"icon": "bulldozer", "text": "Build bar of the site", "key": [KEY_U], "hint": "U", "edit": true},
-			{"icon": "trees", "text": "The site around the plant", "key": [KEY_O], "hint": "O",
-				"on": func(): return m.site_root != null and m.site_root.visible},
-			{"icon": "clipboard-list", "text": "Rounds and maintenance log", "key": [KEY_K], "hint": "K",
-				"on": func(): return m.crew != null and m.crew.panel != null and m.crew.panel.visible},
-		]},
+		{"id": "equipment", "bar": "left", "icon": "cube-plus", "title": "Equipment", "hint": "P", "rows": _equipment_rows,
+			"show": func(): return m.link == null or not (m.link.is_field() or m.link.is_view())},
+		{"id": "site", "bar": "left", "icon": "building-community", "title": "Site", "hint": "U", "rows": _site_rows},
 		{"id": "layers", "bar": "left", "icon": "stack-2", "title": "Layers", "rows": [
 			{"icon": "tag", "text": "All labels", "key": [KEY_L], "hint": "L",
 				"on": func(): return m.surroundings != null and m.surroundings.all_labels},
@@ -134,6 +128,51 @@ func _groups() -> Array:
 		{"id": "help", "bar": "bottom", "icon": "keyboard", "title": "Keys and mouse", "hint": "F1",
 			"panel": func(): return m.card},
 	]
+
+
+## The Equipment menu: the search, the groups of DWSIM's catalog (each opens its tiles beside the
+## menu) and the commands of the flowsheet.
+func _equipment_rows() -> Array:
+	var m = main
+	var rows: Array = []
+	if m.tools != null and m.tools.has_catalog():
+		rows.append({"search": true, "edit": true})
+		for g in m.tools.groups():
+			var name: String = g[0]
+			rows.append({"icon": g[1], "text": name, "edit": true, "sub": func(): return m.tools.show_group(name)})
+		rows.append({"sep": true})
+	rows.append_array([
+		{"icon": "plug-connected", "text": "Connect nozzles", "key": [KEY_C], "hint": "C", "edit": true},
+		{"icon": "trash", "text": "Delete the selection", "key": [KEY_DELETE], "hint": "Del", "edit": true},
+		{"icon": "arrow-back-up", "text": "Undo", "key": [KEY_Z, false, true], "hint": "Ctrl+Z", "edit": true},
+		{"icon": "arrow-forward-up", "text": "Redo", "key": [KEY_Y, false, true], "hint": "Ctrl+Y", "edit": true},
+	])
+	return rows
+
+
+## The Site menu: the categories of objects (each opens its tiles beside the menu), the bulldozer,
+## the budget, and what shows around the plant.
+func _site_rows() -> Array:
+	var m = main
+	var rows: Array = []
+	var sb = m.site_builder
+	if sb != null:
+		for c in sb.categories():
+			var cat: String = c
+			rows.append({"icon": SiteBuilder.ICONS.get(cat, "box"), "text": cat, "edit": true,
+				"sub": func(): return sb.show_category(cat)})
+		rows.append({"sep": true})
+		rows.append({"icon": "bulldozer", "text": "Demolish", "edit": true, "action": func(): sb.start_demolish()})
+		rows.append({"icon": "coin", "text": "Site budget", "hint": func(): return SiteBuilder.money(sb.cost_total()),
+			"on": func(): return sb.budget_panel.visible,
+			"action": func(): sb.budget_panel.visible = not sb.budget_panel.visible})
+	rows.append_array([
+		{"icon": "trees", "text": "The site around the plant", "key": [KEY_O], "hint": "O",
+			"on": func(): return m.site_root != null and m.site_root.visible},
+		{"icon": "clipboard-list", "text": "Rounds and maintenance log", "key": [KEY_K], "hint": "K",
+			"on": func(): return m.crew != null and m.crew.panel != null and m.crew.panel.visible},
+	])
+	return rows
 
 
 func icon(name: String) -> Texture2D:
@@ -325,10 +364,15 @@ func open(id: String) -> void:
 	head.add_theme_font_size_override("font_size", 13)
 	head.add_theme_color_override("font_color", DARK)
 	box.add_child(head)
-	for r in g["rows"]:
+	for r in _rows_of(g):
 		if r.has("show") and not bool((r["show"] as Callable).call()):
 			continue
-		box.add_child(_row(r))
+		if r.has("sep"):
+			box.add_child(HSeparator.new())
+		elif r.has("search"):
+			box.add_child(_search_row(r))
+		else:
+			box.add_child(_row(r))
 	flyout.add_child(box)
 	flyout.size = Vector2.ZERO
 	flyout.visible = true
@@ -336,9 +380,17 @@ func open(id: String) -> void:
 	refresh()
 
 
+## The rows of a group's menu (a list, or a Callable that makes it when the menu opens).
+func _rows_of(g: Dictionary) -> Array:
+	var rows = g.get("rows", [])
+	return (rows as Callable).call() if rows is Callable else rows
+
+
 func close() -> void:
+	_close_sub()
 	_flyout_id = ""
 	_flyout_from = null
+	_search = null
 	_rows.clear()
 	if flyout != null:
 		for c in flyout.get_children():
@@ -413,7 +465,8 @@ func _row(r: Dictionary) -> Button:
 	b.add_theme_color_override("icon_hover_color", BLUE)
 	b.add_theme_color_override("icon_disabled_color", Color(DARK, 0.35))
 	var key := Label.new()
-	key.text = str(r.get("hint", ""))
+	var hint = r.get("hint", "")
+	key.text = str((hint as Callable).call() if hint is Callable else hint)
 	key.add_theme_font_size_override("font_size", 12)
 	key.add_theme_color_override("font_color", Color(0.4, 0.45, 0.52))
 	key.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -423,15 +476,41 @@ func _row(r: Dictionary) -> Button:
 	b.add_child(key)
 	key.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	key.offset_right = -8
-	if r.has("on"):
+	if r.has("sub"):
+		# a category: the arrow at its right end says it opens a panel beside the menu
+		key.text = ""
+		var arrow := TextureRect.new()
+		arrow.texture = icon("chevron-right")
+		arrow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		arrow.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		arrow.modulate = Color(0.4, 0.45, 0.52)
+		arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(arrow)
+		arrow.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
+		arrow.offset_left = -24
+		arrow.offset_right = -8
+		arrow.offset_top = -8
+		arrow.offset_bottom = 8
+	if r.has("on") or r.has("sub"):
 		b.toggle_mode = true
 	b.set_meta("row", r)
 	b.pressed.connect(func():
+		if r.has("sub"):
+			if sub != null and _sub_from == b:
+				_close_sub()
+			else:
+				open_sub(b, (r["sub"] as Callable).call())
+			refresh()
+			return
 		# a switch stays in its menu, to turn on the next one; a command closes it first (so that
 		# its key, Esc for one, goes to the window and not to the menu)
 		if not r.has("on"):
 			close()
-		press(r["key"]))
+		if r.has("action"):
+			(r["action"] as Callable).call()
+			refresh()
+		else:
+			press(r["key"]))
 	_rows.append(b)
 	_refresh_row(b)
 	return b
@@ -443,9 +522,101 @@ func _refresh_row(b: Button) -> void:
 	var r: Dictionary = b.get_meta("row")
 	if r.has("on"):
 		b.set_pressed_no_signal(bool((r["on"] as Callable).call()))
+	elif r.has("sub"):
+		b.set_pressed_no_signal(sub != null and _sub_from == b)
+	if r.get("hint") is Callable:
+		var key := b.get_child(0) as Label
+		if key != null:
+			key.text = str((r["hint"] as Callable).call())
 	var locked: bool = bool(r.get("edit", false)) and not main.edit_mode
 	b.disabled = locked
 	b.tooltip_text = "Edit mode only: F3 (or the lock at the bottom) unlocks the layout." if locked else ""
+
+
+## Opens the second level of the menu beside a row: the panel of tiles its owner filled.
+func open_sub(from: Control, panel: Control) -> void:
+	if sub != null and sub != panel and is_instance_valid(sub):
+		sub.visible = false
+	sub = panel
+	_sub_from = from
+	if panel == null:
+		return
+	panel.visible = true
+	panel.move_to_front()
+
+
+func _close_sub() -> void:
+	if sub != null and is_instance_valid(sub):
+		sub.visible = false
+	sub = null
+	_sub_from = null
+
+
+## Opens a group's menu and the row of it with a text, as a click on the two would (an offline
+## messages file opens the Site menu on a category this way).
+func open_row(id: String, text: String) -> void:
+	if not is_open(id):
+		open(id)
+	for b in _rows:
+		if is_instance_valid(b) and (b as Button).text == text and not (b as Button).disabled:
+			if not (sub != null and _sub_from == b):
+				(b as Button).pressed.emit()
+			return
+
+
+## The row of a search box: it narrows the tiles of every group to what the user types (shown beside
+## the menu); Enter places the only match, Esc clears it.
+func _search_row(r: Dictionary) -> LineEdit:
+	var e := LineEdit.new()
+	e.name = "PaletteSearch"
+	e.placeholder_text = "Search equipment (name or function)"
+	e.clear_button_enabled = true
+	e.custom_minimum_size = Vector2(ROW_W, ROW_H)
+	e.add_theme_color_override("clear_button_color", DARK)
+	e.add_theme_color_override("font_placeholder_color", Color(0.4, 0.45, 0.52))
+	e.add_theme_font_size_override("font_size", 13)
+	# the magnifier inside the box, on the left, drawn at the size of the row's icons
+	for st_name in ["normal", "focus", "read_only"]:
+		var st: StyleBox = main._light_theme().get_stylebox("focus" if st_name == "focus" else "normal", "LineEdit")
+		if st != null:
+			var mine := st.duplicate() as StyleBox
+			mine.content_margin_left = 32
+			e.add_theme_stylebox_override(st_name, mine)
+	var glass := TextureRect.new()
+	glass.texture = icon("search")
+	glass.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	glass.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	glass.modulate = Color(0.4, 0.45, 0.52)
+	glass.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	e.add_child(glass)
+	glass.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT)
+	glass.offset_left = 9
+	glass.offset_right = 25
+	glass.offset_top = -8
+	glass.offset_bottom = 8
+	e.editable = not (bool(r.get("edit", false)) and not main.edit_mode)
+	e.text_changed.connect(func(t: String):
+		var panel = main.tools.search(t)
+		if panel == null:
+			_close_sub()
+		else:
+			open_sub(e, panel)
+		refresh())
+	e.text_submitted.connect(func(_t):
+		if main.tools.place_only_match():
+			e.release_focus())
+	e.gui_input.connect(func(ev: InputEvent):
+		if ev is InputEventKey and ev.pressed and (ev as InputEventKey).keycode == KEY_ESCAPE:
+			e.accept_event()
+			if e.text != "":
+				e.clear()
+				_close_sub()
+			else:
+				e.release_focus()
+				close()
+			refresh())
+	_search = e
+	return e
 
 
 ## Esc and a click on the scene close an open menu (and stop there); F1 opens and closes the help.
@@ -695,7 +866,12 @@ func _place_menu(size: Vector2) -> void:
 	if menu == main.card:
 		main._fit(menu, Vector2(size.x - left_edge() - 2.0 * GAP, bottom_bar.position.y - 2.0 * GAP))
 	else:
+		menu.scale = Vector2.ONE
 		menu.size = Vector2.ZERO
+		# a long menu in a short window gets smaller, so that it stays above the bottom row
+		var room_h := bottom_bar.position.y - 6.0 - GAP
+		if menu.size.y > room_h:
+			main._fit(menu, Vector2(size.x, room_h))
 	var w: float = menu.size.x * menu.scale.x
 	var h: float = menu.size.y * menu.scale.y
 	var from := _flyout_from
@@ -707,6 +883,26 @@ func _place_menu(size: Vector2) -> void:
 		at = Vector2(from.global_position.x, bottom_bar.position.y - 6.0 - h)
 		at.x = minf(at.x, size.x - GAP - w)
 	menu.position = Vector2(roundf(at.x), roundf(maxf(GAP, at.y)))
+	_place_sub(menu, size)
+
+
+## The second level beside the menu, its top on the line of the row that opened it, fitted to the room
+## right of the menu and above the bottom row of icons.
+func _place_sub(menu: Control, size: Vector2) -> void:
+	if sub == null or not is_instance_valid(sub) or not sub.visible or _sub_from == null or not is_instance_valid(_sub_from):
+		return
+	var x := menu.position.x + menu.size.x * menu.scale.x + 4.0
+	var floor_y := bottom_bar.position.y - 6.0 if bottom_bar.visible else size.y - GAP
+	var room := Vector2(size.x - GAP - x, floor_y - GAP)
+	if sub is TilePanel:
+		(sub as TilePanel).fit(room)
+	else:
+		sub.size = Vector2.ZERO
+		main._fit(sub, room)
+	var h: float = sub.size.y * sub.scale.y
+	var y := _sub_from.global_position.y - 8.0
+	y = minf(y, floor_y - h)
+	sub.position = Vector2(roundf(x), roundf(maxf(GAP, y)))
 
 
 func _load() -> void:

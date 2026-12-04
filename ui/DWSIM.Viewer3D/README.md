@@ -60,10 +60,17 @@ digital twin (when it has one), a button that folds every panel and the help of 
 row of a menu does what its key does, a switch stays in its menu so that the next one can change
 too, and Esc or a click on the scene closes the menu. The icons are Tabler Icons (MIT).
 
+The Equipment and Site menus work as the build menus of SimCity 4. Each lists its categories, and
+when you click a category, a panel of tiles opens beside the menu at the line of that row, with a
+picture and the name of each object (and its cost, on the site). When you pick a tile, the menus
+close, so that the next click goes to the ground, and a strip at the bottom of the window says what
+the tool in hand does until you put it down with Esc or the right button. P opens and closes the
+Equipment menu, and U the Site menu.
+
 The title strip at the top left shows the name of the simulation, its counts, the mode and the
 assistant on one line. The panels stand in regions that `dock.gd` lays out on every frame: the
-properties of the selection and the tools of the point cloud down the right edge, the palette and
-the settings in the column beside the icons, the build bar, the rounds log and the trends at the
+properties of the selection and the tools of the point cloud down the right edge, the settings in
+the column beside the icons, the strip of the tool in hand, the rounds log and the trends at the
 bottom centre, and the banner of the digital twin beside the title strip. The banner shows one line
 with the source, the plant time and how far the model is off; its arrow opens the state, the
 reconciliation and the optimum, and it turns red while the reconciliation suspects a transmitter.
@@ -82,8 +89,8 @@ in the panel, which the window keeps between runs) shows the tags of every item,
 ## Editing the layout
 
 The window opens in simulation mode, where the layout is locked: a drag on an item moves the view
-as a drag on the ground does, the palette, the Place panel and the build bar of the site stay
-hidden, and the keys that move, build or delete only show a message. F3, the lock of the bottom row or
+as a drag on the ground does, the categories of the Equipment and Site menus wait for edit mode,
+the Place panel stays hidden, and the keys that move, build or delete only show a message. F3, the lock of the bottom row or
 the mode button of the title strip switches to edit mode and back. A field station and a screen of the control room stay in
 simulation mode. Everything below works in edit mode.
 
@@ -105,19 +112,20 @@ its own dimensions, and a tank takes the volume.
 
 ## Building the flowsheet
 
-The palette on the left (P shows or hides it) lists the built-in equipment that has a body in the
-plant model, with the icons and descriptions of the 2D palette, which DWSIM sends with the catalog.
-The search box above the list keeps the entries whose name, group or description has every word
-typed, and Enter adds the entry when only one is left. A click on an entry and then on the ground
-adds it there (Shift keeps the tool for more),
+The Equipment menu (P) is the palette. Its categories are the groups of the catalog DWSIM sends:
+the built-in equipment that has a body in the plant model, with the icons and descriptions of the
+2D palette, and the unit operations of the extensions, which join the group the 2D palette files
+them under (Exchangers, Reactors, Solids, Clean energy and so on). A category opens its tiles beside
+the menu. The search box at the top of the menu shows the tiles of every group whose name, group or
+description has every word typed, and Enter adds the entry when only one is left. A click on a tile
+and then on the ground adds it there (Shift keeps the tool for more),
 and the 2D drawing gets the new icon next to the others. The Connect tool (C) shows the nozzles of
 every item, green for outlets, blue for inlets and grey for the ones in use: a click on a nozzle and
 then on a nozzle of another item joins them with a new material stream, and a click on the ground
 instead makes a feed (on an inlet) or a product (on an outlet). Delete removes the selection, and
 the Tag field of the Place panel renames an item. Ctrl+Z takes back these changes too, one by one.
 The palette also lists the logical blocks (adjust, specification, recycle, energy recycle, PID
-controller) and, under Extensions, the unit operations of the extensions DWSIM loaded, which the
-plant model draws as a block of their size. Energy nozzles are orange: joining an energy outlet (an
+controller). The plant model draws a unit operation of an extension as a block of its size. Energy nozzles are orange: joining an energy outlet (an
 energy connector, or an outlet of the energy kind) to an energy inlet makes an energy stream, and
 DWSIM's own rules decide which units give or take energy.
 
@@ -205,7 +213,7 @@ W steps through the weather and M turns the sound off and on.
   drawing them far from the camera. When you change the style, the
   people out on the plant go back in, the next ones come out in the new style, and the field
   operator, the vehicles and the trees change at once. The Service Pickup, the Forklift, the Tanker
-  Truck and the Eucalyptus of the build bar only have realistic models, so they look the same in
+  Truck and the Eucalyptus of the Site menu only have realistic models, so they look the same in
   both styles.
 - Brightness: the slider makes the whole picture brighter or darker, from 50 % to 200 % of the
   exposure that the hour and the weather give, by day and by night.
@@ -517,10 +525,10 @@ in the pictures and `--capture-clean` leaves the panels out.
 
 ## Building the site
 
-U opens the build bar at the bottom of the window, in the manner of SimCity 3000. It has seven
-categories: Buildings, Roads, Fences, Nature, Vehicles, Safety and Utilities. When you click a
-category, a grid of its objects opens above the bar, each with a picture made in the window, its
-name and its estimated cost. When you pick an object, a ghost of it follows the mouse on a 1 m grid.
+U opens the Site menu, in the manner of SimCity 4. It has the categories Buildings, Roads and
+paving, Fences and barriers, Nature, Vehicles, Safety, Utilities, My objects and Terrain, then
+Demolish and the Site budget. When you click a category, a panel of its objects opens beside the
+menu, each with a picture made in the window, its name and its estimated cost. When you pick an object, a ghost of it follows the mouse on a 1 m grid.
 The ghost is green where the object fits and red where it would stand on the equipment (or within
 1 m of it) or on another object. R turns it a quarter turn and Shift+R turns it back. A click
 builds it, and the tool stays for the next one until you press Esc or click the right button.
@@ -556,8 +564,9 @@ then not asked to build it).
 Every object of the catalog has an estimated cost: each, per metre of a line, or per square metre
 of an area (a point object scaled up costs its scale squared, since it covers more ground). The
 grid shows the cost of each kind, the hint shows the cost of what you are about to build, and the
-tip over a built object shows its cost. The bar shows the cost of the whole site, as SimCity shows
-the funds of the city, and Budget opens a panel with the count and the cost of each category.
+tip over a built object shows its cost. The strip of the tool in hand and the Site budget row of
+the menu show the cost of the whole site, as SimCity shows the funds of the city, and the Site
+budget row opens a panel with the count and the cost of each category.
 DWSIM works the budget out (SiteCatalog.Budget) and sends it with the scene. The costs are rough
 estimates in US dollars of 2026, for planning, not a quote. The ground the terrain brushes moved
 counts too, as a line of earthworks (the cut and fill volume times a cost per m3), and the panel
@@ -588,7 +597,7 @@ Building and demolishing look and sound as in SimCity 3000. When something is bu
 the site, or equipment from the palette), it rises out of the ground with a small bounce, a cloud of
 dust and a thud. When it goes, it sinks into the ground under the sound of a bulldozer, with dust,
 rubble and a crunch. The terrain brushes rumble like earthmoving machines and throw up dust where
-they work, and the buttons of the build bar click. A change of many objects at once (a scene that
+they work, and the tiles of the Site menu click. A change of many objects at once (a scene that
 loads, the site adopted) passes quietly. The sounds are made in the window, like the other sounds
 of the plant, and follow the sound setting.
 

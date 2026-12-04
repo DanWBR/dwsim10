@@ -112,6 +112,39 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             return list;
         }
 
+        /// <summary>
+        /// The group of the window's palette for a unit operation of an extension, from the class the 2D
+        /// palette files it under: the classes of the built-in groups join them, the others get a group
+        /// of their own, and an extension without a class goes to "Other".
+        /// </summary>
+        public static string GroupOf(DWSIM.Interfaces.Enums.SimulationObjectClass? cls)
+        {
+            switch (cls)
+            {
+                case DWSIM.Interfaces.Enums.SimulationObjectClass.PressureChangers: return "Pressure changers";
+                case DWSIM.Interfaces.Enums.SimulationObjectClass.Exchangers: return "Exchangers";
+                case DWSIM.Interfaces.Enums.SimulationObjectClass.Separators: return "Separators";
+                case DWSIM.Interfaces.Enums.SimulationObjectClass.MixersSplitters: return "Mixers and splitters";
+                case DWSIM.Interfaces.Enums.SimulationObjectClass.Columns: return "Columns";
+                case DWSIM.Interfaces.Enums.SimulationObjectClass.Reactors: return "Reactors";
+                case DWSIM.Interfaces.Enums.SimulationObjectClass.Streams: return "Lines";
+                case DWSIM.Interfaces.Enums.SimulationObjectClass.Logical:
+                case DWSIM.Interfaces.Enums.SimulationObjectClass.Indicators:
+                case DWSIM.Interfaces.Enums.SimulationObjectClass.Controllers:
+                case DWSIM.Interfaces.Enums.SimulationObjectClass.Switches:
+                case DWSIM.Interfaces.Enums.SimulationObjectClass.Inputs: return "Logical blocks";
+                case DWSIM.Interfaces.Enums.SimulationObjectClass.Solids: return "Solids";
+                case DWSIM.Interfaces.Enums.SimulationObjectClass.CleanPowerSources:
+                case DWSIM.Interfaces.Enums.SimulationObjectClass.Electrolyzers: return "Clean energy";
+                case DWSIM.Interfaces.Enums.SimulationObjectClass.Refinery: return "Refining";
+                case DWSIM.Interfaces.Enums.SimulationObjectClass.Bio: return "Biochemical";
+                case DWSIM.Interfaces.Enums.SimulationObjectClass.Premium: return "Premium";
+                case DWSIM.Interfaces.Enums.SimulationObjectClass.CAPEOPEN:
+                case DWSIM.Interfaces.Enums.SimulationObjectClass.UserModels: return "User models";
+                default: return "Other";
+            }
+        }
+
         /// <summary>Puts an icon ("icon", a base64 PNG) and a description ("tip") on a palette entry, when there are.</summary>
         public static void AddLook(JObject entry, Tuple<string, string> look)
         {

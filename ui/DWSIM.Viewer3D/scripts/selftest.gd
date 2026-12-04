@@ -71,8 +71,8 @@ func _ready() -> void:
 		_run_mode(item_id.substr(5))
 	elif item_id.begins_with("size:"):
 		_run_size(item_id.substr(5))
-	elif item_id.begins_with("palette:"):
-		_run_palette(item_id.substr(8))
+	elif item_id == "menus":
+		_run_menus()
 	elif item_id.begins_with("review:"):
 		_run_review(item_id.substr(7))
 	else:
@@ -2134,8 +2134,8 @@ func _run_edit(tag: String) -> void:
 
 ## The mode self-test ("mode:<tag>"), which also runs on a saved scene without DWSIM: the window
 ## opens in simulation mode, so a drag on the item moves the view, and T and Delete leave the item
-## as it is. After F3 the same drag moves the item and the palette shows; F3 again locks the layout
-## and hides the palette. What happened goes to selftest_mode.json, and the window quits.
+## as it is. After F3 the same drag moves the item and P opens the palette (the Equipment menu); F3
+## again locks the layout and closes it. What happened goes to selftest_mode.json, and the window quits.
 func _run_mode(tag: String) -> void:
 	OS.low_processor_usage_mode = false
 	var id := ""
@@ -2154,7 +2154,7 @@ func _run_mode(tag: String) -> void:
 	await _wait(1.0)
 	var node: Node3D = main.entries[id]["node"]
 	log["starts_in_simulation"] = not main.edit_mode
-	log["palette_hidden"] = not main.tools.palette_panel.visible
+	log["palette_hidden"] = not main.dock.is_open("equipment")
 	log["mode_button"] = main.mode_button.text
 	_key(KEY_F1)
 	await _wait(0.3)
@@ -2183,7 +2183,11 @@ func _run_mode(tag: String) -> void:
 	_key(KEY_F3)
 	await _wait(0.5)
 	log["edit_mode_on"] = main.edit_mode
-	log["edit_palette_shown"] = main.tools.palette_panel.visible
+	_key(KEY_P)
+	await _wait(0.3)
+	log["edit_palette_shown"] = main.dock.is_open("equipment")
+	_key(KEY_P)
+	await _wait(0.3)
 	log["edit_place_panel_shown"] = main.edit_panel.visible
 	log["edit_mode_button"] = main.mode_button.text
 	p0 = node.position
@@ -2195,7 +2199,7 @@ func _run_mode(tag: String) -> void:
 	_key(KEY_F3)
 	await _wait(0.5)
 	log["back_in_simulation"] = not main.edit_mode
-	log["back_palette_hidden"] = not main.tools.palette_panel.visible
+	log["back_palette_hidden"] = not main.dock.is_open("equipment")
 	log["back_place_panel_hidden"] = not main.edit_panel.visible
 	_save_json("selftest_mode.json", log)
 	get_tree().quit()
@@ -2243,53 +2247,186 @@ func _run_size(tag: String) -> void:
 	get_tree().quit()
 
 
-## The palette self-test ("palette:<file>", offline on any saved scene): in edit mode, fills the
-## palette from a catalog file with icons, searches it, places the only match of a search with
-## Enter, and writes what showed to selftest_palette.json.
-func _run_palette(path: String) -> void:
+## The menus self-test ("menus", run from DWSIM so that the palette and the site catalog are there):
+## in edit mode, at 100 % and at 150 %, opens every group of the Equipment menu and every category of
+## the Site menu and checks that the panel of tiles stands beside its row, inside the window, clear of
+## the menu and of the bars, with its tiles and without a cut column. At 100 % it also searches the
+## palette and places the only match with Enter, picks a tile of each menu (the menu closes, the tool
+## is in hand and the strip at the bottom says what to do), opens and closes the menus with P and U,
+## and locks the layout with a menu open. The checks go to selftest_menus.json, with pictures.
+func _run_menus() -> void:
 	OS.low_processor_usage_mode = false
 	for i in 600:
 		if not main.entries.is_empty():
 			break
 		await _wait(0.1)
-	var log := {"catalog": path}
-	var entries = JSON.parse_string(FileAccess.get_file_as_string(path))
-	if not (entries is Array):
-		log["error"] = "the catalog could not be read"
-		_save_json("selftest_palette.json", log)
-		get_tree().quit(3)
-		return
-	await _wait(1.0)
+	await _wait(2.0)
+	_key(KEY_ESCAPE)
+	await _wait(0.2)
 	main.set_edit_mode(true)
+	var d = main.dock
 	var tools: BuildTools = main.tools
-	tools.palette_panel.visible = true
-	tools.set_palette(entries)
-	await _wait(0.5)
-	var shown := func() -> Array:
-		return tools._rows.filter(func(r): return (r["button"] as Button).visible).map(func(r): return (r["button"] as Button).text)
-	log["entries"] = tools._rows.size()
-	log["with_icon"] = tools._rows.filter(func(r): return (r["button"] as Button).icon != null).size()
-	log["search_shown"] = tools._search.visible
-	log["tooltip_pump"] = tools._rows.filter(func(r): return (r["button"] as Button).text == "Pump").map(func(r): return (r["button"] as Button).tooltip_text)
-	await _shot("palette", false)
-	for words in ["comp", "column", "heat exch"]:
-		tools._search.text = words
-		tools._filter()
-		log["search_" + words.replace(" ", "_")] = shown.call()
-	log["headers_for_column"] = tools._rows.filter(func(r): return r["header"] != null and (r["header"] as Label).visible).map(func(r): return (r["header"] as Label).text)
-	tools._search.text = "comp"
-	tools._filter()
-	await _wait(0.3)
-	await _shot("palette_search", false)
-	tools._search.text = "gibbs"
-	tools._filter()
-	tools._place_only_match("gibbs")
-	log["enter_places"] = tools.place_type
-	tools._search.text = ""
-	tools._filter()
-	log["cleared_shows"] = shown.call().size()
-	_save_json("selftest_palette.json", log)
+	var sb: SiteBuilder = main.site_builder
+	var win := get_window()
+	var checks := {}
+	var log := {"groups": tools.groups().map(func(g): return g[0]), "categories": sb.categories()}
+	checks["the palette came from DWSIM"] = tools.has_catalog()
+	checks["the site catalog came from DWSIM"] = sb.categories().size() > 2
+	for case in [[1400, 900, 1.0], [1400, 900, 1.5]]:
+		win.size = Vector2i(case[0], case[1])
+		win.content_scale_factor = case[2]
+		await _wait(0.8)
+		var f: float = case[2]
+		var tag := "%d" % int(round(f * 100.0))
+		var size: Vector2 = main._viewport_size()
+		for id in ["equipment", "site"]:
+			d.open(id)
+			d.refresh()
+			await _wait(0.3)
+			var names := []
+			for rb in d._rows:
+				if ((rb as Button).get_meta("row") as Dictionary).has("sub"):
+					names.append((rb as Button).text)
+			log["%s_rows_%s" % [id, tag]] = names
+			var first := true
+			for n in names:
+				d.open_row(id, n)
+				await _wait(0.4 if id == "equipment" else 1.2)
+				var p := d.sub as TilePanel
+				var row: Control = d._sub_from
+				if p == null or row == null:
+					checks["%s: %s > %s opens its tiles" % [tag, id, n]] = false
+					continue
+				var pr := p.get_global_rect()
+				var mr: Rect2 = d.flyout.get_global_rect()
+				var rr := row.get_global_rect()
+				var inside := Rect2(Vector2.ZERO, size).grow(0.5).encloses(pr)
+				var clear := not pr.intersects(d.left_bar.get_global_rect().grow(-1.0)) \
+					and not pr.intersects(d.bottom_bar.get_global_rect().grow(-1.0)) and not pr.intersects(mr.grow(-1.0))
+				var beside := pr.position.y <= rr.position.y + 0.5 and pr.end.y >= rr.end.y - 0.5 and pr.position.x >= mr.end.x - 0.5
+				var tiles := p.grid.get_child_count()
+				var cut := p.grid.get_global_rect().end.x > p.scroll.get_global_rect().end.x + 0.5
+				checks["%s: %s > %s stands beside its row, inside, clear of the menu and the bars" % [tag, id, n]] = inside and clear and beside
+				checks["%s: %s > %s shows its tiles without a cut column" % [tag, id, n]] = tiles > 0 and not cut
+				log["%s_%s_%s" % [id, n, tag]] = {"rect": [pr.position.x, pr.position.y, pr.size.x, pr.size.y],
+					"row": [rr.position.y, rr.end.y], "tiles": tiles, "columns": p.grid.columns, "scale": p.scale.x}
+				if n == "Terrain":
+					# the names of a row of tiles stand on one line, whatever the size of their icons
+					var rows := {}
+					for t in p.grid.get_children():
+						var box := (t as Control).get_child(0) as Control
+						if box == null or box.get_child_count() < 2:
+							continue
+						var lab := box.get_child(1) as Control
+						var ty := roundf((t as Control).get_global_rect().position.y)
+						if not rows.has(ty):
+							rows[ty] = []
+						rows[ty].append(lab.get_global_rect().get_center().y * f)
+					var spread := 0.0
+					for ty in rows.keys():
+						spread = maxf(spread, (rows[ty] as Array).max() - (rows[ty] as Array).min())
+					log["terrain_name_spread_" + tag] = spread
+					checks["%s: the names of each row of Terrain tiles share a middle" % tag] = not rows.is_empty() and spread <= 1.0
+				if first or n == names[-1]:
+					await _grab("menus_%s_%s_%s" % [id, n.to_lower().replace(" ", "_"), tag])
+				first = false
+			d.close()
+			await _wait(0.2)
+		if f != 1.0:
+			continue
+		# the search: the tiles of every group that match, Enter places the only one
+		d.open("equipment")
+		await _wait(0.3)
+		var s: LineEdit = d._search
+		checks["the Equipment menu has its search box"] = s != null
+		if s != null:
+			for words in ["comp", "column", "heat exch"]:
+				s.text = words
+				s.text_changed.emit(words)
+				await _wait(0.2)
+				log["search_" + words.replace(" ", "_")] = tools.items_panel.grid.get_children().map(func(b): return (b as Control).get_meta("label", ""))
+				if words == "comp":
+					await _grab("menus_search")
+			# a search that leaves one tile (the descriptions of the extensions hold many words)
+			var one := ""
+			for e in tools._entries.filter(func(x): return x["type"] != "External" and not str(x["type"]).begins_with("site:")):
+				var words := str(e["name"]).to_lower()
+				s.text = words
+				s.text_changed.emit(words)
+				await _wait(0.1)
+				if tools.items_panel.grid.get_child_count() == 1:
+					one = words
+					break
+			log["search_one"] = [one, tools.items_panel.grid.get_children().map(func(b): return (b as Control).name)]
+			var expect := str(tools.items_panel.grid.get_child(0).name).trim_prefix("add_") if one != "" else "?"
+			s.text_submitted.emit(one)
+			await _wait(0.2)
+			checks["Enter places the only match of the search"] = one != "" and tools.tool == BuildTools.Tool.PLACE and tools.place_type == expect and not d.is_open()
+			tools.set_tool(BuildTools.Tool.SELECT)
+		# a tile of the palette: the menu closes, the place tool is in hand and the strip says so
+		d.open_row("equipment", "Exchangers")
+		await _wait(0.4)
+		var cooler := tools.items_panel.grid.get_node_or_null("add_Cooler") as Button
+		if cooler != null:
+			await _click(cooler.get_global_rect().get_center() * f)
+			await _wait(0.3)
+		checks["a tile of the palette closes the menu and takes the place tool"] = cooler != null and tools.tool == BuildTools.Tool.PLACE \
+			and tools.place_type == "Cooler" and not d.is_open() and tools.hint_panel.visible
+		await _grab("menus_place_hint")
+		_key(KEY_ESCAPE)
+		await _wait(0.3)
+		checks["Esc puts the place tool down and the strip goes"] = tools.tool == BuildTools.Tool.SELECT and not tools.hint_panel.visible
+		# a tile of the site
+		d.open_row("site", "Nature")
+		await _wait(2.0)
+		var tree := sb._grid.get_node_or_null("site_tree") as Button
+		if tree != null:
+			await _click(tree.get_global_rect().get_center() * f)
+			await _wait(0.3)
+		checks["a tile of the site closes the menu and the strip says what to do"] = tree != null and sb.kind == "tree" \
+			and not d.is_open() and sb.bar.visible and sb._hint.text != ""
+		_mouse_move(size * Vector2(0.6, 0.75) * f, 0)
+		await _wait(0.4)
+		await _grab("menus_site_hint")
+		_key(KEY_ESCAPE)
+		await _wait(0.3)
+		checks["Esc puts the site tool down and the strip goes"] = sb.kind == "" and not sb.bar.visible
+		# the keys of the two menus
+		_key(KEY_P)
+		await _wait(0.3)
+		checks["P opens the Equipment menu"] = d.is_open("equipment")
+		_key(KEY_P)
+		await _wait(0.3)
+		checks["P again closes it"] = not d.is_open()
+		_key(KEY_U)
+		await _wait(0.3)
+		checks["U opens the Site menu"] = d.is_open("site")
+		_key(KEY_U)
+		await _wait(0.3)
+		checks["U again closes it"] = not d.is_open()
+		# locking the layout closes the palette and its tiles
+		d.open_row("equipment", "Columns")
+		await _wait(0.3)
+		main.set_edit_mode(false)
+		await _wait(0.3)
+		checks["locking the layout closes the palette and its tiles"] = not d.is_open() and not tools.items_panel.visible
+		main.set_edit_mode(true)
+	win.content_scale_factor = 1.0
+	var failed := []
+	for k in checks.keys():
+		if not checks[k]:
+			failed.append(k)
+	_save_json("selftest_menus.json", {"checks": checks, "failed": failed, "log": log})
 	get_tree().quit()
+
+
+## Opens a category of the Site menu (its tiles beside the menu), as a user would with two clicks.
+func _site_category(c: String) -> void:
+	# a key the test pressed just before (Esc) goes through first, so that it does not close the menu
+	await _wait(0.3)
+	main.dock.open_row("site", c)
+	main.dock.refresh()
+	await _wait(0.5)
 
 
 func _save_json(name: String, data) -> void:
@@ -2311,8 +2448,10 @@ func _run_build() -> void:
 	await _wait(1.0)
 	var before: Array = main.entries.keys()
 
-	# the palette button, then the ground 8 m past the east end of the plant
-	var button: Button = main.tools.palette_panel.find_child("add_Cooler", true, false)
+	# the cooler's tile (Equipment > Exchangers), then the ground 8 m past the east end of the plant
+	main.dock.open_row("equipment", "Exchangers")
+	await _wait(0.3)
+	var button: Button = main.tools.items_panel.grid.get_node_or_null("add_Cooler")
 	if button == null:
 		push_error("selftest: no Cooler in the palette")
 		return
@@ -2394,12 +2533,13 @@ func _run_site() -> void:
 	_key(KEY_ESCAPE)
 	_key(KEY_F1)
 	await _shot("site_0_before")
-	_key(KEY_U)
+	await _site_category("Nature")
 	for i in 100:
 		if main.site_adopted:
 			break
 		await _wait(0.1)
 	await _wait(1.0)
+	main.dock.close()
 	await _shot("site_1_adopted")
 	var cam: Camera3D = main.rig.camera
 	var box: AABB = main._bounds()
@@ -2407,7 +2547,7 @@ func _run_site() -> void:
 	var c := box.get_center()
 	var sb: SiteBuilder = main.site_builder
 
-	await _click((sb._cat_buttons["Nature"] as Button).get_global_rect().get_center())
+	await _site_category("Nature")
 	await _wait(3.0)
 	await _shot("site_2_nature", false)
 	await _click((sb._grid.get_node("site_tree") as Button).get_global_rect().get_center())
@@ -2433,7 +2573,7 @@ func _run_site() -> void:
 	await _wait(1.0)
 	_key(KEY_ESCAPE)
 
-	await _click((sb._cat_buttons["Vehicles"] as Button).get_global_rect().get_center())
+	await _site_category("Vehicles")
 	await _wait(2.0)
 	await _click((sb._grid.get_node("site_suv") as Button).get_global_rect().get_center())
 	var spot3 := Vector3(c.x - 20.0, y, box.end.z + 10.0)
@@ -2442,7 +2582,7 @@ func _run_site() -> void:
 	await _click(cam.unproject_position(spot3))
 	await _wait(1.5)
 	_key(KEY_ESCAPE)
-	await _click((sb._cat_buttons["Buildings"] as Button).get_global_rect().get_center())
+	await _site_category("Buildings")
 	await _wait(3.0)
 	await _shot("site_5_buildings", false)
 	await _click((sb._grid.get_node("site_admin") as Button).get_global_rect().get_center())
@@ -2465,7 +2605,7 @@ func _run_site() -> void:
 	# lines and areas: a road dragged in one run, a fence clicked point by point and finished with
 	# Enter, gravel dragged as a rectangle, a parking lot clicked corner by corner and finished with a
 	# double click, and a road across the equipment, which is refused
-	await _click((sb._cat_buttons["Roads and paving"] as Button).get_global_rect().get_center())
+	await _site_category("Roads and paving")
 	await _wait(3.0)
 	await _click((sb._grid.get_node("site_road") as Button).get_global_rect().get_center())
 	var r0 := Vector3(box.position.x - 25.0, y, box.end.z + 25.0)
@@ -2474,9 +2614,13 @@ func _run_site() -> void:
 	await _wait(1.5)
 	await _drag(cam.unproject_position(Vector3(box.position.x - 5.0, y, c.z)), cam.unproject_position(Vector3(box.end.x + 5.0, y, c.z)))
 	await _wait(1.0)
+	await _site_category("Roads and paving")
+	await _wait(0.5)
 	await _click((sb._grid.get_node("site_gravel") as Button).get_global_rect().get_center())
 	await _drag(cam.unproject_position(Vector3(box.position.x - 30.0, y, c.z - 10.0)), cam.unproject_position(Vector3(box.position.x - 20.0, y, c.z + 5.0)))
 	await _wait(1.5)
+	await _site_category("Roads and paving")
+	await _wait(0.5)
 	await _click((sb._grid.get_node("site_parking") as Button).get_global_rect().get_center())
 	var lot := [Vector3(c.x + 5.0, y, box.end.z + 30.0), Vector3(c.x + 25.0, y, box.end.z + 30.0),
 		Vector3(c.x + 25.0, y, box.end.z + 40.0), Vector3(c.x + 5.0, y, box.end.z + 40.0)]
@@ -2489,7 +2633,7 @@ func _run_site() -> void:
 	await _shot("site_8_drawing", false)
 	_double_click(cam.unproject_position(lot[3]))
 	await _wait(1.5)
-	await _click((sb._cat_buttons["Fences and barriers"] as Button).get_global_rect().get_center())
+	await _site_category("Fences and barriers")
 	await _wait(3.0)
 	await _click((sb._grid.get_node("site_fence") as Button).get_global_rect().get_center())
 	for q in [Vector3(box.end.x + 25.0, y, c.z - 10.0), Vector3(box.end.x + 25.0, y, c.z + 10.0), Vector3(box.end.x + 35.0, y, c.z + 10.0)]:
@@ -2502,13 +2646,16 @@ func _run_site() -> void:
 	_key(KEY_ESCAPE)
 	await _wait(0.3)
 	await _shot("site_9_drawn")
-	await _click(sb._budget_button.get_global_rect().get_center())
+	# the budget from its row of the Site menu (a switch: the menu stays open), then the menu closed
+	main.dock.open_row("site", "Site budget")
 	await _wait(0.5)
+	main.dock.close()
 	await _shot("site_9b_budget")
-	await _click(sb._budget_button.get_global_rect().get_center())
+	main.dock.open_row("site", "Site budget")
+	main.dock.close()
 
 	# the bulldozer: a click on the car built above, and a rectangle over the drums of the storage corner
-	await _click(sb._demolish_button.get_global_rect().get_center())
+	main.dock.open_row("site", "Demolish")
 	await _wait(0.3)
 	await _click(cam.unproject_position(spot3 + Vector3(0, 0.8, 0)))
 	for i in 40:
@@ -2540,7 +2687,7 @@ func _run_site() -> void:
 
 	# the terrain: a hill in the woods to the east with a tree on top, a pond in the woods to the
 	# west, the hill smoothed, and a try at the middle of the plant, which stays flat
-	await _click((sb._cat_buttons["Terrain"] as Button).get_global_rect().get_center())
+	await _site_category("Terrain")
 	await _wait(0.5)
 	await _click((sb._grid.get_node("size_large") as Button).get_global_rect().get_center())
 	await _wait(0.3)
@@ -2548,18 +2695,21 @@ func _run_site() -> void:
 	var hill := Vector3(box.end.x + 40.0, y, c.z + 30.0)
 	await _hold(cam.unproject_position(hill), 2.0)
 	await _wait(1.5)
+	await _site_category("Terrain")
 	await _click((sb._grid.get_node("terrain_smooth") as Button).get_global_rect().get_center())
 	await _hold(cam.unproject_position(hill + Vector3(0, main.terrain.height_at(hill.x, hill.z), 0)), 0.6)
 	await _wait(1.0)
+	await _site_category("Terrain")
 	await _click((sb._grid.get_node("terrain_raise") as Button).get_global_rect().get_center())
 	await _hold(cam.unproject_position(c), 0.8)
 	await _wait(1.0)
+	await _site_category("Terrain")
 	await _click((sb._grid.get_node("terrain_pond") as Button).get_global_rect().get_center())
 	var pond := Vector3(box.position.x - 40.0, y, c.z + 20.0)
 	await _hold(cam.unproject_position(pond), 2.0)
 	await _wait(1.5)
 	_key(KEY_ESCAPE)
-	await _click((sb._cat_buttons["Nature"] as Button).get_global_rect().get_center())
+	await _site_category("Nature")
 	await _wait(2.0)
 	await _click((sb._grid.get_node("site_tree") as Button).get_global_rect().get_center())
 	var top := hill + Vector3(0, main.terrain.height_at(hill.x, hill.z), 0)
@@ -2612,8 +2762,17 @@ func _run_site() -> void:
 	for id in main.entries.keys():
 		if str(main.entries[id]["data"].get("site", "")) == "tree":
 			rots.append(int(main.entries[id]["data"].get("rot", 0)))
+	# where the spots of the test fall on the screen, and the panels over them
+	var spots := []
+	for w in [spot, spot2, spot3, spot4]:
+		var at: Vector2 = cam.unproject_position(w)
+		var over := []
+		for k in main.hud.get_children():
+			if k is Control and (k as Control).is_visible_in_tree() and (k as Control).get_global_rect().has_point(at):
+				over.append(str(k.name))
+		spots.append([roundf(at.x), roundf(at.y), over])
 	var f := FileAccess.open(out_dir.path_join("selftest_site.json"), FileAccess.WRITE)
-	f.store_string(JSON.stringify({"adopted": main.site_adopted, "counts": counts, "red_over_equipment": red,
+	f.store_string(JSON.stringify({"adopted": main.site_adopted, "counts": counts, "red_over_equipment": red, "spots": spots,
 		"deleted": not after_delete, "back_after_undo": main.entries.has(tree), "tree_rots": rots, "shapes": shapes,
 		"cash": sb._cash.text, "budget_total": float(sb._budget.get("total", -1.0)), "terrain": terrain_summary,
 		"effects": main.effects.events}))
@@ -2644,13 +2803,12 @@ func _run_props() -> void:
 	_key(KEY_ESCAPE)
 	_key(KEY_F1)
 	var sb: SiteBuilder = main.site_builder
-	_key(KEY_U)
+	await _site_category("My objects")
 	for i in 100:
 		if main.site_adopted:
 			break
 		await _wait(0.1)
 	await _wait(1.0)
-	await _click((sb._cat_buttons["My objects"] as Button).get_global_rect().get_center())
 	await _wait(3.0)
 	var kind := ""
 	for e in sb._catalog:
@@ -2662,9 +2820,6 @@ func _run_props() -> void:
 	var had_picture := tile != null and tile.icon != null
 	await _shot("props_1_bar", false)
 	await _click(tile.get_global_rect().get_center())
-	await _wait(0.3)
-	# the grid of the bar out of the way (the tool stays in hand), as a user would close it
-	await _click((sb._cat_buttons["My objects"] as Button).get_global_rect().get_center())
 	await _wait(0.3)
 	var tool_kept: bool = sb.kind == kind
 	# two places on the screen where the ground is free for it, away from the panels
@@ -2683,7 +2838,7 @@ func _run_props() -> void:
 	await _shot("props_2_built", false)
 
 	# the panel of the prop: a right click on its tile, with the grid open again
-	await _click((sb._cat_buttons["My objects"] as Button).get_global_rect().get_center())
+	await _site_category("My objects")
 	await _wait(1.0)
 	tile = sb._grid.get_node_or_null(tile_name) as Button
 	var at := tile.get_global_rect().get_center()

@@ -1,5 +1,7 @@
 ## Building the flowsheet in the window: the equipment palette (the catalog DWSIM sends in its
-## welcome), the place tool, which drops new equipment where the user clicks on the ground, and the
+## welcome), which the Equipment menu of the bars shows as categories, each opening a panel of tiles
+## beside it (dock.gd, TilePanel), the place tool, which drops new equipment where the user clicks on
+## the ground, and the
 ## connect tool, which joins the nozzles of two items with a new stream, or a nozzle to the battery
 ## limit with a feed or a product stream. Delete removes the selection. Everything goes to DWSIM,
 ## which changes the flowsheet (the 2D drawing follows) and sends the scene back.
@@ -10,8 +12,17 @@ enum Tool { SELECT, PLACE, CONNECT }
 
 const PORT_RADIUS := 0.22
 const PICK_PIXELS := 14.0
-## The width the palette icons are drawn at, in pixels.
-const ICON_PIXELS := 24
+## The size of a tile of the palette.
+const TILE := Vector2(104, 112)
+## The icon of each group of the catalog in the Equipment menu.
+const GROUP_ICONS := {"Pressure changers": "propeller", "Exchangers": "temperature", "Separators": "filter",
+	"Mixers and splitters": "arrows-split-2", "Columns": "layout-rows", "Reactors": "flask", "Lines": "line",
+	"Logical blocks": "adjustments-horizontal", "Solids": "grain", "Clean energy": "solar-panel", "Refining": "building-factory-2",
+	"Biochemical": "leaf", "Premium": "star", "User models": "code", "Other": "dots", "Site": "building", "Extensions": "puzzle"}
+## The order of the groups in the Equipment menu (DWSIM files the unit operations of the extensions
+## under the classes of its 2D palette); a group that is not listed comes before "Site".
+const GROUP_ORDER := ["Pressure changers", "Exchangers", "Separators", "Mixers and splitters", "Columns", "Reactors",
+	"Lines", "Logical blocks", "Solids", "Clean energy", "Refining", "Biochemical", "Premium", "User models", "Other", "Site"]
 
 var main: Node3D
 var tool := Tool.SELECT
@@ -19,10 +30,12 @@ var place_type := ""
 var place_name := ""
 var place_external := ""
 
-var palette_panel: PanelContainer
-var _palette_box: VBoxContainer
-var _search: LineEdit
-var _rows: Array = []  # {button, header, text}: the entries, for the search
+## The tiles of a group (or of a search), beside the Equipment menu.
+var items_panel: TilePanel
+## What the tool in hand does, at the bottom while it is on.
+var hint_panel: PanelContainer
+## The entries of the catalog: {group, name, type, external, tip, icon (a texture or null), text}.
+var _entries: Array = []
 var _tool_label: Label
 var _ghost: MeshInstance3D
 var _ports_root: Node3D
@@ -77,97 +90,149 @@ func _flat(c: Color) -> StandardMaterial3D:
 
 # --- the palette -----------------------------------------------------------------------------
 
-func build_panel(style: StyleBox) -> PanelContainer:
-	palette_panel = PanelContainer.new()
-	palette_panel.name = "palette_panel"
-	# as wide as the other panels of the left column (dock.gd)
-	palette_panel.set_meta("dock_match", true)
-	palette_panel.add_theme_stylebox_override("panel", style)
-	var outer := VBoxContainer.new()
-	palette_panel.add_child(outer)
-	var tools := HBoxContainer.new()
-	outer.add_child(tools)
-	_button(tools, "Select", func(): set_tool(Tool.SELECT))
-	_button(tools, "Connect", func(): set_tool(Tool.CONNECT))
-	_button(tools, "Delete", delete_selection)
+## The panel of tiles (the second level of the Equipment menu) and the strip that tells what the tool
+## in hand does.
+func build_panels(style: StyleBox) -> void:
+	items_panel = TilePanel.new(style.duplicate(), TILE.x)
+	items_panel.name = "palette_items"
+	hint_panel = PanelContainer.new()
+	hint_panel.name = "tool_hint"
+	hint_panel.add_theme_stylebox_override("panel", style.duplicate())
 	_tool_label = Label.new()
 	_tool_label.add_theme_color_override("font_color", Color(0.27, 0.32, 0.38))
 	_tool_label.add_theme_font_size_override("font_size", 12)
 	_tool_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_tool_label.custom_minimum_size = Vector2(200, 0)
-	outer.add_child(_tool_label)
-	# the search box of the 2D palette: it narrows the list by name, group and description
-	_search = LineEdit.new()
-	_search.name = "PaletteSearch"
-	_search.placeholder_text = "Search objects (name or function)"
-	_search.clear_button_enabled = true
-	_search.visible = false
-	_search.text_changed.connect(func(_t): _filter())
-	_search.text_submitted.connect(_place_only_match)
-	_search.gui_input.connect(func(e: InputEvent):
-		if e is InputEventKey and e.pressed and e.keycode == KEY_ESCAPE:
-			_search.clear()
-			_filter()
-			_search.release_focus()
-			_search.accept_event())
-	outer.add_child(_search)
-	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(200, 340)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	# the list shows once DWSIM sends its catalog
-	scroll.visible = false
-	outer.add_child(scroll)
-	_palette_box = VBoxContainer.new()
-	_palette_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(_palette_box)
+	_tool_label.custom_minimum_size = Vector2(360, 0)
+	hint_panel.add_child(_tool_label)
+	hint_panel.visible = false
 	_update_label()
-	return palette_panel
 
 
-## Fills the palette from DWSIM's catalog: {group, name, objectType} entries, with the icon (a
-## base64 PNG) and the description of the 2D palette when DWSIM sends them.
+## Keeps DWSIM's catalog: {group, name, objectType} entries, with the icon (a base64 PNG) and the
+## description of the 2D palette when DWSIM sends them.
 func set_palette(entries: Array) -> void:
-	(_palette_box.get_parent() as Control).visible = not entries.is_empty()
-	_search.visible = not entries.is_empty()
-	for c in _palette_box.get_children():
-		_palette_box.remove_child(c)
-		c.queue_free()
-	_rows.clear()
-	# an entry without an icon (a building of the site) keeps the names in line with a blank one
-	var blank: Texture2D = null
-	if entries.any(func(e): return e is Dictionary and str(e.get("icon", "")) != ""):
-		var empty := Image.create_empty(ICON_PIXELS, ICON_PIXELS, false, Image.FORMAT_RGBA8)
-		blank = ImageTexture.create_from_image(empty)
-	var group := ""
-	var header: Label = null
+	_entries.clear()
 	for e in entries:
 		if not (e is Dictionary):
 			continue
-		if str(e.get("group", "")) != group:
-			group = str(e.get("group", ""))
-			header = Label.new()
-			header.text = group
-			header.add_theme_color_override("font_color", Color(0.27, 0.32, 0.38))
-			header.add_theme_font_size_override("font_size", 12)
-			_palette_box.add_child(header)
 		var type := str(e.get("objectType", ""))
 		var name := str(e.get("name", type))
-		var external := str(e.get("external", ""))
+		var group := str(e.get("group", ""))
 		var tip := str(e.get("tip", ""))
-		var b := _button(_palette_box, name, func(): start_place(type, name, external))
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		_entries.append({"group": group, "name": name, "type": type, "external": str(e.get("external", "")),
+			"tip": tip, "icon": _icon(str(e.get("icon", ""))), "text": (name + " " + group + " " + tip).to_lower()})
+	if items_panel != null and items_panel.visible:
+		main.dock.close()
+	main.dock.refresh()
+
+
+func has_catalog() -> bool:
+	return not _entries.is_empty()
+
+
+## The groups of the catalog in its order, each with the icon of its row: [[group, icon]...].
+func groups() -> Array:
+	var out: Array = []
+	var seen := {}
+	for e in _entries:
+		var g: String = e["group"]
+		if not seen.has(g):
+			seen[g] = true
+			out.append([g, GROUP_ICONS.get(g, "box")])
+	var rank := func(g: String) -> int:
+		var i := GROUP_ORDER.find(g)
+		return i if i >= 0 else GROUP_ORDER.size() - 1
+	out.sort_custom(func(a, b): return rank.call(a[0]) < rank.call(b[0]))
+	return out
+
+
+## Fills the tiles with a group of the catalog and gives the panel to the menu.
+func show_group(group: String) -> TilePanel:
+	_fill(group, _entries.filter(func(e): return e["group"] == group))
+	return items_panel
+
+
+## Fills the tiles with the entries whose name, group or description holds every word of the
+## search; null when the search is empty (the menu then closes the panel).
+func search(text: String) -> TilePanel:
+	var words := text.strip_edges().to_lower().split(" ", false)
+	if words.is_empty():
+		return null
+	var found := _entries.filter(func(e):
+		for w in words:
+			if not (e["text"] as String).contains(w):
+				return false
+		return true)
+	_fill(tr("Search: %s") % text.strip_edges(), found)
+	return items_panel
+
+
+## Enter in the search box places the entry the search narrowed the tiles down to, when there is one.
+func place_only_match() -> bool:
+	var left := items_panel.grid.get_children() if items_panel.visible else []
+	if left.size() == 1:
+		(left[0] as Button).pressed.emit()
+		return true
+	return false
+
+
+func _fill(heading: String, list: Array) -> void:
+	items_panel.clear()
+	items_panel.title.text = heading
+	if list.is_empty():
+		var none := Label.new()
+		none.text = "Nothing matches the search."
+		none.add_theme_font_size_override("font_size", 12)
+		none.add_theme_color_override("font_color", Color(0.4, 0.45, 0.5))
+		items_panel.grid.add_child(none)
+	for e in list:
+		var type: String = e["type"]
+		var name: String = e["name"]
+		var external: String = e["external"]
+		var b := Button.new()
 		b.name = ("ext_" + external if external != "" else "add_" + type).validate_node_name()
-		b.tooltip_text = tip
-		var icon := _icon(str(e.get("icon", "")))
+		b.focus_mode = Control.FOCUS_NONE
+		b.custom_minimum_size = TILE
+		b.tooltip_text = e["tip"]
+		b.set_meta("label", name)
+		# the picture on top at a fixed size and the name under it in up to three lines, so every tile
+		# has its picture and its name at the same places
+		var box := VBoxContainer.new()
+		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		box.add_theme_constant_override("separation", 4)
+		b.add_child(box)
+		box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		box.offset_left = 4
+		box.offset_right = -4
+		box.offset_top = 6
+		box.offset_bottom = -4
+		var pic := TextureRect.new()
+		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		pic.custom_minimum_size = Vector2(0, 40)
+		var icon = e["icon"]
 		if icon == null:
-			icon = blank
-		if icon != null:
-			b.icon = icon
-			b.expand_icon = false
-			b.add_theme_constant_override("icon_max_width", ICON_PIXELS)
-			b.add_theme_constant_override("h_separation", 8)
-		_rows.append({"button": b, "header": header, "text": (name + " " + group + " " + tip).to_lower()})
-	_filter()
+			icon = main.dock.icon(GROUP_ICONS.get(e["group"], "box"))
+			pic.modulate = Color(0.16, 0.2, 0.26)
+		pic.texture = icon
+		box.add_child(pic)
+		var label := Label.new()
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		label.text = name
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.max_lines_visible = 3
+		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		label.custom_minimum_size = Vector2(1, 0)
+		label.add_theme_font_size_override("font_size", 12)
+		label.add_theme_color_override("font_color", Color(0.16, 0.2, 0.26))
+		box.add_child(label)
+		# the menu closes first, so the next click goes to the ground
+		b.pressed.connect(func():
+			main.dock.close()
+			start_place(type, name, external))
+		items_panel.grid.add_child(b)
 
 
 ## A palette icon from its base64 PNG, or null.
@@ -178,42 +243,6 @@ func _icon(base64: String) -> Texture2D:
 	if image.load_png_from_buffer(Marshalls.base64_to_raw(base64)) != OK:
 		return null
 	return ImageTexture.create_from_image(image)
-
-
-## Shows the entries whose name, group or description holds every word of the search, and the
-## headers of the groups that still have one.
-func _filter() -> void:
-	var words := _search.text.strip_edges().to_lower().split(" ", false)
-	var shown := {}
-	for row in _rows:
-		var ok := true
-		for w in words:
-			if not (row["text"] as String).contains(w):
-				ok = false
-				break
-		(row["button"] as Button).visible = ok
-		if ok and row["header"] != null:
-			shown[row["header"]] = true
-	for row in _rows:
-		if row["header"] != null:
-			(row["header"] as Label).visible = shown.has(row["header"])
-
-
-## Enter in the search box places the entry it narrowed the list down to, when there is one.
-func _place_only_match(_text: String) -> void:
-	var left := _rows.filter(func(r): return (r["button"] as Button).visible)
-	if left.size() == 1:
-		(left[0]["button"] as Button).pressed.emit()
-		_search.release_focus()
-
-
-func _button(parent: Control, text: String, pressed: Callable) -> Button:
-	var b := Button.new()
-	b.text = text
-	b.focus_mode = Control.FOCUS_NONE
-	b.pressed.connect(pressed)
-	parent.add_child(b)
-	return b
 
 
 # --- tools -----------------------------------------------------------------------------------
@@ -239,6 +268,7 @@ func start_place(type: String, name: String, external := "") -> void:
 func _update_label() -> void:
 	if _tool_label == null:
 		return
+	hint_panel.visible = tool != Tool.SELECT
 	match tool:
 		Tool.PLACE:
 			_tool_label.text = "Click on the ground to place the %s (Esc cancels)." % place_name
@@ -248,7 +278,7 @@ func _update_label() -> void:
 			else:
 				_tool_label.text = "Now click the other nozzle, or the ground for a %s stream (Esc cancels)." % ("product" if str(_start["k"]).ends_with("out") else "feed")
 		_:
-			_tool_label.text = "Pick equipment to add, or Connect to join nozzles."
+			_tool_label.text = ""
 
 
 func delete_selection() -> void:
@@ -318,7 +348,12 @@ func handle(event: InputEvent) -> bool:
 				set_tool(Tool.SELECT if tool == Tool.CONNECT else Tool.CONNECT)
 				return true
 			KEY_P:
-				palette_panel.visible = not palette_panel.visible
+				# the palette is the Equipment menu of the bars
+				if main.dock.is_open("equipment"):
+					main.dock.close()
+				else:
+					main.dock.open("equipment")
+				main.dock.refresh()
 				return true
 			KEY_DELETE:
 				delete_selection()

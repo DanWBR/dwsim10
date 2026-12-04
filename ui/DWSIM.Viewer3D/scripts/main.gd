@@ -52,8 +52,8 @@ const SHORTCUTS := [
 	]],
 	["Edit mode (F3)", [
 		["F3", "Edit mode on / off"],
-		["P", "Equipment palette"],
-		["U", "Build bar of the site"],
+		["P", "Equipment menu (the palette)"],
+		["U", "Site menu (build the site)"],
 		["C", "Connect nozzles"],
 		["Del", "Delete the selection"],
 		["Drag", "Move on a 0.5 m grid (Alt: free)"],
@@ -361,10 +361,11 @@ func _ready() -> void:
 	hud.add_child(rounds)
 	tools = BuildTools.new(self)
 	add_child(tools)
-	var palette := tools.build_panel(_panel_style())
-	_glass(palette)
-	_foldable(palette, "Equipment palette", true)
-	hud.add_child(palette)
+	tools.build_panels(_panel_style())
+	_glass(tools.items_panel, 0.0)
+	hud.add_child(tools.items_panel)
+	_glass(tools.hint_panel, 0.0)
+	hud.add_child(tools.hint_panel)
 	site_builder = SiteBuilder.new(self)
 	add_child(site_builder)
 	effects = SiteEffects.new(self)
@@ -689,8 +690,6 @@ func _on_message(m: Dictionary) -> void:
 				field_connect.visible = false
 			if link.is_field() or link.is_view():
 				# the field operator walks; building and editing are the board's
-				if tools != null and tools.palette_panel != null:
-					tools.palette_panel.visible = false
 				if edit_panel != null:
 					edit_panel.visible = false
 				set_edit_mode(false)
@@ -820,10 +819,10 @@ func _on_message(m: Dictionary) -> void:
 				site_builder._adopt_sent = true
 				link.send({"type": "site.adopt", "items": props.auto_items()})
 		"site.bar":
-			# window-only, from a messages file of the offline mode: the build bar open on a category
+			# window-only, from a messages file of the offline mode: the Site menu open on a category
 			set_edit_mode(true)
-			site_builder.open()
-			site_builder._open_category(str(m.get("category", "Buildings")))
+			dock.open_row("site", str(m.get("category", "Buildings")))
+			dock.refresh()
 		"review.open":
 			# window-only, from a messages file of the offline mode: open the review on some groups
 			model_review.enter()
@@ -1999,11 +1998,10 @@ func dock_regions() -> Dictionary:
 			site_builder.budget_panel if site_builder != null else null],
 		"bar": [tw.time_bar if tw != null else null],
 		"bottom": [site_builder.bar if site_builder != null else null,
-			site_builder.flyout if site_builder != null else null,
+			tools.hint_panel if tools != null else null,
 			crew.panel if crew != null else null,
 			live.trend_panel if live != null else null],
-		"left": [tools.palette_panel if tools != null else null,
-			tw.maint_panel if tw != null else null],
+		"left": [tw.maint_panel if tw != null else null],
 		"left_bottom": [hazard.legend_panel if hazard != null else null,
 			hud.get_node_or_null("environment_panel")],
 	}
@@ -2329,10 +2327,11 @@ func set_edit_mode(on: bool) -> void:
 		hazard.position = Vector3.ZERO
 	if tools != null:
 		tools.set_tool(BuildTools.Tool.SELECT)
-		if tools.palette_panel != null:
-			tools.palette_panel.visible = on and not (link != null and (link.is_field() or link.is_view()))
 	if site_builder != null and not on:
 		site_builder.close()
+	# locked, the palette and the build tools of the site do not stay open
+	if dock != null and not on and (dock.is_open("equipment") or dock.is_open("site")):
+		dock.close()
 	if editor != null:
 		editor.refresh()
 	_update_mode_button()
@@ -2672,7 +2671,7 @@ func ui_state() -> Dictionary:
 		mode = "field"
 	elif flyby != null and flyby.active:
 		mode = "flyby"
-	elif site_builder != null and site_builder.bar != null and site_builder.bar.visible:
+	elif site_builder != null and (site_builder.active() or (dock != null and dock.is_open("site"))):
 		mode = "build"
 	var tool := ""
 	if mode == "build":

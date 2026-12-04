@@ -2738,7 +2738,10 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                     string name;
                     try { name = string.IsNullOrWhiteSpace(kv.Value.Name) ? kv.Key : kv.Value.Name; }
                     catch (Exception) { name = kv.Key; }
-                    var entry = new JObject { ["group"] = "Extensions", ["name"] = name, ["objectType"] = "External", ["external"] = kv.Key };
+                    SimulationObjectClass? cls = null;
+                    try { cls = (kv.Value as ISimulationObject)?.ObjectClass; }
+                    catch (Exception) { }
+                    var entry = new JObject { ["group"] = Palette.GroupOf(cls), ["name"] = name, ["objectType"] = "External", ["external"] = kv.Key };
                     Palette.AddLook(entry, Palette.LookOf(kv.Key, kv.Value as ISimulationObject));
                     extra.Add(entry);
                 }

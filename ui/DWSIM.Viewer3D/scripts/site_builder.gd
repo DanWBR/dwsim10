@@ -1,6 +1,7 @@
-## The build bar of the site, in the manner of SimCity 3000 (U opens and closes it): a row of
-## categories at the bottom of the window; a category opens a grid of the objects in it, each with
-## a picture made in the window, its name and its estimated cost.
+## The build tools of the site, in the manner of SimCity 4: the Site menu of the bars (U opens and
+## closes it) lists the categories, and a category opens a panel of tiles beside the menu (TilePanel),
+## each with a picture made in the window, the name of the object and its estimated cost. A strip at
+## the bottom tells what the tool in hand does and what the site costs so far.
 ##  - A point object (a building, a tree, a car): a ghost of it follows the mouse on a 1 m grid,
 ##    green where it fits and red where it would stand on the equipment or on another object; R
 ##    turns it a quarter (Shift+R back) and a click builds it.
@@ -23,8 +24,10 @@ const THUMB := Vector2i(112, 84)
 const DRAG_PIXELS := 6.0
 
 var main: Node3D
+## The strip at the bottom while a tool is in hand: what it does, and the cost of the site.
 var bar: PanelContainer
-var flyout: PanelContainer
+## The tiles of a category, beside the Site menu.
+var flyout: TilePanel
 var kind := ""
 var rot := 0
 var variant := ""
@@ -33,10 +36,7 @@ var _catalog: Array = []
 var _category := ""
 var _grid: GridContainer
 var _hint: Label
-var _cat_buttons := {}
-var _demolish_button: Button
 var _cash: Label
-var _budget_button: Button
 ## The budget panel: the cost of the site by category, as DWSIM counts it.
 var budget_panel: PanelContainer
 var _budget_grid: GridContainer
@@ -127,10 +127,9 @@ func set_catalog(entries: Array) -> void:
 	for k in _thumbs.keys():
 		if str(k).begins_with("user:"):
 			_thumbs.erase(k)
-	for c in _cat_buttons.keys():
-		(_cat_buttons[c] as Button).visible = c == "Terrain" or c == MINE or _catalog.any(func(x): return str(x.get("cat", "")) == c)
-	if _category != "":
+	if _category != "" and flyout.visible:
 		_fill(_category)
+	main.dock.refresh()
 
 
 # --- the bar ---------------------------------------------------------------------------------
@@ -142,12 +141,20 @@ const PROP_CATEGORIES := ["Buildings", "Roads and paving", "Fences and barriers"
 const SHORT := {"Buildings": "Buildings", "Roads and paving": "Roads", "Fences and barriers": "Fences",
 	"Nature": "Nature", "Vehicles": "Vehicles", "Safety": "Safety", "Utilities": "Utilities", "My objects": "Mine", "Terrain": "Terrain",
 	"Earthworks": "Earthworks (m3)"}
+## The icon of each category in the Site menu.
+const ICONS := {"Buildings": "building", "Roads and paving": "road", "Fences and barriers": "fence",
+	"Nature": "trees", "Vehicles": "car", "Safety": "fire-extinguisher", "Utilities": "bolt", "My objects": "user",
+	"Terrain": "mountain"}
 
 ## The brushes of the terrain: name and what it does.
 const BRUSHES := [["raise", "Raise", "Builds the ground up"], ["lower", "Lower", "Digs the ground down"],
 	["level", "Level", "Brings the ground to the height where you press"], ["smooth", "Smooth", "Evens out bumps and steps"],
 	["pond", "Pond", "Digs a bowl and fills it with water up to the height where you press"], ["drain", "Drain", "Takes the water away"]]
 const SIZES := [["Small", 4.0], ["Medium", 8.0], ["Large", 14.0]]
+## The icon of each brush, and the width the circle of each size is drawn at.
+const BRUSH_ICONS := {"raise": "arrow-big-up-lines", "lower": "shovel", "level": "ruler-2", "smooth": "wave-sine",
+	"pond": "droplet", "drain": "droplet-off"}
+const SIZE_ICON := {"Small": 14, "Medium": 22, "Large": 30}
 
 ## The brush of the terrain in hand ("" when none), its radius, and where it is.
 var brush := ""
@@ -161,71 +168,31 @@ func build_bar(style: StyleBox) -> PanelContainer:
 	bar = PanelContainer.new()
 	bar.add_theme_stylebox_override("panel", style)
 	bar.name = "site_bar"
-	var vb := VBoxContainer.new()
-	bar.add_child(vb)
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 4)
-	vb.add_child(row)
-	for c in CATEGORIES:
-		var b := Button.new()
-		b.text = SHORT[c]
-		b.toggle_mode = true
-		b.focus_mode = Control.FOCUS_NONE
-		b.tooltip_text = c
-		b.pressed.connect(func(): _open_category(c))
-		b.pressed.connect(_tick)
-		row.add_child(b)
-		_cat_buttons[c] = b
-	row.add_child(VSeparator.new())
-	_demolish_button = Button.new()
-	_demolish_button.text = "Demolish"
-	_demolish_button.toggle_mode = true
-	_demolish_button.focus_mode = Control.FOCUS_NONE
-	_demolish_button.tooltip_text = "The bulldozer: click an object of the site, or drag a rectangle over several"
-	_demolish_button.pressed.connect(func():
-		if demolishing:
-			stop()
-		else:
-			start_demolish())
-	_demolish_button.pressed.connect(_tick)
-	row.add_child(_demolish_button)
-	row.add_child(VSeparator.new())
+	row.add_theme_constant_override("separation", 12)
+	bar.add_child(row)
+	_hint = Label.new()
+	# the hint wraps at the width of the strip, so a long one does not stretch it
+	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_hint.custom_minimum_size = Vector2(420, 0)
+	_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_hint.add_theme_font_size_override("font_size", 12)
+	_hint.add_theme_color_override("font_color", Color(0.27, 0.32, 0.38))
+	row.add_child(_hint)
 	# the cost of the site so far, as SimCity shows the city's funds
 	_cash = Label.new()
 	_cash.add_theme_font_size_override("font_size", 13)
 	_cash.add_theme_color_override("font_color", Color(0.1, 0.36, 0.2))
 	_cash.tooltip_text = "The estimated cost of the site (USD, 2026)"
 	_cash.mouse_filter = Control.MOUSE_FILTER_PASS
+	_cash.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_cash.size_flags_vertical = Control.SIZE_FILL
 	row.add_child(_cash)
-	_budget_button = Button.new()
-	_budget_button.text = "Budget"
-	_budget_button.toggle_mode = true
-	_budget_button.focus_mode = Control.FOCUS_NONE
-	_budget_button.pressed.connect(func(): budget_panel.visible = _budget_button.button_pressed)
-	_budget_button.pressed.connect(_tick)
-	row.add_child(_budget_button)
-	_hint = Label.new()
-	# the hint wraps at the width of the buttons, so a long one does not stretch the bar
-	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_hint.custom_minimum_size = Vector2(1, 0)
-	_hint.add_theme_font_size_override("font_size", 12)
-	_hint.add_theme_color_override("font_color", Color(0.27, 0.32, 0.38))
-	vb.add_child(_hint)
 	bar.visible = false
 
-	flyout = PanelContainer.new()
-	flyout.add_theme_stylebox_override("panel", style.duplicate())
+	flyout = TilePanel.new(style.duplicate(), 118.0)
 	flyout.name = "site_flyout"
-	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(0, 250)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	flyout.add_child(scroll)
-	_grid = GridContainer.new()
-	_grid.columns = 5
-	_grid.add_theme_constant_override("h_separation", 6)
-	_grid.add_theme_constant_override("v_separation", 6)
-	scroll.add_child(_grid)
-	flyout.visible = false
+	_grid = flyout.grid
 
 	budget_panel = PanelContainer.new()
 	budget_panel.add_theme_stylebox_override("panel", style.duplicate())
@@ -251,6 +218,11 @@ func build_bar(style: StyleBox) -> PanelContainer:
 	set_budget({})
 	_update_hint()
 	return bar
+
+
+## The estimated cost of the site so far (USD).
+func cost_total() -> float:
+	return float(_budget.get("total", 0.0))
 
 
 ## The budget DWSIM sent with the scene: {total, currency, items: [{cat, count, cost}]}.
@@ -289,43 +261,49 @@ func _cell(text: String, right: bool, bold := false) -> void:
 	_budget_grid.add_child(l)
 
 
+## Opens or closes the Site menu of the bars (U).
 func toggle() -> void:
-	if bar.visible:
-		close()
+	if main.dock.is_open("site"):
+		main.dock.close()
 	else:
-		open()
+		main.dock.open("site")
+	main.dock.refresh()
 
 
+## The first time the user builds on the site, the site the window drew by itself becomes objects the
+## user can change.
 func open() -> void:
-	bar.visible = true
-	_update_hint()
 	if not main.site_adopted and not _adopt_sent and main.link != null and main.link.state == "connected":
-		# the site the window drew by itself becomes objects the user can change
 		_adopt_sent = true
 		main.link.send({"type": "site.adopt", "items": main.props.auto_items()})
 
 
+## Puts the tool down and hides the strip, the tiles and the budget.
 func close() -> void:
 	stop()
 	bar.visible = false
 	flyout.visible = false
 	budget_panel.visible = false
-	_budget_button.button_pressed = false
 	_category = ""
-	for b in _cat_buttons.values():
-		(b as Button).button_pressed = false
 
 
-func _open_category(c: String) -> void:
-	if _category == c and flyout.visible:
-		_category = ""
-		flyout.visible = false
-	else:
-		_category = c
-		flyout.visible = true
-		_fill(c)
-	for k in _cat_buttons.keys():
-		(_cat_buttons[k] as Button).button_pressed = k == _category
+## Whether a tool of the site is in hand.
+func active() -> bool:
+	return kind != "" or brush != "" or demolishing
+
+
+## The categories of the Site menu: those the catalog has objects in, the user's own and the terrain.
+func categories() -> Array:
+	return CATEGORIES.filter(func(c): return c == "Terrain" or c == MINE or _catalog.any(func(x): return str(x.get("cat", "")) == c))
+
+
+## Fills the tiles with a category and gives the panel to the menu.
+func show_category(c: String) -> TilePanel:
+	open()
+	_category = c
+	flyout.title.text = c
+	_fill(c)
+	return flyout
 
 
 static func money(v: float) -> String:
@@ -350,7 +328,7 @@ func _fill(c: String) -> void:
 		imp.focus_mode = Control.FOCUS_NONE
 		imp.custom_minimum_size = Vector2(118, 124)
 		imp.text = "Import...\n3D model"
-		imp.add_theme_font_size_override("font_size", 12)
+		_tile_icon(imp, "file-import", 34)
 		imp.tooltip_text = "Brings a 3D model (glTF, FBX, OBJ, STL, PLY, IFC, DWF, or STEP, IGES, Rhino and FreeCAD through SolidCraft) into your library of objects. The model stays on this computer; a simulation keeps only its name and size."
 		imp.pressed.connect(_ask_prop_file)
 		imp.pressed.connect(_tick)
@@ -384,7 +362,9 @@ func _fill(c: String) -> void:
 			b.icon = _thumbs[k]
 		else:
 			_queue.append(k)
-		b.pressed.connect(func(): start(k))
+		b.pressed.connect(func():
+			main.dock.close()
+			start(k))
 		b.pressed.connect(_tick)
 		_grid.add_child(b)
 
@@ -398,27 +378,81 @@ func _tick() -> void:
 		main.effects.click()
 
 
+## An icon of the bars on a tile, in a box of the same height on every tile and above the name, so
+## that the names of a row stand on one line whatever the width of the icon; dark as the text, blue
+## when the tile is on or under the mouse.
+func _tile_icon(t: Button, name: String, width: int) -> void:
+	var dark := Color(0.16, 0.2, 0.26)
+	var blue := Color(0.05, 0.3, 0.6)
+	var text := t.text
+	t.text = ""
+	t.set_meta("label", text)
+	var box := VBoxContainer.new()
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_theme_constant_override("separation", 6)
+	t.add_child(box)
+	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	box.offset_left = 4
+	box.offset_right = -4
+	box.offset_top = 10
+	box.offset_bottom = -6
+	var holder := CenterContainer.new()
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.custom_minimum_size = Vector2(0, 34)
+	box.add_child(holder)
+	var pic := TextureRect.new()
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pic.texture = main.dock.icon(name)
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	pic.custom_minimum_size = Vector2(width, width)
+	pic.modulate = dark
+	holder.add_child(pic)
+	var label := Label.new()
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.text = text
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.custom_minimum_size = Vector2(1, 0)
+	label.add_theme_font_size_override("font_size", 12)
+	label.add_theme_color_override("font_color", dark)
+	box.add_child(label)
+	var tint := func():
+		var lit := t.button_pressed or t.is_hovered()
+		pic.modulate = blue if lit else dark
+		label.add_theme_color_override("font_color", blue if lit else dark)
+	t.mouse_entered.connect(tint)
+	t.mouse_exited.connect(tint)
+	t.toggled.connect(func(_on): tint.call())
+
+
 ## The tiles of the terrain: the brushes, and the sizes of the brush.
 func _fill_terrain() -> void:
 	for b in BRUSHES:
 		var t := Button.new()
 		t.name = "terrain_" + b[0]
 		t.focus_mode = Control.FOCUS_NONE
-		t.custom_minimum_size = Vector2(118, 60)
+		t.custom_minimum_size = Vector2(118, 84)
 		t.text = b[1]
 		t.tooltip_text = b[2]
+		_tile_icon(t, BRUSH_ICONS.get(b[0], "mountain"), 30)
 		t.toggle_mode = true
 		t.button_pressed = brush == b[0]
 		var k: String = b[0]
-		t.pressed.connect(func(): start_brush(k))
+		t.pressed.connect(func():
+			main.dock.close()
+			start_brush(k))
 		t.pressed.connect(_tick)
 		_grid.add_child(t)
 	for s in SIZES:
 		var t := Button.new()
 		t.name = "size_" + str(s[0]).to_lower()
 		t.focus_mode = Control.FOCUS_NONE
-		t.custom_minimum_size = Vector2(118, 40)
-		t.text = "%s brush (%d m)" % [s[0], int(s[1])]
+		t.custom_minimum_size = Vector2(118, 84)
+		t.text = "%s (%d m)" % [s[0], int(s[1])]
+		t.tooltip_text = "The size of the brush: it shapes the ground within %d m of where you press" % int(s[1])
+		# the circle grows with the brush
+		_tile_icon(t, "circle", SIZE_ICON.get(s[0], 22))
 		t.toggle_mode = true
 		t.button_pressed = absf(brush_radius - float(s[1])) < 0.1
 		var r: float = s[1]
@@ -432,6 +466,7 @@ func _update_hint() -> void:
 	if _hint == null:
 		return
 	if bar != null:
+		bar.visible = active()
 		bar.reset_size.call_deferred()
 	var name := str(SiteObjects.entry(kind).get("name", kind))
 	if brush != "":
@@ -443,7 +478,7 @@ func _update_hint() -> void:
 	elif demolishing:
 		_hint.text = "Demolish: click an object of the site, or drag a rectangle over several. The equipment stays. Esc stops."
 	elif kind == "":
-		_hint.text = "Pick a category and an object to build. Drag a built object to move it, T turns it, Del demolishes it. U closes the bar."
+		_hint.text = ""
 	elif _shape() == "point":
 		_hint.text = "Building: %s, about %s. Click to build, R turns it%s, Esc or the right button stops." % [name,
 			money(float(SiteObjects.entry(kind).get("cost", 0.0))), ", V changes its look" if SiteObjects.VARIANTS.has(kind) else ""]
@@ -558,8 +593,8 @@ func _deal(step := 0) -> void:
 
 func start_demolish() -> void:
 	stop()
+	open()
 	demolishing = true
-	_demolish_button.button_pressed = true
 	_update_hint()
 
 
@@ -567,7 +602,6 @@ func start_demolish() -> void:
 func start_brush(k: String) -> void:
 	stop()
 	brush = k
-	_fill("Terrain")
 	_update_hint()
 
 
@@ -581,8 +615,6 @@ func stop() -> void:
 	if _ring != null:
 		_ring.visible = false
 	demolishing = false
-	if _demolish_button != null:
-		_demolish_button.button_pressed = false
 	_drop_ghost()
 	_pts.clear()
 	_cursor = null
