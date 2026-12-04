@@ -69,7 +69,11 @@ namespace DWSIM.FluentAPI.Tests
 
         [Test] public void TheNearestNeighbourPredictorTakesOnlyANearSolution() => ColumnPredictorsTest.RunNearest();
 
+        [Test] public void AColumnWithALooseToleranceIsNeverWarmStarted() => ColumnPredictorsTest.RunLooseTolerance();
+
         [Test] public void AColumnThatFailsFromAPredictionIsSolvedFromTheDefaultEstimates() => ColumnPredictorsTest.RunFallback();
+
+        [Test] public void EveryColumnMethodFallsBackFromABrokenPrediction() => ColumnPredictorsTest.RunFallbackEveryMethod();
 
         [Test] public void APredictedStartReachesTheDefaultStartsAnswer() => ColumnPredictorsTest.RunSameSolution();
 

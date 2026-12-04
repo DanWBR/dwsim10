@@ -47,6 +47,14 @@ Namespace UnitOperations.Auxiliary.SepOps.Predictors
         Public Shared Property TemperatureClipMargin As Double = 30.0
         ''' <summary>Write the predictor used for every column solve to the flowsheet's log.</summary>
         Public Shared Property DiagnosticsLogging As Boolean = False
+        ''' <summary>
+        ''' A column whose loop tolerance is above this is always started from the default estimates. With a loose
+        ''' tolerance a column stops wherever its start puts it, and the default start is the only one that repeats:
+        ''' the extractive distillation sample, its Wang-Henke column at 20 inside the solvent recycle, took 515 % longer
+        ''' over a 13-point feed sweep on the chain (and on DWSIM's own "update the estimates"), with products up to
+        ''' 26 % off; at 1e-4 the same sweep took 9 % less and matched. DWSIM's columns are saved at 1e-5 as a rule.
+        ''' </summary>
+        Public Shared Property MaxColumnTolerance As Double = 0.01
 
         ''' <summary>The names the providers are registered under in <see cref="Column.ExternalInitialEstimatesProviders"/>.</summary>
         Public Const SecantName As String = "Predictor: Secant (continuation)"
@@ -474,6 +482,21 @@ Namespace UnitOperations.Auxiliary.SepOps.Predictors
             Dim input = column.GetSolverInputData()
             Dim info As New ColumnPredictionInfo()
             Dim notes As New List(Of String)
+            If column.ExternalLoopTolerance > ColumnPredictorSettings.MaxColumnTolerance OrElse
+                column.InternalLoopTolerance > ColumnPredictorSettings.MaxColumnTolerance Then
+                ' no warm start on a loose column (see MaxColumnTolerance): links left empty, the default input stays
+                notes.Add(String.Format(Globalization.CultureInfo.InvariantCulture, "the column's tolerance ({0:G3}) is above {1:G3}: default estimates",
+                                        Math.Max(column.ExternalLoopTolerance, column.InternalLoopTolerance), ColumnPredictorSettings.MaxColumnTolerance))
+                links = New String() {}
+            End If
+            Dim absorber = TryCast(column, AbsorptionColumn)
+            If absorber IsNot Nothing AndAlso absorber.OperationMode = AbsorptionColumn.OpMode.Extractor Then
+                ' a liquid-liquid extractor starts from its own trials of two liquids, which replace the flows, compositions
+                ' and K-values of any estimate: a predicted temperature profile left beside them made a mixed start that
+                ' took 5 times the iterations on DWSIM's liquid-liquid extraction sample
+                notes.Add("a liquid-liquid extractor starts from its own trials: default estimates")
+                links = New String() {}
+            End If
             Dim range = TemperatureRange(column, input)
             For Each link In links
                 Dim s As ColumnState = Nothing

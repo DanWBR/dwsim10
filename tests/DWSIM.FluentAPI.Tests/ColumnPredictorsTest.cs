@@ -117,6 +117,18 @@ namespace DWSIM.FluentAPI.Tests
             Require(r.Info.Source == "default" && r.Info.Alpha > ColumnPredictorSettings.SecantMaxAlpha, "P1 extrapolated beyond alpha max");
         }
 
+        // A column with a loose tolerance is never warm-started: the default start is the only one that repeats there.
+        public static void RunLooseTolerance()
+        {
+            ColumnPredictors.Clear();
+            var c = Build();
+            c.Column.ExternalLoopTolerance = 20.0; c.Column.InternalLoopTolerance = 20.0;
+            foreach (var f in new[] { 100.0, 110.0, 120.0 }) { SetFeed(c, f); Solve(c, ColumnPredictorSettings.ChainedName); }
+            var info = ColumnPredictors.GetLastPrediction(c.Column);
+            Console.WriteLine($"  tolerance 20: {info.Source} ({info.Note})");
+            Require(info.Source == "default" && info.Note.Contains("tolerance"), "a column at tolerance 20 was warm-started");
+        }
+
         public static void RunNearest()
         {
             ColumnPredictors.Clear();
@@ -170,6 +182,56 @@ namespace DWSIM.FluentAPI.Tests
                     // a predictor that throws is caught by the column's fallback; NaN temperatures by the solver's own retry
                     // from the default estimates (the bubble-point solvers have one), which is as good: the answer is the same
                     if (broken.Throw) Require(r.Fallback, "the column did not fall back to the default estimates");
+                }
+            }
+            finally
+            {
+                Column.ExternalInitialEstimatesProviders[ColumnPredictorSettings.SecantName] = saved;
+            }
+        }
+
+        // The fallback on every column method: Wang-Henke, its modified form and Naphtali-Sandholm on the benzene/toluene
+        // column, Burningham-Otto and Naphtali-Sandholm on the lean-oil absorber. A predictor that throws must end in
+        // the column's fallback; one that hands over NaN temperatures, in the default start's answer by either net.
+        public static void RunFallbackEveryMethod()
+        {
+            var cases = new List<(string Label, Func<(Flowsheet Fs, Column Col, Func<double> Product)> Build, string Method)>();
+            foreach (var m in new[] { "Wang-Henke (Bubble Point)", "Modified Wang-Henke (Bubble Point)", "Naphtali-Sandholm (Simultaneous Correction)" })
+                cases.Add(("distillation, " + m, () => { var c = Build(); return (c.Fs, (Column)c.Column, () => c.Distillate.Object.GetOverallComposition()[0]); }, m));
+            foreach (var m in new[] { "Burningham-Otto (Sum Rates)", "Naphtali-Sandholm (Simultaneous Correction)" })
+                cases.Add(("absorber, " + m, () =>
+                {
+                    var fs = DWSIM.Tests.Shared.ColumnCases.LeanOilAbsorber();
+                    var col = fs.Inner.SimulationObjects.Values.OfType<AbsorptionColumn>().First();
+                    var top = fs.Inner.SimulationObjects.Values.OfType<DWSIM.Thermodynamics.Streams.MaterialStream>().First(s => s.GraphicObject.Tag == "lean gas");
+                    return (fs, (Column)col, () => top.GetOverallComposition()[0]);
+                }, m));
+
+            var saved = Column.ExternalInitialEstimatesProviders[ColumnPredictorSettings.SecantName];
+            try
+            {
+                foreach (var (label, build, method) in cases)
+                {
+                    var reference = build();
+                    reference.Col.SolvingMethodName = method;
+                    reference.Col.InitialEstimatesProvider = "Internal (Default)";
+                    var e0 = reference.Fs.TrySolve();
+                    Require(e0.Count == 0, label + ": the default start did not solve: " + string.Join("; ", e0.Select(e => e.Message)));
+                    double x0 = reference.Product();
+
+                    foreach (var broken in new[] { new BrokenProvider { Throw = true }, new BrokenProvider { Throw = false } })
+                    {
+                        Column.ExternalInitialEstimatesProviders[ColumnPredictorSettings.SecantName] = broken;
+                        var c = build();
+                        c.Col.SolvingMethodName = method;
+                        c.Col.InitialEstimatesProvider = ColumnPredictorSettings.SecantName;
+                        var e = c.Fs.TrySolve();
+                        double x = e.Count == 0 ? c.Product() : double.NaN;
+                        Console.WriteLine($"  {label}, predictor {(broken.Throw ? "throws" : "gives NaN")}: {(e.Count == 0 ? "solved" : "FAILED")}, fallback {c.Col.SolvedByPredictorFallback}, product {x:F6} (default start {x0:F6})");
+                        Require(e.Count == 0, label + ": the column did not solve after a broken prediction: " + string.Join("; ", e.Select(er => er.Message)));
+                        Require(Math.Abs(x - x0) < 1e-4, label + ": another answer than the default start's");
+                        if (broken.Throw) Require(c.Col.SolvedByPredictorFallback, label + ": the column did not fall back");
+                    }
                 }
             }
             finally

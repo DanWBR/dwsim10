@@ -168,7 +168,8 @@ namespace DWSIM.Engine.SmokeTests
                 if (sweep == "random") { var rnd = new Random(7); factors = UpAndBack(0.7, 1.3, 13).OrderBy(_ => rnd.Next()).ToArray(); }
                 var reference = new Dictionary<int, (double[] T, double[] X)>();
 
-                foreach (var config in Configs)
+                var configs = (Environment.GetEnvironmentVariable("COLUMN_BENCH_CONFIGS") ?? string.Join(",", Configs)).Split(',');
+                foreach (var config in configs)
                 {
                     var c = Load(path, tag);
                     ColumnPredictors.Clear();
@@ -230,6 +231,88 @@ namespace DWSIM.Engine.SmokeTests
                     }
                     TestContext.Progress.WriteLine($"  {Path.GetFileName(path)} {sweep} {config} done");
                 }
+            }
+        }
+
+        /// <summary>
+        /// The use the predictors are for: a sensitivity study that solves the WHOLE flowsheet at each point, columns,
+        /// recycles and all. FLOWSHEET_BENCH_CASE names the flowsheet; its largest feed (a stream with no inlet) is
+        /// swept +-20 % up and back in 13 points with A (every column on the default estimates), B (every column from its
+        /// last solution) and E (every column on the chain). One CSV row per point (FLOWSHEET_BENCH_OUT): solved, wall
+        /// time, column solves and their iterations summed, and the largest difference of the products from A's - their
+        /// mass flows (relative) and compositions.
+        /// </summary>
+        [Test]
+        public void SweepTheFlowsheet()
+        {
+            var path = Environment.GetEnvironmentVariable("FLOWSHEET_BENCH_CASE");
+            if (string.IsNullOrEmpty(path)) Assert.Ignore("FLOWSHEET_BENCH_CASE names the flowsheet to benchmark");
+            var outFile = Environment.GetEnvironmentVariable("FLOWSHEET_BENCH_OUT") ?? "flowsheet-predictors.csv";
+            var ci = CultureInfo.InvariantCulture;
+            bool header = !File.Exists(outFile);
+            using var csv = new StreamWriter(outFile, append: true);
+            if (header) csv.WriteLine("case,config,point,factor,solved,seconds,column_solves,column_iterations,max_flow_rel_vs_A,max_x_vs_A,error");
+
+            var factors = UpAndBack(0.8, 1.2, 13);
+            var reference = new Dictionary<int, Dictionary<string, double[]>>();
+            foreach (var config in new[] { "A", "B", "E" })
+            {
+                var c = Load(path, null);
+                ColumnPredictors.Clear();
+                var fstol = Environment.GetEnvironmentVariable("FLOWSHEET_BENCH_TOL");   // every column's loop tolerance, the same for each setting
+                foreach (var col in c.Fs.SimulationObjects.Values.OfType<Column>())
+                {
+                    if (!string.IsNullOrEmpty(fstol))
+                    {
+                        col.ExternalLoopTolerance = double.Parse(fstol, CultureInfo.InvariantCulture);
+                        col.InternalLoopTolerance = double.Parse(fstol, CultureInfo.InvariantCulture);
+                    }
+                    col.InitialEstimatesProvider = Provider(config);
+                    col.AutoUpdateInitialEstimates = config == "B";
+                    if (config == "B") { col.UseTemperatureEstimates = true; col.UseLiquidFlowEstimates = true; col.UseVaporFlowEstimates = true; col.UseCompositionEstimates = true; }
+                }
+                var feed = c.Fs.SimulationObjects.Values.OfType<DWSIM.Thermodynamics.Streams.MaterialStream>()
+                             .Where(m => m.GraphicObject != null && !m.GraphicObject.InputConnectors[0].IsAttached && m.GraphicObject.OutputConnectors[0].IsAttached)
+                             .OrderByDescending(m => m.GetMassFlow()).First();
+                double w0 = feed.GetMassFlow();
+
+                for (int p = 0; p < factors.Length; p++)
+                {
+                    feed.SetMassFlow(w0 * factors[p]);
+                    int solves = 0, iterations = 0;
+                    DWSIM.FlowsheetSolver.CustomEvent done = (sender, e, info) =>
+                    {
+                        if (info is DWSIM.FlowsheetSolver.CalculationArgs a && c.Fs.SimulationObjects.TryGetValue(a.Name, out var o) && o is Column col)
+                        { solves++; iterations += col.ic; }
+                    };
+                    DWSIM.FlowsheetSolver.FlowsheetSolver.UnitOpCalculationFinished += done;
+                    var sw = Stopwatch.StartNew();
+                    List<Exception> errors;
+                    try { errors = c.Fs is DWSIM.DynamicRunner.Flowsheet dr ? dr.SolveFlowsheet2() : ((DWSIM.Automation.FluentAPI.Flowsheet)c.Keep).TrySolve().ToList(); }
+                    finally { sw.Stop(); DWSIM.FlowsheetSolver.FlowsheetSolver.UnitOpCalculationFinished -= done; }
+
+                    var products = c.Fs.SimulationObjects.Values.OfType<DWSIM.Thermodynamics.Streams.MaterialStream>()
+                        .Where(m => m.GraphicObject != null && m.GraphicObject.InputConnectors[0].IsAttached && !m.GraphicObject.OutputConnectors[0].IsAttached)
+                        .ToDictionary(m => m.GraphicObject.Tag, m => new[] { m.GetMassFlow() }.Concat((double[])m.GetOverallComposition()).ToArray());
+                    string dw = "", dx = "";
+                    if (errors.Count == 0 && config == "A") reference[p] = products;
+                    if (errors.Count == 0 && config != "A" && reference.TryGetValue(p, out var r))
+                    {
+                        double mw = 0.0, mx = 0.0;
+                        foreach (var kv in products)
+                        {
+                            if (!r.TryGetValue(kv.Key, out var a) || a.Length != kv.Value.Length) continue;
+                            mw = Math.Max(mw, Math.Abs(kv.Value[0] - a[0]) / Math.Max(Math.Abs(a[0]), 1e-9));
+                            for (int j = 1; j < a.Length; j++) mx = Math.Max(mx, Math.Abs(kv.Value[j] - a[j]));
+                        }
+                        dw = mw.ToString("E2", ci); dx = mx.ToString("E2", ci);
+                    }
+                    csv.WriteLine(string.Join(",", Path.GetFileName(path), config, p, factors[p].ToString(ci), errors.Count == 0 ? 1 : 0,
+                        sw.Elapsed.TotalSeconds.ToString("0.00", ci), solves, iterations, dw, dx,
+                        "\"" + (errors.Count == 0 ? "" : errors[0].Message.Split('\n')[0].Replace("\"", "'")) + "\""));
+                    csv.Flush();
+                }
+                TestContext.Progress.WriteLine($"  {Path.GetFileName(path)} {config} done");
             }
         }
     }
