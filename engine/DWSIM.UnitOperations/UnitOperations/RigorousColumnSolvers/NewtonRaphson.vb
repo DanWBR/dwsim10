@@ -2001,9 +2001,11 @@ Namespace UnitOperations.Auxiliary.SepOps.SolvingMethods
                         Dim nsolv As New NewtonSolver()
                         nsolv.EnableDamping = True
                         nsolv.ExpandFactor = 1.6
-                        ' a column's MESH equations have one root near the iteration: further steps on the same
-                        ' Jacobian (Shamanskii) save most of its builds
-                        nsolv.UseShamanskii = True
+                        ' a distillation or absorption column's MESH equations have one root near the iteration: further
+                        ' steps on the same Jacobian (Shamanskii) save most of its builds. Not for a liquid-liquid extractor,
+                        ' whose two liquids also satisfy the equations as one (the trivial split): the faster steps fell on
+                        ' it in the biodiesel and liquid-liquid extraction tests
+                        nsolv.UseShamanskii = Not LLEX
                         nsolv.MaximumDelta = 0.2
                         ' scale the step as a whole rather than clip it variable by variable: a column carries
                         ' trace components whose corrections are many times their size, and clipping those one
