@@ -87,5 +87,39 @@ namespace DWSIM.Engine.SmokeTests
             for (int i = 0; i < n; i++) Assert.That(x2[i], Is.EqualTo(x1[i]).Within(1e-7 * Math.Abs(x1[i])));
             Assert.That(shamanskii.Count, Is.LessThan(newton.Count));
         }
+
+        /// <summary>
+        /// Bratu's problem on 60 nodes (u'' + exp(u) = 0, u(0) = u(1) = 0), a tridiagonal system solved with BlockSize = 1:
+        /// the Shamanskii steps go through the block solve, as the Newton steps do, and reach the same solution for less.
+        /// </summary>
+        [Test]
+        public void ShamanskiiStepsUseTheBlockSolve()
+        {
+            const int n = 60;
+            double h = 1.0 / (n + 1);
+            int calls = 0;
+            Func<double[], double[]> bratu = u =>
+            {
+                calls++;
+                var f = new double[n];
+                for (int i = 0; i < n; i++)
+                {
+                    double left = i > 0 ? u[i - 1] : 0.0, right = i < n - 1 ? u[i + 1] : 0.0;
+                    f[i] = (left - 2 * u[i] + right) / (h * h) + Math.Exp(u[i]);
+                }
+                return f;
+            };
+            double[] Run(bool shamanskii)
+            {
+                calls = 0;
+                var solver = new NewtonSolver { Tolerance = 1e-16, MaxIterations = 100, UseShamanskii = shamanskii, BlockSize = 1 };
+                return solver.Solve(bratu, Enumerable.Repeat(0.1, n).ToArray());
+            }
+            var x1 = Run(false); int newton = calls;
+            var x2 = Run(true); int sham = calls;
+            TestContext.WriteLine($"Bratu, n = {n}: Newton {newton} evaluations, Shamanskii {sham}");
+            for (int i = 0; i < n; i++) Assert.That(x2[i], Is.EqualTo(x1[i]).Within(1e-7));
+            Assert.That(sham, Is.LessThan(newton));
+        }
     }
 }

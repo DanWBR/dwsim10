@@ -696,12 +696,18 @@ Namespace MathEx.Optimization
                             sPrev = s2
                             Dim taken As Boolean = False
                             Try
-                                If luSham Is Nothing Then luSham = MathNet.Numerics.LinearAlgebra.Matrix(Of Double).Build.DenseOfArray(ase).LU()
                                 Dim b2(nrc - 1) As Double
                                 For r As Integer = 0 To nrc - 1
                                     b2(r) = rscale(r) * f2(r)
                                 Next
-                                Dim z2 = luSham.Solve(MathNet.Numerics.LinearAlgebra.Vector(Of Double).Build.DenseOfArray(b2)).ToArray()
+                                ' the same solve as the Newton step: block by block when the matrix has that structure (a
+                                ' column's stages), the dense factorisation - built once per Jacobian - only otherwise
+                                Dim z2 As Double() = Nothing
+                                If BlockSize > 0 Then z2 = SolveBlockTridiagonal(ase, b2, BlockSize)
+                                If z2 Is Nothing Then
+                                    If luSham Is Nothing Then luSham = MathNet.Numerics.LinearAlgebra.Matrix(Of Double).Build.DenseOfArray(ase).LU()
+                                    z2 = luSham.Solve(MathNet.Numerics.LinearAlgebra.Vector(Of Double).Build.DenseOfArray(b2)).ToArray()
+                                End If
                                 Dim d2(nrc - 1) As Double
                                 Dim finite As Boolean = True
                                 For c As Integer = 0 To nrc - 1
