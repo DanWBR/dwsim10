@@ -159,6 +159,17 @@ class A {
         }
 
         [Test]
+        public void DomainTextMembersAddToTheOnesOfTheFile()
+        {
+            var config = new Config { TextMembers = { "DisplayText" } };
+            var domain = config.WithTextMembers(new[] { "DisplayName" });
+            var cs = "public string DisplayName => \"Stream Table\";\npublic string DisplayText => \"Tools\";\n";
+            Assert.That(new SourceScanner(config).Scan("A.cs", cs).Select(f => f.Id), Is.EqualTo(new[] { "Tools" }));
+            Assert.That(new SourceScanner(domain).Scan("A.cs", cs).Select(f => f.Id), Is.EquivalentTo(new[] { "Stream Table", "Tools" }));
+            Assert.That(config.TextMembers, Is.EqualTo(new[] { "DisplayText" }));
+        }
+
+        [Test]
         public void FormResxGivesTheTextsTheFormShowsInEnglish()
         {
             var dir = Path.Combine(Path.GetTempPath(), "dwsim-formresx-" + Guid.NewGuid().ToString("N"));

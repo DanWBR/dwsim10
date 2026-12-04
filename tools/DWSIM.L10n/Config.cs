@@ -18,6 +18,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text.Json;
 
 namespace DWSIM.Tools.L10n
@@ -71,6 +72,13 @@ namespace DWSIM.Tools.L10n
         /// </summary>
         public List<string> LiteralFiles { get; set; } = new List<string>();
 
+        /// <summary>
+        /// The members whose declaration returns a text in this domain only, beside the ones of
+        /// the whole file (see Config.TextMembers): the report sections name themselves with a
+        /// DisplayName, a member that other domains use for data.
+        /// </summary>
+        public List<string> TextMembers { get; set; } = new List<string>();
+
         /// <summary>The English .resx files whose entries the code reads by key.</summary>
         public List<ResxSource> Resx { get; set; } = new List<ResxSource>();
 
@@ -92,6 +100,14 @@ namespace DWSIM.Tools.L10n
 
     public class Config
     {
+        /// <summary>A copy of the settings with more members whose declaration returns a text.</summary>
+        public Config WithTextMembers(IEnumerable<string> members)
+        {
+            var copy = (Config)MemberwiseClone();
+            copy.TextMembers = TextMembers.Concat(members).Distinct(StringComparer.Ordinal).ToList();
+            return copy;
+        }
+
         /// <summary>The folder the other paths start from, relative to the l10n.json file.</summary>
         public string Root { get; set; } = "..";
 

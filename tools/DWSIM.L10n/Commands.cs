@@ -36,9 +36,10 @@ namespace DWSIM.Tools.L10n
         /// <summary>Writes locales/templates/&lt;domain&gt;.pot for each domain.</summary>
         public static int Extract(Config config, IList<string> onlyDomains, TextWriter output, bool verbose = false)
         {
-            var scanner = new SourceScanner(config);
+            var shared = new SourceScanner(config);
             foreach (var domain in Selected(config, onlyDomains))
             {
+                var scanner = domain.TextMembers.Count > 0 ? new SourceScanner(config.WithTextMembers(domain.TextMembers)) : shared;
                 var pot = NewTemplate(domain.Name);
                 var index = new Dictionary<string, PoEntry>(StringComparer.Ordinal);
                 var files = 0;
