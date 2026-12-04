@@ -9,9 +9,9 @@ extends PanelContainer
 const WIDTH := 560.0
 const ROW_H := 30.0
 const MAX_RESULTS := 12
-const DARK := Color(0.16, 0.2, 0.26)
-const GREY := Color(0.4, 0.45, 0.52)
-const LIT := Color(0.24, 0.5, 0.84, 0.18)
+const DARK := UiTheme.DARK
+const GREY := UiTheme.GREY
+const LIT := Color(UiTheme.ACCENT, 0.18)
 
 var main
 var field: LineEdit
@@ -155,13 +155,15 @@ func commands() -> Array:
 			continue
 		var title := str(g["title"])
 		var where := "Left bar" if g["bar"] == "left" else "Bottom row"
+		# what the row shows of where it is, in the language of the window
+		var where_text := tr("Left bar") if g["bar"] == "left" else tr("Bottom row")
 		if g.has("rows") or g.has("panel"):
 			out.append({"icon": str(g["icon"]), "text": title, "where": where + ", menu", "hint": str(g.get("hint", "")),
-				"run": _open_menu.bind(id)})
+				"where_text": tr("%s, menu") % where_text, "run": _open_menu.bind(id)})
 		elif g.has("action") or g.has("key"):
 			var tip := title
 			out.append({"icon": str(g["icon"]), "text": tip, "where": where, "hint": str(g.get("hint", "")),
-				"run": _bar_button.bind(id)})
+				"where_text": where_text, "run": _bar_button.bind(id)})
 		if not g.has("rows") or id == "hidden":
 			continue
 		for r in d._rows_of(g):
@@ -170,7 +172,7 @@ func commands() -> Array:
 			if r.has("show") and not bool((r["show"] as Callable).call()):
 				continue
 			var hint = r.get("hint", "")
-			var e := {"icon": str(r["icon"]), "text": str(r["text"]), "where": title,
+			var e := {"icon": str(r["icon"]), "text": str(r["text"]), "where": title, "where_text": tr(title),
 				"hint": str((hint as Callable).call() if hint is Callable else hint), "edit": bool(r.get("edit", false))}
 			if r.has("sub"):
 				var text := str(r["text"])
@@ -190,7 +192,8 @@ func commands() -> Array:
 			var type: String = p["type"]
 			var pname: String = p["name"]
 			var external: String = p["external"]
-			out.append({"icon": BuildTools.GROUP_ICONS.get(p["group"], "box"), "text": "Place " + pname, "where": "Equipment, " + str(p["group"]),
+			out.append({"icon": BuildTools.GROUP_ICONS.get(p["group"], "box"), "text": tr("Place %s") % pname, "where": "Equipment, " + str(p["group"]),
+				"where_text": tr("Equipment, %s") % tr(str(p["group"])),
 				"hint": "", "edit": true, "find": str(p["text"]),
 				"run": tools.start_place.bind(type, pname, external)})
 	# the objects of the plant, by their tags: a click selects and centres the object
@@ -201,8 +204,9 @@ func commands() -> Array:
 			continue
 		var kind := str(en.get("kind", "item"))
 		var where := "Line on the plant" if kind == "line" else "On the plant"
+		var where_text := tr("Line on the plant") if kind == "line" else tr("On the plant")
 		var obj_id := str(oid)
-		out.append({"icon": "line" if kind == "line" else "cube", "text": tag, "where": where, "hint": "",
+		out.append({"icon": "line" if kind == "line" else "cube", "text": tag, "where": where, "where_text": where_text, "hint": "",
 			"run": _select.bind(obj_id)})
 	return out
 
@@ -238,8 +242,10 @@ func search(text: String) -> Array:
 	var i := 0
 	for e in all:
 		i += 1
-		var t := str(e["text"]).to_lower()
-		var hay := t + " " + str(e["where"]).to_lower() + " " + str(e.get("find", "")) + " " + str(e["hint"]).to_lower()
+		# the words of the window's language and the English ones both find a command
+		var t := tr(str(e["text"])).to_lower()
+		var hay := t + " " + str(e["text"]).to_lower() + " " + str(e["where"]).to_lower() + " " + str(e.get("where_text", "")).to_lower() \
+			+ " " + str(e.get("find", "")) + " " + str(e["hint"]).to_lower()
 		var score := 0
 		var ok := true
 		for w in words:
@@ -285,16 +291,18 @@ func _row(e: Dictionary, k: int) -> Button:
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	b.custom_minimum_size = Vector2(WIDTH - 16.0, ROW_H)
-	b.add_theme_constant_override("icon_max_width", 18)
-	b.add_theme_constant_override("h_separation", 10)
-	b.add_theme_font_size_override("font_size", 13)
-	var plain := StyleBoxFlat.new()
-	plain.bg_color = Color(1, 1, 1, 0)
-	plain.set_corner_radius_all(6)
-	plain.content_margin_left = 8
-	plain.content_margin_right = 270
-	plain.content_margin_top = 4
-	plain.content_margin_bottom = 4
+	b.theme_type_variation = &"MenuRow"
+	# the menu it belongs to and its key, at the right end
+	var side := Label.new()
+	side.text = str(e.get("where_text", e["where"])) + (("   " + str(e["hint"])) if str(e["hint"]) != "" else "")
+	if bool(e.get("edit", false)) and not main.edit_mode:
+		side.text += "   " + tr("(edit mode)")
+	# the column of the menu is as wide as its text (up to 60 % of the row), so the name of the
+	# command gives way when a language has longer names
+	var side_w := clampf(get_theme_font("font", "Label").get_string_size(side.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 4.0, 80.0, WIDTH * 0.6)
+	# the row of the menus, with room on the right for the menu and the key
+	var plain := (UiTheme.theme().get_stylebox("normal", "MenuRow") as StyleBoxFlat).duplicate() as StyleBoxFlat
+	plain.content_margin_right = side_w + 20.0
 	var lit := plain.duplicate() as StyleBoxFlat
 	lit.bg_color = LIT
 	b.set_meta("plain", plain)
@@ -303,15 +311,9 @@ func _row(e: Dictionary, k: int) -> Button:
 		b.add_theme_stylebox_override(s, plain)
 	b.add_theme_stylebox_override("hover", lit)
 	b.add_theme_stylebox_override("hover_pressed", lit)
-	for c in ["font_color", "font_pressed_color", "font_hover_color", "font_focus_color"]:
+	# the lit row says which one Enter runs: its text stays dark under the mouse too
+	for c in ["font_hover_color", "icon_hover_color"]:
 		b.add_theme_color_override(c, DARK)
-	for c in ["icon_normal_color", "icon_pressed_color", "icon_hover_color", "icon_focus_color"]:
-		b.add_theme_color_override(c, DARK)
-	# the menu it belongs to and its key, at the right end
-	var side := Label.new()
-	side.text = str(e["where"]) + (("   " + str(e["hint"])) if str(e["hint"]) != "" else "")
-	if bool(e.get("edit", false)) and not main.edit_mode:
-		side.text += "   (edit mode)"
 	side.add_theme_font_size_override("font_size", 12)
 	side.add_theme_color_override("font_color", GREY)
 	side.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -321,7 +323,7 @@ func _row(e: Dictionary, k: int) -> Button:
 	side.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	b.add_child(side)
 	side.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
-	side.offset_left = -260
+	side.offset_left = -(side_w + 8.0)
 	side.offset_right = -8
 	b.pressed.connect(func(): run(k))
 	b.mouse_entered.connect(func(): _light(k))

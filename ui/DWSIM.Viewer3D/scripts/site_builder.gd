@@ -229,7 +229,7 @@ func cost_total() -> float:
 func set_budget(b) -> void:
 	_budget = b if b is Dictionary else {}
 	var total := float(_budget.get("total", 0.0))
-	_cash.text = "Site: " + money(total)
+	_cash.text = tr("Site: %s") % money(total)
 	for ch in _budget_grid.get_children():
 		# out of the grid at once, so the panel shrinks to the new rows
 		_budget_grid.remove_child(ch)
@@ -345,10 +345,10 @@ func _fill(c: String) -> void:
 		b.custom_minimum_size = Vector2(118, 124)
 		b.text = "%s\n%s%s" % [str(e.get("name", k)), money(float(e.get("cost", 0.0))), "" if unit == "each" else "/" + unit]
 		if user:
-			b.tooltip_text = "%s, %.1f m high. Right-click to change it or take it out of the library." % [str(e.get("name", k)), float(e.get("h", 0.0))]
+			b.tooltip_text = tr("%s, %.1f m high. Right-click to change it or take it out of the library.") % [str(e.get("name", k)), float(e.get("h", 0.0))]
 			if bool(e.get("missing", false)):
-				b.text += "\n(not here)"
-				b.tooltip_text = "This simulation uses %s, which is not in the library of this computer: it shows as a box of its size." % str(e.get("name", k))
+				b.text += "\n" + tr("(not here)")
+				b.tooltip_text = tr("This simulation uses %s, which is not in the library of this computer: it shows as a box of its size.") % str(e.get("name", k))
 			else:
 				b.gui_input.connect(func(ev):
 					if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_RIGHT:
@@ -449,8 +449,8 @@ func _fill_terrain() -> void:
 		t.name = "size_" + str(s[0]).to_lower()
 		t.focus_mode = Control.FOCUS_NONE
 		t.custom_minimum_size = Vector2(118, 84)
-		t.text = "%s (%d m)" % [s[0], int(s[1])]
-		t.tooltip_text = "The size of the brush: it shapes the ground within %d m of where you press" % int(s[1])
+		t.text = "%s (%d m)" % [tr(str(s[0]), "brush"), int(s[1])]
+		t.tooltip_text = tr("The size of the brush: it shapes the ground within %d m of where you press") % int(s[1])
 		# the circle grows with the brush
 		_tile_icon(t, "circle", SIZE_ICON.get(s[0], 22))
 		t.toggle_mode = true
@@ -471,31 +471,35 @@ func _update_hint() -> void:
 	var name := str(SiteObjects.entry(kind).get("name", kind))
 	if brush != "":
 		var what := ""
+		var named := brush
 		for b in BRUSHES:
 			if b[0] == brush:
-				what = b[2]
-		_hint.text = "Terrain, %s: %s. Hold the left button and move over the ground; the plant's platform stays flat. Esc stops." % [brush, what.to_lower()]
+				what = tr(str(b[2]))
+				named = tr(str(b[1])).to_lower()
+		_hint.text = tr("Terrain, %s: %s. Hold the left button and move over the ground; the plant's platform stays flat. Esc stops.") % [named, what.to_lower()]
 	elif demolishing:
 		_hint.text = "Demolish: click an object of the site, or drag a rectangle over several. The equipment stays. Esc stops."
 	elif kind == "":
 		_hint.text = ""
 	elif _shape() == "point":
-		_hint.text = "Building: %s, about %s. Click to build, R turns it%s, Esc or the right button stops." % [name,
-			money(float(SiteObjects.entry(kind).get("cost", 0.0))), ", V changes its look" if SiteObjects.VARIANTS.has(kind) else ""]
+		_hint.text = (tr("Building: %s, about %s. Click to build, R turns it, V changes its look, Esc or the right button stops.") \
+			if SiteObjects.VARIANTS.has(kind) else tr("Building: %s, about %s. Click to build, R turns it, Esc or the right button stops.")) \
+			% [name, money(float(SiteObjects.entry(kind).get("cost", 0.0)))]
 	else:
 		var pts := _drawn()
 		var line := _shape() == "line"
 		var size := _length(pts) if line else _area(pts)
 		var cost := size * float(SiteObjects.entry(kind).get("cost", 0.0))
-		var what := ("%s: %d m, about %s." % [name, int(roundf(size)), money(cost)]) if line else ("%s: %d m2, about %s." % [name, int(roundf(size)), money(cost)])
+		var what := (tr("%s: %d m, about %s.") if line else tr("%s: %d m2, about %s.")) % [name, int(roundf(size)), money(cost)]
 		if pts.size() < 2:
-			what = "%s: %s." % [name, "press and drag for a straight run, or click point after point" if line else "drag a rectangle, or click the corners of an outline"]
+			what = (tr("%s: press and drag for a straight run, or click point after point.") if line \
+				else tr("%s: drag a rectangle, or click the corners of an outline.")) % name
 		if _dragging:
-			_hint.text = what + " Release to build."
+			_hint.text = what + " " + tr("Release to build.")
 		elif _pts.size() > 0:
-			_hint.text = what + " Click to add a point, double click or Enter to finish, Backspace takes a point back, Esc cancels."
+			_hint.text = what + " " + tr("Click to add a point, double click or Enter to finish, Backspace takes a point back, Esc cancels.")
 		else:
-			_hint.text = what + " Esc or the right button stops."
+			_hint.text = what + " " + tr("Esc or the right button stops.")
 
 
 # --- pictures of the objects ---------------------------------------------------------------------

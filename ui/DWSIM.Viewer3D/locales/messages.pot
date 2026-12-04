@@ -1,0 +1,3229 @@
+# The texts of the DWSIM 3D window (ui/DWSIM.Viewer3D), written by tools/make_pot.py.
+# Copy it to locales/<language>.po and fill in each msgstr.
+msgid ""
+msgstr ""
+"Project-Id-Version: DWSIM 3D\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: scripts/assistant_chat.gd
+msgid "The assistant can't be reached: %s. \"Open in DWSIM\" asks it in the DWSIM window."
+msgstr ""
+
+#: scripts/assistant_chat.gd
+msgid "DWSIM didn't give its address"
+msgstr ""
+
+#: scripts/assistant_chat.gd
+msgid "The assistant can't be reached (error %d)."
+msgstr ""
+
+#: scripts/assistant_chat.gd
+msgid "This flowsheet's conversation continues here (%d messages before)."
+msgstr ""
+
+#: scripts/assistant_chat.gd
+msgid "Tool: %s"
+msgstr ""
+
+#: scripts/assistant_chat.gd
+msgid "Running %s..."
+msgstr ""
+
+#: scripts/assistant_chat.gd
+msgid "Save %s to %s?"
+msgstr ""
+
+#: scripts/assistant_chat.gd
+msgid "a file"
+msgstr ""
+
+#: scripts/assistant_chat.gd
+msgid "The assistant failed."
+msgstr ""
+
+#: scripts/assistant_chat.gd
+msgid "[b]You:[/b] %s"
+msgstr ""
+
+#: scripts/assistant_chat.gd
+msgid "The assistant is still answering; Stop ends the answer."
+msgstr ""
+
+#: scripts/assistant_chat.gd
+msgid "The assistant didn't accept the connection."
+msgstr ""
+
+#: scripts/assistant_chat.gd
+msgid "The connection to the assistant closed; the next question opens it again."
+msgstr ""
+
+#: scripts/assistant_chat.gd scripts/field_station.gd
+msgid "Stopped."
+msgstr ""
+
+#: scripts/assistant_chat.gd
+msgid "Saved."
+msgstr ""
+
+#: scripts/assistant_chat.gd
+msgid "Not saved."
+msgstr ""
+
+#: scripts/assistant_chat.gd
+msgid "Thinking..."
+msgstr ""
+
+#: scripts/assistant_chat.gd
+msgid "Writing..."
+msgstr ""
+
+#: scripts/assistant_chat.gd
+msgid "The assistant asks before it saves a file."
+msgstr ""
+
+#: scripts/assistant_chat.gd
+msgid "Starting the assistant in DWSIM..."
+msgstr ""
+
+#: scripts/assistant_chat.gd
+msgid "Connecting to the assistant..."
+msgstr ""
+
+#: scripts/assistant_chat.gd
+msgid "Ready."
+msgstr ""
+
+#: scripts/assistant_chat.gd
+msgid "DWSIM Assistant"
+msgstr ""
+
+#: scripts/assistant_chat.gd
+msgid "Open in DWSIM"
+msgstr ""
+
+#: scripts/assistant_chat.gd
+msgid "Opens the assistant's page in the DWSIM window with a question about the selection, for a long answer, a report or a file."
+msgstr ""
+
+#: scripts/assistant_chat.gd scripts/cloud_bridge.gd scripts/cloud_check.gd scripts/cloud_tools.gd scripts/main.gd scripts/model_review.gd
+msgid "Close"
+msgstr ""
+
+#: scripts/assistant_chat.gd
+msgid "Closes the panel (F12 opens it again); the conversation stays."
+msgstr ""
+
+#: scripts/assistant_chat.gd scripts/site_builder.gd
+msgid "Save"
+msgstr ""
+
+#: scripts/assistant_chat.gd
+msgid "Don't save"
+msgstr ""
+
+#: scripts/assistant_chat.gd
+msgid "Ask about the plant, then Enter (Esc leaves the box)"
+msgstr ""
+
+#: scripts/assistant_chat.gd scripts/twin3d.gd
+msgid "Send"
+msgstr ""
+
+#: scripts/assistant_chat.gd scripts/field_station.gd
+msgid "Stop"
+msgstr ""
+
+#: scripts/build_tools.gd
+msgid "Search: %s"
+msgstr ""
+
+#: scripts/build_tools.gd
+msgid "Click on the ground to place the %s (Esc cancels)."
+msgstr ""
+
+#: scripts/build_tools.gd
+msgid "Now click the other nozzle, or the ground for a product stream (Esc cancels)."
+msgstr ""
+
+#: scripts/build_tools.gd
+msgid "Now click the other nozzle, or the ground for a feed stream (Esc cancels)."
+msgstr ""
+
+#: scripts/build_tools.gd
+msgid "Click a nozzle to start a connection."
+msgstr ""
+
+#: scripts/build_tools.gd
+msgid "That nozzle already carries a stream."
+msgstr ""
+
+#: scripts/build_tools.gd
+msgid "Join an outlet to a free inlet of another item, material to material, energy to energy."
+msgstr ""
+
+#: scripts/build_tools.gd scripts/command_search.gd
+msgid "Nothing matches the search."
+msgstr ""
+
+#: scripts/build_tools.gd
+msgid "Click a nozzle (green: outlet, blue: inlet, orange: energy), then another nozzle, or the ground for a feed or a product stream."
+msgstr ""
+
+#: scripts/cloud_bridge.gd
+msgid "a fitted shape"
+msgstr ""
+
+#: scripts/cloud_bridge.gd
+msgid "Find plant has not run on this cloud yet, so there is not a line to take. The button is in Settings, on the row of the point cloud."
+msgstr ""
+
+#: scripts/cloud_bridge.gd
+msgid "The extraction did not find a line in this cloud."
+msgstr ""
+
+#: scripts/cloud_bridge.gd
+msgid "[b]%.2f m[/b] of %s, %.2f m of rise"
+msgstr ""
+
+#: scripts/cloud_bridge.gd
+msgid "and"
+msgstr ""
+
+#: scripts/cloud_bridge.gd
+msgid "elbow of 90°"
+msgstr ""
+
+#: scripts/cloud_bridge.gd
+msgid "elbows of 90°"
+msgstr ""
+
+#: scripts/cloud_bridge.gd
+msgid "elbow of 45°"
+msgstr ""
+
+#: scripts/cloud_bridge.gd
+msgid "elbows of 45°"
+msgstr ""
+
+#: scripts/cloud_bridge.gd
+msgid "reducer"
+msgstr ""
+
+#: scripts/cloud_bridge.gd
+msgid "reducers"
+msgstr ""
+
+#: scripts/cloud_bridge.gd
+msgid "tee"
+msgstr ""
+
+#: scripts/cloud_bridge.gd
+msgid "tees"
+msgstr ""
+
+#: scripts/cloud_bridge.gd
+msgid "It joins %s and %s, as %s does in the flowsheet."
+msgstr ""
+
+#: scripts/cloud_bridge.gd
+msgid "%s has now %.2f m, %.2f m of rise and %.1f mm inside."
+msgstr ""
+
+#: scripts/cloud_bridge.gd
+msgid "Its ends do not reach a piece of equipment of the scan."
+msgstr ""
+
+#: scripts/cloud_bridge.gd
+msgid "It reaches %s; the flowsheet does not join the same two objects."
+msgstr ""
+
+#: scripts/cloud_bridge.gd
+msgid "fills it"
+msgstr ""
+
+#: scripts/cloud_bridge.gd
+msgid "a new Pipe Segment in its place"
+msgstr ""
+
+#: scripts/cloud_bridge.gd scripts/cloud_check.gd scripts/cloud_tools.gd
+msgid "Import a point cloud first."
+msgstr ""
+
+#: scripts/cloud_bridge.gd
+msgid "Open the 3D window from DWSIM to compare a point cloud with the simulation."
+msgstr ""
+
+#: scripts/cloud_bridge.gd
+msgid "Select one stream or one Pipe Segment of the flowsheet first."
+msgstr ""
+
+#: scripts/cloud_bridge.gd
+msgid "Tick the quantities the object takes from the field first."
+msgstr ""
+
+#: scripts/cloud_bridge.gd
+msgid "Closes the comparison."
+msgstr ""
+
+#: scripts/cloud_bridge.gd scripts/cloud_tools.gd
+msgid "Apply"
+msgstr ""
+
+#: scripts/cloud_bridge.gd
+msgid "Writes the profile of the line to the Pipe Segment (Ctrl+Z takes it back). Its sections take the place of the ones the Pipe Segment has."
+msgstr ""
+
+#: scripts/cloud_bridge.gd
+msgid "Write"
+msgstr ""
+
+#: scripts/cloud_bridge.gd
+msgid "Gives the object the field values of the quantities ticked (Ctrl+Z takes it back). The others keep what the simulation has."
+msgstr ""
+
+#: scripts/cloud_bridge.gd
+msgid "Line"
+msgstr ""
+
+#: scripts/cloud_bridge.gd
+msgid "Schedule"
+msgstr ""
+
+#: scripts/cloud_bridge.gd scripts/cloud_tools.gd scripts/dock.gd scripts/main.gd
+msgid "Insulation"
+msgstr ""
+
+#: scripts/cloud_bridge.gd
+msgid "Goes to"
+msgstr ""
+
+#: scripts/cloud_bridge.gd
+msgid "Object"
+msgstr ""
+
+#: scripts/cloud_bridge.gd
+msgid "From the field to the simulation"
+msgstr ""
+
+#: scripts/cloud_bridge.gd
+msgid "The lines Find plant made of the pipes of the cloud. A line that joins two pieces of equipment the flowsheet also joins comes first, with the object its profile would go to."
+msgstr ""
+
+#: scripts/cloud_bridge.gd
+msgid "The schedule of the pipe. The scan only sees the outside of the pipe, so the wall, and with it the inside diameter, comes from the schedule chosen here."
+msgstr ""
+
+#: scripts/cloud_bridge.gd
+msgid "The Pipe Segment that takes the profile. A stream takes a new Pipe Segment in its place: the stream feeds it, and a new stream goes on from it."
+msgstr ""
+
+#: scripts/cloud_bridge.gd
+msgid "The objects of the flowsheet that a piece of equipment of the scan stands for."
+msgstr ""
+
+#: scripts/cloud_bridge.gd
+msgid "The selected stream or Pipe Segment"
+msgstr ""
+
+#: scripts/cloud_bridge.gd
+msgid "An object appears here once a piece of equipment of the scan stands for it: accept it in the review of the plant model, or give it a fitted shape in Measure."
+msgstr ""
+
+#: scripts/cloud_bridge.gd scripts/main.gd
+msgid "Simulation"
+msgstr ""
+
+#: scripts/cloud_bridge.gd
+msgid "Field"
+msgstr ""
+
+#: scripts/cloud_bridge.gd
+msgid "Take"
+msgstr ""
+
+#: scripts/cloud_bridge.gd
+msgid "Ticked, Write gives the object the field value of this quantity."
+msgstr ""
+
+#: scripts/cloud_bridge.gd
+msgid "known"
+msgstr ""
+
+#: scripts/cloud_bridge.gd
+msgid "Ticked, the thickness beside it is taken off the measured diameter before the nominal size is read. Unticked, DWSIM reads the insulation from the measure itself."
+msgstr ""
+
+#: scripts/cloud_bridge.gd
+msgid "The thickness of the insulation on the line. The scan measures the outside of the insulation."
+msgstr ""
+
+#: scripts/cloud_bridge.gd
+msgid "the fluid goes from the end of the line to its start"
+msgstr ""
+
+#: scripts/cloud_bridge.gd
+msgid "A scan does not say which way the fluid goes. DWSIM takes the way of the flowsheet when it knows the two ends; turn the line round here when it does not."
+msgstr ""
+
+#: scripts/cloud_bridge.gd
+msgid "Diameter"
+msgstr ""
+
+#: scripts/cloud_bridge.gd
+msgid "Length"
+msgstr ""
+
+#: scripts/cloud_bridge.gd
+msgid "Orientation"
+msgstr ""
+
+#: scripts/cloud_bridge.gd scripts/layout_editor.gd
+msgid "Elevation"
+msgstr ""
+
+#: scripts/cloud_check.gd
+msgid "A point cloud takes %d hidden volumes at most; restore one first."
+msgstr ""
+
+#: scripts/cloud_check.gd
+msgid "line"
+msgstr ""
+
+#: scripts/cloud_check.gd scripts/model_review.gd scripts/plant_model.gd
+msgid "equipment"
+msgstr ""
+
+#: scripts/cloud_check.gd
+msgid "%s (%s): %d points inside, up to %d mm deep"
+msgstr ""
+
+#: scripts/cloud_check.gd scripts/point_cloud.gd
+msgid "%s (%s points)"
+msgstr ""
+
+#: scripts/cloud_check.gd
+msgid "Open the 3D window from DWSIM to check the plant against a point cloud."
+msgstr ""
+
+#: scripts/cloud_check.gd
+msgid "Turn the clip box on and put it round what is to be hidden (Settings, Clip box)."
+msgstr ""
+
+#: scripts/cloud_check.gd scripts/main.gd
+msgid "A screen of the control room looks; the field operator walks the plant."
+msgstr ""
+
+#: scripts/cloud_check.gd
+msgid "Closes the checks of the plant against its scan."
+msgstr ""
+
+#: scripts/cloud_check.gd
+msgid "Restore"
+msgstr ""
+
+#: scripts/cloud_check.gd
+msgid "Shows the points of the volume picked beside again (Ctrl+Z takes it back)."
+msgstr ""
+
+#: scripts/cloud_check.gd
+msgid "Hide the clip box"
+msgstr ""
+
+#: scripts/cloud_check.gd
+msgid "Hides the points of the cloud inside the clip box: what was demolished, or what stands in the way of what is checked (Ctrl+Z takes it back). Put the clip box round it first, in Settings; the cuts by height bound it above and below."
+msgstr ""
+
+#: scripts/cloud_check.gd
+msgid "Restore all"
+msgstr ""
+
+#: scripts/cloud_check.gd
+msgid "Shows the points of every hidden volume of the cloud again (Ctrl+Z takes it back)."
+msgstr ""
+
+#: scripts/cloud_check.gd
+msgid "Compare"
+msgstr ""
+
+#: scripts/cloud_check.gd
+msgid "DWSIM measures the distance of every point of the cloud to the reference and keeps it beside the cache of the cloud; the cloud is then coloured by it (Cloud colour, Deviation). The simulation is not changed."
+msgstr ""
+
+#: scripts/cloud_check.gd scripts/model_review.gd
+msgid "Clear"
+msgstr ""
+
+#: scripts/cloud_check.gd
+msgid "Takes the deviation map of the cloud away."
+msgstr ""
+
+#: scripts/cloud_check.gd
+msgid "Check clashes"
+msgstr ""
+
+#: scripts/cloud_check.gd
+msgid "Tests the new equipment and lines of the flowsheet against the clouds on show: the equipment the scan did not see, and the lines that start or end at one of them. The points of the hidden volumes are left out."
+msgstr ""
+
+#: scripts/cloud_check.gd
+msgid "Go"
+msgstr ""
+
+#: scripts/cloud_check.gd
+msgid "Takes the view to the place where the scanner stood."
+msgstr ""
+
+#: scripts/cloud_check.gd
+msgid "Walk"
+msgstr ""
+
+#: scripts/cloud_check.gd
+msgid "The field operator starts from the place where the scanner stood, and sees the plant as the scan saw it."
+msgstr ""
+
+#: scripts/cloud_check.gd
+msgid "Hidden"
+msgstr ""
+
+#: scripts/cloud_check.gd
+msgid "Compare with"
+msgstr ""
+
+#: scripts/cloud_check.gd
+msgid "Range"
+msgstr ""
+
+#: scripts/cloud_check.gd
+msgid "Tolerance"
+msgstr ""
+
+#: scripts/cloud_check.gd
+msgid "Scan"
+msgstr ""
+
+#: scripts/cloud_check.gd
+msgid "Existing plant"
+msgstr ""
+
+#: scripts/cloud_check.gd
+msgid "The new equipment and lines of the flowsheet have not been tested yet."
+msgstr ""
+
+#: scripts/cloud_check.gd
+msgid "The volumes of the picked cloud whose points are left out: of the drawing, of the clicks, of the clash list and of the deviation map. The flowsheet keeps them with the cloud."
+msgstr ""
+
+#: scripts/cloud_check.gd
+msgid "What the cloud is measured against: the solids of the equipment and the lines of the flowsheet, or the triangles of the plant model the flowsheet has."
+msgstr ""
+
+#: scripts/cloud_check.gd
+msgid "The places where the scanner stood, when the file of the cloud says them (an E57 with the pose of each scan, a PTX)."
+msgstr ""
+
+#: scripts/cloud_check.gd
+msgid "The distance the colours go over: blue on the reference, red at this distance from it. A point farther than this is grey."
+msgstr ""
+
+#: scripts/cloud_check.gd
+msgid "A point of the cloud counts when it lies deeper than this under the surface of an object, so that what touches the plant (a support on the ground, a nozzle on a shell) is not a clash."
+msgstr ""
+
+#: scripts/cloud_check.gd scripts/environment.gd
+msgid "None"
+msgstr ""
+
+#: scripts/cloud_check.gd
+msgid "The file does not say"
+msgstr ""
+
+#: scripts/cloud_check.gd
+msgid "Flowsheet"
+msgstr ""
+
+#: scripts/cloud_check.gd scripts/plant_model.gd
+msgid "Plant model"
+msgstr ""
+
+#: scripts/cloud_check.gd
+msgid "Testing the new equipment and lines against the cloud..."
+msgstr ""
+
+#: scripts/cloud_check.gd
+msgid "The cloud does not have a deviation map yet."
+msgstr ""
+
+#: scripts/cloud_check.gd
+msgid "The objects with points of the cloud inside them, the one with the most points first. A click takes the view there."
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "DWSIM could not fit the shape."
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "outside the sizes of the table"
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "between %s and %s"
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "Outside diameter [b]%s[/b]"
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "Between nominal sizes: insulated? [b]%s[/b]"
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "or %s"
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "Nominal size [b]%s[/b]"
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "Length [b]%s[/b]"
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "Upright, %.1f° from the vertical, from %s to %s"
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "Lying, %.1f° from the horizontal, axis at %s"
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "Fit within %.1f mm over %d points, %d %% of the turn seen"
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "Length along the centre line [b]%s[/b]"
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "%d straight runs, %d bends"
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "From %s to %s of elevation"
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "Elevation [b]%s[/b]"
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "Tilt %.2f° from the horizontal"
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "Fit within %.1f mm over %d points, %s round the click"
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "Diameter [b]%s[/b]"
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "Centre east %s, north %s, elevation %s"
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "Fit within %.1f mm over %d points"
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "East %s, north %s"
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "Distance [b]%s[/b]"
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "On the plan %s"
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "Height difference [b]%s%s[/b]"
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "Angle [b]%.1f°[/b]"
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "Legs of %s and %s"
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "%d of %d points. Esc starts again."
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "bare pipe %s"
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "DWSIM did not answer."
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "Open the 3D window from DWSIM to measure on a point cloud."
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "The click did not land on a point of the cloud."
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "Select one object of the flowsheet first."
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "Leaves the measuring (Esc)."
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "Create"
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "Adds the unit operation to the flowsheet where the shape stands, with its diameter and length (Ctrl+Z takes it back)."
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "Give to the selected object"
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "The selected object of the flowsheet takes the place and the size of the measured shape."
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "Put this height at zero"
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "Moves the point cloud up or down so that what was measured is at the elevation zero of the plant."
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "Moves and turns the point cloud (Ctrl+Z takes it back)."
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "Tool"
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "Where the cloud stands in the plant"
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "East"
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "North"
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "Up"
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "Turn"
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "of the cloud picked in Settings"
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "The thickness of the insulation on the line. The scan measures the outside of the insulation, so the bare pipe is that much smaller on each side."
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "The move of the cloud to the east."
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "The move of the cloud to the north."
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "The move of the cloud upward."
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "The turn of the cloud about the vertical, anticlockwise seen from above."
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "Looking in the cloud..."
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "Measure on the point cloud"
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "The kind of unit operation the measured shape becomes."
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "Point"
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "Click on a point for its place and elevation."
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "Distance"
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "Click on two points for the distance and the height difference."
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "Angle"
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "Click on three points for the angle at the second one."
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "Pipe or shell"
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "Click on the side of a pipe or of a vessel for its diameter and length."
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "Follow line"
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "Click on a straight stretch of a pipe to follow it through its bends."
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "Plane"
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "Click on a floor, a wall or a plate for its elevation and tilt."
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "Sphere"
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "Click on a spherical tank or on a head for its diameter."
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "Separator vessel"
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "Tank"
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "Distillation column"
+msgstr ""
+
+#: scripts/cloud_tools.gd
+msgid "Absorption column"
+msgstr ""
+
+#: scripts/command_search.gd
+msgid "Left bar"
+msgstr ""
+
+#: scripts/command_search.gd
+msgid "Bottom row"
+msgstr ""
+
+#: scripts/command_search.gd
+msgid "%s, menu"
+msgstr ""
+
+#: scripts/command_search.gd
+msgid "Place %s"
+msgstr ""
+
+#: scripts/command_search.gd
+msgid "Equipment, %s"
+msgstr ""
+
+#: scripts/command_search.gd
+msgid "Line on the plant"
+msgstr ""
+
+#: scripts/command_search.gd
+msgid "On the plant"
+msgstr ""
+
+#: scripts/command_search.gd
+msgid "(edit mode)"
+msgstr ""
+
+#: scripts/command_search.gd scripts/main.gd
+msgid "Simulation mode: the layout is locked. Press F3 to edit it."
+msgstr ""
+
+#: scripts/command_search.gd
+msgid "Search commands, equipment and tags"
+msgstr ""
+
+#: scripts/control_room.gd
+msgid "CONTROL ROOM"
+msgstr ""
+
+#: scripts/crew.gd
+msgid "Engineer %d"
+msgstr ""
+
+#: scripts/crew.gd
+msgid "Operator %d"
+msgstr ""
+
+#: scripts/crew.gd
+msgid "%s: alarm, reported to the control room"
+msgstr ""
+
+#: scripts/crew.gd
+msgid "%s: calculation error, to check"
+msgstr ""
+
+#: scripts/crew.gd
+msgid "%s: looked over, normal"
+msgstr ""
+
+#: scripts/crew.gd
+msgid "%s: %s, normal"
+msgstr ""
+
+#: scripts/crew.gd
+msgid "Rounds and maintenance"
+msgstr ""
+
+#: scripts/dock.gd
+msgid "Equipment"
+msgstr ""
+
+#: scripts/dock.gd extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Site"
+msgstr ""
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Layers"
+msgstr ""
+
+#: scripts/dock.gd
+msgid "All labels"
+msgstr ""
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Values on the plant"
+msgstr ""
+
+#: scripts/dock.gd
+msgid "Live gauges and twin labels"
+msgstr ""
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Pipe rack"
+msgstr ""
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Grid"
+msgstr ""
+
+#: scripts/dock.gd
+msgid "Animation"
+msgstr ""
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Surroundings"
+msgstr ""
+
+#: scripts/dock.gd
+msgid "Night"
+msgstr ""
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Next weather"
+msgstr ""
+
+#: scripts/dock.gd scripts/environment.gd
+msgid "Sound"
+msgstr ""
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Edit mode"
+msgstr ""
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Selection"
+msgstr ""
+
+#: scripts/dock.gd
+msgid "Open the editor"
+msgstr ""
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Frame the selection"
+msgstr ""
+
+#: scripts/dock.gd
+msgid "Ask the DWSIM Assistant"
+msgstr ""
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Turn the selection"
+msgstr ""
+
+#: scripts/dock.gd
+msgid "Turn it back"
+msgstr ""
+
+#: scripts/dock.gd
+msgid "Raise 0.5 m"
+msgstr ""
+
+#: scripts/dock.gd
+msgid "Lower 0.5 m"
+msgstr ""
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Clear the selection"
+msgstr ""
+
+#: scripts/dock.gd scripts/main.gd
+msgid "View"
+msgstr ""
+
+#: scripts/dock.gd
+msgid "Isometric, south-east"
+msgstr ""
+
+#: scripts/dock.gd
+msgid "Isometric, south-west"
+msgstr ""
+
+#: scripts/dock.gd
+msgid "Isometric, north-west"
+msgstr ""
+
+#: scripts/dock.gd
+msgid "Isometric, north-east"
+msgstr ""
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Plan"
+msgstr ""
+
+#: scripts/dock.gd
+msgid "Front"
+msgstr ""
+
+#: scripts/dock.gd
+msgid "Right side"
+msgstr ""
+
+#: scripts/dock.gd
+msgid "Turn 90 degrees left"
+msgstr ""
+
+#: scripts/dock.gd
+msgid "Turn 90 degrees right"
+msgstr ""
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Fit the plant"
+msgstr ""
+
+#: scripts/dock.gd
+msgid "Zoom in"
+msgstr ""
+
+#: scripts/dock.gd
+msgid "Zoom out"
+msgstr ""
+
+#: scripts/dock.gd
+msgid "Labels hidden for lack of room"
+msgstr ""
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Walk the plant (field operator)"
+msgstr ""
+
+#: scripts/dock.gd
+msgid "Flyby of the plant"
+msgstr ""
+
+#: scripts/dock.gd
+msgid "Follow a person"
+msgstr ""
+
+#: scripts/dock.gd
+msgid "Chat with the DWSIM Assistant"
+msgstr ""
+
+#: scripts/dock.gd scripts/twin3d.gd
+msgid "Round from the twin"
+msgstr ""
+
+#: scripts/dock.gd
+msgid "Fold the panels down to their titles"
+msgstr ""
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Search the commands, the equipment and the tags"
+msgstr ""
+
+#: scripts/dock.gd
+msgid "Keys and mouse"
+msgstr ""
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Connect nozzles"
+msgstr ""
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Delete the selection"
+msgstr ""
+
+#: scripts/dock.gd
+msgid "Undo"
+msgstr ""
+
+#: scripts/dock.gd
+msgid "Redo"
+msgstr ""
+
+#: scripts/dock.gd
+msgid "Demolish"
+msgstr ""
+
+#: scripts/dock.gd scripts/site_builder.gd
+msgid "Site budget"
+msgstr ""
+
+#: scripts/dock.gd scripts/main.gd
+msgid "The site around the plant"
+msgstr ""
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Rounds and maintenance log"
+msgstr ""
+
+#: scripts/dock.gd
+msgid "Show or hide the bars"
+msgstr ""
+
+#: scripts/dock.gd
+msgid "Edit mode: the layout can change. Click (or F3) to lock it."
+msgstr ""
+
+#: scripts/dock.gd
+msgid "Simulation mode: the layout is locked. Click (or F3) to edit it."
+msgstr ""
+
+#: scripts/dock.gd
+msgid "Edit mode only: F3 (or the lock at the bottom) unlocks the layout."
+msgstr ""
+
+#: scripts/dock.gd
+msgid "Search equipment (name or function)"
+msgstr ""
+
+#: scripts/environment.gd
+msgid "s per unit"
+msgstr ""
+
+#: scripts/environment.gd
+msgid "Hour"
+msgstr ""
+
+#: scripts/environment.gd
+msgid "Brightness"
+msgstr ""
+
+#: scripts/environment.gd
+msgid "Contrast"
+msgstr ""
+
+#: scripts/environment.gd
+msgid "Day cycle"
+msgstr ""
+
+#: scripts/environment.gd
+msgid "Weather"
+msgstr ""
+
+#: scripts/environment.gd
+msgid "Quality"
+msgstr ""
+
+#: scripts/environment.gd
+msgid "Style"
+msgstr ""
+
+#: scripts/environment.gd
+msgid "Mascot"
+msgstr ""
+
+#: scripts/environment.gd
+msgid "Labels"
+msgstr ""
+
+#: scripts/environment.gd
+msgid "HDR display"
+msgstr ""
+
+#: scripts/environment.gd
+msgid "Flow"
+msgstr ""
+
+#: scripts/environment.gd
+msgid "Flow speed"
+msgstr ""
+
+#: scripts/environment.gd
+msgid "Flyby stop"
+msgstr ""
+
+#: scripts/environment.gd
+msgid "Makes the whole picture brighter or darker, by day and by night."
+msgstr ""
+
+#: scripts/environment.gd
+msgid "Sets the light and dark parts of the picture further apart (more contrast) or closer together (less)."
+msgstr ""
+
+#: scripts/environment.gd
+msgid "24 h in 4 min"
+msgstr ""
+
+#: scripts/environment.gd
+msgid "Stylized draws the people and the site with low-poly models; Realistic draws the people with realistic models."
+msgstr ""
+
+#: scripts/environment.gd
+msgid "name"
+msgstr ""
+
+#: scripts/environment.gd
+msgid "The name on the mascot's badge and over its house."
+msgstr ""
+
+#: scripts/environment.gd
+msgid "A pet that lives in a doghouse by the control room door."
+msgstr ""
+
+#: scripts/environment.gd
+msgid "PPE"
+msgstr ""
+
+#: scripts/environment.gd
+msgid "A small hard hat, a high-visibility vest and a badge on its collar."
+msgstr ""
+
+#: scripts/environment.gd
+msgid "all (L)"
+msgstr ""
+
+#: scripts/environment.gd
+msgid "Shows the tag of every item. When it is off, only the selected items show their tags."
+msgstr ""
+
+#: scripts/environment.gd scripts/point_cloud.gd
+msgid "on"
+msgstr ""
+
+#: scripts/environment.gd
+msgid "not on this display"
+msgstr ""
+
+#: scripts/environment.gd
+msgid "Sends the picture to the display in high dynamic range, so lamps, flames and the sun can be brighter than white."
+msgstr ""
+
+#: scripts/environment.gd
+msgid "Draws the flow moving along the lines, at the velocity and with the phases of each one."
+msgstr ""
+
+#: scripts/environment.gd
+msgid "How strong the flow shows over the pipes."
+msgstr ""
+
+#: scripts/environment.gd
+msgid "How fast the fastest flow of the plant moves on the screen. The other phases move in proportion to their velocities."
+msgstr ""
+
+#: scripts/environment.gd
+msgctxt "weather"
+msgid "Clear"
+msgstr ""
+
+#: scripts/environment.gd
+msgctxt "weather"
+msgid "Cloudy"
+msgstr ""
+
+#: scripts/environment.gd
+msgctxt "weather"
+msgid "Rain"
+msgstr ""
+
+#: scripts/environment.gd
+msgctxt "weather"
+msgid "Storm"
+msgstr ""
+
+#: scripts/environment.gd
+msgctxt "weather"
+msgid "Snow"
+msgstr ""
+
+#: scripts/environment.gd
+msgctxt "weather"
+msgid "Fog"
+msgstr ""
+
+#: scripts/environment.gd
+msgid "Low"
+msgstr ""
+
+#: scripts/environment.gd
+msgid "Medium"
+msgstr ""
+
+#: scripts/environment.gd
+msgid "High"
+msgstr ""
+
+#: scripts/environment.gd
+msgid "Stylized"
+msgstr ""
+
+#: scripts/environment.gd
+msgid "Realistic"
+msgstr ""
+
+#: scripts/field_connect.gd
+msgid "Computer"
+msgstr ""
+
+#: scripts/field_connect.gd
+msgid "Screen name"
+msgstr ""
+
+#: scripts/field_connect.gd
+msgid "Your name"
+msgstr ""
+
+#: scripts/field_connect.gd
+msgid "Password"
+msgstr ""
+
+#: scripts/field_connect.gd
+msgid "Control room screen"
+msgstr ""
+
+#: scripts/field_connect.gd scripts/field_station.gd
+msgid "Field station"
+msgstr ""
+
+#: scripts/field_connect.gd
+msgid "Connect to the simulation DWSIM runs on another computer, to watch it. Its 3D window shows the address and the password under Screens."
+msgstr ""
+
+#: scripts/field_connect.gd
+msgid "Connect to the simulation the board operator runs in DWSIM. The board's 3D window shows the address and the password under Field station."
+msgstr ""
+
+#: scripts/field_connect.gd
+msgid "Port"
+msgstr ""
+
+#: scripts/field_connect.gd
+msgid "Encrypted (TLS)"
+msgstr ""
+
+#: scripts/field_connect.gd
+msgid "When DWSIM started them with TLS. Copy link.crt from DWSIM's computer and start this window with --tls-cert=link.crt to check its certificate too."
+msgstr ""
+
+#: scripts/field_connect.gd
+msgid "Connect"
+msgstr ""
+
+#: scripts/field_connect.gd
+msgid "Type the computer, the screen's name and the password."
+msgstr ""
+
+#: scripts/field_connect.gd
+msgid "Type the computer, your name and the password."
+msgstr ""
+
+#: scripts/field_connect.gd
+msgid "Connecting..."
+msgstr ""
+
+#: scripts/field_mode.gd
+msgid "W A S D walk, Shift runs, E: valve or dial, T: radio, P: PPE at the door, right mouse looks, wheel zooms, Esc leaves"
+msgstr ""
+
+#: scripts/field_ops.gd
+msgid "%s bypass"
+msgstr ""
+
+#: scripts/field_ops.gd
+msgid "%s: %d %%   W / S turn it open or shut, E or Esc lets go"
+msgstr ""
+
+#: scripts/field_ops.gd
+msgid "E: read %s"
+msgstr ""
+
+#: scripts/field_ops.gd
+msgid "E: turn %s"
+msgstr ""
+
+#: scripts/field_ops.gd
+msgid "%s: type what the gauge in the plant reads"
+msgstr ""
+
+#: scripts/field_ops.gd
+msgid "%s: type a number"
+msgstr ""
+
+#: scripts/field_ops.gd
+msgid "Value on the dial, then Enter"
+msgstr ""
+
+#: scripts/field_ops.gd
+msgid "Round log"
+msgstr ""
+
+#: scripts/field_ops.gd
+msgid "(nothing yet)"
+msgstr ""
+
+#: scripts/field_ppe.gd
+msgid "H2S AREA"
+msgstr ""
+
+#: scripts/field_ppe.gd
+msgid "NOISE AREA"
+msgstr ""
+
+#: scripts/field_ppe.gd
+msgid "PPE AREA"
+msgstr ""
+
+#: scripts/field_ppe.gd
+msgid "H2S area"
+msgstr ""
+
+#: scripts/field_ppe.gd
+msgid "Noise area"
+msgstr ""
+
+#: scripts/field_ppe.gd
+msgid "PPE area"
+msgstr ""
+
+#: scripts/field_ppe.gd
+msgid "%s: you have what it asks for"
+msgstr ""
+
+#: scripts/field_ppe.gd
+msgid "%s. Missing: %s"
+msgstr ""
+
+#: scripts/field_ppe.gd
+msgid "The protective equipment is changed at the control room door"
+msgstr ""
+
+#: scripts/field_ppe.gd
+msgid "Protective equipment for the field"
+msgstr ""
+
+#: scripts/field_ppe.gd
+msgid "Go out"
+msgstr ""
+
+#: scripts/field_ppe.gd
+msgid "Helmet"
+msgstr ""
+
+#: scripts/field_ppe.gd
+msgid "Safety glasses"
+msgstr ""
+
+#: scripts/field_ppe.gd
+msgid "High-visibility vest"
+msgstr ""
+
+#: scripts/field_ppe.gd
+msgid "Cotton gloves"
+msgstr ""
+
+#: scripts/field_ppe.gd
+msgid "H2S gas detector"
+msgstr ""
+
+#: scripts/field_ppe.gd
+msgid "Ear protection"
+msgstr ""
+
+#: scripts/field_radio.gd
+msgid "You"
+msgstr ""
+
+#: scripts/field_radio.gd
+msgid "Board"
+msgstr ""
+
+#: scripts/field_radio.gd
+msgid "Radio to the board"
+msgstr ""
+
+#: scripts/field_radio.gd
+msgid "Or type a message, then Enter (Esc closes)"
+msgstr ""
+
+#: scripts/field_radio.gd
+msgid "On my way."
+msgstr ""
+
+#: scripts/field_radio.gd
+msgid "In the area."
+msgstr ""
+
+#: scripts/field_radio.gd
+msgid "Valve opened."
+msgstr ""
+
+#: scripts/field_radio.gd
+msgid "Valve closed."
+msgstr ""
+
+#: scripts/field_radio.gd
+msgid "Reading taken."
+msgstr ""
+
+#: scripts/field_radio.gd
+msgid "I see a leak."
+msgstr ""
+
+#: scripts/field_radio.gd
+msgid "Say again, please."
+msgstr ""
+
+#: scripts/field_radio.gd
+msgid "Copy."
+msgstr ""
+
+#: scripts/field_station.gd
+msgid "Screens connect at %s: %s watching."
+msgstr ""
+
+#: scripts/field_station.gd
+msgid "Screens connect at %s; none yet."
+msgstr ""
+
+#: scripts/field_station.gd
+msgid "TLS certificate %s, fingerprint %s."
+msgstr ""
+
+#: scripts/field_station.gd
+msgid "%s is in the field (connect at %s)."
+msgstr ""
+
+#: scripts/field_station.gd
+msgid "The field operator"
+msgstr ""
+
+#: scripts/field_station.gd
+msgid "Waiting for the field operator at %s."
+msgstr ""
+
+#: scripts/field_station.gd
+msgid "Open the 3D window from DWSIM to start the screens."
+msgstr ""
+
+#: scripts/field_station.gd
+msgid "Open the 3D window from DWSIM to start a field station."
+msgstr ""
+
+#: scripts/field_station.gd
+msgid "The port the field operator's 3D window connects to."
+msgstr ""
+
+#: scripts/field_station.gd
+msgid "password"
+msgstr ""
+
+#: scripts/field_station.gd
+msgid "The password the field operator types (4 characters or more)."
+msgstr ""
+
+#: scripts/field_station.gd
+msgid "Start"
+msgstr ""
+
+#: scripts/field_station.gd
+msgid "Lets the 3D window of a field operator on another computer connect to this simulation over the network."
+msgstr ""
+
+#: scripts/field_station.gd
+msgid "Screens"
+msgstr ""
+
+#: scripts/field_station.gd
+msgid "The port the screens of the control room connect to."
+msgstr ""
+
+#: scripts/field_station.gd
+msgid "The password the screens use (4 characters or more)."
+msgstr ""
+
+#: scripts/field_station.gd
+msgid "TLS"
+msgstr ""
+
+#: scripts/field_station.gd
+msgid "Encrypts the link to the screens with DWSIM's own certificate."
+msgstr ""
+
+#: scripts/field_station.gd
+msgid "Lets read-only 3D windows on other computers (the screens of a control room) watch this simulation."
+msgstr ""
+
+#: scripts/flyby.gd
+msgid "Unit %d of %d, in process order"
+msgstr ""
+
+#: scripts/follow_cam.gd
+msgid "a person"
+msgstr ""
+
+#: scripts/follow_cam.gd
+msgid "Following %s (J: next, Shift+J: third person, Esc: back)"
+msgstr ""
+
+#: scripts/follow_cam.gd
+msgid "Following %s (J: next, Shift+J: first person, Esc: back)"
+msgstr ""
+
+#: scripts/follow_cam.gd
+msgid "Nobody is out on the plant now. The rounds and the maintenance jobs (K) bring people out."
+msgstr ""
+
+#: scripts/follow_cam.gd
+msgid "First person"
+msgstr ""
+
+#: scripts/follow_cam.gd
+msgid "Third person"
+msgstr ""
+
+#: scripts/follow_cam.gd
+msgid "The person went back inside, and nobody else is out on the plant."
+msgstr ""
+
+#: scripts/layout_editor.gd
+msgid "Turn -90"
+msgstr ""
+
+#: scripts/layout_editor.gd
+msgid "Turn +90"
+msgstr ""
+
+#: scripts/layout_editor.gd
+msgid "Follow drawing"
+msgstr ""
+
+#: scripts/layout_editor.gd
+msgid "Size from flowsheet"
+msgstr ""
+
+#: scripts/layout_editor.gd
+msgid "Align X"
+msgstr ""
+
+#: scripts/layout_editor.gd
+msgid "Align Y"
+msgstr ""
+
+#: scripts/layout_editor.gd
+msgid "Align elevation"
+msgstr ""
+
+#: scripts/layout_editor.gd
+msgid "Place (m)"
+msgstr ""
+
+#: scripts/layout_editor.gd
+msgid "Tag"
+msgstr ""
+
+#: scripts/layout_editor.gd
+msgid "Size (m)"
+msgstr ""
+
+#: scripts/layout_editor.gd
+msgid "Kept in the 3D model"
+msgstr ""
+
+#: scripts/layout_editor.gd
+msgid "From the flowsheet (kept once placed)"
+msgstr ""
+
+#: scripts/link.gd
+msgid "TLS, certificate checked"
+msgstr ""
+
+#: scripts/link.gd
+msgid "TLS, certificate not checked"
+msgstr ""
+
+#: scripts/live.gd
+msgid "%s  %s to %s %s at the optimum"
+msgstr ""
+
+#: scripts/live.gd
+msgid "max %s"
+msgstr ""
+
+#: scripts/live.gd
+msgid "min %s"
+msgstr ""
+
+#: scripts/live.gd
+msgid "%s  at its limit (%s %s) at the optimum"
+msgstr ""
+
+#: scripts/live.gd
+msgid "%s  ~%s %s (model)"
+msgstr ""
+
+#: scripts/live.gd
+msgid "reconciled %s (%.1f sigmas)"
+msgstr ""
+
+#: scripts/live.gd
+msgid "suspect (reconciliation)"
+msgstr ""
+
+#: scripts/live.gd
+msgid "+%d more"
+msgstr ""
+
+#: scripts/live.gd
+msgid "%s  %.0f %% of nominal"
+msgstr ""
+
+#: scripts/live.gd
+msgid "%s  %.0f %% of nominal (waiting)"
+msgstr ""
+
+#: scripts/live.gd
+msgid "(now %s)"
+msgstr ""
+
+#: scripts/live.gd
+msgid "at its limit"
+msgstr ""
+
+#: scripts/live.gd
+msgid "No history yet"
+msgstr ""
+
+#: scripts/live.gd
+msgid "plant"
+msgstr ""
+
+#: scripts/live.gd scripts/plant_model.gd
+msgid "model"
+msgstr ""
+
+#: scripts/live.gd
+msgid "forecast"
+msgstr ""
+
+#: scripts/live.gd
+msgid "what-if"
+msgstr ""
+
+#: scripts/live.gd
+msgid "%s  -  plant and model"
+msgstr ""
+
+#: scripts/live.gd
+msgid "%s  -  trend"
+msgstr ""
+
+#: scripts/main.gd
+msgid "(label)"
+msgstr ""
+
+#: scripts/main.gd
+msgid "%d more: zoom in to see them"
+msgstr ""
+
+#: scripts/main.gd
+msgid "about %s"
+msgstr ""
+
+#: scripts/main.gd
+msgid "Tell me what %s does in the process, how it is doing in the simulation and what I should check about it."
+msgstr ""
+
+#: scripts/main.gd
+msgid "Give me an overview of the plant and tell me what I should check."
+msgstr ""
+
+#: scripts/main.gd
+msgid "Ask the assistant about %s (Shift+Enter), in a chat panel of this window (F12 opens it too)."
+msgstr ""
+
+#: scripts/main.gd
+msgid "Ask the assistant about the plant (Shift+Enter), in a chat panel of this window (F12 opens it too)."
+msgstr ""
+
+#: scripts/main.gd
+msgid "Ask the assistant about %s (Shift+Enter), in the DWSIM window."
+msgstr ""
+
+#: scripts/main.gd
+msgid "Ask the assistant about the plant (Shift+Enter), in the DWSIM window."
+msgstr ""
+
+#: scripts/main.gd
+msgid "Field station: %s  (%s)"
+msgstr ""
+
+#: scripts/main.gd
+msgid "Control room: %s  (%s)%s"
+msgstr ""
+
+#: scripts/main.gd
+msgid "%d items, %d lines"
+msgstr ""
+
+#: scripts/main.gd
+msgid "plant model %s"
+msgstr ""
+
+#: scripts/main.gd
+msgid "(loading)"
+msgstr ""
+
+#: scripts/main.gd
+msgid "(file not found)"
+msgstr ""
+
+#: scripts/main.gd
+msgid "%d warnings"
+msgstr ""
+
+#: scripts/main.gd
+msgid "and %d more selected"
+msgstr ""
+
+#: scripts/main.gd
+msgid "The DWSIM Assistant opened in the DWSIM window with your question."
+msgstr ""
+
+#: scripts/main.gd
+msgid "There is no unit to fly over."
+msgstr ""
+
+#: scripts/main.gd
+msgid "This DWSIM doesn't have the DWSIM Assistant."
+msgstr ""
+
+#: scripts/main.gd
+msgid "This line belongs to its item; open the item's editor."
+msgstr ""
+
+#: scripts/main.gd
+msgid "A field station or a screen of the control room does not edit the plant."
+msgstr ""
+
+#: scripts/main.gd
+msgid "The connection to DWSIM closed. Check the computer, the port and the password, and that the field station runs there."
+msgstr ""
+
+#: scripts/main.gd
+msgid "Settings"
+msgstr ""
+
+#: scripts/main.gd
+msgid "DWSIM 3D Designer/Viewer"
+msgstr ""
+
+#: scripts/main.gd
+msgid "DWSIM 3D Designer/Viewer - recording a flyby"
+msgstr ""
+
+#: scripts/main.gd
+msgid "Equipment can be moved, turned, added, connected and deleted. Click (or F3) to go back to simulation mode."
+msgstr ""
+
+#: scripts/main.gd
+msgid "The layout is locked, so that a drag moves the view and does not move the equipment. Click (or F3) to edit the layout."
+msgstr ""
+
+#: scripts/main.gd
+msgid "Open every panel again"
+msgstr ""
+
+#: scripts/main.gd
+msgid "Fold every panel down to its title, to see more of the plant"
+msgstr ""
+
+#: scripts/main.gd
+msgid "Fold this panel"
+msgstr ""
+
+#: scripts/main.gd
+msgid "Open this panel"
+msgstr ""
+
+#: scripts/main.gd
+msgid "Close the 3D window?"
+msgstr ""
+
+#: scripts/main.gd
+msgid "DWSIM 3D"
+msgstr ""
+
+#: scripts/main.gd
+msgid "Isometric views"
+msgstr ""
+
+#: scripts/main.gd
+msgid "Front / right side"
+msgstr ""
+
+#: scripts/main.gd
+msgid "Turn 90 degrees"
+msgstr ""
+
+#: scripts/main.gd
+msgid "Move the view (Shift or Alt: turn it)"
+msgstr ""
+
+#: scripts/main.gd
+msgid "Move the plant / zoom, when the selection stays put (Shift: turn and tilt, Ctrl+↑↓: up and down)"
+msgstr ""
+
+#: scripts/main.gd
+msgid "Drag the ground"
+msgstr ""
+
+#: scripts/main.gd
+msgid "Open the editor (Enter too)"
+msgstr ""
+
+#: scripts/main.gd
+msgid "Ask the DWSIM Assistant about the selection (or the plant)"
+msgstr ""
+
+#: scripts/main.gd
+msgid "Chat with the DWSIM Assistant in this window"
+msgstr ""
+
+#: scripts/main.gd
+msgid "Double click"
+msgstr ""
+
+#: scripts/main.gd
+msgid "Edit mode (F3)"
+msgstr ""
+
+#: scripts/main.gd
+msgid "Edit mode on / off"
+msgstr ""
+
+#: scripts/main.gd
+msgid "Equipment menu (the palette)"
+msgstr ""
+
+#: scripts/main.gd
+msgid "Site menu (build the site)"
+msgstr ""
+
+#: scripts/main.gd
+msgid "Move on a 0.5 m grid (Alt: free)"
+msgstr ""
+
+#: scripts/main.gd
+msgid "Nudge the selection 0.5 m (Shift: 0.1 m)"
+msgstr ""
+
+#: scripts/main.gd
+msgid "Raise / lower 0.5 m"
+msgstr ""
+
+#: scripts/main.gd
+msgid "Undo / redo"
+msgstr ""
+
+#: scripts/main.gd
+msgid "Drag"
+msgstr ""
+
+#: scripts/main.gd
+msgid "Arrows"
+msgstr ""
+
+#: scripts/main.gd
+msgid "Modes"
+msgstr ""
+
+#: scripts/main.gd
+msgid "Flyby of the plant (Esc stops)"
+msgstr ""
+
+#: scripts/main.gd
+msgid "Follow a person / first or third person (Esc: back)"
+msgstr ""
+
+#: scripts/main.gd
+msgid "All labels (else the selected ones)"
+msgstr ""
+
+#: scripts/main.gd
+msgid "Live gauges, twin labels and trends"
+msgstr ""
+
+#: scripts/main.gd
+msgid "Animation on / off"
+msgstr ""
+
+#: scripts/main.gd
+msgid "Noon / night"
+msgstr ""
+
+#: scripts/main.gd
+msgid "Sound on / off"
+msgstr ""
+
+#: scripts/main.gd
+msgid "This help"
+msgstr ""
+
+#: scripts/maintenance.gd
+msgid "work order from the twin, %s at %.0f %% of nominal"
+msgstr ""
+
+#: scripts/maintenance.gd
+msgid "Maintenance %d"
+msgstr ""
+
+#: scripts/maintenance.gd
+msgid "%s: %s, done"
+msgstr ""
+
+#: scripts/maintenance.gd
+msgid "welding"
+msgstr ""
+
+#: scripts/maintenance.gd
+msgid "grinding"
+msgstr ""
+
+#: scripts/maintenance.gd
+msgid "hammering"
+msgstr ""
+
+#: scripts/maintenance.gd
+msgid "bolting"
+msgstr ""
+
+#: scripts/maintenance.gd
+msgid "welding a pipe support"
+msgstr ""
+
+#: scripts/maintenance.gd
+msgid "grinding a weld"
+msgstr ""
+
+#: scripts/maintenance.gd
+msgid "straightening a bracket"
+msgstr ""
+
+#: scripts/maintenance.gd
+msgid "tightening the flange bolts"
+msgstr ""
+
+#: scripts/mascot.gd
+msgid "Shiba Inu"
+msgstr ""
+
+#: scripts/mascot.gd
+msgid "Cat (calico)"
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "%d equipment groups: %d chosen, %d proposed."
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "%.1f m long, %.2f m across, %d island"
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "%.1f m long, %.2f m across, %d islands"
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "Stands for [b]%s[/b]"
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "Proposed: %s, %d %% sure (%s)"
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "%d groups selected"
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "%d island picked to split off"
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "%d islands picked to split off"
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "Import a plant model first."
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "Open the 3D window from DWSIM to change the plant model."
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "Select one group."
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "Pick a connection in the list."
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "Select the islands or the group to cut."
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "Accept"
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "The group stands for the object the matching proposes."
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "The group stops standing for a flowsheet object."
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "Create in flowsheet"
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "Adds a flowsheet object of the group's kind, where the group stands, and the group stands for it."
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "Assign"
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "The selected group stands for the object chosen here (instead of the one it had)."
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "Add"
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "The selected group stands for the object chosen here too, as when the flowsheet draws one exchanger as two objects."
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "Set role"
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "What the selected groups are: equipment, piping, structure, civil (scenery) or hidden."
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "Join"
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "The selected groups become one."
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "Split"
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "The islands picked with Alt+click become a group of their own."
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "Back to the plant."
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "Cut"
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "Cuts the selected islands (or the selected groups) by the plane: what lies beyond it becomes new islands, for a scan or a fused mesh that one region kept together."
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "Connect ->"
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "Adds a stream from the first object to the second."
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "Connect <-"
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "Adds a stream from the second object to the first."
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "pipes"
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "structure"
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "civil"
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "Plant model review"
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "Horizontal"
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "Across X"
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "Across Y"
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "The plane of the cut: level, or upright across the X or the Y axis of the plant."
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "Where the plane goes across the selection."
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "Missing connections (a pipe of the model, no stream)"
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "Click: a group. Ctrl+click: more groups. Alt+click: single islands. Double click: frame. Cut: the plane splits the selection."
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "piping"
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "scenery"
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "hidden"
+msgstr ""
+
+#: scripts/plant_model.gd
+msgid "The 3D window could not read the plant model's view file."
+msgstr ""
+
+#: scripts/plant_model.gd
+msgid "%d equipment, %d proposed, %d chosen"
+msgstr ""
+
+#: scripts/plant_model.gd
+msgid "%d equipment, %d proposed"
+msgstr ""
+
+#: scripts/plant_model.gd
+msgid "Open the 3D window from DWSIM to import a plant model."
+msgstr ""
+
+#: scripts/plant_model.gd
+msgid "Show"
+msgstr ""
+
+#: scripts/plant_model.gd
+msgid "Shows the imported plant model. The equipment it stands for shows as the model; without it, as DWSIM draws it."
+msgstr ""
+
+#: scripts/plant_model.gd
+msgid "Shows the equipment and the lines DWSIM builds from the flowsheet."
+msgstr ""
+
+#: scripts/plant_model.gd scripts/point_cloud.gd
+msgid "Import..."
+msgstr ""
+
+#: scripts/plant_model.gd
+msgid "Imports a 3D model of the plant (3D DWF, IFC, glTF, FBX, OBJ, STL, PLY, and STEP, IGES, Rhino and FreeCAD through SolidCraft) and shows it round the equipment. The model stays in its own file; the flowsheet keeps a reference to it."
+msgstr ""
+
+#: scripts/plant_model.gd scripts/point_cloud.gd
+msgid "Remove"
+msgstr ""
+
+#: scripts/plant_model.gd
+msgid "The flowsheet stops using the plant model (Ctrl+Z brings it back)."
+msgstr ""
+
+#: scripts/plant_model.gd
+msgid "Match"
+msgstr ""
+
+#: scripts/plant_model.gd
+msgid "Proposes again which flowsheet object each equipment of the model stands for (after the flowsheet changed). The choices already made stay."
+msgstr ""
+
+#: scripts/plant_model.gd
+msgid "Review"
+msgstr ""
+
+#: scripts/plant_model.gd
+msgid "Shows the model's groups coloured by what they are, with the equipment list and the tools to choose, join, split and create flowsheet objects."
+msgstr ""
+
+#: scripts/plant_model.gd
+msgid "Import a 3D model of the plant"
+msgstr ""
+
+#: scripts/point_cloud.gd
+msgid "%s (%s points, being prepared)"
+msgstr ""
+
+#: scripts/point_cloud.gd
+msgid "%s (%s points, not on this computer)"
+msgstr ""
+
+#: scripts/point_cloud.gd
+msgid "%s (%s points, hidden)"
+msgstr ""
+
+#: scripts/point_cloud.gd
+msgid "point cloud %s"
+msgstr ""
+
+#: scripts/point_cloud.gd
+msgid "point clouds %s"
+msgstr ""
+
+#: scripts/point_cloud.gd
+msgid ""
+"The flowsheet has the plant model %s.\n"
+"What DWSIM finds in the cloud takes its place (Ctrl+Z brings it back)."
+msgstr ""
+
+#: scripts/point_cloud.gd
+msgid "Open the 3D window from DWSIM to import a point cloud."
+msgstr ""
+
+#: scripts/point_cloud.gd
+msgid "Open the 3D window from DWSIM to find the plant in a point cloud."
+msgstr ""
+
+#: scripts/point_cloud.gd
+msgid "Point cloud"
+msgstr ""
+
+#: scripts/point_cloud.gd
+msgid "Field data"
+msgstr ""
+
+#: scripts/point_cloud.gd
+msgid "Cloud"
+msgstr ""
+
+#: scripts/point_cloud.gd
+msgid "Cloud colour"
+msgstr ""
+
+#: scripts/point_cloud.gd
+msgid "Point size"
+msgstr ""
+
+#: scripts/point_cloud.gd
+msgid "Cut below"
+msgstr ""
+
+#: scripts/point_cloud.gd
+msgid "Cut above"
+msgstr ""
+
+#: scripts/point_cloud.gd
+msgid "Clip box"
+msgstr ""
+
+#: scripts/point_cloud.gd
+msgid "The size of a point on the screen. The points grow up to four times this size where the view is close, so that surfaces close up."
+msgstr ""
+
+#: scripts/point_cloud.gd
+msgid "Leaves out the points below this height, so that a floor or the ground is seen without what is under it."
+msgstr ""
+
+#: scripts/point_cloud.gd
+msgid "Leaves out the points above this height, so that what is under a pipe rack or a roof is seen."
+msgstr ""
+
+#: scripts/point_cloud.gd
+msgid "show"
+msgstr ""
+
+#: scripts/point_cloud.gd
+msgid "Shows the point cloud. The flowsheet keeps the choice."
+msgstr ""
+
+#: scripts/point_cloud.gd
+msgid "Shows only the points inside a box on the ground."
+msgstr ""
+
+#: scripts/point_cloud.gd
+msgid "Adds a point cloud of the plant (a laser scan in E57, LAS, PTS, PTX, XYZ or PLY) to check the plant against. DWSIM indexes the file once; the cloud stays in its own file and the flowsheet keeps a reference to it."
+msgstr ""
+
+#: scripts/point_cloud.gd
+msgid "The flowsheet stops using the point cloud picked below (Ctrl+Z brings it back). Its file stays where it is."
+msgstr ""
+
+#: scripts/point_cloud.gd
+msgid "Measure"
+msgstr ""
+
+#: scripts/point_cloud.gd
+msgid "Opens the measuring on the cloud: points, distances and angles, the diameter of a pipe or of a shell from a click, a line followed through its bends, and a unit operation made from what was measured."
+msgstr ""
+
+#: scripts/point_cloud.gd
+msgid "Find plant"
+msgstr ""
+
+#: scripts/point_cloud.gd
+msgid "DWSIM looks for the plant in the cloud picked below: the ground, walls and platforms, the pipes joined into lines, vessels, columns and spheres. What it finds opens in the review of the plant model, where you accept what each piece of equipment stands for; the simulation is not changed. While it runs, this button cancels it."
+msgstr ""
+
+#: scripts/point_cloud.gd
+msgid "To the simulation..."
+msgstr ""
+
+#: scripts/point_cloud.gd
+msgid "Opens what Find plant found beside what the flowsheet has: a line of the field gives the hydraulic profile of a Pipe Segment (you choose the schedule), and a piece of equipment gives its diameter, length, orientation and elevation. DWSIM writes to an object only what you accept."
+msgstr ""
+
+#: scripts/point_cloud.gd
+msgid "Existing plant..."
+msgstr ""
+
+#: scripts/point_cloud.gd
+msgid "Opens the checks of an existing plant against its scan: volumes of the cloud to hide (what was demolished), the deviation map (each point coloured by its distance to the equipment or to the plant model), the new equipment and lines that have points of the cloud inside them, and the places where the scanner stood."
+msgstr ""
+
+#: scripts/point_cloud.gd
+msgid "The point cloud that Remove and the show box act on."
+msgstr ""
+
+#: scripts/point_cloud.gd
+msgid "What colours the points: the colour the scanner took, the intensity of the return (grey), the height (blue at the bottom, red at the top), or the class Find plant gave each point (ground brown, walls and platforms grey, pipes green, shells blue, spheres violet, bodies orange, fittings yellow; dark grey for what it left), or the deviation map made under Existing plant (blue on the equipment, red at the range of the map, grey beyond it)."
+msgstr ""
+
+#: scripts/point_cloud.gd
+msgid "Around selection"
+msgstr ""
+
+#: scripts/point_cloud.gd
+msgid "Puts the clip box round the selected items, with 2 m to spare; with nothing selected, round the middle of the view."
+msgstr ""
+
+#: scripts/point_cloud.gd scripts/twin3d.gd
+msgid "Cancel"
+msgstr ""
+
+#: scripts/point_cloud.gd
+msgid "Import a point cloud of the plant"
+msgstr ""
+
+#: scripts/point_cloud.gd
+msgid "Find the plant in the point cloud"
+msgstr ""
+
+#: scripts/point_cloud.gd
+msgid "Replace"
+msgstr ""
+
+#: scripts/point_cloud.gd
+msgid "Colour"
+msgstr ""
+
+#: scripts/point_cloud.gd
+msgid "Intensity"
+msgstr ""
+
+#: scripts/point_cloud.gd
+msgid "Height"
+msgstr ""
+
+#: scripts/point_cloud.gd
+msgid "Class"
+msgstr ""
+
+#: scripts/point_cloud.gd
+msgid "Deviation"
+msgstr ""
+
+#: scripts/site_builder.gd
+msgid "Site: %s"
+msgstr ""
+
+#: scripts/site_builder.gd
+msgid "%s, %.1f m high. Right-click to change it or take it out of the library."
+msgstr ""
+
+#: scripts/site_builder.gd
+msgid "(not here)"
+msgstr ""
+
+#: scripts/site_builder.gd
+msgid "This simulation uses %s, which is not in the library of this computer: it shows as a box of its size."
+msgstr ""
+
+#: scripts/site_builder.gd
+msgid "The size of the brush: it shapes the ground within %d m of where you press"
+msgstr ""
+
+#: scripts/site_builder.gd
+msgid "Terrain, %s: %s. Hold the left button and move over the ground; the plant's platform stays flat. Esc stops."
+msgstr ""
+
+#: scripts/site_builder.gd
+msgid "Building: %s, about %s. Click to build, R turns it, V changes its look, Esc or the right button stops."
+msgstr ""
+
+#: scripts/site_builder.gd
+msgid "Building: %s, about %s. Click to build, R turns it, Esc or the right button stops."
+msgstr ""
+
+#: scripts/site_builder.gd
+msgid "%s: %d m, about %s."
+msgstr ""
+
+#: scripts/site_builder.gd
+msgid "%s: %d m2, about %s."
+msgstr ""
+
+#: scripts/site_builder.gd
+msgid "%s: press and drag for a straight run, or click point after point."
+msgstr ""
+
+#: scripts/site_builder.gd
+msgid "%s: drag a rectangle, or click the corners of an outline."
+msgstr ""
+
+#: scripts/site_builder.gd
+msgid "Release to build."
+msgstr ""
+
+#: scripts/site_builder.gd
+msgid "Click to add a point, double click or Enter to finish, Backspace takes a point back, Esc cancels."
+msgstr ""
+
+#: scripts/site_builder.gd
+msgid "Esc or the right button stops."
+msgstr ""
+
+#: scripts/site_builder.gd
+msgid "It would cross the equipment."
+msgstr ""
+
+#: scripts/site_builder.gd
+msgid "There is no room for it there."
+msgstr ""
+
+#: scripts/site_builder.gd
+msgid "The bulldozer leaves the equipment alone; Del takes it out of the flowsheet."
+msgstr ""
+
+#: scripts/site_builder.gd
+msgid "Open the 3D window from DWSIM to change your objects."
+msgstr ""
+
+#: scripts/site_builder.gd
+msgid "Open the 3D window from DWSIM to import an object."
+msgstr ""
+
+#: scripts/site_builder.gd
+msgid "Total"
+msgstr ""
+
+#: scripts/site_builder.gd
+msgid "Embodied CO2e"
+msgstr ""
+
+#: scripts/site_builder.gd
+msgid "Name"
+msgstr ""
+
+#: scripts/site_builder.gd
+msgid "Category"
+msgstr ""
+
+#: scripts/site_builder.gd
+msgid "Cost (USD)"
+msgstr ""
+
+#: scripts/site_builder.gd
+msgid "Height (m)"
+msgstr ""
+
+#: scripts/site_builder.gd
+msgid "The estimated cost of the site (USD, 2026)"
+msgstr ""
+
+#: scripts/site_builder.gd
+msgid "Rough estimates in US dollars of 2026, for planning; not a quote."
+msgstr ""
+
+#: scripts/site_builder.gd
+msgid ""
+"Import...\n"
+"3D model"
+msgstr ""
+
+#: scripts/site_builder.gd
+msgid "Brings a 3D model (glTF, FBX, OBJ, STL, PLY, IFC, DWF, or STEP, IGES, Rhino and FreeCAD through SolidCraft) into your library of objects. The model stays on this computer; a simulation keeps only its name and size."
+msgstr ""
+
+#: scripts/site_builder.gd
+msgid "Demolish: click an object of the site, or drag a rectangle over several. The equipment stays. Esc stops."
+msgstr ""
+
+#: scripts/site_builder.gd
+msgid "Import a 3D model as an object of the site"
+msgstr ""
+
+#: scripts/site_builder.gd
+msgid "The line of the budget (and of the TEA) the object counts in."
+msgstr ""
+
+#: scripts/site_builder.gd
+msgid "The model is scaled to this height, the same in every direction."
+msgstr ""
+
+#: scripts/site_builder.gd
+msgid "Take out of the library"
+msgstr ""
+
+#: scripts/site_builder.gd
+msgid "The simulations that use it keep a box of its size in its place."
+msgstr ""
+
+#: scripts/site_builder.gd extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Buildings"
+msgstr ""
+
+#: scripts/site_builder.gd extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Roads and paving"
+msgstr ""
+
+#: scripts/site_builder.gd extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Fences and barriers"
+msgstr ""
+
+#: scripts/site_builder.gd extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Nature"
+msgstr ""
+
+#: scripts/site_builder.gd extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Vehicles"
+msgstr ""
+
+#: scripts/site_builder.gd extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Safety"
+msgstr ""
+
+#: scripts/site_builder.gd extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Utilities"
+msgstr ""
+
+#: scripts/site_builder.gd
+msgid "My objects"
+msgstr ""
+
+#: scripts/site_builder.gd
+msgid "Terrain"
+msgstr ""
+
+#: scripts/site_builder.gd
+msgid "Roads"
+msgstr ""
+
+#: scripts/site_builder.gd
+msgid "Fences"
+msgstr ""
+
+#: scripts/site_builder.gd
+msgid "Mine"
+msgstr ""
+
+#: scripts/site_builder.gd
+msgid "Earthworks (m3)"
+msgstr ""
+
+#: scripts/site_builder.gd
+msgid "Raise"
+msgstr ""
+
+#: scripts/site_builder.gd
+msgid "Builds the ground up"
+msgstr ""
+
+#: scripts/site_builder.gd
+msgid "Lower"
+msgstr ""
+
+#: scripts/site_builder.gd
+msgid "Digs the ground down"
+msgstr ""
+
+#: scripts/site_builder.gd
+msgid "Level"
+msgstr ""
+
+#: scripts/site_builder.gd
+msgid "Brings the ground to the height where you press"
+msgstr ""
+
+#: scripts/site_builder.gd
+msgid "Smooth"
+msgstr ""
+
+#: scripts/site_builder.gd
+msgid "Evens out bumps and steps"
+msgstr ""
+
+#: scripts/site_builder.gd
+msgid "Pond"
+msgstr ""
+
+#: scripts/site_builder.gd
+msgid "Digs a bowl and fills it with water up to the height where you press"
+msgstr ""
+
+#: scripts/site_builder.gd
+msgid "Drain"
+msgstr ""
+
+#: scripts/site_builder.gd
+msgid "Takes the water away"
+msgstr ""
+
+#: scripts/site_builder.gd
+msgctxt "brush"
+msgid "Small"
+msgstr ""
+
+#: scripts/site_builder.gd
+msgctxt "brush"
+msgid "Medium"
+msgstr ""
+
+#: scripts/site_builder.gd
+msgctxt "brush"
+msgid "Large"
+msgstr ""
+
+#: scripts/site_objects.gd
+msgid "ADMINISTRATION"
+msgstr ""
+
+#: scripts/site_objects.gd
+msgid "MAINTENANCE WORKSHOP"
+msgstr ""
+
+#: scripts/site_objects.gd
+msgid "WAREHOUSE"
+msgstr ""
+
+#: scripts/site_objects.gd
+msgid "SUBSTATION"
+msgstr ""
+
+#: scripts/site_objects.gd
+msgid "CANTEEN"
+msgstr ""
+
+#: scripts/site_objects.gd
+msgid "GATE"
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "Digital twin following %s"
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "Digital twin connected to %s"
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "the plant"
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "plant %s"
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "model %.1f %% off"
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "Reconciliation %s:"
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "no global test (too few measured tags for the inputs it adjusts)"
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "the plant data agrees with the model (%s within %s, %d degrees of freedom)"
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "the plant data disagrees with the model (%s over %s)"
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "Check %s: it reads %s %s, the reconciled value is %s (%s sigmas)"
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "Go to %s"
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "objective"
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "Optimum %s: %s %s to %s %s (%s %% better)"
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "%s %s to %s %s"
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "held by %s"
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "Waiting on the Write-back tab."
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "Not worth recommending."
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "The reading went to the twin."
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "Digital twin: %s"
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "Round from the twin: %s"
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "Proposed at %s and not taken yet."
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "%s took it at %s."
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "Someone"
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "Read %s %s by %s."
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "Waiting for the reconciliation."
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "Cancelled."
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "%s: a field reading (the clipboard at the bottom)"
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "%s: the verdict (the clipboard at the bottom)"
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "Follow the path on the ground to %s."
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "%.0f m from you"
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "You are there: read the gauge."
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "%s back"
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "forecast %s ahead"
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "Drag back to see the plant as the twin recorded it, ahead to see the forecast (%s)."
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "Drag back to see the plant as the twin recorded it, ahead to see the forecast."
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "Viewing %s (history): the plant and the model as the twin recorded them. Now goes back to the live twin."
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "%s  history"
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "Forecast for %s, in purple over the plant: %s."
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "%s  forecast"
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "What-if at %s, in purple over the plant: %s."
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "What-if %s"
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "The latest optimum, in purple over the plant: %s."
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "the values stay where they are"
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "1 value moves"
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "%d values move"
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "Work orders (%d)"
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "Maintenance notes from the twin: each tracked parameter's health in the historian and when it reaches %.0f %% of nominal."
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "Work order  %s"
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "%s at %.0f %% of nominal, falling %.1f %% a day"
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "%s at %.0f %% of nominal, rising %.1f %% a day"
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "%s at %.0f %% of nominal"
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "Past the limit of %.0f %%: clean or repair it"
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "Reaches %.0f %% about %s (%s)"
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "%s alarm on %s: %s %s since %s"
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "Type the reading as a number."
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "Show me"
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "Glides the view to the point to read."
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "I'm going"
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "Tells the twin that you take the round."
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "Drops the round."
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "Sends the reading to the twin: the next reconciliation uses it."
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "Now"
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "Back to the live twin."
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "What-if"
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "Lays the latest what-if over the plant: where it ends, in purple."
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "Optimum"
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "Lays the latest optimum over the plant, in purple."
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "The maintenance notes of the twin: when each piece of equipment reaches its cleaning limit."
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "Fold the details of the twin"
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "The state of the twin, the latest reconciliation and the latest optimum"
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "reading"
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "Time"
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "Follow HH/LL alarms"
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "When a very high or very low alarm comes in, the view goes to the instrument and the banner flashes."
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "Maintenance notes"
+msgstr ""
+
+#: scripts/twin3d.gd
+msgid "Shows the equipment."
+msgstr ""
+
+#: scripts/view_cube.gd
+msgid "Click a face for the plan or an elevation, a top corner for an isometric view, an edge for the view between two faces; drag to orbit."
+msgstr ""
+
+#: scripts/view_cube.gd
+msgid "TOP"
+msgstr ""
+
+#: scripts/view_cube.gd
+msgid "BOTTOM"
+msgstr ""
+
+#: scripts/view_cube.gd
+msgid "FRONT"
+msgstr ""
+
+#: scripts/view_cube.gd
+msgid "BACK"
+msgstr ""
+
+#: scripts/view_cube.gd
+msgid "RIGHT"
+msgstr ""
+
+#: scripts/view_cube.gd
+msgid "LEFT"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Pressure changers"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Exchangers"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Separators"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Mixers and splitters"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Columns"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Reactors"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Lines"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Logical blocks"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Solids"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Clean energy"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Refining"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Biochemical"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Premium"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "User models"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Other"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Earthworks"
+msgstr ""
+
+#: scripts/main.gd
+msgid "offline"
+msgstr ""
+
+#: scripts/main.gd
+msgid "connecting"
+msgstr ""
+
+#: scripts/main.gd
+msgid "failed"
+msgstr ""
+
+#: scripts/main.gd
+msgid "closed"
+msgstr ""

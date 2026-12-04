@@ -135,7 +135,7 @@ func hide_clip() -> bool:
 		main._show_toast("Turn the clip box on and put it round what is to be hidden (Settings, Clip box).")
 		return false
 	if hides().size() >= main.point_cloud.MOST_HIDES:
-		main._show_toast("A point cloud takes %d hidden volumes at most; restore one first." % main.point_cloud.MOST_HIDES)
+		main._show_toast(tr("A point cloud takes %d hidden volumes at most; restore one first.") % main.point_cloud.MOST_HIDES)
 		return false
 	main.link.send({"type": "cloud.hide", "id": c.id, "box": box})
 	# the clip box showed only what is hidden now: it goes off, and the rest of the cloud comes back
@@ -217,8 +217,8 @@ func on_clashes(m: Dictionary) -> void:
 		_clash_text.text = str(m.get("text", ""))
 		_clash_list.clear()
 		for i in items():
-			var kind := "line" if bool(i.get("line", false)) else "equipment"
-			_clash_list.add_item("%s (%s): %d points inside, up to %d mm deep" % [str(i.get("tag", "")), kind, int(i.get("points", 0)), roundi(float(i.get("depth", 0.0)) * 1000.0)])
+			var kind := tr("line") if bool(i.get("line", false)) else tr("equipment")
+			_clash_list.add_item(tr("%s (%s): %d points inside, up to %d mm deep") % [str(i.get("tag", "")), kind, int(i.get("points", 0)), roundi(float(i.get("depth", 0.0)) * 1000.0)])
 		_clash_list.visible = not items().is_empty()
 	_redraw()
 	clashed.emit()
@@ -333,7 +333,7 @@ func refresh() -> void:
 	was = _station_pick.selected
 	_station_pick.clear()
 	for s in stations():
-		_station_pick.add_item("%s (%s points)" % [str(s.get("name", "")), main.point_cloud._millions(int(s.get("points", 0)))])
+		_station_pick.add_item(tr("%s (%s points)") % [str(s.get("name", "")), main.point_cloud._millions(int(s.get("points", 0)))])
 	any = not stations().is_empty()
 	if any:
 		_station_pick.select(clampi(was, 0, stations().size() - 1))

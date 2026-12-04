@@ -342,7 +342,7 @@ func _draw_twin() -> void:
 					var vid := instrument_of(v)
 					if not opt_by_id.has(vid):
 						opt_by_id[vid] = []
-					opt_by_id[vid].append("%s  %s to %s %s at the optimum" % [str(v.get("tag", "")), _fmt(v.get("now", null)), _fmt(v.get("rec", null)), str(v.get("units", ""))])
+					opt_by_id[vid].append(tr("%s  %s to %s %s at the optimum") % [str(v.get("tag", "")), _fmt(v.get("now", null)), _fmt(v.get("rec", null)), str(v.get("units", ""))])
 					if not by_id.has(vid):
 						by_id[vid] = []
 			for c in opt.get("active", []):
@@ -350,8 +350,8 @@ func _draw_twin() -> void:
 					var cid := instrument_of(c)
 					if not opt_by_id.has(cid):
 						opt_by_id[cid] = []
-					var lim := ("max %s" % _fmt(c["max"])) if c.has("max") else ("min %s" % _fmt(c.get("min", null)))
-					opt_by_id[cid].append("%s  at its limit (%s %s) at the optimum" % [str(c.get("target", "")), lim, str(c.get("units", ""))])
+					var lim := (tr("max %s") % _fmt(c["max"])) if c.has("max") else (tr("min %s") % _fmt(c.get("min", null)))
+					opt_by_id[cid].append(tr("%s  at its limit (%s %s) at the optimum") % [str(c.get("target", "")), lim, str(c.get("units", ""))])
 					if not by_id.has(cid):
 						by_id[cid] = []
 		# the other state: "-> value" on the objects, in purple, and a purple halo where it moves
@@ -389,7 +389,7 @@ func _draw_twin() -> void:
 					continue
 				if str(t.get("role", "")) == "Output":
 					# a soft sensor: the model's value, which the plant doesn't measure
-					lines.append("%s  ~%s %s (model)" % [str(t.get("label", "")), _fmt(t.get("model", null)), str(t.get("units", ""))])
+					lines.append(tr("%s  ~%s %s (model)") % [str(t.get("label", "")), _fmt(t.get("model", null)), str(t.get("units", ""))])
 					continue
 				var text := "%s  %s" % [str(t.get("label", "")), _fmt(t.get("plant", null))]
 				if mirror:
@@ -400,15 +400,15 @@ func _draw_twin() -> void:
 				if str(t.get("q", "")) != "Good":
 					text += "  " + str(t.get("q", ""))
 				if t.has("norm") and (suspect or absf(float(t["norm"])) >= 2.0):
-					text += "  reconciled %s (%.1f sigmas)" % [_fmt(t.get("rec", null)), absf(float(t["norm"]))]
+					text += "  " + tr("reconciled %s (%.1f sigmas)") % [_fmt(t.get("rec", null)), absf(float(t["norm"]))]
 				if suspect:
-					text += "  suspect (reconciliation)"
+					text += "  " + tr("suspect (reconciliation)")
 				lines.append(text)
 			if tags.size() > 3:
-				lines.append("+%d more" % (tags.size() - 3))
+				lines.append(tr("+%d more") % (tags.size() - 3))
 			for pp in params_by_id.get(id, []):
 				var pct := float(pp.get("pct", 100.0))
-				lines.append("%s  %.0f %% of nominal%s" % [str(pp.get("label", "")), pct, "" if bool(pp.get("steady", true)) else " (waiting)"])
+				lines.append((tr("%s  %.0f %% of nominal") if bool(pp.get("steady", true)) else tr("%s  %.0f %% of nominal (waiting)")) % [str(pp.get("label", "")), pct])
 				var off := absf(pct - 100.0)
 				var pc := BAD_COLOR if off >= 25.0 else (WARN_COLOR if off >= 10.0 else OK_COLOR)
 				var prank := 2 if pc == BAD_COLOR else (1 if pc == WARN_COLOR else 0)
@@ -422,9 +422,9 @@ func _draw_twin() -> void:
 			for g in ghost_by_id.get(id, []):
 				var gl := "%s  -> %s %s" % [str(g.get("label", "")), _fmt(g.get("value", null)), str(g.get("units", ""))]
 				if g.has("now") and bool(g.get("change", false)):
-					gl += "  (now %s)" % _fmt(g["now"])
+					gl += "  " + tr("(now %s)") % _fmt(g["now"])
 				if bool(g.get("limit", false)):
-					gl += "  at its limit"
+					gl += "  " + tr("at its limit")
 				lines.append(gl)
 				moves = moves or bool(g.get("change", false))
 			if lines.is_empty():
@@ -530,7 +530,7 @@ class Chart extends Control:
 		var axis := Color(0.35, 0.38, 0.44)
 		if series.is_empty():
 			draw_rect(area, Color(1, 1, 1, 0.55))
-			draw_string(font, area.position + Vector2(8, 20), "No history yet", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.4, 0.44, 0.5))
+			draw_string(font, area.position + Vector2(8, 20), tr("No history yet"), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.4, 0.44, 0.5))
 			return
 		var t0 := INF
 		var t1 := -INF
@@ -586,11 +586,11 @@ class Chart extends Control:
 					c = c.lightened(0.4)
 				if pts.size() >= 2:
 					draw_polyline(pts, c, 2.0 if j == 1 else 1.5, true)
-				var caption := str(k) + ("  plant" if twin_mode and j == 1 else ("  model" if j == 2 else ""))
+				var caption := str(k) + ("  " + tr("plant") if twin_mode and j == 1 else ("  " + tr("model") if j == 2 else ""))
 				draw_string(font, Vector2(x_caption, r.position.y + 13), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, c)
 				x_caption += font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x + 14
 			# the forecast and the what-if, dashed, from where they started
-			for pair in [[forecast, FORECAST_COLOR, "forecast"], [whatif, WHATIF_COLOR, "what-if"]]:
+			for pair in [[forecast, FORECAST_COLOR, tr("forecast")], [whatif, WHATIF_COLOR, tr("what-if")]]:
 				var pts_a: Array = pair[0].get(k, [])
 				if pts_a.size() < 2:
 					continue
@@ -681,7 +681,7 @@ func on_trend(m: Dictionary) -> void:
 		return
 	var e: Dictionary = main.entries.get(_trend_id, {})
 	var tag := str(e.get("data", {}).get("tag", _trend_id)) if not e.is_empty() else _trend_id
-	_trend_title.text = tag + ("  -  plant and model" if twin_mode else "  -  trend")
+	_trend_title.text = (tr("%s  -  plant and model") if twin_mode else tr("%s  -  trend")) % tag
 	_chart.series = chosen
 	_chart.twin_mode = twin_mode
 	_chart.forecast = tw.get("forecast", {}) if twin_mode and tw.get("forecast", {}) is Dictionary else {}

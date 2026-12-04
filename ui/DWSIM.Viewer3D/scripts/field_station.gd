@@ -143,10 +143,10 @@ func on_view_status(m: Dictionary) -> void:
 	var addresses: Array = m.get("addresses", [])
 	var where := ", ".join(addresses.map(func(a): return "%s:%d" % [str(a), int(m.get("port", 0))]))
 	var names: Array = m.get("screens", [])
-	var text := "Screens connect at %s" % where
-	text += (": " + ", ".join(names) + " watching." if names.size() > 0 else "; none yet.")
+	var text := tr("Screens connect at %s: %s watching.") % [where, ", ".join(names)] if names.size() > 0 \
+		else tr("Screens connect at %s; none yet.") % where
 	if bool(m.get("tls", false)):
-		text += " TLS certificate %s, fingerprint %s." % [str(m.get("certificate", "")), str(m.get("fingerprint", "")).substr(0, 23) + "..."]
+		text += " " + tr("TLS certificate %s, fingerprint %s.") % [str(m.get("certificate", "")), str(m.get("fingerprint", "")).substr(0, 23) + "..."]
 	_view_status.text = text
 
 
@@ -171,6 +171,6 @@ func on_status(m: Dictionary) -> void:
 	var addresses: Array = m.get("addresses", [])
 	var where := ", ".join(addresses.map(func(a): return "%s:%d" % [str(a), int(m.get("port", 0))]))
 	if bool(m.get("connected", false)):
-		_status.text = "%s is in the field (connect at %s)." % [str(m.get("name", "The field operator")), where]
+		_status.text = tr("%s is in the field (connect at %s).") % [str(m.get("name", tr("The field operator"))), where]
 	else:
-		_status.text = "Waiting for the field operator at %s." % where
+		_status.text = tr("Waiting for the field operator at %s.") % where

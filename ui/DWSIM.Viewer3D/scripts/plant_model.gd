@@ -92,7 +92,7 @@ func _done(path: String, node: Node) -> void:
 	_clear()
 	glb = path
 	if node == null:
-		status = "The 3D window could not read the plant model's view file."
+		status = tr("The 3D window could not read the plant model's view file.")
 	else:
 		_root = node as Node3D
 		add_child(node)
@@ -223,10 +223,9 @@ func _ask_file() -> void:
 func counts() -> String:
 	if info.is_empty() or int(info.get("equipment", 0)) == 0:
 		return ""
-	var t := "%d equipment, %d proposed" % [int(info.get("equipment", 0)), int(info.get("proposed", 0))]
 	if int(info.get("chosen", 0)) > 0:
-		t += ", %d chosen" % int(info.get("chosen", 0))
-	return t
+		return tr("%d equipment, %d proposed, %d chosen") % [int(info.get("equipment", 0)), int(info.get("proposed", 0)), int(info.get("chosen", 0))]
+	return tr("%d equipment, %d proposed") % [int(info.get("equipment", 0)), int(info.get("proposed", 0))]
 
 
 ## A message of DWSIM about an import: the status line says how it goes.

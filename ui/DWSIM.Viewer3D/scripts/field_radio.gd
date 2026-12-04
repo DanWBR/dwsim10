@@ -42,7 +42,7 @@ func build_ui(parent: Node) -> void:
 		b.text = p
 		b.focus_mode = Control.FOCUS_NONE
 		b.pressed.connect(func() -> void:
-			say(p)
+			say(tr(p))
 			close())
 		grid.add_child(b)
 	_edit = LineEdit.new()
@@ -91,12 +91,12 @@ func say(text: String) -> void:
 	sent.append(m)
 	if main.link != null:
 		main.link.send(m)
-	_add("You", text)
+	_add(tr("You"), text)
 
 
 ## A message of the board (or the instructor) on the radio.
 func receive(m: Dictionary) -> void:
-	_add(str(m.get("who", "Board")), str(m.get("text", "")))
+	_add(str(m.get("who", tr("Board"))), str(m.get("text", "")))
 	_flash = 4.0
 
 

@@ -85,6 +85,28 @@ bottom centre, and the banner of the digital twin beside the title strip. The ba
 with the source, the plant time and how far the model is off; its arrow opens the state, the
 reconciliation and the optimum, and it turns red while the reconciliation suspects a transmitter.
 
+## Look and language
+
+The colours, the font sizes and the styles of the panels, the fields, the buttons, the buttons of
+the bars ("BarButton") and the rows of the menus ("MenuRow") live in `scripts/ui_theme.gd`. A
+control takes a look by its `theme_type_variation`, so when you change the theme there, every panel
+changes with it. The plain buttons of the panels show an icon beside their text: `BUTTON_ICONS`
+maps the English text of a button to a Tabler icon in `assets/icons`, and the window puts it on
+the button when the button appears and again when its text changes (Start and Stop of one button).
+
+The window speaks the language of DWSIM. DWSIM passes its culture with `--lang=pt-BR`, and
+`scripts/locales.gd` loads every `.po` file of `locales/` and picks the one of that language (or of
+its base language), and English when it does not have one. The English text is the key, so the
+code keeps writing English: Godot translates the texts of the controls and of the 3D labels when it
+draws them, and a text that the code puts together from parts goes through `tr()`. Names that come
+from DWSIM (the equipment, the properties) stay as DWSIM sends them.
+
+To add a language, run `python tools/make_pot.py`, which writes `locales/messages.pot` with every
+text of the window, copy it to `locales/<code>.po` (for example `es.po`), fill in the `msgstr`
+lines and export again. The export takes every `.po` of `locales/`. When the code gains a text, run
+`make_pot.py` again and add the new entries to each `.po`. Run the window with `--lang=<code>` to
+see it in that language without DWSIM.
+
 ## Controls
 
 With the mouse over an item or a line, the window tints it, draws a box at its limits (seen

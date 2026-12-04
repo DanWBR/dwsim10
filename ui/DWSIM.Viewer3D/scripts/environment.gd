@@ -832,7 +832,8 @@ func build_panel(style: StyleBox) -> PanelContainer:
 		save_settings())
 	g.add_child(cyc)
 	_label(g, "Weather")
-	g.add_child(_options(WEATHER_NAMES, weather, func(i): set_weather(i)))
+	# "Clear" is a weather here and a button elsewhere: the names of the weather have a context of their own
+	g.add_child(_options(WEATHER_NAMES.map(func(n: String) -> String: return tr(n, "weather")), weather, func(i): set_weather(i)))
 	_label(g, "Quality")
 	g.add_child(_options(QUALITY_NAMES, quality, func(i):
 		set_quality(i)
@@ -992,7 +993,7 @@ func build_panel(style: StyleBox) -> PanelContainer:
 	hold.max_value = 30.0
 	hold.step = 0.5
 	hold.value = flyby_hold
-	hold.suffix = "s per unit"
+	hold.suffix = tr("s per unit")
 	hold.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hold.value_changed.connect(func(v):
 		flyby_hold = v

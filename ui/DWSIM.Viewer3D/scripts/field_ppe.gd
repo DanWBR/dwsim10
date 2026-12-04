@@ -119,7 +119,9 @@ static func label_of(id: String) -> String:
 	for it in ITEMS:
 		if it[0] == id:
 			var name := str(it[1])
-			return name if name.begins_with("H2S") else name.to_lower()
+			var shown := String(TranslationServer.translate(name))
+			# in a sentence: the first letter in lower case ("H2S" stays as it is)
+			return shown if shown.begins_with("H2S") else shown.left(1).to_lower() + shown.substr(1)
 	return id
 
 
@@ -167,7 +169,7 @@ func rebuild() -> void:
 		disc.global_position = centre + Vector3(0, 0.03, 0)
 		var needs: Array = a.get("ppe", [])
 		var sign := Label3D.new()
-		var what := {"h2s": "H2S AREA", "noise": "NOISE AREA"}.get(kind, "PPE AREA") as String
+		var what := {"h2s": tr("H2S AREA"), "noise": tr("NOISE AREA")}.get(kind, tr("PPE AREA")) as String
 		var list := PackedStringArray()
 		for n in needs:
 			list.append(label_of(str(n)))
@@ -211,9 +213,9 @@ func _process(delta: float) -> void:
 			for n in a["ppe"]:
 				if not (str(n) in worn):
 					missing.append(label_of(str(n)))
-			var what := {"h2s": "H2S area", "noise": "Noise area"}.get(a["kind"], "PPE area") as String
+			var what := {"h2s": tr("H2S area"), "noise": tr("Noise area")}.get(a["kind"], tr("PPE area")) as String
 			if missing.is_empty():
-				warn(what + ": you have what it asks for", "info")
+				warn(tr("%s: you have what it asks for") % what, "info")
 			else:
-				warn(what + ". Missing: " + ", ".join(missing), "danger")
+				warn(tr("%s. Missing: %s") % [what, ", ".join(missing)], "danger")
 		_inside[a["id"]] = inside

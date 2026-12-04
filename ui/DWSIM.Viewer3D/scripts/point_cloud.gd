@@ -1029,13 +1029,13 @@ func summary() -> String:
 	var parts: Array = []
 	for c in clouds:
 		var cloud := c as Cloud
-		var t := cloud.name + " (" + _millions(cloud.count) + " points"
+		var t := tr("%s (%s points)")
 		if not cloud.ok:
-			t += ", being prepared" if cloud.folder == "" else ", not on this computer"
+			t = tr("%s (%s points, being prepared)") if cloud.folder == "" else tr("%s (%s points, not on this computer)")
 		elif cloud.hidden:
-			t += ", hidden"
-		parts.append(t + ")")
-	return ("point cloud " if clouds.size() == 1 else "point clouds ") + ", ".join(parts)
+			t = tr("%s (%s points, hidden)")
+		parts.append(t % [cloud.name, _millions(cloud.count)])
+	return (tr("point cloud %s") if clouds.size() == 1 else tr("point clouds %s")) % ", ".join(parts)
 
 
 static func _millions(n: int) -> String:
@@ -1071,7 +1071,7 @@ func _ask_extract() -> void:
 			if cloud != null:
 				main.link.send({"type": "cloud.extract", "id": cloud.id, "replace": true}))
 		add_child(_replace_dialog)
-	_replace_dialog.dialog_text = "The flowsheet has the plant model " + model + ".\nWhat DWSIM finds in the cloud takes its place (Ctrl+Z brings it back)."
+	_replace_dialog.dialog_text = tr("The flowsheet has the plant model %s.\nWhat DWSIM finds in the cloud takes its place (Ctrl+Z brings it back).") % model
 	_replace_dialog.popup_centered()
 
 

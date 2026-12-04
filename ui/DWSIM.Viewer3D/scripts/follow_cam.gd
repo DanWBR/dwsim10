@@ -60,7 +60,7 @@ func _name_of(n: Node3D) -> String:
 			for p in j["people"]:
 				if p["node"] == n:
 					return str(j["name"])
-	return "a person"
+	return tr("a person")
 
 
 func follow_next() -> void:
@@ -77,7 +77,8 @@ func follow_next() -> void:
 		main._mouse_dirty = true
 	cam.make_current()
 	_snap()
-	main._show_toast("Following %s (J: next, Shift+J: %s person, Esc: back)" % [_name_of(person), "third" if first else "first"])
+	main._show_toast((tr("Following %s (J: next, Shift+J: third person, Esc: back)") if first \
+		else tr("Following %s (J: next, Shift+J: first person, Esc: back)")) % _name_of(person))
 
 
 func stop() -> void:

@@ -651,7 +651,7 @@ func _show_detail() -> void:
 	if selected_groups.is_empty():
 		var n_chosen := order.filter(func(id): return groups[id].get("object") != null).size()
 		var n_prop := order.filter(func(id): return groups[id].get("object") == null and groups[id].get("suggested") != null).size()
-		_detail.text = "%d equipment groups: %d chosen, %d proposed." % [order.size(), n_chosen, n_prop]
+		_detail.text = tr("%d equipment groups: %d chosen, %d proposed.") % [order.size(), n_chosen, n_prop]
 		return
 	var g: Dictionary = groups.get(selected_groups[0], {})
 	if g.is_empty():
@@ -659,15 +659,16 @@ func _show_detail() -> void:
 		return
 	var t := "[b]%s[/b]  %s, %s" % [_label_of(g), str(g.get("role", "")), str(g.get("kind", "-"))]
 	var n_isl: int = g.get("islands", []).size()
-	t += "\n%.1f m long, %.2f m across, %d %s" % [float(g.get("length", 0)), float(g.get("diameter", 0)), n_isl, "island" if n_isl == 1 else "islands"]
+	t += "\n" + (tr("%.1f m long, %.2f m across, %d island") if n_isl == 1 else tr("%.1f m long, %.2f m across, %d islands")) \
+		% [float(g.get("length", 0)), float(g.get("diameter", 0)), n_isl]
 	if g.get("object") != null:
-		t += "\nStands for [b]%s[/b]" % _objects_text(g, "object", "also")
+		t += "\n" + tr("Stands for [b]%s[/b]") % _objects_text(g, "object", "also")
 	if g.get("suggested") != null or g.get("suggestedAlso") != null:
-		t += "\nProposed: %s, %d %% sure (%s)" % [_objects_text(g, "suggested", "suggestedAlso"), int(round(float(g.get("score", 0)) * 100.0)), str(g.get("why", ""))]
+		t += "\n" + tr("Proposed: %s, %d %% sure (%s)") % [_objects_text(g, "suggested", "suggestedAlso"), int(round(float(g.get("score", 0)) * 100.0)), str(g.get("why", ""))]
 	if selected_groups.size() > 1:
-		t += "\n%d groups selected" % selected_groups.size()
+		t += "\n" + tr("%d groups selected") % selected_groups.size()
 	if not selected_islands.is_empty():
-		t += "\n%d %s picked to split off" % [selected_islands.size(), "island" if selected_islands.size() == 1 else "islands"]
+		t += "\n" + (tr("%d island picked to split off") if selected_islands.size() == 1 else tr("%d islands picked to split off")) % selected_islands.size()
 	_detail.text = t
 
 

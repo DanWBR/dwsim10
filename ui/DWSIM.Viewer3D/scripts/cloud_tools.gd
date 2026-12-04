@@ -269,7 +269,7 @@ func on_fitted(m: Dictionary) -> void:
 	busy = false
 	if not bool(m.get("ok", false)):
 		fit = {}
-		last_text = str(m.get("message", "DWSIM could not fit the shape."))
+		last_text = str(m.get("message", tr("DWSIM could not fit the shape.")))
 		_show(last_text)
 		fitted_done.emit()
 		return
@@ -321,23 +321,23 @@ static func bare_text(od: float) -> String:
 		return "%s (%.1f mm)" % [NPS_NAMES[best], NPS_OD[best]]
 	var other := best + (1 if od > NPS_OD[best] else -1)
 	if other < 0 or other >= NPS_OD.size():
-		return "outside the sizes of the table"
-	return "between %s and %s" % [NPS_NAMES[mini(best, other)], NPS_NAMES[maxi(best, other)]]
+		return TranslationServer.translate("outside the sizes of the table")
+	return TranslationServer.translate("between %s and %s") % [NPS_NAMES[mini(best, other)], NPS_NAMES[maxi(best, other)]]
 
 
 func _pipe_lines(radius: float, nominal) -> Array:
 	var d := radius * 2000.0
-	var out: Array = ["Outside diameter [b]%s[/b]" % _dia(d)]
+	var out: Array = [tr("Outside diameter [b]%s[/b]") % _dia(d)]
 	if d > PIPE_MOST or not (nominal is Dictionary):
 		return out
 	if bool(nominal.get("insulated", false)):
 		var others: Array = nominal.get("others", [])
-		var text := "Between nominal sizes: insulated? [b]%s[/b]" % str(nominal.get("text", ""))
+		var text := tr("Between nominal sizes: insulated? [b]%s[/b]") % str(nominal.get("text", ""))
 		if not others.is_empty():
-			text += ", or " + ", ".join(PackedStringArray(others))
+			text += ", " + tr("or %s") % ", ".join(PackedStringArray(others))
 		out.append(text)
 	else:
-		out.append("Nominal size [b]%s[/b]" % str(nominal.get("name", "")))
+		out.append(tr("Nominal size [b]%s[/b]") % str(nominal.get("name", "")))
 	return out
 
 
@@ -350,44 +350,44 @@ func result_text() -> String:
 				var b := _vec(fit.get("b"))
 				var lean := float(fit.get("lean", 0.0))
 				lines.append_array(_pipe_lines(float(fit.get("radius", 0.0)), fit.get("nominal")))
-				lines.append("Length [b]%s[/b]" % _len(float(fit.get("length", 0.0))))
+				lines.append(tr("Length [b]%s[/b]") % _len(float(fit.get("length", 0.0))))
 				if lean < 45.0:
-					lines.append("Upright, %.1f° from the vertical, from %s to %s" % [lean, _len(minf(a.z, b.z)), _len(maxf(a.z, b.z))])
+					lines.append(tr("Upright, %.1f° from the vertical, from %s to %s") % [lean, _len(minf(a.z, b.z)), _len(maxf(a.z, b.z))])
 				else:
-					lines.append("Lying, %.1f° from the horizontal, axis at %s" % [90.0 - lean, _len((a.z + b.z) / 2.0)])
-				lines.append("Fit within %.1f mm over %d points, %d %% of the turn seen" % [float(fit.get("rms", 0.0)) * 1000.0, int(fit.get("count", 0)), int(round(float(fit.get("coverage", 0.0)) * 100.0))])
+					lines.append(tr("Lying, %.1f° from the horizontal, axis at %s") % [90.0 - lean, _len((a.z + b.z) / 2.0)])
+				lines.append(tr("Fit within %.1f mm over %d points, %d %% of the turn seen") % [float(fit.get("rms", 0.0)) * 1000.0, int(fit.get("count", 0)), int(round(float(fit.get("coverage", 0.0)) * 100.0))])
 			"line":
 				var path: Array = fit.get("path", [])
 				lines.append_array(_pipe_lines(float(fit.get("radius", 0.0)), fit.get("nominal")))
-				lines.append("Length along the centre line [b]%s[/b]" % _len(float(fit.get("length", 0.0))))
-				lines.append("%d straight runs, %d bends" % [path.size() - 1, maxi(path.size() - 2, 0)])
+				lines.append(tr("Length along the centre line [b]%s[/b]") % _len(float(fit.get("length", 0.0))))
+				lines.append(tr("%d straight runs, %d bends") % [path.size() - 1, maxi(path.size() - 2, 0)])
 				if path.size() >= 2:
-					lines.append("From %s to %s of elevation" % [_len(_vec(path[0]).z), _len(_vec(path[path.size() - 1]).z)])
+					lines.append(tr("From %s to %s of elevation") % [_len(_vec(path[0]).z), _len(_vec(path[path.size() - 1]).z)])
 			"plane":
 				var p := _vec(fit.get("point"))
-				lines.append("Elevation [b]%s[/b]" % _len(_plane_height(points[0] if not points.is_empty() else p)))
-				lines.append("Tilt %.2f° from the horizontal" % float(fit.get("tilt", 0.0)))
-				lines.append("Fit within %.1f mm over %d points, %s round the click" % [float(fit.get("rms", 0.0)) * 1000.0, int(fit.get("count", 0)), _len(float(fit.get("reach", 0.0)))])
+				lines.append(tr("Elevation [b]%s[/b]") % _len(_plane_height(points[0] if not points.is_empty() else p)))
+				lines.append(tr("Tilt %.2f° from the horizontal") % float(fit.get("tilt", 0.0)))
+				lines.append(tr("Fit within %.1f mm over %d points, %s round the click") % [float(fit.get("rms", 0.0)) * 1000.0, int(fit.get("count", 0)), _len(float(fit.get("reach", 0.0)))])
 			"sphere":
 				var c := _vec(fit.get("centre"))
 				var r := float(fit.get("radius", 0.0))
-				lines.append("Diameter [b]%s[/b]" % _len(2.0 * r))
-				lines.append("Centre east %s, north %s, elevation %s" % [_len(c.x), _len(c.y), _len(c.z)])
-				lines.append("Fit within %.1f mm over %d points" % [float(fit.get("rms", 0.0)) * 1000.0, int(fit.get("count", 0))])
+				lines.append(tr("Diameter [b]%s[/b]") % _len(2.0 * r))
+				lines.append(tr("Centre east %s, north %s, elevation %s") % [_len(c.x), _len(c.y), _len(c.z)])
+				lines.append(tr("Fit within %.1f mm over %d points") % [float(fit.get("rms", 0.0)) * 1000.0, int(fit.get("count", 0))])
 	elif mode == "point" and points.size() >= 1:
 		var p: Vector3 = points[0]
-		lines.append("East %s, north %s" % [_len(p.x), _len(p.y)])
-		lines.append("Elevation [b]%s[/b]" % _len(p.z))
+		lines.append(tr("East %s, north %s") % [_len(p.x), _len(p.y)])
+		lines.append(tr("Elevation [b]%s[/b]") % _len(p.z))
 	elif mode == "distance" and points.size() >= 2:
 		var d: Vector3 = points[1] - points[0]
-		lines.append("Distance [b]%s[/b]" % _len(d.length()))
-		lines.append("On the plan %s" % _len(Vector2(d.x, d.y).length()))
-		lines.append("Height difference [b]%s%s[/b]" % ["+" if d.z >= 0.0 else "", _len(d.z)])
+		lines.append(tr("Distance [b]%s[/b]") % _len(d.length()))
+		lines.append(tr("On the plan %s") % _len(Vector2(d.x, d.y).length()))
+		lines.append(tr("Height difference [b]%s%s[/b]") % ["+" if d.z >= 0.0 else "", _len(d.z)])
 	elif mode == "angle" and points.size() >= 3:
 		var u: Vector3 = points[0] - points[1]
 		var v: Vector3 = points[2] - points[1]
-		lines.append("Angle [b]%.1f°[/b]" % rad_to_deg(u.angle_to(v)))
-		lines.append("Legs of %s and %s" % [_len(u.length()), _len(v.length())])
+		lines.append(tr("Angle [b]%.1f°[/b]") % rad_to_deg(u.angle_to(v)))
+		lines.append(tr("Legs of %s and %s") % [_len(u.length()), _len(v.length())])
 	return "\n".join(PackedStringArray(lines))
 
 
@@ -408,7 +408,7 @@ func _hint_text() -> String:
 				"distance": need = 2
 				"angle": need = 3
 			if need > 1 and points.size() > 0 and points.size() < need:
-				return "%d of %d points. Esc starts again." % [points.size(), need]
+				return tr("%d of %d points. Esc starts again.") % [points.size(), need]
 			return str(t[2])
 	return ""
 
@@ -435,7 +435,7 @@ func _show(message := "") -> void:
 
 func _refresh_insulation() -> void:
 	var d := float(fit.get("radius", 0.0)) * 2000.0
-	_ins_text.text = "bare pipe " + bare_text(d - 2.0 * _ins.value)
+	_ins_text.text = tr("bare pipe %s") % bare_text(d - 2.0 * _ins.value)
 
 
 # --- the drawing over the cloud ----------------------------------------------------------------
@@ -547,7 +547,7 @@ func _process(_delta: float) -> void:
 		return
 	if busy and Time.get_ticks_msec() - _busy_since > 20000:
 		busy = false
-		_show("DWSIM did not answer.")
+		_show(tr("DWSIM did not answer."))
 	# the marks keep their size on the screen
 	var cam := get_viewport().get_camera_3d()
 	if cam == null:

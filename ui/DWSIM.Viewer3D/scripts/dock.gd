@@ -19,8 +19,8 @@ const ICON := 22
 const GAP := 12.0
 const ROW_W := 290.0
 const ROW_H := 28.0
-const DARK := Color(0.16, 0.2, 0.26)
-const BLUE := Color(0.05, 0.3, 0.6)
+const DARK := UiTheme.DARK
+const BLUE := UiTheme.BLUE
 const SETTINGS := "user://dock.cfg"
 
 var main
@@ -201,11 +201,7 @@ func _bar_style(left: bool) -> StyleBoxFlat:
 
 
 func _button_box(bg: Color) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = bg
-	s.set_corner_radius_all(6)
-	s.set_content_margin_all((BUTTON - ICON) / 2.0)
-	return s
+	return UiTheme.fill_box(bg, (BUTTON - ICON) / 2.0)
 
 
 ## A square button of the bars with its icon, tinted dark (blue under the mouse and when on).
@@ -217,16 +213,7 @@ func _bar_button(icon_name: String, tip: String) -> Button:
 	b.expand_icon = true
 	b.custom_minimum_size = Vector2(BUTTON, BUTTON)
 	b.tooltip_text = tip
-	b.add_theme_stylebox_override("normal", _button_box(Color(1, 1, 1, 0)))
-	b.add_theme_stylebox_override("hover", _button_box(Color(0.24, 0.5, 0.84, 0.14)))
-	b.add_theme_stylebox_override("pressed", _button_box(Color(0.24, 0.5, 0.84, 0.26)))
-	b.add_theme_stylebox_override("hover_pressed", _button_box(Color(0.24, 0.5, 0.84, 0.32)))
-	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	b.add_theme_color_override("icon_normal_color", DARK)
-	b.add_theme_color_override("icon_hover_color", BLUE)
-	b.add_theme_color_override("icon_pressed_color", BLUE)
-	b.add_theme_color_override("icon_hover_pressed_color", BLUE)
-	b.add_theme_color_override("icon_disabled_color", Color(DARK, 0.35))
+	b.theme_type_variation = &"BarButton"
 	return b
 
 
@@ -247,7 +234,7 @@ func build(hud: CanvasLayer) -> void:
 	_bottom_box.add_theme_constant_override("separation", 2)
 	bottom_bar.add_child(_bottom_box)
 	for g in _groups():
-		var tip := str(g["title"]) + (("  (" + str(g["hint"]) + ")") if g.has("hint") else "")
+		var tip := tr(str(g["title"])) + (("  (" + str(g["hint"]) + ")") if g.has("hint") else "")
 		var b := _bar_button(str(g["icon"]), tip)
 		b.name = "dock_" + str(g["id"])
 		b.set_meta("group", g)
@@ -311,7 +298,10 @@ func refresh() -> void:
 			var n := int((g["badge"] as Callable).call())
 			(b.get_node("badge") as Label).text = str(n) if n < 100 else "99+"
 		# a group that asks to be looked at (a new round of the twin) is tinted until it opens
-		b.add_theme_stylebox_override("normal", _button_box(Color(0.92, 0.6, 0.08, 0.35) if _attention.has(id) else Color(1, 1, 1, 0)))
+		if _attention.has(id):
+			b.add_theme_stylebox_override("normal", _button_box(UiTheme.ATTENTION))
+		else:
+			b.remove_theme_stylebox_override("normal")
 	if buttons.has("edit"):
 		var e: Button = buttons["edit"]
 		e.icon = icon("pencil" if main.edit_mode else "lock")
@@ -469,37 +459,12 @@ func _row(r: Dictionary) -> Button:
 	b.icon = icon(str(r["icon"]))
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.custom_minimum_size = Vector2(ROW_W, ROW_H)
-	b.add_theme_constant_override("icon_max_width", 18)
-	b.add_theme_constant_override("h_separation", 10)
-	b.add_theme_font_size_override("font_size", 13)
-	var plain := _button_box(Color(1, 1, 1, 0))
-	plain.content_margin_left = 8
-	plain.content_margin_right = 8
-	plain.content_margin_top = 4
-	plain.content_margin_bottom = 4
-	var lit := plain.duplicate() as StyleBoxFlat
-	lit.bg_color = Color(0.24, 0.5, 0.84, 0.14)
-	var on := plain.duplicate() as StyleBoxFlat
-	on.bg_color = Color(0.24, 0.5, 0.84, 0.24)
-	b.add_theme_stylebox_override("normal", plain)
-	b.add_theme_stylebox_override("hover", lit)
-	b.add_theme_stylebox_override("pressed", on)
-	b.add_theme_stylebox_override("hover_pressed", on)
-	b.add_theme_stylebox_override("disabled", plain)
-	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	for c in ["font_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
-		b.add_theme_color_override(c, DARK)
-	b.add_theme_color_override("font_hover_color", BLUE)
-	b.add_theme_color_override("font_disabled_color", Color(DARK, 0.4))
-	for c in ["icon_normal_color", "icon_pressed_color", "icon_hover_pressed_color", "icon_focus_color"]:
-		b.add_theme_color_override(c, DARK)
-	b.add_theme_color_override("icon_hover_color", BLUE)
-	b.add_theme_color_override("icon_disabled_color", Color(DARK, 0.35))
+	b.theme_type_variation = &"MenuRow"
 	var key := Label.new()
 	var hint = r.get("hint", "")
 	key.text = str((hint as Callable).call() if hint is Callable else hint)
 	key.add_theme_font_size_override("font_size", 12)
-	key.add_theme_color_override("font_color", Color(0.4, 0.45, 0.52))
+	key.add_theme_color_override("font_color", UiTheme.GREY)
 	key.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	key.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	key.mouse_filter = Control.MOUSE_FILTER_IGNORE

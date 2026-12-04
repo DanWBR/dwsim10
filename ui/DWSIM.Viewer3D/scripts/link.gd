@@ -95,7 +95,7 @@ func is_view() -> bool:
 func tls_text() -> String:
 	if not use_tls:
 		return ""
-	return "TLS, certificate checked" if tls_cert_path != "" else "TLS, certificate not checked"
+	return tr("TLS, certificate checked") if tls_cert_path != "" else tr("TLS, certificate not checked")
 
 
 ## The stream the messages go through: the TLS one over the socket, or the socket itself.

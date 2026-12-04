@@ -238,7 +238,7 @@ func _spawn() -> void:
 	steps.append({"walk": at})
 	steps.append({"enter": true})
 	_people.append({"node": n, "clip": clip, "bubble": bubble, "steps": steps, "i": 0, "t": 0.0,
-		"name": "%s %d" % [role, _count[role]], "anim": ""})
+		"name": (tr("Engineer %d") if role == "Engineer" else tr("Operator %d")) % _count[role], "anim": ""})
 
 
 ## The ground plans of what a person cannot stand in: the items of the scene and the pieces of the
@@ -576,16 +576,18 @@ func _note(id: String) -> String:
 	var d: Dictionary = main.entries[id]["data"]
 	var tag := str(d.get("tag", id))
 	if main.alarms.has(id):
-		return "%s: alarm, reported to the control room" % tag
+		return tr("%s: alarm, reported to the control room") % tag
 	if main.errors.has(id):
-		return "%s: calculation error, to check" % tag
+		return tr("%s: calculation error, to check") % tag
 	var props = d.get("props", {})
 	var parts := []
 	if props is Dictionary:
 		for pair in [["Operating temperature (C)", "%s C"], ["Operating pressure (bar)", "%s bar"], ["Power (kW)", "%s kW"], ["Duty (kW)", "%s kW"]]:
 			if props.has(pair[0]) and parts.size() < 2:
 				parts.append(pair[1] % str(props[pair[0]]))
-	return "%s: %s" % [tag, (", ".join(parts) + ", normal") if not parts.is_empty() else "looked over, normal"]
+	if parts.is_empty():
+		return tr("%s: looked over, normal") % tag
+	return tr("%s: %s, normal") % [tag, ", ".join(parts)]
 
 
 func _write(who: String, note: String) -> void:

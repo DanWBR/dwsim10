@@ -179,12 +179,12 @@ func _update_banner() -> void:
 		return
 	var mirror := bool(twin.get("mirror", false))
 	var src := str(twin.get("source", ""))
-	_title.text = ("Digital twin following " if mirror else "Digital twin connected to ") + (src if src != "" else "the plant")
+	_title.text = (tr("Digital twin following %s") if mirror else tr("Digital twin connected to %s")) % (src if src != "" else tr("the plant"))
 	var bits := []
 	if twin.has("plantTime"):
-		bits.append("plant " + str(twin["plantTime"]).substr(11))
+		bits.append(tr("plant %s") % str(twin["plantTime"]).substr(11))
 	if twin.has("rms") and mirror:
-		bits.append("model %.1f %% off" % float(twin["rms"]))
+		bits.append(tr("model %.1f %% off") % float(twin["rms"]))
 	_clock.text = "   ".join(bits)
 	if twin.has("rms") and mirror:
 		var rms := float(twin["rms"])
@@ -224,17 +224,17 @@ func _update_recon() -> void:
 		_goto_id = ""
 		return
 	_recon_row.visible = true
-	var text := "Reconciliation %s: " % str(r.get("time", ""))
+	var text := tr("Reconciliation %s:") % str(r.get("time", "")) + " "
 	if not r.has("passed"):
-		text += "no global test (too few measured tags for the inputs it adjusts)"
+		text += tr("no global test (too few measured tags for the inputs it adjusts)")
 		_recon.add_theme_color_override("font_color", SOFT)
 	elif bool(r["passed"]):
-		text += "the plant data agrees with the model (%s within %s, %d degrees of freedom)" % [num(r.get("objective")), num(r.get("limit")), int(r.get("dof", 0))]
+		text += tr("the plant data agrees with the model (%s within %s, %d degrees of freedom)") % [num(r.get("objective")), num(r.get("limit")), int(r.get("dof", 0))]
 		_recon.add_theme_color_override("font_color", OK_COLOR.darkened(0.25))
 	else:
-		text += "the plant data disagrees with the model (%s over %s)" % [num(r.get("objective")), num(r.get("limit"))]
+		text += tr("the plant data disagrees with the model (%s over %s)") % [num(r.get("objective")), num(r.get("limit"))]
 		if r.has("suspect"):
-			text += ". Check %s: it reads %s %s, the reconciled value is %s (%s sigmas)" % [str(r["suspect"]), num(r.get("suspectMeasured"), 2), str(r.get("suspectUnits", "")), num(r.get("suspectReconciled"), 2), num(r.get("suspectNorm"))]
+			text += ". " + tr("Check %s: it reads %s %s, the reconciled value is %s (%s sigmas)") % [str(r["suspect"]), num(r.get("suspectMeasured"), 2), str(r.get("suspectUnits", "")), num(r.get("suspectReconciled"), 2), num(r.get("suspectNorm"))]
 		_recon.add_theme_color_override("font_color", BAD_COLOR.darkened(0.2))
 	_recon.text = text
 	_goto_id = ""
@@ -245,7 +245,7 @@ func _update_recon() -> void:
 	_goto.visible = _goto_id != ""
 	if _goto_id != "":
 		# the instrument's tag ("TT-101"), not the item's ("TI TT-101")
-		_goto.text = "Go to " + str(r.get("suspect", "")).get_slice(".", 0)
+		_goto.text = tr("Go to %s") % str(r.get("suspect", "")).get_slice(".", 0)
 
 
 ## The latest optimum in one line: the objective before and after, and whether it went to the Write-back tab.
@@ -255,13 +255,13 @@ func _update_opt() -> void:
 		_opt.visible = false
 		return
 	_opt.visible = true
-	var what := str(o.get("objective", "objective"))
+	var what := str(o.get("objective", tr("objective")))
 	var u := str(o.get("units", ""))
-	var text := "Optimum %s: %s %s to %s %s (%s %% better)" % [str(o.get("time", "")), what, num(o.get("initial")), num(o.get("optimum")), u, num(o.get("gain"), 2)]
+	var text := tr("Optimum %s: %s %s to %s %s (%s %% better)") % [str(o.get("time", "")), what, num(o.get("initial")), num(o.get("optimum")), u, num(o.get("gain"), 2)]
 	var moves := []
 	for v in o.get("vars", []):
 		if v is Dictionary and bool(v.get("changes", false)):
-			moves.append("%s %s to %s %s" % [str(v.get("tag", "")), num(v.get("now")), num(v.get("rec")), str(v.get("units", ""))])
+			moves.append(tr("%s %s to %s %s") % [str(v.get("tag", "")), num(v.get("now")), num(v.get("rec")), str(v.get("units", ""))])
 	if not moves.is_empty():
 		text += "; " + ", ".join(moves)
 	var limits := []
@@ -269,8 +269,8 @@ func _update_opt() -> void:
 		if c is Dictionary:
 			limits.append(str(c.get("target", "")))
 	if not limits.is_empty():
-		text += "; held by " + ", ".join(limits)
-	text += ". Waiting on the Write-back tab." if bool(o.get("worth", false)) else ". Not worth recommending."
+		text += "; " + tr("held by %s") % ", ".join(limits)
+	text += ". " + (tr("Waiting on the Write-back tab.") if bool(o.get("worth", false)) else tr("Not worth recommending."))
 	_opt.text = text
 
 
@@ -395,7 +395,7 @@ func fit_banner(room: float) -> void:
 func on_reply(m: Dictionary) -> void:
 	match str(m.get("type", "")):
 		"twin.read":
-			main._show_toast(str(m.get("message", "The reading went to the twin.")))
+			main._show_toast(str(m.get("message", tr("The reading went to the twin."))))
 		"twin.round":
 			if m.get("field", null) is Dictionary:
 				twin["field"] = m["field"]
@@ -414,7 +414,7 @@ func on_error(m: Dictionary) -> void:
 		_waiting_at = false
 		if _ghost_kind != "":
 			_set_ghost_buttons("")
-	main._show_toast("Digital twin: " + str(m.get("message", "")))
+	main._show_toast(tr("Digital twin: %s") % str(m.get("message", "")))
 
 
 # --- the round -----------------------------------------------------------------------------------
@@ -521,7 +521,7 @@ func _update_round() -> void:
 	var state := str(round.get("state", ""))
 	var open := state == "proposed" or state == "started"
 	var units := str(round.get("units", ""))
-	_round_title.text = "Round from the twin: " + str(round.get("tag", "")).get_slice(".", 0)
+	_round_title.text = tr("Round from the twin: %s") % str(round.get("tag", "")).get_slice(".", 0)
 	_round_what.text = str(round.get("what", ""))
 	_round_why.text = str(round.get("why", ""))
 	_round_what.visible = open
@@ -529,17 +529,17 @@ func _update_round() -> void:
 	var text := ""
 	match state:
 		"proposed":
-			text = "Proposed at %s and not taken yet." % str(round.get("since", ""))
+			text = tr("Proposed at %s and not taken yet.") % str(round.get("since", ""))
 		"started":
-			text = "%s took it at %s." % [str(round.get("who", "Someone")), str(round.get("since", ""))]
+			text = tr("%s took it at %s.") % [str(round.get("who", tr("Someone"))), str(round.get("since", ""))]
 		"done":
-			text = "Read %s %s by %s." % [num(round.get("reading", null), 2), units, str(round.get("who", ""))]
+			text = tr("Read %s %s by %s.") % [num(round.get("reading", null), 2), units, str(round.get("who", ""))]
 			if round.has("verdict"):
 				text += " " + str(round["verdict"])
 			else:
-				text += " Waiting for the reconciliation."
+				text += " " + tr("Waiting for the reconciliation.")
 		"cancelled":
-			text = str(round.get("verdict", "Cancelled."))
+			text = str(round.get("verdict", tr("Cancelled.")))
 	_round_state.text = text
 	var can_act: bool = main.link == null or not main.link.is_view()
 	_round_start.visible = state == "proposed" and can_act
@@ -552,7 +552,8 @@ func _update_round() -> void:
 	if key != _round_key:
 		_round_key = key
 		if main.dock != null and (state == "proposed" or state == "done"):
-			main.dock.call_attention("round", _round_title.text + (": a field reading" if state == "proposed" else ": the verdict") + " (the clipboard at the bottom)")
+			main.dock.call_attention("round", (tr("%s: a field reading (the clipboard at the bottom)") if state == "proposed" \
+				else tr("%s: the verdict (the clipboard at the bottom)")) % _round_title.text)
 	_set_beacon(str(round.get("at", "")) if open else "")
 
 
@@ -562,7 +563,7 @@ func _go_round() -> void:
 	if id == "":
 		return
 	if main.field_mode != null and main.field_mode.active:
-		main._show_toast("Follow the path on the ground to %s." % str(round.get("tag", "")).get_slice(".", 0))
+		main._show_toast(tr("Follow the path on the ground to %s.") % str(round.get("tag", "")).get_slice(".", 0))
 		return
 	main._set_selection([id], true)
 	main.fly_to(id)
@@ -683,7 +684,7 @@ func _update_path(delta: float) -> void:
 	var flat := Vector2(to.x - from.x, to.z - from.z)
 	var dist := flat.length()
 	_round_where.visible = true
-	_round_where.text = "%.0f m from you" % dist if dist > 2.0 else "You are there: read the gauge."
+	_round_where.text = tr("%.0f m from you") % dist if dist > 2.0 else tr("You are there: read the gauge.")
 	if _path != null and is_instance_valid(_path):
 		_path.queue_free()
 	_path = Node3D.new()
@@ -778,20 +779,46 @@ func _build_time_bar() -> void:
 	main.hud.add_child(time_bar)
 
 
-## The narrowest the time bar gets (its slider at its shortest).
+## The width the icons of the three buttons of the time bar take (icon and gap, all three).
+const TIME_ICONS_W := 3.0 * (UiTheme.BUTTON_ICON + 6.0)
+
+
+## The narrowest the time bar gets (its slider at its shortest, its buttons without their icons).
 func time_bar_need() -> float:
 	if time_bar == null:
 		return 0.0
-	return time_bar.get_combined_minimum_size().x - _slider.custom_minimum_size.x + 120.0
+	return time_bar.get_combined_minimum_size().x - _slider.custom_minimum_size.x + 120.0 \
+		- (TIME_ICONS_W if _time_icons_on() else 0.0)
 
 
-## The time bar in a room the dock gives it: the slider gives up width when the room is short.
+## The time bar in a room the dock gives it: the slider gives up width when the room is short, and
+## when the slider is at its shortest, the buttons give up their icons.
 func fit_time(room: float) -> void:
 	var others := time_bar.get_combined_minimum_size().x - _slider.custom_minimum_size.x
+	if _time_icons_on():
+		others -= TIME_ICONS_W
+	var icons := room - others - TIME_ICONS_W >= 120.0
+	if icons != _time_icons_on():
+		_time_icons(icons)
+	if icons:
+		others += TIME_ICONS_W
 	var sw := clampf(room - others, 120.0, 300.0)
 	if absf(_slider.custom_minimum_size.x - sw) > 0.5:
 		_slider.custom_minimum_size.x = sw
 	time_bar.size = Vector2.ZERO
+
+
+func _time_icons_on() -> bool:
+	return _now_button.icon != null
+
+
+## Puts the icons of the buttons of the time bar on or takes them off. The "auto_icon" meta stays,
+## so UiTheme.decorate does not put an icon back that the bar took off.
+func _time_icons(on: bool) -> void:
+	for b in [_now_button, _whatif_button, _opt_button]:
+		var icon_name: String = UiTheme.BUTTON_ICONS.get(str(b.text), "")
+		b.set_meta("auto_icon", icon_name)
+		b.icon = UiTheme.icon(icon_name) if on and icon_name != "" else null
 
 
 func _update_time_bar() -> void:
@@ -836,10 +863,11 @@ func _on_span(m: Dictionary) -> void:
 	_opt_button.disabled = not bool(m.get("opt", false))
 	var tips := []
 	if past > 0.0:
-		tips.append("%s back" % _span_text(past))
+		tips.append(tr("%s back") % _span_text(past))
 	if ahead > 0.0:
-		tips.append("forecast %s ahead" % _span_text(ahead))
-	_slider.tooltip_text = "Drag back to see the plant as the twin recorded it, ahead to see the forecast" + (" (" + ", ".join(tips) + ")." if not tips.is_empty() else ".")
+		tips.append(tr("forecast %s ahead") % _span_text(ahead))
+	_slider.tooltip_text = tr("Drag back to see the plant as the twin recorded it, ahead to see the forecast (%s).") % ", ".join(tips) if not tips.is_empty() \
+		else tr("Drag back to see the plant as the twin recorded it, ahead to see the forecast.")
 
 
 static func _span_text(minutes: float) -> String:
@@ -915,8 +943,8 @@ func _on_at(m: Dictionary) -> void:
 	if kind == "history":
 		live.view_twin = {"mirror": true, "tags": m.get("tags", [])}
 		live.ghost = []
-		_viewing.text = "Viewing %s (history): the plant and the model as the twin recorded them. Now goes back to the live twin." % when
-		_time_label.text = "%s  history" % when
+		_viewing.text = tr("Viewing %s (history): the plant and the model as the twin recorded them. Now goes back to the live twin.") % when
+		_time_label.text = tr("%s  history") % when
 	else:
 		live.view_twin = {}
 		live.ghost = m.get("ghost", [])
@@ -926,13 +954,13 @@ func _on_at(m: Dictionary) -> void:
 				n += 1
 		match kind:
 			"forecast":
-				_viewing.text = "Forecast for %s, in purple over the plant: %s." % [when, _moves(n)]
-				_time_label.text = "%s  forecast" % when
+				_viewing.text = tr("Forecast for %s, in purple over the plant: %s.") % [when, _moves(n)]
+				_time_label.text = tr("%s  forecast") % when
 			"whatif":
-				_viewing.text = "What-if at %s, in purple over the plant: %s." % [when, _moves(n)]
-				_time_label.text = "What-if %s" % when
+				_viewing.text = tr("What-if at %s, in purple over the plant: %s.") % [when, _moves(n)]
+				_time_label.text = tr("What-if %s") % when
 			"opt":
-				_viewing.text = "The latest optimum, in purple over the plant: %s." % _moves(n)
+				_viewing.text = tr("The latest optimum, in purple over the plant: %s.") % _moves(n)
 				_time_label.text = "Optimum"
 	_viewing.visible = true
 	live._draw_twin()
@@ -940,8 +968,8 @@ func _on_at(m: Dictionary) -> void:
 
 static func _moves(n: int) -> String:
 	if n == 0:
-		return "the values stay where they are"
-	return "1 value moves" if n == 1 else "%d values move" % n
+		return TranslationServer.translate("the values stay where they are")
+	return TranslationServer.translate("1 value moves") if n == 1 else TranslationServer.translate("%d values move") % n
 
 
 # --- maintenance notes ---------------------------------------------------------------------------
@@ -1044,10 +1072,10 @@ func _on_maint(m: Dictionary) -> void:
 	maint = m
 	var items: Array = m.get("items", [])
 	var jobs := urgent()
-	_maint_button.text = "Work orders (%d)" % jobs.size() if not jobs.is_empty() else "Maintenance notes"
+	_maint_button.text = tr("Work orders (%d)") % jobs.size() if not jobs.is_empty() else "Maintenance notes"
 	_maint_button.visible = not items.is_empty()
 	_maint_button.add_theme_color_override("font_color", status_color(str(jobs[0].get("status", ""))) if not jobs.is_empty() else INK)
-	_maint_head.text = "Maintenance notes from the twin: each tracked parameter's health in the historian and when it reaches %.0f %% of nominal." % float(m.get("cleanAt", 70.0))
+	_maint_head.text = tr("Maintenance notes from the twin: each tracked parameter's health in the historian and when it reaches %.0f %% of nominal.") % float(m.get("cleanAt", 70.0))
 	for c in _maint_list.get_children():
 		c.queue_free()
 	for it in items:
@@ -1126,16 +1154,17 @@ func _work_order(id: String, it: Dictionary) -> void:
 	sb.content_margin_top = 4
 	sb.content_margin_bottom = 4
 	have["panel"].add_theme_stylebox_override("panel", sb)
-	have["title"].text = "Work order  %s" % str(it.get("tag", id))
+	have["title"].text = tr("Work order  %s") % str(it.get("tag", id))
 	have["title"].add_theme_color_override("font_color", c)
-	var rate := ""
 	if it.has("rate"):
-		rate = ", %s %.1f %% a day" % ["falling" if float(it["rate"]) < 0.0 else "rising", absf(float(it["rate"]))]
-	have["line1"].text = "%s at %.0f %% of nominal%s" % [str(it.get("name", "")), float(it.get("pct", 0.0)), rate]
-	if st == "due":
-		have["line2"].text = "Past the limit of %.0f %%: clean or repair it" % float(it.get("limit", 70.0))
+		have["line1"].text = (tr("%s at %.0f %% of nominal, falling %.1f %% a day") if float(it["rate"]) < 0.0 \
+			else tr("%s at %.0f %% of nominal, rising %.1f %% a day")) % [str(it.get("name", "")), float(it.get("pct", 0.0)), absf(float(it["rate"]))]
 	else:
-		have["line2"].text = "Reaches %.0f %% about %s (%s)" % [float(it.get("limit", 70.0)), str(it.get("date", "")).substr(5), str(it.get("when", ""))]
+		have["line1"].text = tr("%s at %.0f %% of nominal") % [str(it.get("name", "")), float(it.get("pct", 0.0))]
+	if st == "due":
+		have["line2"].text = tr("Past the limit of %.0f %%: clean or repair it") % float(it.get("limit", 70.0))
+	else:
+		have["line2"].text = tr("Reaches %.0f %% about %s (%s)") % [float(it.get("limit", 70.0)), str(it.get("date", "")).substr(5), str(it.get("when", ""))]
 	var spark: Spark = have["spark"]
 	spark.pts = it.get("points", [])
 	spark.limit = float(it.get("limit", 70.0))
@@ -1199,7 +1228,7 @@ func _update_alarms() -> void:
 	_seen_alarms = keys
 	_alarms_started = true
 	if worst != null:
-		_alarm_line.text = "%s alarm on %s: %s %s since %s" % [str(worst.get("level", "")), str(worst.get("tag", "")), num(worst.get("value", null), 2), str(worst.get("units", "")), str(worst.get("at", ""))]
+		_alarm_line.text = tr("%s alarm on %s: %s %s since %s") % [str(worst.get("level", "")), str(worst.get("tag", "")), num(worst.get("value", null), 2), str(worst.get("units", "")), str(worst.get("at", ""))]
 		_alarm_line.visible = true
 	else:
 		_alarm_line.visible = false

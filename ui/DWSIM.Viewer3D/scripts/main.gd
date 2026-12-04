@@ -285,6 +285,10 @@ func _ready() -> void:
 		get_tree().quit(_ModelConvert.run(convert[0], convert[1]))
 		return
 	get_window().title = "DWSIM 3D Designer/Viewer"
+	# the language of DWSIM (--lang=pt-BR), from the files of res://locales
+	Locales.setup()
+	# the buttons of the panels show the icon of their text beside it (UiTheme.BUTTON_ICONS)
+	get_tree().node_added.connect(_on_node_added)
 	# closing the window asks first (_ask_close)
 	get_tree().auto_accept_quit = false
 	_build_world()
@@ -1036,10 +1040,10 @@ func _declutter_labels(delta: float) -> void:
 func hidden_label_rows() -> Array:
 	var rows := []
 	for h in hidden_labels.slice(0, 20):
-		var t: String = h["text"] if h["text"] != "" else "(label)"
+		var t: String = h["text"] if h["text"] != "" else tr("(label)")
 		rows.append({"icon": "tag", "text": t.left(36), "action": show_hidden_label.bind(h)})
 	if hidden_labels.size() > 20:
-		rows.append({"icon": "dots", "text": "%d more: zoom in to see them" % (hidden_labels.size() - 20),
+		rows.append({"icon": "dots", "text": tr("%d more: zoom in to see them") % (hidden_labels.size() - 20),
 			"action": func(): rig.zoom_at(0.5, _viewport_size() / 2.0, _viewport_size())})
 	return rows
 
@@ -1630,7 +1634,7 @@ func _set_hover(id: String) -> void:
 	var size := "%.1f x %.1f x %.1f m" % [box.size.x, box.size.z, box.size.y] if entries[id]["kind"] == "item" else ""
 	if d.has("site"):
 		# an object of the site: its estimated cost instead of its bounds
-		size = "about " + SiteBuilder.money(SiteObjects.cost_of(d))
+		size = tr("about %s") % SiteBuilder.money(SiteObjects.cost_of(d))
 	_hover_tip.text = str(d.get("tag", "")) + ("
 " + size if size != "" else "")
 	_hover_tip.size = Vector2.ZERO
@@ -1994,9 +1998,9 @@ func ask_assistant() -> void:
 	if assistant_chat != null and assistant_chat.available:
 		var tag := selection_tag()
 		if tag != "":
-			assistant_chat.open("Tell me what " + tag + " does in the process, how it is doing in the simulation and what I should check about it.")
+			assistant_chat.open(tr("Tell me what %s does in the process, how it is doing in the simulation and what I should check about it.") % tag)
 		else:
-			assistant_chat.open("Give me an overview of the plant and tell me what I should check.")
+			assistant_chat.open(tr("Give me an overview of the plant and tell me what I should check."))
 		return
 	ask_in_dwsim()
 
@@ -2019,11 +2023,12 @@ func _update_ask_button() -> void:
 	var tag := selection_tag()
 	if ask_button.icon == null and dock != null:
 		ask_button.icon = dock.icon("sparkles")
-	var what := ("Ask the assistant about " + tag if tag != "" else "Ask the assistant about the plant") + " (Shift+Enter)"
 	if assistant_chat != null and assistant_chat.available:
-		ask_button.tooltip_text = what + ", in a chat panel of this window (F12 opens it too)."
+		ask_button.tooltip_text = tr("Ask the assistant about %s (Shift+Enter), in a chat panel of this window (F12 opens it too).") % tag if tag != "" \
+			else tr("Ask the assistant about the plant (Shift+Enter), in a chat panel of this window (F12 opens it too).")
 	else:
-		ask_button.tooltip_text = what + ", in the DWSIM window."
+		ask_button.tooltip_text = tr("Ask the assistant about %s (Shift+Enter), in the DWSIM window.") % tag if tag != "" \
+			else tr("Ask the assistant about the plant (Shift+Enter), in the DWSIM window.")
 
 
 ## The tag of the selected item, or "" when nothing is selected (a line belongs to its item).
@@ -2189,30 +2194,12 @@ func _aspect() -> float:
 # --- heads-up display ------------------------------------------------------------------------
 
 func _panel_style(alpha := 1.0) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = Color(0.97, 0.98, 0.99, alpha)
-	s.border_color = Color(1, 1, 1, alpha)
-	s.set_border_width_all(1)
-	s.set_corner_radius_all(8)
-	s.content_margin_left = 10
-	s.content_margin_right = 10
-	s.content_margin_top = 8
-	s.content_margin_bottom = 8
-	return s
+	return UiTheme.panel_style(alpha)
 
 
-## The background of a text that tells what the keys do, over the plant: a dark translucent
-## rectangle without a border, so the white text reads over the sky, the gravel and the night.
+## The background of a text that tells what the keys do, over the plant (UiTheme.hint_style).
 func hint_style() -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = Color(0.05, 0.07, 0.1, 0.62)
-	s.set_border_width_all(0)
-	s.set_corner_radius_all(6)
-	s.content_margin_left = 12
-	s.content_margin_right = 12
-	s.content_margin_top = 6
-	s.content_margin_bottom = 6
-	return s
+	return UiTheme.hint_style()
 
 
 ## Puts the hint background on a label and takes off the outline its text had without it.
@@ -2222,7 +2209,6 @@ func as_hint(label: Label) -> void:
 
 
 var _glass_material: ShaderMaterial
-var _theme: Theme
 
 ## A panel of the window: the same width as the others, the shared light theme and a frosted,
 ## translucent background (shaders/glass.gdshader) through which the plant shows.
@@ -2235,44 +2221,9 @@ func _glass(panel: Control, width := PANEL_W) -> void:
 	panel.custom_minimum_size.x = width
 
 
-## Light input fields and buttons for the panels (Godot's own theme is dark), at the panels' font size.
+## The theme every panel shares: the light fields and buttons, the bars and the menus (ui_theme.gd).
 func _light_theme() -> Theme:
-	if _theme != null:
-		return _theme
-	var t := Theme.new()
-	_theme = t
-	t.default_font_size = FONT_SIZE
-	t.set_color("font_color", "Label", Color(0.11, 0.15, 0.2))
-	var dark := Color(0.11, 0.15, 0.2)
-	var box := func(bg: Color, border: Color) -> StyleBoxFlat:
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = bg
-		sb.border_color = border
-		sb.set_border_width_all(1)
-		sb.set_corner_radius_all(4)
-		sb.content_margin_left = 8
-		sb.content_margin_right = 8
-		sb.content_margin_top = 3
-		sb.content_margin_bottom = 3
-		return sb
-	t.set_stylebox("normal", "LineEdit", box.call(Color(1, 1, 1), Color(0.78, 0.81, 0.85)))
-	t.set_stylebox("focus", "LineEdit", box.call(Color(1, 1, 1), Color(0.24, 0.5, 0.84)))
-	t.set_color("font_color", "LineEdit", dark)
-	t.set_color("caret_color", "LineEdit", dark)
-	t.set_stylebox("normal", "Button", box.call(Color(0.95, 0.96, 0.97), Color(0.78, 0.81, 0.85)))
-	t.set_stylebox("hover", "Button", box.call(Color(0.9, 0.93, 0.97), Color(0.24, 0.5, 0.84)))
-	t.set_stylebox("pressed", "Button", box.call(Color(0.84, 0.89, 0.96), Color(0.24, 0.5, 0.84)))
-	t.set_stylebox("hover_pressed", "Button", box.call(Color(0.8, 0.86, 0.95), Color(0.24, 0.5, 0.84)))
-	t.set_stylebox("disabled", "Button", box.call(Color(0.93, 0.94, 0.95, 0.6), Color(0.85, 0.87, 0.9)))
-	t.set_color("font_disabled_color", "Button", Color(0.55, 0.58, 0.62))
-	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
-		t.set_color(c, "Button", dark)
-	# the arrows of a number field are white in Godot's own theme, and the panels are light
-	for c in ["up_icon_modulate", "up_hover_icon_modulate", "up_pressed_icon_modulate", "down_icon_modulate", "down_hover_icon_modulate", "down_pressed_icon_modulate"]:
-		t.set_color(c, "SpinBox", Color(0.27, 0.32, 0.38))
-	for c in ["up_disabled_icon_modulate", "down_disabled_icon_modulate"]:
-		t.set_color(c, "SpinBox", Color(0.27, 0.32, 0.38, 0.35))
-	return t
+	return UiTheme.theme()
 
 
 func _build_hud() -> void:
@@ -2379,8 +2330,7 @@ func _build_hud() -> void:
 					l.add_theme_font_size_override("font_size", FONT_SIZE)
 					l.add_theme_color_override("font_color", Color(0.11, 0.15, 0.2) if i == 0 else Color(0.27, 0.32, 0.38))
 					if i == 0:
-						# the keys are the same in every language
-						l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+						# the keys are the same in every language; the words (Drag, Double click) are translated
 						l.custom_minimum_size = Vector2(96, 0)
 					else:
 						l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -2421,6 +2371,33 @@ func _build_hud() -> void:
 	panels_button = dock.buttons["fold"]
 	_update_panels_button()
 	_update_title()
+
+
+
+## The plain buttons of the panels, which get the icon of their text (UiTheme.decorate) when they
+## come and again when their text changes (Start and Stop of one button), a few times a second.
+var _plain_buttons: Array = []
+var _decorate_clock := 0.0
+
+
+func _on_node_added(n: Node) -> void:
+	if n.get_class() == "Button":
+		_plain_buttons.append(weakref(n))
+
+
+func _decorate_buttons(delta: float) -> void:
+	_decorate_clock -= delta
+	if _decorate_clock > 0.0:
+		return
+	_decorate_clock = 0.3
+	var keep: Array = []
+	for w in _plain_buttons:
+		var b = (w as WeakRef).get_ref()
+		if b != null:
+			keep.append(w)
+			if (b as Button).is_visible_in_tree():
+				UiTheme.decorate(b)
+	_plain_buttons = keep
 
 
 ## Folds every panel that folds, or opens them all when one of them is folded.
@@ -2526,7 +2503,7 @@ func _set_fold(f: Dictionary, open: bool) -> void:
 	f["open"] = open
 	(f["body"] as Control).visible = open
 	var head := f["head"] as Button
-	head.text = ("-  " if open else "+  ") + str(f["title"])
+	head.text = ("-  " if open else "+  ") + tr(str(f["title"]))
 	head.tooltip_text = "Fold this panel" if open else "Open this panel"
 	# the panel comes down to the height of what it shows, at the width it has (a panel with wrapped
 	# text would grow taller at its narrowest width)
@@ -2594,6 +2571,7 @@ func _process(delta: float) -> void:
 		SceneBuilder.advance_flow(delta)
 	_prop_impostors(delta)
 	_declutter_labels(delta)
+	_decorate_buttons(delta)
 	var size := _viewport_size()
 	if dock != null:
 		dock.layout(size)
@@ -2636,9 +2614,9 @@ func _update_title() -> void:
 		return
 	title_label.text = scene_name if scene_name != "" else "DWSIM 3D"
 	if link != null and link.is_field():
-		title_label.text = "Field station: %s  (%s)" % [link.station_name, title_label.text]
+		title_label.text = tr("Field station: %s  (%s)") % [link.station_name, title_label.text]
 	elif link != null and link.is_view():
-		title_label.text = "Control room: %s  (%s)%s" % [link.station_name, title_label.text, ("  -  " + link.tls_text()) if link.use_tls else ""]
+		title_label.text = tr("Control room: %s  (%s)%s") % [link.station_name, title_label.text, ("  -  " + link.tls_text()) if link.use_tls else ""]
 	var n_items := 0
 	var n_lines := 0
 	for e in entries.values():
@@ -2649,22 +2627,22 @@ func _update_title() -> void:
 		else:
 			n_lines += 1
 	var state := link.state if link != null else "offline"
-	var text := "%d items, %d lines" % [n_items, n_lines]
+	var text := tr("%d items, %d lines") % [n_items, n_lines]
 	if plant_model != null and not plant_model.info.is_empty():
-		text += ", plant model " + str(plant_model.info.get("name", ""))
+		text += ", " + tr("plant model %s") % str(plant_model.info.get("name", ""))
 		if plant_model.loading:
-			text += " (loading)"
+			text += " " + tr("(loading)")
 		elif not bool(plant_model.info.get("found", true)) and str(plant_model.info.get("glb", "")) == "":
-			text += " (file not found)"
+			text += " " + tr("(file not found)")
 		var c: String = plant_model.counts()
 		if c != "":
 			text += " (" + c + ")"
 	if point_cloud != null and point_cloud.has_clouds():
 		text += ", " + point_cloud.summary()
 	if state != "connected":
-		text += "  (" + state + ")"
+		text += "  (" + tr(state) + ")"
 	if warnings.size() > 0:
-		text += "  -  %d warnings" % warnings.size()
+		text += "  -  " + tr("%d warnings") % warnings.size()
 	status_label.text = text
 	var notes := []
 	if plant_model != null and plant_model.status != "":
@@ -2691,7 +2669,7 @@ func _show_info() -> void:
 			t += "[cell][color=#5d6b7a]%s[/color]  [/cell][cell]%s[/cell]" % [_esc(str(k)), _esc(str(props[k]))]
 		t += "[/table]"
 	if selected.size() > 1:
-		t += "\n[color=#5d6b7a]and %d more selected[/color]" % (selected.size() - 1)
+		t += "\n[color=#5d6b7a]%s[/color]" % (tr("and %d more selected") % (selected.size() - 1))
 	info_text.text = t
 	info_panel.size = Vector2.ZERO
 	info_panel.visible = true

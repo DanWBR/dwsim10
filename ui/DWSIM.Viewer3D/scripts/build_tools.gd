@@ -271,12 +271,13 @@ func _update_label() -> void:
 	hint_panel.visible = tool != Tool.SELECT
 	match tool:
 		Tool.PLACE:
-			_tool_label.text = "Click on the ground to place the %s (Esc cancels)." % place_name
+			_tool_label.text = tr("Click on the ground to place the %s (Esc cancels).") % place_name
 		Tool.CONNECT:
 			if _start.is_empty():
 				_tool_label.text = "Click a nozzle (green: outlet, blue: inlet, orange: energy), then another nozzle, or the ground for a feed or a product stream."
 			else:
-				_tool_label.text = "Now click the other nozzle, or the ground for a %s stream (Esc cancels)." % ("product" if str(_start["k"]).ends_with("out") else "feed")
+				_tool_label.text = tr("Now click the other nozzle, or the ground for a product stream (Esc cancels).") if str(_start["k"]).ends_with("out") \
+					else tr("Now click the other nozzle, or the ground for a feed stream (Esc cancels).")
 		_:
 			_tool_label.text = ""
 

@@ -77,6 +77,8 @@ func _ready() -> void:
 		_run_labels()
 	elif item_id == "search":
 		_run_search()
+	elif item_id == "theme":
+		_run_theme()
 	elif item_id.begins_with("review:"):
 		_run_review(item_id.substr(7))
 	else:
@@ -2667,7 +2669,7 @@ func _run_search() -> void:
 	for k in cs.results.size():
 		if cs.results[k]["text"] == "Turn the selection":
 			at = k
-	checks["a command that edits is marked as such"] = at >= 0 and (cs.list.get_child(at).get_child(0) as Label).text.contains("edit mode")
+	checks["a command that edits is marked as such"] = at >= 0 and (cs.list.get_child(at).get_child(0) as Label).text.contains(tr("(edit mode)"))
 	cs.run(at)
 	await _wait(0.3)
 	checks["while the layout is locked it only says so"] = main.toast.visible and str(main.toast.text).contains("locked")
@@ -2696,7 +2698,7 @@ func _run_search() -> void:
 		log["cooler"] = cs.results.map(func(e): return e["text"]).slice(0, 5)
 		at = -1
 		for k in cs.results.size():
-			if cs.results[k]["text"] == "Place Cooler":
+			if cs.results[k]["text"] == tr("Place %s") % "Cooler":
 				at = k
 				break
 		checks["'cooler' finds the Cooler of the palette"] = at >= 0
@@ -2754,6 +2756,98 @@ func _shot_redrawn(name: String) -> void:
 		win.size = keep
 		await _wait(0.3)
 	await _shot(name, false)
+
+
+## The self-test of the theme and the language ("--selftest-item=theme"): it says which language the
+## window speaks, opens the Place panel of two items in edit mode, and checks at 100 % and 150 % that
+## every plain button of the panels whose text has an icon shows it, that the controls of each row of
+## the Place panel share a middle, and that the panels stay inside the window. It takes pictures of
+## the Place panel, the Equipment menu and the search. It writes selftest_theme.json.
+func _run_theme() -> void:
+	OS.low_processor_usage_mode = false
+	for i in 600:
+		if not main.entries.is_empty():
+			break
+		await _wait(0.1)
+	await _wait(2.0)
+	_key(KEY_ESCAPE)
+	await _wait(0.2)
+	var win := get_window()
+	var checks := {}
+	var info := {"locale": TranslationServer.get_locale(), "Equipment": tr("Equipment"), "messages": 0}
+	for t in TranslationServer.get_loaded_locales():
+		info["loaded_" + t] = true
+	var items := []
+	for id in main.entries.keys():
+		if main.entries[id]["kind"] == "item" and not main.entries[id]["data"].has("site"):
+			items.append(id)
+		if items.size() == 2:
+			break
+	main.set_edit_mode(true)
+	main._set_selection(items, false)
+	await _wait(0.6)
+	for case in [[1400, 900, 1.0], [1400, 900, 1.5]]:
+		win.size = Vector2i(case[0], case[1])
+		win.content_scale_factor = case[2]
+		await _wait(0.8)
+		var tag := "%d" % int(roundf(float(case[2]) * 100.0))
+		var view: Vector2 = main._viewport_size()
+		# the plain buttons of the panels that show, with the icon of their text
+		var missing := []
+		var with_icon := 0
+		var stack: Array = [main.hud]
+		var rows := []
+		while not stack.is_empty():
+			var n: Node = stack.pop_back()
+			for c in n.get_children():
+				stack.append(c)
+			if n is Button and n.get_class() == "Button" and (n as Button).is_visible_in_tree() and (n as Button).theme_type_variation == &"":
+				var b := n as Button
+				if UiTheme.BUTTON_ICONS.has(b.text.strip_edges()):
+					if b.icon == null:
+						missing.append(b.text)
+					else:
+						with_icon += 1
+			# a row of controls: their middles on one line
+			if n is HBoxContainer and (n as Control).is_visible_in_tree() and n.get_child_count() > 1:
+				var mids := []
+				for c in n.get_children():
+					if c is Control and (c as Control).visible and (c is Button or c is Label or c is LineEdit or c is SpinBox or c is OptionButton):
+						mids.append((c as Control).get_global_rect().get_center().y)
+				if mids.size() > 1:
+					var spread: float = (mids.max() - mids.min()) * float(case[2])
+					if spread > 1.0:
+						rows.append([str(n.get_path()).get_slice("hud/", 1), snappedf(spread, 0.1)])
+		checks["%s: the plain buttons with an icon in the theme show it" % tag] = missing.is_empty() and with_icon > 0
+		checks["%s: the controls of each row share a middle" % tag] = rows.is_empty()
+		var pr: Rect2 = main.editor.panel.get_global_rect()
+		checks["%s: the Place panel stands inside the window" % tag] = Rect2(Vector2.ZERO, view).grow(0.5).encloses(pr)
+		info["case_" + tag] = {"missing": missing, "with_icon": with_icon, "rows": rows.slice(0, 20), "place": [pr.position.x, pr.position.y, pr.size.x, pr.size.y]}
+		await _shot_redrawn("theme_place_" + tag)
+	win.content_scale_factor = 1.0
+	await _wait(0.4)
+	main._set_selection([], false)
+	main.dock.open_row("equipment", "Exchangers")
+	await _wait(0.6)
+	await _shot_redrawn("theme_equipment")
+	main.dock.close()
+	main.set_edit_mode(false)
+	main.command_search.open()
+	main.command_search.field.text = "val"
+	main.command_search.field.text_changed.emit("val")
+	await _wait(0.3)
+	await _shot_redrawn("theme_search")
+	main.command_search.close()
+	main.dock.open("help")
+	await _wait(0.4)
+	await _shot_redrawn("theme_keys")
+	main.dock.close()
+	var failed := []
+	for k in checks.keys():
+		if not checks[k]:
+			failed.append(k)
+	_save_json("selftest_theme.json", {"checks": checks, "failed": failed, "info": info})
+	get_tree().quit()
 
 
 ## Opens a category of the Site menu (its tiles beside the menu), as a user would with two clicks.

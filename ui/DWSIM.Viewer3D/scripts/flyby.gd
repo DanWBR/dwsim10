@@ -222,7 +222,7 @@ func _show_card(s: Dictionary, t: float, dur: float) -> void:
 		_title.text = str(d.get("tag", ""))
 		_title.set_meta("id", id)
 		_sub.text = str(d.get("desc", ""))
-		_step.text = "Unit %d of %d, in process order" % [int(s["k"]), int(s["n"])]
+		_step.text = tr("Unit %d of %d, in process order") % [int(s["k"]), int(s["n"])]
 		for c in _rows.get_children():
 			c.queue_free()
 		var props = d.get("props", {})

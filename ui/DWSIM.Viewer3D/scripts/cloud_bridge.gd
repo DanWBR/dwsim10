@@ -158,7 +158,7 @@ func on_bridged(m: Dictionary) -> void:
 	var units := equipment()
 	for i in units.size():
 		var u: Dictionary = units[i]
-		var where := str(u["equipment"]) if u.get("equipment") != null else "a fitted shape"
+		var where := str(u["equipment"]) if u.get("equipment") != null else tr("a fitted shape")
 		_unit_pick.add_item("%s (%s)" % [str(u.get("tag", "")), where])
 		if str(u.get("id", "")) == _want_unit:
 			pick = i
@@ -190,27 +190,27 @@ func line_text() -> String:
 	var l := line()
 	if l.is_empty():
 		if not bool(info.get("extracted", false)):
-			return "[color=#455261]Find plant has not run on this cloud yet, so there is not a line to take. The button is in Settings, on the row of the point cloud.[/color]"
-		return "[color=#455261]The extraction did not find a line in this cloud.[/color]"
+			return "[color=#455261]%s[/color]" % tr("Find plant has not run on this cloud yet, so there is not a line to take. The button is in Settings, on the row of the point cloud.")
+		return "[color=#455261]%s[/color]" % tr("The extraction did not find a line in this cloud.")
 	var sizes: Array = l.get("sizes", [])
 	var pipes := PackedStringArray()
 	for s in sizes:
 		if not pipes.has(str(s.get("text", ""))):
 			pipes.append(str(s.get("text", "")))
-	var text := "[b]%.2f m[/b] of %s, %.2f m of rise\n" % [float(l.get("length", 0.0)), " and ".join(pipes), float(l.get("rise", 0.0))]
-	var parts := PackedStringArray([_plural(int(l.get("elbows90", 0)), "elbow of 90°", "elbows of 90°")])
+	var text := tr("[b]%.2f m[/b] of %s, %.2f m of rise") % [float(l.get("length", 0.0)), (" " + tr("and") + " ").join(pipes), float(l.get("rise", 0.0))] + "\n"
+	var parts := PackedStringArray([_plural(int(l.get("elbows90", 0)), tr("elbow of 90°"), tr("elbows of 90°"))])
 	if int(l.get("elbows45", 0)) > 0:
-		parts.append(_plural(int(l["elbows45"]), "elbow of 45°", "elbows of 45°"))
+		parts.append(_plural(int(l["elbows45"]), tr("elbow of 45°"), tr("elbows of 45°")))
 	if int(l.get("reducers", 0)) > 0:
-		parts.append(_plural(int(l["reducers"]), "reducer", "reducers"))
+		parts.append(_plural(int(l["reducers"]), tr("reducer"), tr("reducers")))
 	if int(l.get("tees", 0)) > 0:
-		parts.append(_plural(int(l["tees"]), "tee", "tees"))
+		parts.append(_plural(int(l["tees"]), tr("tee"), tr("tees")))
 	text += ", ".join(parts) + "\n"
 	if l.get("target") != null:
-		text += "It joins %s and %s, as %s does in the flowsheet.\n" % [str(l.get("fromTag", "")), str(l.get("toTag", "")), str(l.get("targetTag", ""))]
+		text += tr("It joins %s and %s, as %s does in the flowsheet.") % [str(l.get("fromTag", "")), str(l.get("toTag", "")), str(l.get("targetTag", ""))] + "\n"
 		var now = l.get("now")
 		if now is Dictionary:
-			text += "%s has now %.2f m, %.2f m of rise and %.1f mm inside.\n" % [str(l.get("targetTag", "")), float(now.get("length", 0.0)), float(now.get("rise", 0.0)), float(now.get("diameter", 0.0))]
+			text += tr("%s has now %.2f m, %.2f m of rise and %.1f mm inside.") % [str(l.get("targetTag", "")), float(now.get("length", 0.0)), float(now.get("rise", 0.0)), float(now.get("diameter", 0.0))] + "\n"
 	else:
 		var ends := PackedStringArray()
 		if l.get("from") != null:
@@ -218,9 +218,9 @@ func line_text() -> String:
 		if l.get("to") != null:
 			ends.append(str(l["to"]))
 		if ends.is_empty():
-			text += "Its ends do not reach a piece of equipment of the scan.\n"
+			text += tr("Its ends do not reach a piece of equipment of the scan.") + "\n"
 		else:
-			text += "It reaches %s; the flowsheet does not join the same two objects.\n" % " and ".join(ends)
+			text += tr("It reaches %s; the flowsheet does not join the same two objects.") % (" " + tr("and") + " ").join(ends) + "\n"
 	for n in l.get("notes", []):
 		text += "[color=#455261]%s[/color]\n" % str(n)
 	return text.strip_edges()
@@ -252,7 +252,7 @@ func _show_line() -> void:
 	_targets = []
 	_target.clear()
 	if l.get("target") != null:
-		var kind := "fills it" if str(l.get("targetKind", "")) == "pipe" else "a new Pipe Segment in its place"
+		var kind := tr("fills it") if str(l.get("targetKind", "")) == "pipe" else tr("a new Pipe Segment in its place")
 		_targets.append(str(l["target"]))
 		_target.add_item("%s (%s)" % [str(l.get("targetTag", "")), kind])
 	for p in info.get("pipes", []):

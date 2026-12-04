@@ -99,12 +99,15 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
 
         /// <summary>
         /// The command line of the window: Godot's own options first, then, after "--", the ones the
-        /// window reads (port, token and the title).
+        /// window reads (port, token, language and the title).
         /// </summary>
         public static string Arguments(FlowsheetLink link, bool compatibilityRenderer = false)
         {
             var godot = compatibilityRenderer ? "--rendering-method gl_compatibility " : "";
-            return godot + "-- --dwsim-port=" + link.Port + " --dwsim-token=" + link.Token;
+            // the window speaks the language of DWSIM when it has a file for it (res://locales)
+            var lang = (DWSIM.GlobalSettings.Settings.CultureInfo ?? "").Trim();
+            return godot + "-- --dwsim-port=" + link.Port + " --dwsim-token=" + link.Token
+                + (lang.Length > 0 ? " --lang=" + lang : "");
         }
 
         /// <summary>
