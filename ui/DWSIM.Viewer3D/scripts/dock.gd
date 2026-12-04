@@ -128,6 +128,8 @@ func _groups() -> Array:
 			"show": func(): return m.twin3d != null and not m.twin3d.round.is_empty()},
 		{"id": "fold", "bar": "bottom", "icon": "arrows-minimize", "title": "Fold the panels down to their titles",
 			"action": func(): m.toggle_panels()},
+		{"id": "search", "bar": "bottom", "icon": "search", "title": "Search the commands, the equipment and the tags", "hint": "Ctrl+K",
+			"action": func(): m.command_search.open()},
 		{"id": "help", "bar": "bottom", "icon": "keyboard", "title": "Keys and mouse", "hint": "F1",
 			"panel": func(): return m.card},
 	]

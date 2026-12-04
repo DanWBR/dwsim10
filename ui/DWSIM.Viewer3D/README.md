@@ -56,7 +56,8 @@ A column of icons runs down the left edge and a row of icons along the bottom, a
 button in the bottom left corner that hides and shows both. The column opens the menus of what goes
 in the scene or shows on it: Equipment, Site, Layers and Surroundings. The row holds the edit lock,
 the Selection and View menus, the walk, the flyby, following a person, the chat, the round of the
-digital twin (when it has one), a button that folds every panel and the help of the keys (F1). A
+digital twin (when it has one), the count of the labels hidden for lack of room (when there are
+any), a button that folds every panel, the search (Ctrl+K) and the help of the keys (F1). A
 row of a menu does what its key does, a switch stays in its menu so that the next one can change
 too, and Esc or a click on the scene closes the menu. The icons are Tabler Icons (MIT).
 
@@ -66,6 +67,15 @@ picture and the name of each object (and its cost, on the site). When you pick a
 close, so that the next click goes to the ground, and a strip at the bottom of the window says what
 the tool in hand does until you put it down with Esc or the right button. P opens and closes the
 Equipment menu, and U the Site menu.
+
+Ctrl+K, or the magnifier in the bottom row, opens a search box at the top of the window. It finds
+every command of the menus (with its menu and its key), the categories and the objects of the
+Equipment menu, and the objects of the plant by their tags. When the box is empty, it lists the
+menus. The arrows move the lit row, Enter runs it and a click runs any row. If you choose a
+category, the Equipment menu opens on it; if you choose an object of the palette, it goes into
+your hand as its tile would put it; and if you choose a tag, the window selects that object and
+centres it. While the layout is locked, the commands that edit carry "(edit mode)" and only say
+how to unlock it. Esc clears the search and then closes the box, and a click outside closes it too.
 
 The title strip at the top left shows the name of the simulation, its counts, the mode and the
 assistant on one line. The panels stand in regions that `dock.gd` lays out on every frame: the

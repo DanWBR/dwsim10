@@ -49,6 +49,7 @@ const SHORTCUTS := [
 		["Shift+Enter", "Ask the DWSIM Assistant about the selection (or the plant)"],
 		["F12", "Chat with the DWSIM Assistant in this window"],
 		["Esc", "Clear the selection"],
+		["Ctrl+K", "Search the commands, the equipment and the tags"],
 	]],
 	["Edit mode (F3)", [
 		["F3", "Edit mode on / off"],
@@ -208,6 +209,8 @@ var view_cube: ViewCube
 var panels_button: Button
 ## The bars of icons on the left and at the bottom, with their menus (dock.gd).
 var dock
+## The search of the commands and of the plant (Ctrl+K).
+var command_search: CommandSearch
 var _dock_clock := 0.0
 ## The panels that fold under their title (_foldable): {panel, body, head, title, open}.
 var _folds: Array = []
@@ -1690,6 +1693,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	# the keys move the view again
 	if event is InputEventMouseButton and event.pressed and get_viewport().gui_get_focus_owner() != null:
 		get_viewport().gui_get_focus_owner().release_focus()
+	# Ctrl+K opens the command search, and a click outside it closes it
+	if command_search != null and command_search.handle(event):
+		return
 	# a menu of the bars closes first (Esc, a click on the scene); F1 opens the help
 	if dock != null and dock.handle(event):
 		return
@@ -2409,6 +2415,8 @@ func _build_hud() -> void:
 	dock.name = "dock"
 	add_child(dock)
 	dock.build(hud)
+	command_search = CommandSearch.new(self)
+	command_search.build(hud)
 	# the button that folds every panel down to its title, in the bottom row
 	panels_button = dock.buttons["fold"]
 	_update_panels_button()

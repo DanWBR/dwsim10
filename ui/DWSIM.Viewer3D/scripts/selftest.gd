@@ -75,6 +75,8 @@ func _ready() -> void:
 		_run_menus()
 	elif item_id == "labels":
 		_run_labels()
+	elif item_id == "search":
+		_run_search()
 	elif item_id.begins_with("review:"):
 		_run_review(item_id.substr(7))
 	else:
@@ -2563,6 +2565,195 @@ func _run_labels() -> void:
 			failed.append(k)
 	_save_json("selftest_labels.json", {"checks": checks, "failed": failed, "log": log})
 	get_tree().quit()
+
+
+## The self-test of the command search ("--selftest-item=search"): Ctrl+K opens it; at 100 % and
+## 150 % it stands inside the window, clear of the bars, with each row's text and menu on one line;
+## a search finds a command (and Enter runs it), a tag of the plant (and selects it), a category of
+## the Equipment menu (and opens it), an object of the palette (in hand); the arrows move the lit
+## row; a command that edits says the layout is locked; Esc, a click outside and Ctrl+K close it.
+## It writes selftest_search.json.
+func _run_search() -> void:
+	OS.low_processor_usage_mode = false
+	for i in 600:
+		if not main.entries.is_empty():
+			break
+		await _wait(0.1)
+	await _wait(2.0)
+	_key(KEY_ESCAPE)
+	await _wait(0.2)
+	main.set_edit_mode(false)
+	var cs: CommandSearch = main.command_search
+	var d = main.dock
+	var win := get_window()
+	var checks := {}
+	var log := {}
+	_key(KEY_K, true)
+	await _wait(0.3)
+	checks["Ctrl+K opens the search with the focus in its box"] = cs.is_open() and cs.field.has_focus()
+	checks["an empty search lists the menus"] = cs.results.size() >= 3 and cs.results.all(func(e): return str(e["where"]).ends_with("menu"))
+	_key(KEY_K, true)
+	await _wait(0.3)
+	checks["Ctrl+K again closes it"] = not cs.is_open()
+	for case in [[1400, 900, 1.0], [1400, 900, 1.5], [900, 600, 1.25]]:
+		win.size = Vector2i(case[0], case[1])
+		win.content_scale_factor = case[2]
+		await _wait(0.6)
+		var tag := "%dx%d_%d" % [case[0], case[1], int(round(float(case[2]) * 100.0))]
+		cs.open()
+		_type(cs, "e")
+		await _wait(0.4)
+		var size: Vector2 = main._viewport_size()
+		var r := cs.get_global_rect()
+		var inside := Rect2(Vector2.ZERO, size).grow(0.5).encloses(r)
+		var clear := not r.intersects(d.left_bar.get_global_rect().grow(-1.0)) and not r.intersects(d.bottom_bar.get_global_rect().grow(-1.0))
+		checks["%s: the search stands inside the window, clear of the bars" % tag] = inside and clear
+		var spread := 0.0
+		for b in cs.list.get_children():
+			var side := (b as Control).get_child(0) as Control
+			spread = maxf(spread, absf((b as Control).get_global_rect().get_center().y - side.get_global_rect().get_center().y) * float(case[2]))
+		checks["%s: the text and the menu of each row share a middle" % tag] = spread <= 1.0
+		log[tag] = {"rect": [r.position.x, r.position.y, r.size.x, r.size.y], "rows": cs.list.get_child_count(), "spread": spread}
+		cs.close()
+	win.size = Vector2i(1400, 900)
+	win.content_scale_factor = 1.0
+	await _wait(0.6)
+	# a command, and Enter runs it
+	var values_before: bool = main.values_root.visible
+	cs.open()
+	_type(cs, "values")
+	await _wait(0.2)
+	log["values"] = cs.results.map(func(e): return e["text"])
+	checks["'values' finds Values on the plant first"] = not cs.results.is_empty() and cs.results[0]["text"] == "Values on the plant"
+	cs.field.text_submitted.emit(cs.field.text)
+	await _wait(0.4)
+	checks["Enter runs it and closes the search"] = main.values_root.visible != values_before and not cs.is_open()
+	main.values_root.visible = values_before
+	# the arrows move the lit row
+	cs.open()
+	_type(cs, "view")
+	await _wait(0.2)
+	var down := InputEventKey.new()
+	down.keycode = KEY_DOWN
+	down.pressed = true
+	cs._field_key(down)
+	checks["the down arrow lights the next row"] = cs.current == 1 or cs.results.size() < 2
+	cs.close()
+	# a tag of the plant
+	var tag_id := ""
+	var tag_name := ""
+	for id in main.entries.keys():
+		var t := str(main.entries[id]["data"].get("tag", ""))
+		if t != "" and main.entries[id]["kind"] != "line" and not main.entries[id]["data"].has("site"):
+			tag_id = id
+			tag_name = t
+			break
+	if tag_id != "":
+		cs.open()
+		_type(cs, tag_name)
+		await _wait(0.2)
+		log["tag"] = [tag_name, cs.results.map(func(e): return e["text"]).slice(0, 5)]
+		checks["a tag finds its object first"] = not cs.results.is_empty() and cs.results[0]["text"] == tag_name
+		cs.run(0)
+		await _wait(0.6)
+		checks["running it selects the object"] = main.selected.has(tag_id)
+		_key(KEY_ESCAPE)
+		await _wait(0.3)
+	# a command that edits, while the layout is locked
+	cs.open()
+	_type(cs, "turn the selection")
+	await _wait(0.2)
+	var at := -1
+	for k in cs.results.size():
+		if cs.results[k]["text"] == "Turn the selection":
+			at = k
+	checks["a command that edits is marked as such"] = at >= 0 and (cs.list.get_child(at).get_child(0) as Label).text.contains("edit mode")
+	cs.run(at)
+	await _wait(0.3)
+	checks["while the layout is locked it only says so"] = main.toast.visible and str(main.toast.text).contains("locked")
+	# a category of the Equipment menu, and an object of the palette, in edit mode
+	main.set_edit_mode(true)
+	await _wait(0.3)
+	if main.tools.has_catalog():
+		cs.open()
+		_type(cs, "exchangers")
+		await _wait(0.2)
+		at = -1
+		for k in cs.results.size():
+			if cs.results[k]["text"] == "Exchangers":
+				at = k
+				break
+		log["exchangers"] = cs.results.map(func(e): return [e["text"], e["where"]]).slice(0, 6)
+		checks["'exchangers' finds the category of the Equipment menu"] = at >= 0
+		cs.run(at)
+		await _wait(0.6)
+		checks["running it opens the category beside the Equipment menu"] = d.is_open("equipment") and d.sub != null and d.sub.visible
+		await _shot_redrawn("search_category")
+		d.close()
+		cs.open()
+		_type(cs, "cooler")
+		await _wait(0.2)
+		log["cooler"] = cs.results.map(func(e): return e["text"]).slice(0, 5)
+		at = -1
+		for k in cs.results.size():
+			if cs.results[k]["text"] == "Place Cooler":
+				at = k
+				break
+		checks["'cooler' finds the Cooler of the palette"] = at >= 0
+		cs.run(at)
+		await _wait(0.4)
+		checks["running it puts the Cooler in hand"] = main.tools.place_type == "Cooler"
+		_key(KEY_ESCAPE)
+		await _wait(0.3)
+	main.set_edit_mode(false)
+	# the picture of a search, and the ways to close it
+	cs.open()
+	_type(cs, "pump")
+	await _wait(0.3)
+	await _shot_redrawn("search_pump")
+	_key(KEY_ESCAPE)
+	await _wait(0.2)
+	checks["Esc clears the search first"] = cs.is_open() and cs.field.text == ""
+	cs.field.gui_input.emit(_esc())
+	await _wait(0.2)
+	checks["Esc again closes it"] = not cs.is_open()
+	d._on_bar_button(d.buttons["search"])
+	await _wait(0.2)
+	checks["the magnifier of the bottom row opens it"] = cs.is_open()
+	_click(Vector2(main._viewport_size().x * 0.5, main._viewport_size().y * 0.75))
+	await _wait(0.3)
+	checks["a click outside closes it"] = not cs.is_open()
+	var failed := []
+	for k in checks.keys():
+		if not checks[k]:
+			failed.append(k)
+	_save_json("selftest_search.json", {"checks": checks, "failed": failed, "log": log})
+	get_tree().quit()
+
+
+func _type(cs: CommandSearch, text: String) -> void:
+	cs.field.text = text
+	cs.field.text_changed.emit(text)
+
+
+func _esc() -> InputEventKey:
+	var e := InputEventKey.new()
+	e.keycode = KEY_ESCAPE
+	e.pressed = true
+	return e
+
+
+## A picture of the window as it is: a window on a hidden desktop draws again only when its size
+## changes, so the size steps aside and back first.
+func _shot_redrawn(name: String) -> void:
+	var win := get_window()
+	var keep := win.size
+	for i in 2:
+		win.size = keep + Vector2i(1, 0)
+		await _wait(0.2)
+		win.size = keep
+		await _wait(0.3)
+	await _shot(name, false)
 
 
 ## Opens a category of the Site menu (its tiles beside the menu), as a user would with two clicks.
