@@ -59,7 +59,6 @@ nav:
       - Installation: getting-started/installation.md
       - First Flowsheet (C#): getting-started/first-flowsheet-csharp.md
       - First Flowsheet (Python): getting-started/first-flowsheet-python.md
-      - Patron Activation: getting-started/patron-activation.md
   - API Reference:
       - Flowsheet: api/flowsheet.md
       - Drawing: api/drawing.md

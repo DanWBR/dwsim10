@@ -1,7 +1,10 @@
 # 11 — Rigorous Distillation (Methanol/Water)
 
 A 30-stage column with feed on stage 15, condenser spec by reflux ratio,
-reboiler spec by molar flow, with explicit top pressure and column ΔP.
+reboiler spec by molar flow, with explicit top pressure and column ΔP. The
+stage number of `WithFeed` counts from zero, so stage 15 is 14 (15 would put
+the feed on `Stage16`). The column needs more than the default 100 iterations
+of its solver, so the example raises the limit with `WithMaxIterations`.
 
 === "Python"
 
@@ -26,7 +29,8 @@ reboiler spec by molar flow, with explicit top pressure and column ΔP.
 
     (fs.AddDistillationColumn("T-201")
        .WithNumberOfStages(30)
-       .WithFeed(feed, 15)
+       .WithMaxIterations(1000)
+       .WithFeed(feed, 14)
        .WithDistillate(dist).WithBottoms(bot)
        .WithCondenserDuty(cd).WithReboilerDuty(rd)
        .WithCondenserSpec("Reflux Ratio", 1.5)
@@ -61,7 +65,8 @@ reboiler spec by molar flow, with explicit top pressure and column ΔP.
 
     fs.AddDistillationColumn("T-201")
       .WithNumberOfStages(30)
-      .WithFeed(feed, 15)
+      .WithMaxIterations(1000)
+      .WithFeed(feed, 14)
       .WithDistillate(dist).WithBottoms(bot)
       .WithCondenserDuty(cd).WithReboilerDuty(rd)
       .WithCondenserSpec("Reflux Ratio", 1.5)
@@ -72,6 +77,7 @@ reboiler spec by molar flow, with explicit top pressure and column ΔP.
     fs.AutoLayout();
     fs.Solve();
     System.Console.WriteLine($"x_MeOH (dist) = {dist.OverallMoleFraction("Methanol"):F4}");
+    System.Console.WriteLine($"x_H2O  (bot)  = {bot.OverallMoleFraction("Water"):F4}");
     ```
 
 === "VB.NET"
@@ -96,7 +102,8 @@ reboiler spec by molar flow, with explicit top pressure and column ΔP.
 
     fs.AddDistillationColumn("T-201") _
       .WithNumberOfStages(30) _
-      .WithFeed(feed, 15) _
+      .WithMaxIterations(1000) _
+      .WithFeed(feed, 14) _
       .WithDistillate(dist).WithBottoms(bot) _
       .WithCondenserDuty(cd).WithReboilerDuty(rd) _
       .WithCondenserSpec("Reflux Ratio", 1.5) _
@@ -106,4 +113,6 @@ reboiler spec by molar flow, with explicit top pressure and column ΔP.
 
     fs.AutoLayout()
     fs.Solve()
+    Console.WriteLine($"x_MeOH (dist) = {dist.OverallMoleFraction("Methanol"):F4}")
+    Console.WriteLine($"x_H2O  (bot)  = {bot.OverallMoleFraction("Water"):F4}")
     ```
