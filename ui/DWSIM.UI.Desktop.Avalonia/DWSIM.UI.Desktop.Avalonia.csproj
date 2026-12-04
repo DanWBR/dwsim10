@@ -102,6 +102,11 @@
     <Content Include="$(MSBuildThisFileDirectory)..\..\content\whatsnew.txt" Link="whatsnew.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <!-- The translation catalogs, into locales/<language>/ next to the executable. -->
+  <ItemGroup>
+    <Content Include="$(MSBuildThisFileDirectory)..\..\locales\**\*.po" Link="locales\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <ItemGroup>
     <EmbeddedResource Update="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>

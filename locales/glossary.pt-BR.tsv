@@ -54,16 +54,16 @@ enthalpy	entalpia|entalpias
 entropy	entropia|entropias
 heat capacity	capacidade calorífica|capacidades caloríficas
 vapor pressure	pressão de vapor
-bubble point	ponto de bolha
-dew point	ponto de orvalho
+bubble point	ponto de bolha|pontos de bolha
+dew point	ponto de orvalho|pontos de orvalho
 phase envelope	envelope de fases
 critical point	ponto crítico
-mass flow	vazão mássica
-molar flow	vazão molar
-volumetric flow	vazão volumétrica
+mass flow	vazão mássica|vazões mássicas
+molar flow	vazão molar|vazões molares
+volumetric flow	vazão volumétrica|vazões volumétricas
 mass fraction	fração mássica|frações mássicas
 mole fraction	fração molar|frações molares
-vapor fraction	fração de vapor
+vapor fraction	fração de vapor|frações de vapor|fração molar de vapor|fração mássica de vapor
 heat duty	carga térmica
 duty	carga térmica|carga
 pressure drop	queda de pressão|perda de carga

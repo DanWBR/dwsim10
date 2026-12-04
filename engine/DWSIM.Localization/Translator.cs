@@ -87,7 +87,7 @@ namespace DWSIM.Localization
             if (!string.IsNullOrEmpty(key))
             {
                 foreach (var c in _chain)
-                    if (c.TryGetByKey(key, out result)) return result;
+                    if (c.TryGetByKey(key, english, out result)) return result;
             }
             return english ?? key;
         }

@@ -56,7 +56,7 @@ button.Text = L10n.T("Flash");
 
 ## The tool
 
-`tools/DWSIM.L10n` reads `l10n.json` and has three commands. Run them from the root of the
+`tools/DWSIM.L10n` reads `l10n.json` and has four commands. Run them from the root of the
 repository:
 
 ```
@@ -81,6 +81,20 @@ dotnet run --project tools/DWSIM.L10n -- check --verbose
   exits with 2 when it finds one. With `--require-complete`, it also exits with 1 when a text is
   missing or fuzzy. With `--verbose`, it lists the translations that don't use the words of the
   glossary.
+- **seed:** Fills the empty entries from the translations of old `.resx` files. The file that
+  `--legacy <file.json>` names lists, for each language, the `.resx` files with the prefix of
+  their keys and the whole-word replacements that undo a bad global replace of the old texts. A
+  keyed entry takes the old translation of its key, and an entry without a key takes the
+  translation of a keyed entry with the same English text. Every seeded entry is fuzzy, so it
+  reaches the interface only after a translator reviews it. An old translation is left out when
+  it is the English text itself or when its placeholders differ.
+
+Another repository can keep its own `l10n.json` and run the tool with `--config`. A domain there
+may list templates of other catalogs under `skipTemplates`, so that it leaves out the texts that
+those catalogs already carry: the classic interface of DWSIM_Private reads most of its keys from
+the engine catalog and keeps only the rest in its `classic` domain.
+
+The apps copy `<language>/*.po` to `locales/<language>/` next to the executable when they build.
 
 ## Translating
 

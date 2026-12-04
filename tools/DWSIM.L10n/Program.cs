@@ -32,6 +32,8 @@ Commands:
   check     Counts the translated, fuzzy and missing texts of each catalog, and reports the
             files that don't parse and the translations whose placeholders differ from the
             English text. With --verbose, it also lists the texts that don't follow the glossary.
+  seed      Fills the empty entries of the catalogs from the translations of the old .resx
+            files that --legacy lists, as fuzzy entries for a translator to review.
 
 Options:
   --config <file>      The l10n.json file (default: locales/l10n.json).
@@ -39,6 +41,7 @@ Options:
   --language <code>    Only this language (may repeat).
   --require-complete   check: exit with 1 when a text is missing or fuzzy.
   --verbose            check: list the glossary warnings.
+  --legacy <file>      seed: the JSON file that lists the old .resx files of each language.
 
 Exit codes: 0 when everything is fine, 1 when --require-complete finds a missing text, 2 on errors.";
 
@@ -58,6 +61,7 @@ Exit codes: 0 when everything is fine, 1 when --require-complete finds a missing
             var languages = new List<string>();
             var requireComplete = false;
             var verbose = false;
+            string legacy = null;
             for (var i = 1; i < args.Length; i++)
             {
                 string Value()
@@ -72,6 +76,7 @@ Exit codes: 0 when everything is fine, 1 when --require-complete finds a missing
                     case "--language": languages.Add(Value()); break;
                     case "--require-complete": requireComplete = true; break;
                     case "--verbose": verbose = true; break;
+                    case "--legacy": legacy = Value(); break;
                     default:
                         Console.Error.WriteLine("Unknown option " + args[i] + ".\n\n" + Usage);
                         return 2;
@@ -86,6 +91,9 @@ Exit codes: 0 when everything is fine, 1 when --require-complete finds a missing
                     case "extract": return Commands.Extract(config, domains, Console.Out);
                     case "merge": return Commands.Merge(config, domains, languages, Console.Out);
                     case "check": return Commands.Check(config, domains, languages, requireComplete, verbose, Console.Out);
+                    case "seed":
+                        if (legacy == null) throw new ArgumentException("seed needs --legacy <file>.");
+                        return Seeder.Seed(config, legacy, domains, languages, Console.Out);
                     default:
                         Console.Error.WriteLine("Unknown command " + command + ".\n\n" + Usage);
                         return 2;

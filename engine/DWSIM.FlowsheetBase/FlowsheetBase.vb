@@ -631,7 +631,8 @@ Imports DWSIM.ExtensionMethods
 
     ''' <summary>
     ''' Looks up a localised string by key, searching flowsheet string resources first, then property name resources.
-    ''' Falls back to the original key if no translation is found.
+    ''' Falls back to the original key if no translation is found. The text comes in the language of
+    ''' the interface when the catalogs (locales/*.po) carry it, and in English otherwise.
     ''' </summary>
     ''' <param name="text">The resource key or property path to translate.</param>
     ''' <returns>The localised string, or <paramref name="text"/> if no translation exists.</returns>
@@ -640,6 +641,17 @@ Imports DWSIM.ExtensionMethods
         If _translatefunction IsNot Nothing Then
             Return _translatefunction.Invoke(text)
         End If
+
+        Return GetTranslatedString(text, Global.DWSIM.Localization.L10n.Current)
+
+    End Function
+
+    ''' <summary>
+    ''' Looks up a string by key in the English resources and translates it with the translator of
+    ''' a language: "Strings/&lt;key&gt;" for the flowsheet strings, "Properties/&lt;key&gt;" for the
+    ''' property names.
+    ''' </summary>
+    Private Function GetTranslatedString(text As String, translator As Global.DWSIM.Localization.Translator) As String
 
         If rm Is Nothing Then
             rm = New Resources.ResourceManager("DWSIM.FlowsheetBase.Strings", Assembly.GetExecutingAssembly())
@@ -652,7 +664,7 @@ Imports DWSIM.ExtensionMethods
         Dim ttext As String = rm.GetString(text, Globalization.CultureInfo.InvariantCulture)
 
         If Not ttext Is Nothing AndAlso Not ttext.Equals(text) Then
-            Return ttext
+            Return translator.Key("Strings/" + text, ttext)
         Else
             If prm Is Nothing Then
                 prm = New Resources.ResourceManager("DWSIM.FlowsheetBase.Properties", Assembly.GetExecutingAssembly())
@@ -661,10 +673,10 @@ Imports DWSIM.ExtensionMethods
                 If text.Split("/"c).Length = 2 Then
                     Dim prop As String = text.Split("/"c)(0)
                     Dim ttext2 As String = prm.GetString(prop, Globalization.CultureInfo.InvariantCulture)
-                    If ttext2 Is Nothing Then Return text Else Return ttext2 + " / " + text.Split("/"c)(1)
+                    If ttext2 Is Nothing Then Return text Else Return translator.Key("Properties/" + prop, ttext2) + " / " + text.Split("/"c)(1)
                 Else
                     Dim ttext2 As String = prm.GetString(text, Globalization.CultureInfo.InvariantCulture)
-                    If ttext2 Is Nothing Then Return text Else Return ttext2
+                    If ttext2 Is Nothing Then Return text Else Return translator.Key("Properties/" + text, ttext2)
                 End If
             Catch ex As Exception
                 Return text
@@ -673,12 +685,16 @@ Imports DWSIM.ExtensionMethods
 
     End Function
 
-    ''' <summary>Overload that ignores <paramref name="locale"/> and delegates to <see cref="GetTranslatedString(String)"/>.</summary>
+    ''' <summary>
+    ''' Looks up a string by key and translates it into <paramref name="locale"/> ("en", "pt-BR"...),
+    ''' whatever the language of the interface is. An empty locale means the language of the interface.
+    ''' </summary>
     ''' <param name="text">The resource key or property path to translate.</param>
-    ''' <param name="locale">Unused; reserved for future locale-aware lookup.</param>
+    ''' <param name="locale">The language of the text.</param>
     ''' <returns>The localised string.</returns>
     Public Function GetTranslatedString(text As String, locale As String) As String Implements IFlowsheet.GetTranslatedString
-        Return GetTranslatedString(text)
+        If String.IsNullOrEmpty(locale) Then Return GetTranslatedString(text)
+        Return GetTranslatedString(text, Global.DWSIM.Localization.L10n.For(locale))
     End Function
 
     ''' <summary>Gets or sets the dictionary of all graphic objects currently placed on the flowsheet surface, keyed by unique ID.</summary>

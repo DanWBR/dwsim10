@@ -62,7 +62,7 @@ namespace DWSIM.Localization
         /// <summary>The language of the interface ("en" until the host sets it).</summary>
         public static string Language => _current.Language;
 
-        /// <summary>The errors of the catalogs that could not be read (the file and the reason).</summary>
+        /// <summary>The errors of the catalogs of the current folders that could not be read (the file and the reason).</summary>
         public static IList<string> LoadErrors { get; } = new List<string>();
 
         /// <summary>
@@ -211,6 +211,7 @@ namespace DWSIM.Localization
         private static void Reload()
         {
             _cache.Clear();
+            lock (LoadErrors) LoadErrors.Clear();
             var language = _current.Language;
             _current = new Translator(language, LoadChain(language));
             _cache[language] = _current;

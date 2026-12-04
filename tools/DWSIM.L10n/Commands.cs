@@ -42,10 +42,19 @@ namespace DWSIM.Tools.L10n
                 var pot = NewTemplate(domain.Name);
                 var index = new Dictionary<string, PoEntry>(StringComparer.Ordinal);
                 var files = 0;
+                var skip = new HashSet<string>(StringComparer.Ordinal);
+                foreach (var other in domain.SkipTemplates)
+                {
+                    var path = Path.Combine(config.RootPath, other);
+                    if (!File.Exists(path)) throw new FileNotFoundException("The domain " + domain.Name + " skips the entries of " + other + ", which doesn't exist.");
+                    foreach (var e in PoFile.Load(path).Entries) skip.Add(e.LookupKey);
+                }
+                var skippedOther = 0;
 
                 void Add(string file, FoundText t)
                 {
                     var key = t.Context == null ? t.Id : t.Context + "\u0004" + t.Id;
+                    if (skip.Contains(key)) { skippedOther++; return; }
                     if (!index.TryGetValue(key, out var e))
                     {
                         e = new PoEntry { Context = t.Context, Id = t.Id, IdPlural = t.IdPlural };
@@ -84,7 +93,8 @@ namespace DWSIM.Tools.L10n
                 pot.Save(target);
                 output.WriteLine("{0,-12} {1,6} texts from {2,5} files -> {3}{4}", domain.Name, pot.Entries.Count, files,
                     Glob.Relative(config.RootPath, target),
-                    skipped > 0 ? "  (" + skipped + " texts built at run time were left out)" : "");
+                    (skipped > 0 ? "  (" + skipped + " texts built at run time were left out)" : "") +
+                    (skippedOther > 0 ? "  (" + skippedOther + " texts are in the skipped templates)" : ""));
             }
             return 0;
         }
@@ -340,7 +350,7 @@ namespace DWSIM.Tools.L10n
             r.Extra = entries.Keys.Count(k => !keys.Contains(k));
         }
 
-        private static SortedSet<int> Placeholders(string text)
+        internal static SortedSet<int> Placeholders(string text)
         {
             var set = new SortedSet<int>();
             foreach (Match m in Placeholder.Matches(text)) set.Add(int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture));
@@ -366,7 +376,7 @@ namespace DWSIM.Tools.L10n
             return s.Length > 60 ? s.Substring(0, 57) + "..." : s;
         }
 
-        private static IEnumerable<DomainConfig> Selected(Config config, IList<string> only)
+        internal static IEnumerable<DomainConfig> Selected(Config config, IList<string> only)
         {
             if (only.Count == 0) return config.Domains;
             var unknown = only.Where(d => !config.Domains.Any(x => string.Equals(x.Name, d, StringComparison.OrdinalIgnoreCase))).ToList();

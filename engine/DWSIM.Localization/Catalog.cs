@@ -70,7 +70,23 @@ namespace DWSIM.Localization
             return false;
         }
 
-        /// <summary>The translation of a string that the code reads by its key.</summary>
+        /// <summary>
+        /// The translation of a string that the code reads by its key. The entry whose English text
+        /// is the given one wins, so that two editions that give one key different texts each find
+        /// their own; any entry of the key serves when none has that text.
+        /// </summary>
+        public bool TryGetByKey(string key, string english, out string translation)
+        {
+            PoEntry e;
+            if (key != null && english != null && _byKey.TryGetValue(PoEntry.MakeKey(key, english), out e))
+            {
+                translation = e.Translation;
+                return true;
+            }
+            return TryGetByKey(key, out translation);
+        }
+
+        /// <summary>The translation of a string that the code reads by its key, whatever its English text.</summary>
         public bool TryGetByKey(string key, out string translation)
         {
             PoEntry e;

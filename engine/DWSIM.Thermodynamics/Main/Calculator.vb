@@ -30,7 +30,9 @@ Public Class Calculator
         If text <> "" Then
 
             Dim retstr As String = _ResourceManager.GetString(text, Culture)
-            If retstr Is Nothing Then Return text Else Return retstr
+            If retstr Is Nothing Then Return text
+            ' the English text, translated when the catalogs (locales/*.po) carry it
+            Return Global.DWSIM.Localization.L10n.Key("Thermodynamics/" + text, retstr)
 
         Else
 

@@ -61,6 +61,13 @@ namespace DWSIM.Tools.L10n
 
         /// <summary>The English .resx files whose entries the code reads by key.</summary>
         public List<ResxSource> Resx { get; set; } = new List<ResxSource>();
+
+        /// <summary>
+        /// Templates of other catalogs, relative to the root, whose entries this domain leaves out:
+        /// the classic interface reads most of its keys from the engine catalog, and a text that
+        /// is already there doesn't need a second translation.
+        /// </summary>
+        public List<string> SkipTemplates { get; set; } = new List<string>();
     }
 
     public class Config
