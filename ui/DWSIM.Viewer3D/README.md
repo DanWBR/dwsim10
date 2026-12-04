@@ -86,6 +86,17 @@ Only the selected items show their tags, so that the tags do not crowd the plant
 in the panel, which the window keeps between runs) shows the tags of every item, and
 `--all-labels` does the same for one run (pictures).
 
+When labels would cover each other or a panel, the window moves them aside: a tag steps up and a
+value steps down, by its own height, up to three times. If a label still doesn't find room, it fades
+out, and a button with a count appears in the bottom row. Its menu lists the hidden labels, and when
+you click one, the window selects that object and centres it (or zooms in where the label stands),
+so that its label shows. The labels of the selection claim their room first, then the equipment's,
+then the rest, and the values last. This covers the tags, the values (V), the labels of the digital
+twin and of the flare study, and what the people say. While you walk the plant (F2), the labels hide
+behind walls and equipment. On the digital twin, each coloured halo carries an icon that says what
+its colour says: a triangle for an alarm, a circle with an exclamation mark for a warning, a check for a reading
+in range, a question mark for a missing reading and an arrow for a move of the what-if or the optimum.
+
 ## Editing the layout
 
 The window opens in simulation mode, where the layout is locked: a drag on an item moves the view

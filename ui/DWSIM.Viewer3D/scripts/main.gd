@@ -867,84 +867,189 @@ func _resolve_prop(path: String) -> String:
 var _declutter_clock := 0.0
 ## How many times a label may step aside (its own height each step) before it fades out.
 const LABEL_STEPS := 3
+## The labels drawn at a fixed size on the screen join this group: the tags, the values, the
+## twin's labels, the labels of the studies and the bubbles of the people. Meta "owner_id" names
+## the object a label belongs to, "declutter_rank" puts it before (0) or after (3) the others, and
+## "declutter_fixed" keeps a marker on its place (it shows there or fades).
+const SCREEN_LABELS := "screen_label"
+## The layers of controls drawn over the plant (the HUD and the legends of the studies) join this
+## group, so that the labels keep out from under their panels.
+const HUD_LAYERS := "hud_layer"
+## The labels the declutter faded out at its last look, as [{"text", "id", "at"}], for the counter
+## at the bottom.
+var hidden_labels: Array = []
+## The labels that had their place at the last look: they keep it before the others of their rank,
+## so two labels of the same rank don't swap places at every look.
+var _placed_before := {}
 
 
-## Labels that would cover each other on the screen step aside: the tags upward and the values
-## downward, by their own height, up to a few times; one that still finds no room fades out (its
-## transparency, so the choice of which labels show stays as the user set it). The selection's
-## labels claim their place first, then the equipment's, then the rest, so a crowd of objects
-## keeps the tags that matter readable. Looked at a few times a second.
+## Asks the declutter to look again on the next frame: new labels came (they wait faded out).
+func declutter_soon() -> void:
+	_declutter_clock = 0.0
+
+
+## The rectangles of the panels over the plant, in the points of the view: the visible controls at
+## the top of each layer, when they are more than a sliver and less than the whole view.
+func hud_rects() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var view := _viewport_size()
+	for layer in get_tree().get_nodes_in_group(HUD_LAYERS):
+		if not (layer as CanvasLayer).visible:
+			continue
+		for c in layer.get_children():
+			var ctl := c as Control
+			if ctl == null or not ctl.is_visible_in_tree() or ctl.size.x <= 24.0 or ctl.size.y <= 12.0:
+				continue
+			var r := ctl.get_global_rect()
+			if r.get_area() > 400.0 and r.get_area() < 0.6 * view.x * view.y:
+				out.append(r)
+	return out
+
+
+## Pixels of the view per unit of a label of fixed size: half the height of the view with the
+## orthographic camera, and the height over twice the tangent of half the field of view with the
+## camera in perspective (the operator walking the plant).
+func _label_scale(cam: Camera3D) -> float:
+	var h := _viewport_size().y
+	if cam.projection == Camera3D.PROJECTION_ORTHOGONAL:
+		return h / 2.0
+	return h * cam.get_camera_projection().y.y / 2.0
+
+
+## Labels that would cover each other or a panel on the screen step aside: the tags upward and
+## the values downward, by their own height, up to a few times; one that still finds no room fades
+## out (its transparency, so the choice of which labels show stays as the user set it), and the
+## counter at the bottom lists it. The selection's labels claim their place first, then the
+## equipment's, then the rest, so a crowd of objects keeps the tags that matter readable. While the
+## operator walks the plant the labels hide behind the walls. Looked at a few times a second.
 func _declutter_labels(delta: float) -> void:
 	_declutter_clock -= delta
 	if _declutter_clock > 0.0:
 		return
 	_declutter_clock = 0.2
-	var cam: Camera3D = rig.camera if rig != null else null
+	var cam: Camera3D = get_viewport().get_camera_3d()
 	if cam == null:
 		return
-	# a label of fixed size: one of its units is half the height of the view in pixels (orthographic)
-	var per_unit := float(get_viewport().get_visible_rect().size.y) / 2.0
-	var owner_of := {}
-	for id in entries.keys():
-		var lab = entries[id].get("label")
-		if lab != null and is_instance_valid(lab):
-			owner_of[lab] = id
+	var per_unit := _label_scale(cam)
+	var walls: bool = field_mode != null and field_mode.active
 	var all := []
-	for root in [labels_root, values_root]:
-		if root == null or not root.is_visible_in_tree():
+	for l in get_tree().get_nodes_in_group(SCREEN_LABELS):
+		var g := l as GeometryInstance3D
+		if g == null or g.is_queued_for_deletion() or g.get_viewport() != get_viewport():
 			continue
-		for l in root.get_children():
-			if (l is Label3D and (l as Label3D).fixed_size or l is Sprite3D and (l as Sprite3D).fixed_size) and (l as Node3D).visible:
-				all.append(l)
+		if l.no_depth_test == walls:
+			l.no_depth_test = not walls
+		if g.is_visible_in_tree():
+			all.append(l)
 	var rank := func(l: Node3D) -> int:
-		if l.get_parent() == values_root:
-			return 3
-		var id: String = owner_of.get(l, "")
-		if selected.has(id):
-			return 0
-		if id != "" and not entries[id]["data"].has("site"):
-			return 1
-		return 2
-	all.sort_custom(func(a, b): return rank.call(a) < rank.call(b))
-	var taken: Array[Rect2] = []
+		var r := 2
+		if l.has_meta("declutter_rank"):
+			r = int(l.get_meta("declutter_rank"))
+		else:
+			var id := str(l.get_meta("owner_id", ""))
+			if id != "" and entries.has(id) and not entries[id]["data"].has("site"):
+				r = 1
+		if selected.has(str(l.get_meta("owner_id", ""))):
+			r = 0
+		return r * 2 + (0 if _placed_before.has(l.get_instance_id()) else 1)
+	var keyed := []
 	for l in all:
-		var node3d := l as Node3D
-		if cam.is_position_behind(node3d.global_position):
+		keyed.append([rank.call(l), l.get_instance_id(), l])
+	keyed.sort_custom(func(a, b): return a[0] < b[0] or (a[0] == b[0] and a[1] < b[1]))
+	var screen := Rect2(Vector2.ZERO, _viewport_size())
+	var taken: Array[Rect2] = hud_rects()
+	var hud_count := taken.size()
+	var placed_now := {}
+	hidden_labels = []
+	for k3 in keyed:
+		# untyped, for the offset and the transparency that Label3D and Sprite3D both have
+		var lab = k3[2]
+		var l: Node3D = lab
+		if not l.has_meta("base_offset"):
+			l.set_meta("base_offset", lab.offset)
+		var base: Vector2 = l.get_meta("base_offset")
+		if cam.is_position_behind(l.global_position):
 			continue
+		var gs := l.global_basis.get_scale()
 		var px: float
 		var size: Vector2
 		var centred := true
 		var down := false
+		var text := ""
 		if l is Label3D:
 			var l3 := l as Label3D
+			px = l3.pixel_size * per_unit * gs.y
+			# the width of its text (the box of a billboard grows with its offset, so it can't be
+			# used), and a line and a quarter of the font size for each line
 			var font: Font = l3.font if l3.font != null else ThemeDB.fallback_font
-			px = l3.pixel_size * per_unit
-			size = font.get_multiline_string_size(l3.text, HORIZONTAL_ALIGNMENT_CENTER, -1, l3.font_size) * px
-			size += Vector2(l3.outline_size, l3.outline_size) * px
+			var lines := l3.text.count("\n") + 1
+			var w := font.get_multiline_string_size(l3.text, HORIZONTAL_ALIGNMENT_CENTER, -1, l3.font_size).x + l3.outline_size
+			size = Vector2(w, l3.font_size * 1.25 * lines) * px
 			centred = l3.vertical_alignment == VERTICAL_ALIGNMENT_CENTER
 			down = l3.vertical_alignment == VERTICAL_ALIGNMENT_TOP
+			text = l3.text
 		else:
-			# a tag on a panel: the picture of the panel, at its pixel size
+			# a label on a panel: the picture of the panel, at its pixel size
 			var spr := l as Sprite3D
-			px = spr.pixel_size * per_unit
+			px = spr.pixel_size * per_unit * gs.y
 			size = (spr.texture.get_size() if spr.texture != null else Vector2.ZERO) * px
-		var lab = l
-		var at := cam.unproject_position(node3d.global_position)
+			text = str(spr.get_meta("text", ""))
+		var at := cam.unproject_position(l.global_position) + Vector2(base.x, -base.y) * px
 		var top := at.y - size.y / 2.0 if centred else at.y
+		if not screen.intersects(Rect2(at.x - size.x / 2.0, top, size.x, size.y)):
+			# out of the view: nothing to make room for
+			lab.offset = base
+			lab.transparency = 0.0
+			continue
 		var placed := false
-		for k in LABEL_STEPS + 1:
+		for k in (1 if l.has_meta("declutter_fixed") else LABEL_STEPS + 1):
 			var shift := size.y * k * (1.0 if down else -1.0)
-			var r := Rect2(at.x - size.x / 2.0, top + shift, size.x, size.y).grow(3.0)
-			if taken.any(func(t): return (t as Rect2).intersects(r)):
+			var r := Rect2(at.x - size.x / 2.0, top + shift, size.x, size.y)
+			var rg := r.grow(3.0)
+			var free := true
+			for i in taken.size():
+				# a panel only has to be cleared by the label itself, two labels keep a margin
+				if (taken[i].intersects(r) if i < hud_count else taken[i].intersects(rg)):
+					free = false
+					break
+			if not free:
 				continue
-			taken.append(r)
-			lab.offset = Vector2(0.0, -shift / maxf(px, 1e-6))
+			taken.append(rg)
+			lab.offset = base + Vector2(0.0, -shift / maxf(px, 1e-6))
 			lab.transparency = 0.0
 			placed = true
 			break
-		if not placed:
-			lab.offset = Vector2.ZERO
+		if placed:
+			placed_now[l.get_instance_id()] = true
+		else:
+			lab.offset = base
 			lab.transparency = 1.0
+			hidden_labels.append({"text": text.get_slice("\n", 0).strip_edges(), "id": str(l.get_meta("owner_id", "")), "at": l.global_position})
+	_placed_before = placed_now
+
+
+## The rows of the menu of the hidden labels: each one shows its label (the object is selected and
+## framed, or the view zooms in where the label is).
+func hidden_label_rows() -> Array:
+	var rows := []
+	for h in hidden_labels.slice(0, 20):
+		var t: String = h["text"] if h["text"] != "" else "(label)"
+		rows.append({"icon": "tag", "text": t.left(36), "action": show_hidden_label.bind(h)})
+	if hidden_labels.size() > 20:
+		rows.append({"icon": "dots", "text": "%d more: zoom in to see them" % (hidden_labels.size() - 20),
+			"action": func(): rig.zoom_at(0.5, _viewport_size() / 2.0, _viewport_size())})
+	return rows
+
+
+func show_hidden_label(h: Dictionary) -> void:
+	var id: String = h["id"]
+	if id != "" and entries.has(id):
+		_set_selection([id], true)
+		_focus(id)
+		return
+	var cam: Camera3D = get_viewport().get_camera_3d()
+	if cam != null and not cam.is_position_behind(h["at"]):
+		rig.zoom_at(0.5, cam.unproject_position(h["at"]), _viewport_size())
 
 
 const IMPOSTOR_PIXELS := 48.0
@@ -1206,6 +1311,7 @@ func _add_item(it: Dictionary) -> void:
 	var label := _LabelBox.make(str(it.get("tag", "")), TAG_ACCENT, 28, 0.0011, true)
 	var b := _node_bounds(node)
 	label.position = Vector3(b.get_center().x, b.end.y + 0.6, b.get_center().z)
+	label.set_meta("owner_id", id)
 	labels_root.add_child(label)
 	entries[id] = {"node": node, "data": it, "kind": "item", "label": label}
 	label.visible = _label_shown(id)
@@ -1780,6 +1886,7 @@ func _apply_values(m: Dictionary) -> void:
 func _value_tags() -> void:
 	for c in values_root.get_children():
 		c.queue_free()
+	declutter_soon()
 	for id in entries.keys():
 		var e: Dictionary = entries[id]
 		var props = e["data"].get("props", {})
@@ -1823,6 +1930,11 @@ func _value_tags() -> void:
 		l.outline_render_priority = 8
 		l.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 		l.position = at
+		l.set_meta("owner_id", id)
+		l.set_meta("declutter_rank", 3)
+		# faded out until the declutter finds it a place, so the new values don't flash over the others
+		l.transparency = 1.0
+		l.add_to_group(SCREEN_LABELS)
 		values_root.add_child(l)
 
 
@@ -2159,6 +2271,7 @@ func _light_theme() -> Theme:
 
 func _build_hud() -> void:
 	hud = CanvasLayer.new()
+	hud.add_to_group(HUD_LAYERS)
 	add_child(hud)
 
 	# the title strip: one line with the name, the counts, the mode and the assistant; a second line

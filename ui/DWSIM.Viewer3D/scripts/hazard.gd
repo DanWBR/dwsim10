@@ -561,6 +561,7 @@ func _outline(pts: PackedVector3Array, c: Color, text: String, closed: bool = tr
 func _label(text: String, at: Vector3, c: Color, size: int) -> void:
 	# the text on a light panel with a border in the colour of what it names
 	var label := _LabelBox.make(text, c, size, 0.0009, true)
+	label.set_meta("declutter_rank", 1)
 	label.position = at
 	add_child(label)
 
@@ -878,6 +879,8 @@ func _legend(lg: Dictionary) -> void:
 		return
 	var layer := CanvasLayer.new()
 	layer.layer = 4
+	# the labels of the plant keep out from under the legend
+	layer.add_to_group("hud_layer")
 	add_child(layer)
 	var panel := PanelContainer.new()
 	var style := StyleBoxFlat.new()

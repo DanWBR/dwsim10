@@ -73,6 +73,8 @@ func _ready() -> void:
 		_run_size(item_id.substr(5))
 	elif item_id == "menus":
 		_run_menus()
+	elif item_id == "labels":
+		_run_labels()
 	elif item_id.begins_with("review:"):
 		_run_review(item_id.substr(7))
 	else:
@@ -343,8 +345,10 @@ func _audit_labels(size: Vector2) -> Array:
 		else:
 			var lb := n as Label3D
 			var lines := lb.text.count("\n") + 1
-			var aabb: AABB = lb.get_aabb()
-			ext = Vector2(maxf(aabb.size.x, aabb.size.z), lb.font_size * lb.pixel_size * 1.25 * lines)
+			# the width of the text: the box of a billboard grows with its offset
+			var font: Font = lb.font if lb.font != null else ThemeDB.fallback_font
+			var w := font.get_multiline_string_size(lb.text, HORIZONTAL_ALIGNMENT_CENTER, -1, lb.font_size).x + lb.outline_size
+			ext = Vector2(w, lb.font_size * 1.25 * lines) * lb.pixel_size
 			if lb.vertical_alignment == VERTICAL_ALIGNMENT_BOTTOM:
 				centre_off.y = ext.y * 0.5
 			elif lb.vertical_alignment == VERTICAL_ALIGNMENT_TOP:
@@ -2417,6 +2421,147 @@ func _run_menus() -> void:
 		if not checks[k]:
 			failed.append(k)
 	_save_json("selftest_menus.json", {"checks": checks, "failed": failed, "log": log})
+	get_tree().quit()
+
+
+## The self-test of the labels ("--selftest-item=labels"): with all the labels and the values on, at
+## 100 % and 150 %, the labels that show don't cover each other nor a panel, the counter at the
+## bottom tells how many faded out and its menu lists them, a row of that menu shows its label, a
+## zoom brings labels back, and while the operator walks the plant the labels hide behind the walls.
+## With a twin, each halo carries its icon. It writes selftest_labels.json.
+func _run_labels() -> void:
+	OS.low_processor_usage_mode = false
+	for i in 600:
+		if not main.entries.is_empty():
+			break
+		await _wait(0.1)
+	await _wait(2.0)
+	_key(KEY_ESCAPE)
+	await _wait(0.2)
+	var d = main.dock
+	var win := get_window()
+	var checks := {}
+	var log := {}
+	if main.surroundings != null and not main.surroundings.all_labels:
+		_key(KEY_L)
+	if main.values_root != null and not main.values_root.visible and main.link != null and not main.link.is_view():
+		_key(KEY_V)
+	await _wait(0.6)
+	for case in [[1400, 900, 1.0], [1400, 900, 1.5]]:
+		win.size = Vector2i(case[0], case[1])
+		win.content_scale_factor = case[2]
+		await _wait(1.0)
+		var tag := "%d" % int(round(float(case[2]) * 100.0))
+		var size: Vector2 = main._viewport_size()
+		# the twin's values change as they come: measure right after a look of the declutter
+		main._declutter_clock = 0.0
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var labels := _audit_labels(size)
+		var pairs := []
+		for i in labels.size():
+			for j in range(i + 1, labels.size()):
+				if (labels[i]["rect"] as Rect2).intersection(labels[j]["rect"]).get_area() > 4.0:
+					pairs.append([labels[i]["text"], labels[j]["text"], str(labels[i]["rect"]), str(labels[j]["rect"])])
+		var under := []
+		var hud: Array[Rect2] = main.hud_rects()
+		for l in labels:
+			for h in hud:
+				if (l["rect"] as Rect2).grow(-1.0).intersects(h):
+					under.append(l["text"])
+					break
+		var n: int = main.hidden_labels.size()
+		var b: Button = d.buttons["hidden"]
+		log["case_" + tag] = {"shown": labels.size(), "hidden": n, "pairs": pairs.slice(0, 20), "under": under.slice(0, 20)}
+		checks["%s: the labels that show don't cover each other" % tag] = pairs.is_empty()
+		checks["%s: the labels that show keep out from under the panels" % tag] = under.is_empty()
+		checks["%s: the counter shows only when a label faded out" % tag] = b.visible == (n > 0)
+		if n > 0:
+			d.refresh()
+			var badge := (b.get_node("badge") as Label).text
+			var now: int = main.hidden_labels.size()
+			checks["%s: the counter tells how many" % tag] = badge == (str(now) if now < 100 else "99+")
+			d.open("hidden")
+			d.refresh()
+			await _wait(0.3)
+			checks["%s: its menu lists them" % tag] = d._rows.size() == mini(n, 20) + (1 if n > 20 else 0)
+			var fr: Rect2 = d.flyout.get_global_rect()
+			var br: Rect2 = b.get_global_rect()
+			log["menu_" + tag] = [fr.position.x, fr.position.y, fr.size.x, fr.size.y]
+			checks["%s: the menu stands above the counter, inside the window" % tag] = d.flyout.visible and fr.end.y <= br.position.y and Rect2(Vector2.ZERO, size).grow(0.5).encloses(fr)
+			d.close()
+		_shot("labels_" + tag, false)
+	win.content_scale_factor = 1.0
+	await _wait(0.6)
+	# a row of the menu shows its label
+	var first := {}
+	for h in main.hidden_labels:
+		if str(h["id"]) != "":
+			first = h
+			break
+	if not first.is_empty():
+		d.open("hidden")
+		d.refresh()
+		await _wait(0.3)
+		for rb in d._rows:
+			if (rb as Button).text == str(first["text"]).left(36):
+				(rb as Button).pressed.emit()
+				break
+		await _wait(0.8)
+		var id := str(first["id"])
+		var lab = main.entries[id].get("label") if main.entries.has(id) else null
+		checks["a row of the menu selects its object"] = main.selected.has(id)
+		log["row_shown"] = [id, lab != null and lab.visible and lab.transparency < 0.5]
+		checks["a row of the menu shows its label"] = lab == null or (lab.visible and lab.transparency < 0.5)
+		main._set_selection([], false)
+		await _wait(0.4)
+	# a zoom in brings labels back
+	var before: int = main.hidden_labels.size()
+	if before > 0:
+		main._fit_all()
+		await _wait(0.4)
+		before = main.hidden_labels.size()
+		main.rig.zoom_at(0.4, main._viewport_size() / 2.0, main._viewport_size())
+		await _wait(0.8)
+		log["zoom"] = [before, main.hidden_labels.size()]
+		checks["a zoom in shows more labels"] = main.hidden_labels.size() < before
+	# with a twin, each halo carries the icon of its colour
+	if main.live != null:
+		var halos := 0
+		var icons := 0
+		for id in main.live._twin_labels.keys():
+			var halo = main.live._twin_labels[id].get("halo")
+			if halo != null and is_instance_valid(halo):
+				halos += 1
+				if halo.get_node_or_null("halo_icon") != null:
+					icons += 1
+		log["halos"] = [halos, icons]
+		checks["each halo of the twin carries its icon"] = icons == halos
+	# the operator walking the plant sees the labels only where nothing stands between
+	if main.field_mode != null and main.link != null and not main.link.is_view():
+		_key(KEY_F2)
+		await _wait(2.0)
+		var through := 0
+		var count := 0
+		for l in get_tree().get_nodes_in_group(main.SCREEN_LABELS):
+			count += 1
+			if l.no_depth_test:
+				through += 1
+		log["field"] = [count, through, main.field_mode.active]
+		checks["walking, the labels hide behind the walls"] = main.field_mode.active and count > 0 and through == 0
+		_shot("labels_field", false)
+		_key(KEY_F2)
+		await _wait(1.0)
+		var back := 0
+		for l in get_tree().get_nodes_in_group(main.SCREEN_LABELS):
+			if not l.no_depth_test:
+				back += 1
+		checks["back in the plan view, the labels show over the plant again"] = back == 0
+	var failed := []
+	for k in checks.keys():
+		if not checks[k]:
+			failed.append(k)
+	_save_json("selftest_labels.json", {"checks": checks, "failed": failed, "log": log})
 	get_tree().quit()
 
 

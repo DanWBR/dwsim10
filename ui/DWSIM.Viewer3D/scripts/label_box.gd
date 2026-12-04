@@ -64,6 +64,12 @@ static func make(text: String, accent: Color, font_size: int, pixel_size: float,
 	sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	sprite.no_depth_test = true
 	sprite.fixed_size = fixed_size
+	sprite.set_meta("text", text)
+	if fixed_size:
+		# the declutter of the window keeps it clear of the other labels and of the panels
+		sprite.add_to_group("screen_label")
+		# faded out until the declutter finds it a place, so a new label doesn't flash over the others
+		sprite.transparency = 1.0
 	sprite.pixel_size = pixel_size / s
 	sprite.shaded = false
 	sprite.double_sided = true
@@ -73,6 +79,52 @@ static func make(text: String, accent: Color, font_size: int, pixel_size: float,
 	if anchor_bottom:
 		sprite.centered = true
 		sprite.offset = Vector2(0, box.y / 2.0)
+	return sprite
+
+
+## A round light badge with an icon in the accent, on a billboard sprite of a fixed size on the
+## screen: it says what a colour means (an alarm, a warning, all good) for those who can't tell the
+## colours apart. `size` is its diameter in the units of the font size of make, and it is drawn at
+## the pixel size of the labels of the twin, so a badge of 52 stands beside their text of 26.
+static func make_icon(icon: Texture2D, accent: Color, size: float) -> Sprite3D:
+	var d := int(round(size * SCALE))
+	var border := maxi(2, int(round(0.08 * d)))
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(1.0, 1.0, 1.0, 0.95)
+	style.border_color = accent
+	style.set_border_width_all(border)
+	style.set_corner_radius_all(d)
+	style.anti_aliasing = true
+	var panel := Panel.new()
+	panel.add_theme_stylebox_override("panel", style)
+	panel.size = Vector2(d, d)
+	var pic := TextureRect.new()
+	pic.texture = icon
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	pic.modulate = _text_colour(accent)
+	var inset := roundf(0.2 * d)
+	pic.position = Vector2(inset, inset)
+	pic.size = Vector2(d - 2 * inset, d - 2 * inset)
+	panel.add_child(pic)
+	var view := SubViewport.new()
+	view.size = Vector2i(d, d)
+	view.transparent_bg = true
+	view.disable_3d = true
+	view.render_target_update_mode = SubViewport.UPDATE_ONCE
+	view.add_child(panel)
+	var sprite := Sprite3D.new()
+	sprite.add_child(view)
+	sprite.texture = view.get_texture()
+	sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	sprite.no_depth_test = true
+	sprite.fixed_size = true
+	sprite.pixel_size = 0.0011 / SCALE
+	sprite.shaded = false
+	sprite.double_sided = true
+	sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
+	sprite.render_priority = 10
+	sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return sprite
 
 

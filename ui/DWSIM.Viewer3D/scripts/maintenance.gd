@@ -294,6 +294,9 @@ func _bubble() -> Label3D:
 	bubble.no_depth_test = true
 	bubble.render_priority = 11
 	bubble.visible = false
+	# what a person says claims its place on the screen before the labels
+	bubble.set_meta("declutter_rank", 0)
+	bubble.add_to_group("screen_label")
 	add_child(bubble)
 	return bubble
 

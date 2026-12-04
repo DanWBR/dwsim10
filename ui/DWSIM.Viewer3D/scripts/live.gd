@@ -33,6 +33,9 @@ var view_twin := {}
 ## the other state over the live one (twin.at ahead, the what-if or the optimum): [{id, inst, label, units, now, value, change, limit?}]
 var ghost := []
 const GHOST_COLOR := Color(0.52, 0.27, 0.78)
+## The icon on a halo of the twin for each of its colours.
+const HALO_ICONS := {BAD_COLOR: "alert-triangle", WARN_COLOR: "alert-circle", OK_COLOR: "circle-check",
+	GREY: "help-circle", GHOST_COLOR: "arrow-move-right"}
 var _twin_labels := {}
 var _materials := {}
 var trend_panel: PanelContainer
@@ -445,11 +448,13 @@ func _draw_twin() -> void:
 		if have.is_empty() or have["text"] != w["text"] or have["color"] != w["color"] or not is_instance_valid(have["label"]):
 			_drop_twin(id)
 			var label: Node3D = _LabelBox.make(w["text"], w["color"], 26, 0.0011, true, 520.0)
+			label.set_meta("owner_id", id)
 			_twin_root.add_child(label)
 			have = {"text": w["text"], "color": w["color"], "label": label, "halo": null}
 			if w["halo"] and e["kind"] != "line":
 				have["halo"] = _halo(main._node_bounds(e["node"]), w["color"])
 			_twin_labels[id] = have
+			main.declutter_soon()
 		have["label"].position = at
 
 
@@ -483,6 +488,16 @@ func _halo(b: AABB, c: Color) -> MeshInstance3D:
 	mi.material_override = _mat(Color(c.r, c.g, c.b, 0.16), 0.4)
 	mi.position = b.get_center()
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# an icon on the top corner says what the colour says: an alarm, a warning, all good, no
+	# reading, or a move of the what-if
+	var badge := _LabelBox.make_icon(load("res://assets/icons/%s.svg" % HALO_ICONS.get(c, "circle-check")), c, 52.0)
+	badge.name = "halo_icon"
+	badge.position = mesh.size / 2.0
+	# it claims its place on the screen first and stays on its corner; the labels step around it
+	badge.set_meta("declutter_rank", 0)
+	badge.set_meta("declutter_fixed", true)
+	badge.add_to_group("screen_label")
+	mi.add_child(badge)
 	_twin_root.add_child(mi)
 	return mi
 

@@ -113,6 +113,9 @@ func _groups() -> Array:
 			{"icon": "zoom-in", "text": "Zoom in", "key": [KEY_EQUAL], "hint": "+"},
 			{"icon": "zoom-out", "text": "Zoom out", "key": [KEY_MINUS], "hint": "-"},
 		]},
+		{"id": "hidden", "bar": "bottom", "icon": "tag-off", "title": "Labels hidden for lack of room",
+			"rows": func(): return m.hidden_label_rows(), "badge": func(): return m.hidden_labels.size(),
+			"show": func(): return not m.hidden_labels.is_empty()},
 		{"id": "walk", "bar": "bottom", "icon": "walk", "title": "Walk the plant (field operator)", "key": [KEY_F2], "hint": "F2",
 			"on": func(): return m.field_mode != null and m.field_mode.active},
 		{"id": "flyby", "bar": "bottom", "icon": "drone", "title": "Flyby of the plant", "key": [KEY_B], "hint": "B"},
@@ -250,6 +253,8 @@ func build(hud: CanvasLayer) -> void:
 		b.toggle_mode = g.has("on") or g.has("rows") or g.has("panel")
 		b.pressed.connect(_on_bar_button.bind(b))
 		buttons[str(g["id"])] = b
+		if g.has("badge"):
+			b.add_child(_badge())
 		if g["bar"] == "left":
 			_left_box.add_child(b)
 		else:
@@ -300,6 +305,9 @@ func refresh() -> void:
 			b.set_pressed_no_signal(bool((g["on"] as Callable).call()))
 		elif g.has("rows") or g.has("panel"):
 			b.set_pressed_no_signal(_flyout_id == id)
+		if g.has("badge"):
+			var n := int((g["badge"] as Callable).call())
+			(b.get_node("badge") as Label).text = str(n) if n < 100 else "99+"
 		# a group that asks to be looked at (a new round of the twin) is tinted until it opens
 		b.add_theme_stylebox_override("normal", _button_box(Color(0.92, 0.6, 0.08, 0.35) if _attention.has(id) else Color(1, 1, 1, 0)))
 	if buttons.has("edit"):
@@ -326,6 +334,27 @@ func _on_bar_button(b: Button) -> void:
 		close()
 		press(g["key"])
 	refresh()
+
+
+## The count at the top right corner of a button of the bars (the labels hidden for lack of room).
+func _badge() -> Label:
+	var l := Label.new()
+	l.name = "badge"
+	l.add_theme_font_size_override("font_size", 12)
+	l.add_theme_color_override("font_color", Color.WHITE)
+	var st := StyleBoxFlat.new()
+	st.bg_color = Color(0.75, 0.3, 0.05)
+	st.set_corner_radius_all(8)
+	st.content_margin_left = 4
+	st.content_margin_right = 4
+	l.add_theme_stylebox_override("normal", st)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	l.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	l.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	l.offset_top = -2.0
+	l.offset_right = 2.0
+	return l
 
 
 ## Gives the window a key, as if the user pressed it.
