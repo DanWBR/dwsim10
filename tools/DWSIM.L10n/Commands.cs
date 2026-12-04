@@ -79,16 +79,23 @@ namespace DWSIM.Tools.L10n
                     files++;
                 }
 
+                foreach (var rel in Glob.Files(config.RootPath, domain.FormResx, config.Exclude.Concat(domain.Exclude)))
+                {
+                    if (SourceScanner.IsCultureResx(rel)) continue;
+                    foreach (var t in SourceScanner.ScanFormResx(Path.Combine(config.RootPath, rel))) Add(rel, t);
+                    files++;
+                }
+
                 foreach (var rel in Glob.Files(config.RootPath, domain.LiteralFiles, config.Exclude.Concat(domain.Exclude)))
                 {
-                    foreach (var t in scanner.ScanAllLiterals(rel, File.ReadAllText(Path.Combine(config.RootPath, rel)))) Add(rel, t);
+                    foreach (var t in scanner.ScanAllLiterals(rel, ReadSource(Path.Combine(config.RootPath, rel)))) Add(rel, t);
                     files++;
                 }
 
                 var skipped = 0;
                 foreach (var rel in Glob.Files(config.RootPath, domain.Sources, config.Exclude.Concat(domain.Exclude)))
                 {
-                    var text = File.ReadAllText(Path.Combine(config.RootPath, rel));
+                    var text = ReadSource(Path.Combine(config.RootPath, rel));
                     var before = scanner.Skipped;
                     foreach (var t in scanner.Scan(rel, text)) Add(rel, t);
                     skipped += scanner.Skipped - before;
@@ -106,6 +113,23 @@ namespace DWSIM.Tools.L10n
                 scanner.SkippedAt.Clear();
             }
             return 0;
+        }
+
+        /// <summary>
+        /// The text of a source file. A file without a byte order mark that isn't valid UTF-8 is
+        /// read as Latin-1, as the compilers read the old VB files saved in the Windows code page.
+        /// </summary>
+        internal static string ReadSource(string path)
+        {
+            var bytes = File.ReadAllBytes(path);
+            try
+            {
+                return new System.Text.UTF8Encoding(false, true).GetString(bytes).TrimStart('\uFEFF');
+            }
+            catch (System.Text.DecoderFallbackException)
+            {
+                return System.Text.Encoding.Latin1.GetString(bytes);
+            }
         }
 
         private static PoFile NewTemplate(string domain)

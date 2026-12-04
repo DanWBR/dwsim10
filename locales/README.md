@@ -85,6 +85,15 @@ dotnet run --project tools/DWSIM.L10n -- check --verbose
   builds at run time (`$"..."` and concatenations), and it reports how many it left out. With
   `--verbose`, it lists each of them with its file and line, so that the code can pass the text
   to `L10n.T("... {0}", value)` instead.
+
+  The extractor joins the literals that `&` or `+` chain across lines, which is how the WinForms
+  designer writes a long text. If a literal is the argument of a call that `lookups` lists
+  (`GetString("key")`), it is a key and not a text built at run time, so the report doesn't count
+  it. A domain may name `formResx`, the globs of the `.resx` files of WinForms forms. For each
+  localizable form, the extractor takes the English texts of `Form.en.resx` over those of the
+  neutral `Form.resx`. It keeps only the entries of the controls that the form's designer file
+  still has, and it leaves out the values that are only a control's name (`Label1`). If a source
+  file isn't valid UTF-8, the extractor reads it as Latin-1, as old VB files are.
 - **merge:** Brings each `<language>/<domain>.po` up to date with the templates. The translations
   stay, and a new text comes in empty. When the English text of a keyed entry changes, the old
   translation stays for review and the entry becomes fuzzy. If a translated text left the
@@ -108,7 +117,8 @@ may list templates of other catalogs under `skipTemplates`, so that it leaves ou
 those catalogs already carry: the classic interface of DWSIM_Private reads most of its keys from
 the engine catalog and keeps only the rest in its `classic` domain.
 
-The apps copy `<language>/*.po` to `locales/<language>/` next to the executable when they build.
+The apps copy `<language>/*.po` to `locales/<language>/` next to the executable when they build,
+and `templates/*.pot` to `locales/templates/`, where the pseudo-language reads them.
 
 ## Translating
 

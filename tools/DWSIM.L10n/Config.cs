@@ -75,6 +75,14 @@ namespace DWSIM.Tools.L10n
         public List<ResxSource> Resx { get; set; } = new List<ResxSource>();
 
         /// <summary>
+        /// The globs, relative to the root, of the .resx files of WinForms forms and controls. The
+        /// tool reads the neutral file of each form and the English one beside it (Form1.en.resx),
+        /// whose entries win, and takes the texts of the controls (Text, ToolTipText, HeaderText,
+        /// the tooltips): the texts the form shows when the interface is in English.
+        /// </summary>
+        public List<string> FormResx { get; set; } = new List<string>();
+
+        /// <summary>
         /// Templates of other catalogs, relative to the root, whose entries this domain leaves out:
         /// the classic interface reads most of its keys from the engine catalog, and a text that
         /// is already there doesn't need a second translation.
@@ -93,6 +101,13 @@ namespace DWSIM.Tools.L10n
         public List<DomainConfig> Domains { get; set; } = new List<DomainConfig>();
 
         public List<CallSpec> Calls { get; set; } = new List<CallSpec>();
+
+        /// <summary>
+        /// The methods whose literal argument is the key of a text and not a text, such as
+        /// resources.GetString("Label1.Text"): when a text argument of a call is one of these, the
+        /// scan doesn't report it as a text built at run time.
+        /// </summary>
+        public List<string> Lookups { get; set; } = new List<string>();
 
         /// <summary>The properties whose assignment to a literal is a text ("Text", "Header").</summary>
         public List<string> Properties { get; set; } = new List<string>();
