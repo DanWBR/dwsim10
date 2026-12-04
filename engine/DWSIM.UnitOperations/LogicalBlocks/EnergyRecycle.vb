@@ -277,8 +277,11 @@ SS:             Enew = Me.ConvergenceHistory.Energy
 
                 Select Case Me.AccelerationMethod
 
-                    Case AccelMethod.None
+                    Case AccelMethod.None, AccelMethod.Anderson, AccelMethod.GlobalAnderson, AccelMethod.Automatic
 
+                        ' Anderson, Global Anderson and Automatic are the material Recycle's: on a single energy flow
+                        ' Anderson would be a secant, which is what Wegstein already is, and the flowsheet
+                        ' solver converges material tear streams only, so both run as plain substitution
                         GoTo SS
 
                     Case AccelMethod.Wegstein

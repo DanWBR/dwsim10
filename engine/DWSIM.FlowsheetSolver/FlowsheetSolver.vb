@@ -1475,7 +1475,6 @@ Public Delegate Sub CustomEvent2(ByVal objinfo As CalculationArgs)
 
             Dim recycles As New List(Of String)
             Dim energyrecycles As New List(Of String)
-            Dim totalv As Integer = 0
             Dim totalr As Integer = 0
 
             For Each r In objstack
@@ -1485,9 +1484,8 @@ Public Delegate Sub CustomEvent2(ByVal objinfo As CalculationArgs)
                     If robj.GraphicObject.ObjectType = ObjectType.OT_Recycle Then
                         recycles.Add(robj.Name)
                         Dim rec As IRecycle = fbag.SimulationObjects(robj.Name)
-                        If rec.AccelerationMethod = AccelMethod.GlobalBroyden Then
+                        If rec.AccelerationMethod = AccelMethod.GlobalBroyden OrElse rec.AccelerationMethod = AccelMethod.GlobalAnderson OrElse rec.AccelerationMethod = AccelMethod.Automatic Then
                             If rec.Values.Count = 0 Then fbag.SimulationObjects(robj.Name).Solve()
-                            totalv += rec.Values.Count
                         End If
                         totalr += 1
                     End If
@@ -1496,15 +1494,11 @@ Public Delegate Sub CustomEvent2(ByVal objinfo As CalculationArgs)
 
             IObj?.Paragraphs.Add(String.Format("Number of Recycles found: {0}.", totalr))
 
-            'size hessian matrix, variables and error vectors for recycle simultaneous solving.
+            'the flowsheet-level methods: every recycle set to one of them is converged with the others as one system
 
-            Dim rechess(totalv - 1, totalv - 1), recvars(totalv - 1), recdvars(totalv - 1), recerrs(totalv - 1), recvarsb(totalv - 1), recerrsb(totalv - 1) As Double
-
-            'identity matrix as first hessian.
-
-            For i As Integer = 0 To totalv - 1
-                rechess(i, i) = 1
-            Next
+            Dim globalbroyden As New GlobalTearConvergence(AccelMethod.GlobalBroyden)
+            Dim globalanderson As New GlobalTearConvergence(AccelMethod.GlobalAnderson)
+            Dim globalautomatic As New GlobalTearConvergence(AccelMethod.Automatic)
 
             Dim maintask As Task
 
@@ -1726,44 +1720,10 @@ Public Delegate Sub CustomEvent2(ByVal objinfo As CalculationArgs)
 
                                                       Else
 
-                                                          If totalv > 0 Then
-
-                                                              'update variables of all recycles set to global broyden.
-
-                                                              Dim i As Integer = 0
-                                                              For Each r As String In recycles
-                                                                  Dim rec = DirectCast(fbag.SimulationObjects(r), IRecycle)
-                                                                  If rec.AccelerationMethod = AccelMethod.GlobalBroyden Then
-                                                                      For Each kvp In rec.Values
-                                                                          recvars(i) = kvp.Value
-                                                                          recerrs(i) = rec.Errors(kvp.Key)
-                                                                          i += 1
-                                                                      Next
-                                                                  End If
-                                                              Next
-
-                                                              MathEx.Broyden.broydn(totalv - 1, recvars, recerrs, recdvars, recvarsb, recerrsb, rechess, If(icount < 2, 0, 1))
-
-                                                              i = 0
-                                                              For Each r As String In recycles
-                                                                  Dim rec = DirectCast(fbag.SimulationObjects(r), IRecycle)
-                                                                  If rec.AccelerationMethod = AccelMethod.GlobalBroyden Then
-                                                                      For Each kvp In rec.Errors
-                                                                          ' broydn returns the step to add to the current point (new x = x + P), so the
-                                                                          ' updated value is the point plus a damped step, not a blend of point and step,
-                                                                          ' which collapsed the tear stream to 0.3 of its values on the second pass (issue #63)
-                                                                          rec.Values(kvp.Key) = recvars(i) + 0.7 * recdvars(i)
-                                                                          i += 1
-                                                                      Next
-                                                                      ' only the recycles Broyden just stepped get their outlet written from Values.
-                                                                      ' A recycle on substitution fills Values from its outlet BEFORE copying the inlet
-                                                                      ' across, so writing them back here puts the outlet as it was and undoes the
-                                                                      ' substitution on every pass (issue #83)
-                                                                      rec.SetOutletStreamProperties()
-                                                                  End If
-                                                              Next
-
-                                                          End If
+                                                          'one step of each flowsheet-level method over the recycles set to it (Global Broyden, Global Anderson, Automatic)
+                                                          globalbroyden.Step(fbag, recycles)
+                                                          globalanderson.Step(fbag, recycles)
+                                                          globalautomatic.Step(fbag, recycles)
 
                                                       End If
 
