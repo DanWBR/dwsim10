@@ -1,0 +1,283 @@
+//    The entry point of the translations: the language of the interface and the catalog folders.
+//
+//    This file is part of DWSIM.
+//
+//    DWSIM is free software: you can redistribute it and/or modify
+//    it under the terms of the GNU General Public License as published by
+//    the Free Software Foundation, either version 3 of the License, or
+//    (at your option) any later version.
+//
+//    DWSIM is distributed in the hope that it will be useful,
+//    but WITHOUT ANY WARRANTY; without even the implied warranty of
+//    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+//    GNU General Public License for more details.
+//
+//    You should have received a copy of the GNU General Public License
+//    along with DWSIM.  If not, see <http://www.gnu.org/licenses/>.
+
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+
+namespace DWSIM.Localization
+{
+    /// <summary>
+    /// The translations of the interface. The code writes its texts in English and passes them
+    /// through <see cref="T(string)"/>; the strings that the code reads by key go through
+    /// <see cref="Key"/>.
+    /// <para>
+    /// The catalogs live in <c>locales/&lt;language&gt;/&lt;domain&gt;.po</c> under each catalog
+    /// folder: the <c>locales</c> folder next to the application, the folders that extensions add
+    /// with <see cref="AddFolder"/>, and <c>%APPDATA%/DWSIM/locales</c>, in that order. When two
+    /// folders carry the same entry, the later folder wins, so that the user can try a corrected
+    /// file without reinstalling DWSIM. The templates (<c>locales/templates/*.pot</c>) feed the
+    /// pseudo-language <see cref="PseudoLanguage"/>.
+    /// </para>
+    /// <para>
+    /// The language changes only the texts. It doesn't change the culture of the numbers, and the
+    /// host applies it once at start: a change of language takes effect when DWSIM restarts.
+    /// </para>
+    /// </summary>
+    public static class L10n
+    {
+        /// <summary>The language of the source texts.</summary>
+        public const string SourceLanguage = "en";
+
+        /// <summary>The pseudo-language that marks every text that goes through the catalogs.</summary>
+        public const string PseudoLanguage = "qps";
+
+        private const string TemplatesFolder = "templates";
+
+        private static readonly object _lock = new object();
+        private static readonly List<string> _folders = new List<string>();
+        private static readonly Dictionary<string, Translator> _cache = new Dictionary<string, Translator>(StringComparer.OrdinalIgnoreCase);
+        private static string _userFolder;
+        private static bool _defaultsAdded;
+        private static Translator _current = new Translator(SourceLanguage, null);
+
+        /// <summary>The translator of the interface language.</summary>
+        public static Translator Current => _current;
+
+        /// <summary>The language of the interface ("en" until the host sets it).</summary>
+        public static string Language => _current.Language;
+
+        /// <summary>The errors of the catalogs that could not be read (the file and the reason).</summary>
+        public static IList<string> LoadErrors { get; } = new List<string>();
+
+        /// <summary>
+        /// Sets the language of the interface. An empty code means English; an unknown code gives
+        /// English texts too, because no catalog matches it.
+        /// </summary>
+        public static void SetLanguage(string language)
+        {
+            _current = For(language);
+        }
+
+        /// <summary>
+        /// The translator of any language, for the texts that don't follow the interface (a report
+        /// in English while the interface is in Portuguese).
+        /// </summary>
+        public static Translator For(string language)
+        {
+            language = Normalize(language);
+            lock (_lock)
+            {
+                Translator t;
+                if (_cache.TryGetValue(language, out t)) return t;
+                t = new Translator(language, LoadChain(language));
+                _cache[language] = t;
+                return t;
+            }
+        }
+
+        /// <summary>
+        /// Adds a catalog folder (one that holds language folders), for an extension that ships its
+        /// own catalogs. The folder wins over the application's folder and loses to the user's.
+        /// </summary>
+        public static void AddFolder(string path)
+        {
+            if (string.IsNullOrEmpty(path)) return;
+            lock (_lock)
+            {
+                EnsureDefaults();
+                var full = Path.GetFullPath(path);
+                if (_folders.Any(f => string.Equals(f, full, StringComparison.OrdinalIgnoreCase))) return;
+                _folders.Add(full);
+                Reload();
+            }
+        }
+
+        /// <summary>
+        /// Uses only the given folders and forgets the default ones (the tests and the tools use it).
+        /// The user's folder stays out unless it is in the list.
+        /// </summary>
+        public static void SetFolders(IEnumerable<string> folders)
+        {
+            lock (_lock)
+            {
+                _folders.Clear();
+                _folders.AddRange(folders.Select(Path.GetFullPath));
+                _userFolder = null;
+                _defaultsAdded = true;
+                Reload();
+            }
+        }
+
+        /// <summary>The catalog folders, in the order they are read (the last one wins).</summary>
+        public static IList<string> Folders
+        {
+            get
+            {
+                lock (_lock)
+                {
+                    EnsureDefaults();
+                    var list = new List<string>(_folders);
+                    if (_userFolder != null) list.Add(_userFolder);
+                    return list;
+                }
+            }
+        }
+
+        /// <summary>The languages that have a catalog folder, English first.</summary>
+        public static IList<string> AvailableLanguages()
+        {
+            var found = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var root in Folders)
+            {
+                if (!Directory.Exists(root)) continue;
+                foreach (var dir in Directory.GetDirectories(root))
+                {
+                    var name = Path.GetFileName(dir);
+                    if (string.Equals(name, TemplatesFolder, StringComparison.OrdinalIgnoreCase)) continue;
+                    if (Directory.GetFiles(dir, "*.po").Length > 0) found.Add(Normalize(name));
+                }
+            }
+            found.Remove(SourceLanguage);
+            var list = new List<string> { SourceLanguage };
+            list.AddRange(found);
+            return list;
+        }
+
+        public static string T(string text) => _current.T(text);
+
+        public static string T(string text, params object[] args) => _current.T(text, args);
+
+        public static string Key(string key, string english) => _current.Key(key, english);
+
+        public static string N(string singular, string plural, long n) => _current.N(singular, plural, n);
+
+        public static string N(string singular, string plural, long n, params object[] args) => _current.N(singular, plural, n, args);
+
+        public static bool TryTranslate(string text, out string translation) => _current.TryTranslate(text, out translation);
+
+        /// <summary>"pt_BR" and "PT-br" become "pt-BR"; an empty code becomes "en".</summary>
+        public static string Normalize(string language)
+        {
+            if (string.IsNullOrWhiteSpace(language)) return SourceLanguage;
+            var parts = language.Trim().Replace('_', '-').Split('-');
+            for (var i = 0; i < parts.Length; i++)
+            {
+                if (i == 0) parts[i] = parts[i].ToLowerInvariant();
+                else if (parts[i].Length == 2) parts[i] = parts[i].ToUpperInvariant();
+                else if (parts[i].Length == 4) parts[i] = char.ToUpperInvariant(parts[i][0]) + parts[i].Substring(1).ToLowerInvariant();
+            }
+            return string.Join("-", parts);
+        }
+
+        /// <summary>"zh-Hans-CN" gives "zh-Hans-CN", "zh-Hans" and "zh".</summary>
+        public static IList<string> FallbackChain(string language)
+        {
+            var chain = new List<string>();
+            var parts = Normalize(language).Split('-');
+            for (var n = parts.Length; n >= 1; n--)
+                chain.Add(string.Join("-", parts.Take(n)));
+            return chain;
+        }
+
+        private static void EnsureDefaults()
+        {
+            if (_defaultsAdded) return;
+            _defaultsAdded = true;
+            _folders.Insert(0, Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "locales"));
+            try
+            {
+                var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+                if (!string.IsNullOrEmpty(appData)) _userFolder = Path.Combine(appData, "DWSIM", "locales");
+            }
+            catch (Exception) { }
+        }
+
+        private static void Reload()
+        {
+            _cache.Clear();
+            var language = _current.Language;
+            _current = new Translator(language, LoadChain(language));
+            _cache[language] = _current;
+        }
+
+        private static IList<Catalog> LoadChain(string language)
+        {
+            EnsureDefaults();
+            var roots = new List<string>(_folders);
+            if (_userFolder != null) roots.Add(_userFolder);
+
+            var chain = new List<Catalog>();
+            if (string.Equals(language, PseudoLanguage, StringComparison.OrdinalIgnoreCase))
+            {
+                var templates = new List<PoFile>();
+                foreach (var root in roots)
+                    foreach (var file in Files(Path.Combine(root, TemplatesFolder), "*.pot"))
+                    {
+                        var po = Read(file);
+                        if (po != null) templates.Add(po);
+                    }
+                chain.Add(PseudoLocale.FromTemplates(language, templates));
+                return chain;
+            }
+
+            foreach (var code in FallbackChain(language))
+            {
+                var catalog = new Catalog(code);
+                foreach (var root in roots)
+                    foreach (var dir in LanguageFolders(root, code))
+                        foreach (var file in Files(dir, "*.po"))
+                        {
+                            var po = Read(file);
+                            if (po != null) catalog.Add(po);
+                        }
+                if (catalog.Count > 0) chain.Add(catalog);
+            }
+            return chain;
+        }
+
+        private static IEnumerable<string> LanguageFolders(string root, string code)
+        {
+            if (!Directory.Exists(root)) yield break;
+            foreach (var dir in Directory.GetDirectories(root))
+                if (string.Equals(Normalize(Path.GetFileName(dir)), code, StringComparison.OrdinalIgnoreCase))
+                    yield return dir;
+        }
+
+        private static IEnumerable<string> Files(string dir, string pattern)
+        {
+            if (!Directory.Exists(dir)) return Enumerable.Empty<string>();
+            var files = Directory.GetFiles(dir, pattern);
+            Array.Sort(files, StringComparer.OrdinalIgnoreCase);
+            return files;
+        }
+
+        private static PoFile Read(string path)
+        {
+            try
+            {
+                return PoFile.Load(path);
+            }
+            catch (Exception ex)
+            {
+                lock (LoadErrors) LoadErrors.Add(path + ": " + ex.Message);
+                return null;
+            }
+        }
+    }
+}

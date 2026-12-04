@@ -1,0 +1,127 @@
+//    The l10n.json file: where the sources and the catalogs of each domain are.
+//
+//    This file is part of DWSIM.
+//
+//    DWSIM is free software: you can redistribute it and/or modify
+//    it under the terms of the GNU General Public License as published by
+//    the Free Software Foundation, either version 3 of the License, or
+//    (at your option) any later version.
+//
+//    DWSIM is distributed in the hope that it will be useful,
+//    but WITHOUT ANY WARRANTY; without even the implied warranty of
+//    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+//    GNU General Public License for more details.
+//
+//    You should have received a copy of the GNU General Public License
+//    along with DWSIM.  If not, see <http://www.gnu.org/licenses/>.
+
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text.Json;
+
+namespace DWSIM.Tools.L10n
+{
+    /// <summary>A method whose string arguments are texts of the interface.</summary>
+    public class CallSpec
+    {
+        /// <summary>The method, with or without its class ("L10n.T", "CreateAndAddLabelRow").</summary>
+        public string Name { get; set; } = "";
+
+        /// <summary>The positions of the text arguments, from 0.</summary>
+        public List<int> Args { get; set; } = new List<int> { 0 };
+
+        /// <summary>"text" (default), "plural" (singular, plural) or "key" (key, English text).</summary>
+        public string Kind { get; set; } = "text";
+    }
+
+    /// <summary>
+    /// A .resx file whose entries the code reads by key. The key of an entry in the catalogs is
+    /// "&lt;prefix&gt;/&lt;name&gt;", so that two files may use the same name for different texts.
+    /// </summary>
+    public class ResxSource
+    {
+        /// <summary>The English .resx file, relative to the root.</summary>
+        public string Path { get; set; } = "";
+
+        /// <summary>The prefix of the keys; the file name up to its first dot when it is empty.</summary>
+        public string Prefix { get; set; } = "";
+
+        public string KeyPrefix => Prefix.Length > 0 ? Prefix : System.IO.Path.GetFileName(Path).Split('.')[0];
+    }
+
+    public class DomainConfig
+    {
+        public string Name { get; set; } = "";
+
+        /// <summary>The globs of the C#, VB and AXAML files, relative to the root.</summary>
+        public List<string> Sources { get; set; } = new List<string>();
+
+        public List<string> Exclude { get; set; } = new List<string>();
+
+        /// <summary>The English .resx files whose entries the code reads by key.</summary>
+        public List<ResxSource> Resx { get; set; } = new List<ResxSource>();
+    }
+
+    public class Config
+    {
+        /// <summary>The folder the other paths start from, relative to the l10n.json file.</summary>
+        public string Root { get; set; } = "..";
+
+        /// <summary>The folder of the language folders, relative to the root.</summary>
+        public string Locales { get; set; } = "locales";
+
+        public List<DomainConfig> Domains { get; set; } = new List<DomainConfig>();
+
+        public List<CallSpec> Calls { get; set; } = new List<CallSpec>();
+
+        /// <summary>The properties whose assignment to a literal is a text ("Text", "Header").</summary>
+        public List<string> Properties { get; set; } = new List<string>();
+
+        /// <summary>The AXAML attributes that hold texts ("Text", "ToolTip.Tip").</summary>
+        public List<string> XamlAttributes { get; set; } = new List<string>();
+
+        /// <summary>The AXAML elements whose inner text is a text ("TextBlock", "Run").</summary>
+        public List<string> XamlTextElements { get; set; } = new List<string>();
+
+        /// <summary>The globs, relative to the root, that every domain leaves out.</summary>
+        public List<string> Exclude { get; set; } = new List<string> { "**/bin/**", "**/obj/**" };
+
+        // resolved paths
+        public string RootPath { get; private set; } = "";
+        public string LocalesPath => Path.Combine(RootPath, Locales);
+        public string TemplatesPath => Path.Combine(LocalesPath, "templates");
+
+        public static Config Load(string path)
+        {
+            var options = new JsonSerializerOptions
+            {
+                PropertyNameCaseInsensitive = true,
+                ReadCommentHandling = JsonCommentHandling.Skip,
+                AllowTrailingCommas = true,
+            };
+            var config = JsonSerializer.Deserialize<Config>(File.ReadAllText(path), options)
+                ?? throw new InvalidDataException(path + " is empty.");
+            var dir = Path.GetDirectoryName(Path.GetFullPath(path)) ?? ".";
+            config.RootPath = Path.GetFullPath(Path.Combine(dir, config.Root));
+            foreach (var d in config.Domains)
+                if (string.IsNullOrWhiteSpace(d.Name)) throw new InvalidDataException(path + ": a domain doesn't have a name.");
+            return config;
+        }
+
+        /// <summary>The language folders that exist under the locales folder.</summary>
+        public IEnumerable<string> Languages()
+        {
+            if (!Directory.Exists(LocalesPath)) yield break;
+            foreach (var dir in Directory.GetDirectories(LocalesPath))
+            {
+                var name = Path.GetFileName(dir);
+                if (!string.Equals(name, "templates", StringComparison.OrdinalIgnoreCase)) yield return name;
+            }
+        }
+
+        public string TemplatePath(string domain) => Path.Combine(TemplatesPath, domain + ".pot");
+
+        public string CatalogPath(string language, string domain) => Path.Combine(LocalesPath, language, domain + ".po");
+    }
+}

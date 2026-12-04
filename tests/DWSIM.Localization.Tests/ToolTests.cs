@@ -1,0 +1,227 @@
+//    Tests for the extraction, the merge and the check of tools/DWSIM.L10n.
+//
+//    This file is part of DWSIM.
+//
+//    DWSIM is free software: you can redistribute it and/or modify
+//    it under the terms of the GNU General Public License as published by
+//    the Free Software Foundation, either version 3 of the License, or
+//    (at your option) any later version.
+//
+//    DWSIM is distributed in the hope that it will be useful,
+//    but WITHOUT ANY WARRANTY; without even the implied warranty of
+//    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+//    GNU General Public License for more details.
+//
+//    You should have received a copy of the GNU General Public License
+//    along with DWSIM.  If not, see <http://www.gnu.org/licenses/>.
+
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using DWSIM.Tools.L10n;
+using NUnit.Framework;
+
+namespace DWSIM.Localization.Tests
+{
+    [TestFixture]
+    public class ScannerTests
+    {
+        private static SourceScanner Scanner()
+        {
+            var config = new Config
+            {
+                Calls =
+                {
+                    new CallSpec { Name = "L10n.T" },
+                    new CallSpec { Name = "L10n.N", Args = new List<int> { 0, 1 }, Kind = "plural" },
+                    new CallSpec { Name = "L10n.Key", Args = new List<int> { 0, 1 }, Kind = "key" },
+                    new CallSpec { Name = "CreateAndAddLabelRow", Args = new List<int> { 1 } },
+                },
+                Properties = { "Text", "Header" },
+                XamlAttributes = { "Text", "Header", "ToolTip.Tip" },
+                XamlTextElements = { "TextBlock" },
+            };
+            return new SourceScanner(config);
+        }
+
+        private static List<string> Ids(string file, string code)
+        {
+            return Scanner().Scan(file, code).Select(f => f.Context == null ? f.Id : f.Context + "|" + f.Id).ToList();
+        }
+
+        [Test]
+        public void CSharpCallsAssignmentsAndLocalize()
+        {
+            var code = @"
+class A {
+    void F() {
+        var a = L10n.T(""Pressure"");
+        var b = L10n.T(""Stream {0}"", name);
+        label.Text = ""Temperature"";
+        var w = new Window { Title = ""Ignored"", Header = ""Results"", };
+        if (box.Text == ""compare"") { }
+        bool same = box.Text != ""other"";
+        var e = $""Built {x}"";
+        label.Text = ""Joined "" + x;
+        var l = ""Calculate"".Localize();
+        // L10n.T(""In a comment"")
+        /* label.Text = ""Block comment""; */
+        var s = ""L10n.T(\""In a string\"")"";
+        var v = @""Verbatim """"quoted"""""";
+        var c = '""';
+        var after = L10n.T(""After the char"");
+        var n = L10n.N(""One file"", ""{0} files"", k);
+        var k2 = L10n.Key(""Strings/Saving"", ""Saving..."");
+        page.CreateAndAddLabelRow(container, ""Inlet Streams"");
+        var raw = L10n.T(@""Escapes \n stay"");
+    }
+}";
+            var ids = Ids("A.cs", code);
+            Assert.That(ids, Is.EquivalentTo(new[]
+            {
+                "Pressure", "Stream {0}", "Temperature", "Results", "Calculate", "After the char",
+                "One file", "Strings/Saving|Saving...", "Inlet Streams", "Escapes \\n stay",
+            }));
+        }
+
+        [Test]
+        public void CSharpKeepsTheEscapesOfRegularStrings()
+        {
+            Assert.That(Ids("A.cs", "x.Text = \"Line\\nTwo \\\"q\\\" \\u00e9\";"), Is.EqualTo(new[] { "Line\nTwo \"q\" é" }));
+        }
+
+        [Test]
+        public void CSharpTakesThePluralTogether()
+        {
+            var found = Scanner().Scan("A.cs", "L10n.N(\"One file\", \"{0} files\", n);");
+            Assert.That(found.Single().IdPlural, Is.EqualTo("{0} files"));
+        }
+
+        [Test]
+        public void CSharpReadsTheNoteForTheTranslator()
+        {
+            var found = Scanner().Scan("A.cs", "// L10n: the verb, not the noun\nvar a = L10n.T(\"Flash\");");
+            Assert.That(found.Single().Comment, Is.EqualTo("the verb, not the noun"));
+        }
+
+        [Test]
+        public void VisualBasicAssignmentsOnlyAtTheStartOfAStatement()
+        {
+            var code = "Me.Label1.Text = \"Hello\"\r\n" +
+                       "        If TextBox1.Text = \"no\" Then\r\n" +
+                       "        .Header = \"In a With\"\r\n" +
+                       "        ' Label2.Text = \"commented\"\r\n" +
+                       "        Dim q = L10n.T(\"Say \"\"hi\"\"\")\r\n" +
+                       "        Dim ch = \"x\"c\r\n" +
+                       "        Label3.Text = \"Joined \" & x\r\n" +
+                       "        Dim i = $\"Built {x}\"\r\n" +
+                       "        REM Label4.Text = \"rem\"\r\n";
+            Assert.That(Ids("A.vb", code), Is.EquivalentTo(new[] { "Hello", "In a With", "Say \"hi\"" }));
+        }
+
+        [Test]
+        public void XamlAttributesMarkupAndText()
+        {
+            var xaml = @"<Window xmlns=""https://github.com/avaloniaui"" xmlns:l=""using:X"" Title=""Settings"">
+  <StackPanel>
+    <TextBlock Text=""{Binding Name}"" />
+    <TextBlock Text=""{l:T 'Don''t save'}"" />
+    <Button Content=""Ignored"" ToolTip.Tip=""Saves the file"" />
+    <TextBlock>Plain text</TextBlock>
+    <TextBlock Text=""42"" />
+  </StackPanel>
+</Window>";
+            Assert.That(Ids("A.axaml", xaml), Is.EquivalentTo(new[] { "Don't save", "Saves the file", "Plain text" }));
+        }
+    }
+
+    [TestFixture]
+    public class MergeAndCheckTests
+    {
+        private static PoFile Template()
+        {
+            return PoFile.Parse(
+                "msgid \"Pressure\"\nmsgstr \"\"\n\n" +
+                "msgid \"New text\"\nmsgstr \"\"\n\n" +
+                "msgctxt \"Strings/Saving\"\nmsgid \"Saving the file...\"\nmsgstr \"\"\n\n" +
+                "#, csharp-format\nmsgid \"Stream {0} at {1} K\"\nmsgstr \"\"\n\n" +
+                "msgid \"One file\"\nmsgid_plural \"{0} files\"\nmsgstr[0] \"\"\nmsgstr[1] \"\"\n");
+        }
+
+        private static PoFile Old()
+        {
+            return PoFile.Parse(
+                "msgid \"\"\nmsgstr \"Language: pt-BR\\n\"\n\n" +
+                "# checked by Daniel\nmsgid \"Pressure\"\nmsgstr \"Pressão\"\n\n" +
+                "msgctxt \"Strings/Saving\"\nmsgid \"Saving...\"\nmsgstr \"Salvando...\"\n\n" +
+                "msgid \"Stream {0} at {1} K\"\nmsgstr \"Corrente {0} a {2} K\"\n\n" +
+                "msgid \"Removed\"\nmsgstr \"Removido\"\n\n" +
+                "msgid \"Removed and empty\"\nmsgstr \"\"\n");
+        }
+
+        [Test]
+        public void MergeKeepsTranslationsAndMarksChangedKeysFuzzy()
+        {
+            var merged = Commands.MergeOne(Template(), Old(), "pt-BR", "ui", out var added, out var fuzzied, out var obsoleted);
+            Assert.That(added, Is.EqualTo(2));
+            Assert.That(fuzzied, Is.EqualTo(1));
+            Assert.That(obsoleted, Is.EqualTo(1));
+            Assert.That(merged.GetHeader("Plural-Forms"), Is.EqualTo("nplurals=2; plural=(n > 1);"));
+
+            var byId = merged.Entries.Where(e => !e.Obsolete).ToDictionary(e => e.Id);
+            Assert.That(byId["Pressure"].Translation, Is.EqualTo("Pressão"));
+            Assert.That(byId["Pressure"].TranslatorComments, Is.EqualTo(new[] { "checked by Daniel" }));
+            Assert.That(byId["New text"].Translation, Is.EqualTo(""));
+            Assert.That(byId["Saving the file..."].IsFuzzy, Is.True);
+            Assert.That(byId["Saving the file..."].PreviousId, Is.EqualTo("Saving..."));
+            Assert.That(byId["Saving the file..."].Translation, Is.EqualTo("Salvando..."));
+            Assert.That(byId["One file"].Strings, Has.Count.EqualTo(2));
+            Assert.That(merged.Entries.Single(e => e.Obsolete).Id, Is.EqualTo("Removed"));
+
+            // a second merge doesn't change the file
+            var again = Commands.MergeOne(Template(), PoFile.Parse(merged.ToText()), "pt-BR", "ui", out _, out _, out _);
+            Assert.That(again.ToText(), Is.EqualTo(merged.ToText()));
+        }
+
+        [Test]
+        public void CheckCountsAndFindsBrokenPlaceholders()
+        {
+            var merged = Commands.MergeOne(Template(), Old(), "pt-BR", "ui", out _, out _, out _);
+            var r = new Commands.CheckResult();
+            Commands.CheckOne(Template(), merged, null, r);
+            Assert.That(r.Total, Is.EqualTo(5));
+            Assert.That(r.Translated, Is.EqualTo(2));   // Pressure and the broken one
+            Assert.That(r.Fuzzy, Is.EqualTo(1));
+            Assert.That(r.Missing, Is.EqualTo(2));
+            Assert.That(r.Errors.Single(), Does.Contain("{0} {2}"));
+        }
+
+        [Test]
+        public void CheckAcceptsAPluralFormWithoutTheCount()
+        {
+            var po = PoFile.Parse("msgid \"One file\"\nmsgid_plural \"{0} files\"\nmsgstr[0] \"Um arquivo\"\nmsgstr[1] \"{0} arquivos\"\n");
+            var r = new Commands.CheckResult();
+            Commands.CheckOne(po, po, null, r);
+            Assert.That(r.Errors, Is.Empty);
+            Assert.That(r.Translated, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void TheGlossaryWarnsAboutAnotherTranslation()
+        {
+            var path = Path.Combine(Path.GetTempPath(), "dwsim-glossary-" + Guid.NewGuid().ToString("N") + ".tsv");
+            File.WriteAllText(path, "en\tpt-BR\tnote\nreboiler\trefervedor|refervedores\t\n# comment\nheat exchanger\ttrocador de calor\t\n");
+            try
+            {
+                var g = Glossary.Load(path);
+                Assert.That(g.Check("Reboiler duty", "Carga do refervedor"), Is.Empty);
+                Assert.That(g.Check("Two reboilers", "Dois refervedores"), Is.Empty);
+                Assert.That(g.Check("Reboiler duty", "Carga do reboiler").Single(), Does.Contain("refervedor"));
+                Assert.That(g.Check("Heat  exchanger", "Permutador").Single(), Does.Contain("trocador de calor"));
+                Assert.That(g.Check("Prereboiler", "x"), Is.Empty);
+            }
+            finally { File.Delete(path); }
+        }
+    }
+}

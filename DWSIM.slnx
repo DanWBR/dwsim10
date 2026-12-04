@@ -10,6 +10,7 @@
     <Project Path="engine/DWSIM.FlowsheetSolver/DWSIM.FlowsheetSolver.vbproj" />
     <Project Path="engine/DWSIM.Inspector/DWSIM.Inspector.vbproj" />
     <Project Path="engine/DWSIM.GlobalSettings/DWSIM.GlobalSettings.vbproj" />
+    <Project Path="engine/DWSIM.Localization/DWSIM.Localization.csproj" />
     <Project Path="engine/DWSIM.Logging/DWSIM.Logging.csproj" />
     <Project Path="engine/DWSIM.Reports/DWSIM.Reports.csproj" />
     <Project Path="engine/DWSIM.SharedClasses/DWSIM.SharedClasses.vbproj" />
@@ -55,6 +56,7 @@
   </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/DWSIM.MCPServer/DWSIM.MCPServer.csproj" />
+    <Project Path="tools/DWSIM.L10n/DWSIM.L10n.csproj" />
     <Project Path="tools/IpoptKktReplay/IpoptKktReplay.csproj" />
   </Folder>
   <Folder Name="/ui/">
@@ -78,6 +80,7 @@
     <Project Path="tests/DWSIM.FluentAPI.Tests/DWSIM.FluentAPI.Tests.csproj" />
     <Project Path="tests/DWSIM.Validation.Tests/DWSIM.Validation.Tests.csproj" />
     <Project Path="tests/DWSIM.GlobalSettings.Tests/DWSIM.GlobalSettings.Tests.csproj" />
+    <Project Path="tests/DWSIM.Localization.Tests/DWSIM.Localization.Tests.csproj" />
     <Project Path="tests/DWSIM.MathOps.Tests/DWSIM.MathOps.Tests.csproj" />
     <Project Path="tests/DWSIM.Reports.Tests/DWSIM.Reports.Tests.csproj" />
     <Project Path="tests/DWSIM.Numerics.Ipopt.Core.Tests/DWSIM.Numerics.Ipopt.Core.Tests.csproj" />

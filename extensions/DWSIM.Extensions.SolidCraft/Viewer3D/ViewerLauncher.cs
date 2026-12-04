@@ -105,7 +105,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         {
             var godot = compatibilityRenderer ? "--rendering-method gl_compatibility " : "";
             // the window speaks the language of DWSIM when it has a file for it (res://locales)
-            var lang = (DWSIM.GlobalSettings.Settings.CultureInfo ?? "").Trim();
+            var lang = (DWSIM.GlobalSettings.Settings.UILanguage ?? "").Trim();
             return godot + "-- --dwsim-port=" + link.Port + " --dwsim-token=" + link.Token
                 + (lang.Length > 0 ? " --lang=" + lang : "");
         }

@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The translation tool: it extracts the texts of the sources into the templates (.pot), brings
+    the catalogs of each language (.po) up to date with them, and checks the catalogs. It reads its
+    domains from a l10n.json file; see locales/README.md.
+  -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>DWSIM.Tools.L10n</RootNamespace>
+    <AssemblyName>DWSIM.L10n</AssemblyName>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\engine\DWSIM.Localization\DWSIM.Localization.csproj" />
+  </ItemGroup>
+
+</Project>

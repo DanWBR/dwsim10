@@ -1,0 +1,36 @@
+// The translation domains of the DWSIM core. tools/DWSIM.L10n reads this file; see locales/README.md.
+{
+  "root": "..",
+  "locales": "locales",
+  "domains": [
+    {
+      // the strings the engine reads by key: log messages, object and property names
+      "name": "engine",
+      "resx": [
+        { "path": "engine/DWSIM.FlowsheetBase/Strings/Strings.resx", "prefix": "Strings" },
+        { "path": "engine/DWSIM.FlowsheetBase/Strings/Properties.resx", "prefix": "Properties" },
+        { "path": "engine/DWSIM.UnitOperations/Languages/Strings.en.resx", "prefix": "UnitOperations" },
+        { "path": "engine/DWSIM.Thermodynamics/Languages/Strings.en.resx", "prefix": "Thermodynamics" }
+      ]
+    },
+    {
+      "name": "avalonia",
+      "sources": [
+        "ui/DWSIM.UI.Desktop.Avalonia/**/*.cs",
+        "ui/DWSIM.UI.Desktop.Avalonia/**/*.axaml",
+        "ui/DWSIM.UI.Desktop.Editors.Avalonia/**/*.cs",
+        "ui/DWSIM.UI.Shared.Avalonia/**/*.cs"
+      ],
+      "exclude": [ "**/Properties/Resources.Designer.cs" ]
+    }
+  ],
+  "calls": [
+    { "name": "L10n.T", "args": [ 0 ] },
+    { "name": "L10n.N", "args": [ 0, 1 ], "kind": "plural" },
+    { "name": "L10n.Key", "args": [ 0, 1 ], "kind": "key" },
+    { "name": "ToolTip.SetTip", "args": [ 1 ] }
+  ],
+  "properties": [ "Text", "Header", "Title", "Content", "Watermark", "ToolTipText", "HeaderText" ],
+  "xamlAttributes": [ "Text", "Header", "Title", "Content", "Watermark", "ToolTip.Tip" ],
+  "xamlTextElements": [ "TextBlock", "Run", "Button", "Label", "CheckBox", "RadioButton" ]
+}

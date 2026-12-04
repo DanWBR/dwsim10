@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The translation catalogs of the interface (gettext .po files, English as the key). The library
+    depends on nothing but the base class library, so that the engine, both interfaces and the
+    extensions can reference it. The code stays within C# 7.3, because the classic edition builds
+    the same files for .NET Framework 4.7.2.
+  -->
+
+  <PropertyGroup>
+    <RootNamespace>DWSIM.Localization</RootNamespace>
+    <AssemblyName>DWSIM.Localization</AssemblyName>
+    <LangVersion>7.3</LangVersion>
+  </PropertyGroup>
+
+</Project>

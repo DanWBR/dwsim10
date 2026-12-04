@@ -579,7 +579,7 @@ public partial class PreferencesWindow : Window
 
         var cultures = Cultures.ToList();
         _culture = page.CreateAndAddDropDownRow("Culture / Locale", cultures,
-            Math.Max(0, cultures.IndexOf(S.CurrentCulture ?? "en")), null);
+            Math.Max(0, cultures.IndexOf(S.UILanguage ?? "en")), null);
 
         return page;
     }
@@ -654,8 +654,7 @@ public partial class PreferencesWindow : Window
 
         if (_culture.SelectedItem is string culture)
         {
-            S.CurrentCulture = culture;
-            S.CultureInfo = culture;
+            S.UILanguage = culture;
         }
 
         try { S.SaveSettings("dwsim_newui.ini"); }

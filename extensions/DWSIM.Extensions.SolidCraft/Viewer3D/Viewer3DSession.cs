@@ -87,7 +87,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                     session.Link.AssistantEndpoint = () =>
                     {
                         var url = DWSIM.GlobalSettings.Settings.AssistantEndpoint(fs);
-                        var culture = DWSIM.GlobalSettings.Settings.CultureInfo ?? "en";
+                        var culture = DWSIM.GlobalSettings.Settings.UILanguage ?? "en";
                         return new Newtonsoft.Json.Linq.JObject { ["url"] = url, ["language"] = culture.Length >= 2 ? culture.Substring(0, 2).ToLowerInvariant() : "en" };
                     };
                 session.Link.Start();

@@ -33,7 +33,7 @@ public class App : Application
         global::Avalonia.Threading.Dispatcher.UIThread.UnhandledException += OnUIThreadException;
 
         // Persisted settings are written back on close, but were never read back at startup:
-        // UIScalingFactor, DarkMode, CurrentCulture and the rest always came up at their defaults
+        // UIScalingFactor, DarkMode, UILanguage and the rest always came up at their defaults
         // (scaling reverted to 1.0 every restart). Load them before anything reads them.
         try { DWSIM.GlobalSettings.Settings.LoadSettings("dwsim_newui.ini"); } catch { }
 
@@ -46,10 +46,9 @@ public class App : Application
         if (DWSIM.GlobalSettings.Settings.DarkMode)
             RequestedThemeVariant = ThemeVariant.Dark;
 
-        // Apply persisted locale before any string is Localize()'d.
-        var savedCulture = DWSIM.GlobalSettings.Settings.CurrentCulture;
-        if (!string.IsNullOrEmpty(savedCulture))
-            DWSIM.UI.Shared.Avalonia.Localization.SetCulture(savedCulture);
+        // The language of the interface, before any text is translated. A change in the settings
+        // takes effect at the next start.
+        DWSIM.UI.Shared.Avalonia.Localization.SetCulture(DWSIM.GlobalSettings.Settings.UILanguage);
 
         // Apply the persisted UI scaling factor before any window is built, so the whole interface -
         // fonts, control heights and menu icons - comes up at the chosen size (issue #17).

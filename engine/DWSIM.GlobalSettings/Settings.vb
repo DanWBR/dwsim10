@@ -102,7 +102,16 @@ Public Class Settings
     Public Shared Property CalculatorBusy As Boolean
     Public Shared Property ServerIPAddress As String = ""
     Public Shared Property ServerPort As Integer = 0
-    Public Shared Property CurrentCulture As String = "en"
+
+    ''' <summary>The old name of <see cref="UILanguage"/>; it reads and writes the same value.</summary>
+    Public Shared Property CurrentCulture As String
+        Get
+            Return UILanguage
+        End Get
+        Set(value As String)
+            UILanguage = value
+        End Set
+    End Property
 
     ''' <summary>
     ''' Set by the DWSIM Assistant extension when it loads: opens the assistant for a flowsheet and asks
@@ -177,7 +186,24 @@ Public Class Settings
 
     Public Shared SolverBreakOnException As Boolean = False
     Public Shared Property SelectedGPU As String = ""
-    Public Shared Property CultureInfo As String = "en"
+
+    ''' <summary>
+    ''' The language of the interface ("en", "pt-BR"...). It changes only the texts, never the culture
+    ''' of the numbers, and the interface applies it when it starts. The settings file keeps it in
+    ''' [Localization] UILanguage.
+    ''' </summary>
+    Public Shared Property UILanguage As String = "en"
+
+    ''' <summary>The old name of <see cref="UILanguage"/>; it reads and writes the same value.</summary>
+    Public Shared Property CultureInfo As String
+        Get
+            Return UILanguage
+        End Get
+        Set(value As String)
+            UILanguage = value
+        End Set
+    End Property
+
     Public Shared Property InitializedCOPPM As Boolean = False
     Public Shared Property ExcelErrorHandlingMode As Integer = 0
     Public Shared Property ExcelFlashSettings As String = ""
@@ -754,6 +780,14 @@ Public Class Settings
                 For Each key In cfg.Keys
                     target.Set(key, cfg.Get(key))
                 Next
+                ' a site file that pins the language with either of its two keys pins both
+                If String.Equals(cfg.Name, "Localization", StringComparison.OrdinalIgnoreCase) Then
+                    If cfg.Contains("UILanguage") Then
+                        target.Set("CultureInfo", cfg.Get("UILanguage"))
+                    ElseIf cfg.Contains("CultureInfo") Then
+                        target.Set("UILanguage", cfg.Get("CultureInfo"))
+                    End If
+                End If
             Next
             SiteSettingsFile = path
         Catch ex As Exception
@@ -761,6 +795,20 @@ Public Class Settings
         End Try
 
     End Sub
+
+    ''' <summary>
+    ''' The language of the [Localization] section. This version writes the same value to UILanguage
+    ''' and to CultureInfo, so that the versions that read only CultureInfo keep working. When the
+    ''' two keys differ, an older version (which writes only CultureInfo) changed the language last,
+    ''' and CultureInfo wins.
+    ''' </summary>
+    Friend Shared Function ReadUILanguage(config As IniConfig) As String
+        Dim ui = If(config.Contains("UILanguage"), config.Get("UILanguage"), "")
+        Dim old = If(config.Contains("CultureInfo"), config.Get("CultureInfo"), "")
+        If old <> "" AndAlso old <> ui Then Return old
+        If ui <> "" Then Return ui
+        Return "en"
+    End Function
 
     Shared Sub LoadSettings(Optional ByVal configfile As String = "")
 
@@ -817,7 +865,7 @@ Public Class Settings
 
         If source.Configs("Localization") Is Nothing Then source.AddConfig("Localization")
 
-        CultureInfo = source.Configs("Localization").Get("CultureInfo", "en")
+        UILanguage = ReadUILanguage(source.Configs("Localization"))
 
         'ChemSepDatabasePath = source.Configs("Databases").Get("ChemSepDBPath", "")
         'ReplaceComps = source.Configs("Databases").GetBoolean("ReplaceComps", True)
@@ -894,8 +942,6 @@ Public Class Settings
         BackupFolder = source.Configs("Misc").Get("BackupFolder", "")
         UndoRedoRecalculateFlowsheet = source.Configs("Misc").GetBoolean("UndoRedoRecalculateFlowsheet", False)
 
-        ' the culture the interface starts in is the one the user picked last
-        CurrentCulture = CultureInfo
         'IgnoreCompoundPropertiesOnLoad = source.Configs("Misc").GetBoolean("IgnoreCompoundConstantPropertyDatainXMLFile", False)
 
         If source.Configs("OctaveBridge") Is Nothing Then source.AddConfig("OctaveBridge")
@@ -968,7 +1014,9 @@ Public Class Settings
 
         If source.Configs("Localization") Is Nothing Then source.AddConfig("Localization")
 
-        source.Configs("Localization").Set("CultureInfo", CultureInfo)
+        source.Configs("Localization").Set("UILanguage", UILanguage)
+        ' older versions read the language from CultureInfo
+        source.Configs("Localization").Set("CultureInfo", UILanguage)
 
         'source.Configs("Databases").Set("ChemSepDBPath", ChemSepDatabasePath)
         'source.Configs("Databases").Set("ReplaceComps", ReplaceComps)

@@ -1,0 +1,95 @@
+# Translations of the DWSIM interface
+
+DWSIM keeps its translations in gettext catalogs (`.po` files). The code writes its texts in
+English, and the English text is the key of each entry, so that a translator sees what to
+translate and the code doesn't need a name for every text. The DWSIM 3D window uses the same
+format in `ui/DWSIM.Viewer3D/locales`.
+
+## Layout
+
+```
+locales/
+  l10n.json                 the domains: which sources feed which catalog
+  glossary.pt-BR.tsv        the agreed translation of the technical terms
+  templates/<domain>.pot    the texts of the sources, written by the tool
+  <language>/<domain>.po    the translations of one language (pt-BR, es, de...)
+```
+
+The domains of the core are `engine` (the strings that the engine reads by key: log messages,
+object and property names) and `avalonia` (the cross-platform interface). The classic edition and
+the extensions have their own `l10n.json` and their own domains.
+
+## How the code uses the catalogs
+
+The library is `engine/DWSIM.Localization`, and its entry point is the `L10n` class:
+
+- `L10n.T("Pressure")` gives the translation of an English text, or the text itself when the
+  catalogs don't carry it.
+- `L10n.T("Stream {0} at {1:N2} K", name, t)` translates a format text and fills in its
+  placeholders. The numbers follow the culture of the thread, which the language doesn't change.
+- `L10n.N("One file", "{0} files", n, n)` picks the plural form that the language uses for n.
+- `L10n.Key("Strings/CalculatingWith", english)` reads a string that the code reads by key (the
+  name of an old `.resx` entry, after the prefix of its file).
+- `L10n.For("en")` gives the translator of another language, for a text that doesn't follow the
+  interface, such as a report that the user wants in English.
+
+The host sets the language once at start, with `L10n.SetLanguage(Settings.UILanguage)`, so a
+change of language takes effect when DWSIM restarts. If the language is pt-BR, the translator looks
+in the pt-BR catalogs first, then in the pt catalogs, and gives back the English text when neither
+has it. Fuzzy and empty entries count as missing.
+
+DWSIM reads the catalogs of the `locales` folder next to the application, then the folders that
+extensions add with `L10n.AddFolder`, and then `%APPDATA%/DWSIM/locales`. When two folders carry
+the same entry, the later folder wins, so that a translator can try a corrected file in the user
+folder without reinstalling DWSIM.
+
+The language `qps` is a pseudo-language. It turns every text of the templates into
+`[Ţéɱþéŕàţüŕé ~~~~]`, so that a text that still shows plain English doesn't go through the
+catalogs, and a label that cuts the longer text shows where the layout is too tight.
+
+If a text is meant for the translator, put a note on the line of the text or on the line above it:
+
+```csharp
+// L10n: the verb (run a flash calculation), not the noun
+button.Text = L10n.T("Flash");
+```
+
+## The tool
+
+`tools/DWSIM.L10n` reads `l10n.json` and has three commands. Run them from the root of the
+repository:
+
+```
+dotnet run --project tools/DWSIM.L10n -- extract
+dotnet run --project tools/DWSIM.L10n -- merge
+dotnet run --project tools/DWSIM.L10n -- check --verbose
+```
+
+- **extract:** Reads the sources of each domain and writes `templates/<domain>.pot`. It takes the
+  literal arguments of the calls that `l10n.json` lists (`L10n.T`, `L10n.N`, `L10n.Key` and the
+  helpers that build rows of the editors), the literals assigned to the text properties
+  (`label.Text = "..."`), the literals followed by `.Localize()`, the text attributes of the AXAML
+  files and the entries of the English `.resx` files. It leaves out the texts that the code builds
+  at run time (`$"..."` and concatenations), and it reports how many it left out.
+- **merge:** Brings each `<language>/<domain>.po` up to date with the templates. The translations
+  stay, and a new text comes in empty. When the English text of a keyed entry changes, the old
+  translation stays for review and the entry becomes fuzzy. If a translated text left the
+  sources, its translation moves to the end of the file as an obsolete entry. Run
+  `merge --language es` to start the catalogs of a new language.
+- **check:** Counts the translated, fuzzy and missing texts of each catalog. It reports the files
+  that don't parse and the translations whose placeholders differ from the English text, and it
+  exits with 2 when it finds one. With `--require-complete`, it also exits with 1 when a text is
+  missing or fuzzy. With `--verbose`, it lists the translations that don't use the words of the
+  glossary.
+
+## Translating
+
+1. Run `extract` and `merge` so that the catalogs have every text of the sources.
+2. Open `<language>/<domain>.po` in a gettext editor (Poedit, or the editor of Weblate or Crowdin).
+   Fill in the empty entries, review the fuzzy ones and clear their fuzzy mark.
+3. Keep the placeholders (`{0}`, `{1:N2}`), the access keys (`&File`, `_File`) and the line
+   breaks of the English text. If a plural form doesn't need the count ("um arquivo"), it may
+   leave out `{0}`.
+4. Use the words of `glossary.<language>.tsv`. If a term is missing there, add it.
+5. Run `check --verbose`, then copy the `.po` files to `%APPDATA%/DWSIM/locales/<language>` and
+   start DWSIM in that language to see them in place.

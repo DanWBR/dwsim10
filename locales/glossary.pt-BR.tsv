@@ -1,0 +1,90 @@
+# Glossary of the Brazilian Portuguese translation of DWSIM.
+# One term per line: the English term, the accepted translations separated by "|", and a note.
+# "DWSIM.L10n check --verbose" lists the translations that use another word for these terms.
+# Keep the terms that the old Portuguese resources of DWSIM already used, so that the classic and
+# the new interfaces speak alike.
+en	pt-BR	note
+flowsheet	fluxograma|fluxogramas
+simulation	simulação|simulações
+material stream	corrente de matéria|correntes de matéria
+energy stream	corrente de energia|correntes de energia
+stream	corrente|correntes
+property package	pacote de propriedades|pacotes de propriedades
+flash algorithm	algoritmo de flash|algoritmos de flash
+flash	flash	keep the English word for the calculation
+unit operation	operação unitária|operações unitárias
+compound	componente|componentes|composto|compostos	"componente" in lists and settings, "composto" in the compound creator
+pseudocompound	pseudocomponente|pseudocomponentes
+mixer	misturador|misturadores
+splitter	divisor|divisores
+separator vessel	vaso separador|vasos separadores
+heater	aquecedor|aquecedores
+cooler	resfriador|resfriadores
+heat exchanger	trocador de calor|trocadores de calor
+pump	bomba|bombas
+compressor	compressor|compressores
+expander	expansor|expansores
+valve	válvula|válvulas
+pipe segment	segmento de tubulação|segmentos de tubulação
+pipe	tubulação|tubulações|tubo|tubos
+reactor	reator|reatores
+conversion reactor	reator de conversão
+equilibrium reactor	reator de equilíbrio
+Gibbs reactor	reator de Gibbs
+CSTR	CSTR	keep the abbreviation
+PFR	PFR	keep the abbreviation
+distillation column	coluna de destilação|colunas de destilação
+absorption column	coluna de absorção|colunas de absorção
+condenser	condensador|condensadores
+reboiler	refervedor|refervedores
+stage	estágio|estágios
+tray	prato|pratos
+reflux ratio	razão de refluxo
+recycle	reciclo|reciclos
+adjust	ajuste|ajustes	the logical block, not the verb
+specification	especificação|especificações
+spreadsheet	planilha|planilhas
+sensitivity analysis	análise de sensibilidade
+optimization	otimização|otimizações
+data regression	regressão de dados
+binary interaction parameter	parâmetro de interação binária|parâmetros de interação binária
+activity coefficient	coeficiente de atividade|coeficientes de atividade
+fugacity	fugacidade|fugacidades
+enthalpy	entalpia|entalpias
+entropy	entropia|entropias
+heat capacity	capacidade calorífica|capacidades caloríficas
+vapor pressure	pressão de vapor
+bubble point	ponto de bolha
+dew point	ponto de orvalho
+phase envelope	envelope de fases
+critical point	ponto crítico
+mass flow	vazão mássica
+molar flow	vazão molar
+volumetric flow	vazão volumétrica
+mass fraction	fração mássica|frações mássicas
+mole fraction	fração molar|frações molares
+vapor fraction	fração de vapor
+heat duty	carga térmica
+duty	carga térmica|carga
+pressure drop	queda de pressão|perda de carga
+outlet	saída|saídas
+inlet	entrada|entradas
+feed	alimentação|alimentações
+product	produto|produtos
+overall	global
+liquid	líquido|líquidos|líquida|líquidas
+vapor	vapor|vapores
+solid	sólido|sólidos|sólida|sólidas
+aqueous	aquoso|aquosa|aquosos|aquosas
+convergence	convergência
+tolerance	tolerância|tolerâncias
+iteration	iteração|iterações
+solver	solver|solucionador	"solver" in the settings, as the old resources did
+dynamic mode	modo dinâmico
+steady state	estado estacionário|regime permanente
+controller	controlador|controladores
+set point	set point|ponto de ajuste
+integrator	integrador|integradores
+unit system	sistema de unidades|sistemas de unidades
+report	relatório|relatórios
+property	propriedade|propriedades
