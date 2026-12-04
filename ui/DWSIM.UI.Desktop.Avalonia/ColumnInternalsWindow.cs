@@ -15,6 +15,7 @@ using DWSIM.Automation.DynamicRunner.ColumnInternals;
 using DWSIM.Interfaces;
 using DWSIM.UI.Shared.Avalonia;
 using cv = DWSIM.SharedClasses.SystemsOfUnits.Converter;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -94,7 +95,7 @@ public sealed class ColumnInternalsWindow : Window
             if (_columns.Count == 0) _columns.Add(tag);
         }
 
-        Title = utility != null ? "Column Internals: " + utility.Name + " on " + _columns[0] : "Column Internals";
+        Title = utility != null ? L10n.T("Column Internals: {0} on {1}", utility.Name, _columns[0]) : L10n.T("Column Internals");
         Width = 1320;
         Height = 880;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
@@ -132,7 +133,7 @@ public sealed class ColumnInternalsWindow : Window
         var path = CaseFilePathOfFlowsheet();
         if (path == null) return;
         try { ApplyLoadedCase(ColumnInternalsInput.LoadFromFile(path), System.IO.Path.GetFileName(path)); }
-        catch (Exception ex) { _status.Text = "The case file next to the flowsheet could not be loaded: " + ex.Message; }
+        catch (Exception ex) { _status.Text = L10n.T("The case file next to the flowsheet could not be loaded: {0}", ex.Message); }
     }
 
     private string? CaseFilePathOfFlowsheet()
@@ -150,7 +151,7 @@ public sealed class ColumnInternalsWindow : Window
         if (missing) _in.ColumnName = _columns.Count > 0 ? _columns[0] : "";
         _selected = _in.Sections.Count > 0 ? 0 : -1;
         Rebuild();
-        _status.Text = "Loaded " + fileName + (missing && loaded.ColumnName != "" ? " (the column '" + loaded.ColumnName + "' is not in this flowsheet; pick one)." : ".");
+        _status.Text = missing && loaded.ColumnName != "" ? L10n.T("Loaded {0} (the column '{1}' is not in this flowsheet; pick one).", fileName, loaded.ColumnName) : L10n.T("Loaded {0}.", fileName);
     }
 
     // ---------------------------------------------------------------- layout
@@ -211,7 +212,7 @@ public sealed class ColumnInternalsWindow : Window
             _in.CopyFrom(kept);
             _in.ColumnName = name;
             _selected = _in.Sections.Count > 0 ? 0 : -1;
-            _status.Text = "Loaded the case saved in " + name + ".";
+            _status.Text = L10n.T("Loaded the case saved in {0}.", name);
             return;
         }
         int n = col != null ? ColumnInternalsStudy.StageCount(col) : 0;
@@ -244,7 +245,7 @@ public sealed class ColumnInternalsWindow : Window
         _columnBox.IsEnabled = _utility == null;
         var col = ColumnInternalsStudy.FindColumn(_fs, _in.ColumnName);
         int nStages = col != null ? ColumnInternalsStudy.StageCount(col) : 0;
-        if (col != null) p.CreateAndAddDescriptionRow(nStages + " stages. Stage 1 is the top stage; on a distillation column the condenser and the reboiler are stages 1 and " + nStages + ".");
+        if (col != null) p.CreateAndAddDescriptionRow(L10n.T("{0} stages. Stage 1 is the top stage; on a distillation column the condenser and the reboiler are stages 1 and {0}.", nStages));
 
         p.CreateAndAddLabelRow("Design targets");
         p.CreateAndAddTextBoxRow(_nf, "Target fraction of flood, trays", _in.TargetFloodFractionTrays,
@@ -300,7 +301,7 @@ public sealed class ColumnInternalsWindow : Window
 
     private void BuildSectionRows(AvaloniaEditorPanel p, InternalsSection s, int nStages)
     {
-        p.CreateAndAddLabelRow("Section: " + s.Name);
+        p.CreateAndAddLabelRow(L10n.T("Section: {0}", s.Name));
         p.CreateAndAddStringEditorRow("Name", s.Name, (tb, _) => { s.Name = tb.Text ?? ""; });
         p.CreateAndAddNumericEditorRow("First stage", s.FromStage, 1, Math.Max(1, nStages), 0, (nud, _) => { s.FromStage = (int)(nud.Value ?? s.FromStage); if (s.ToStage < s.FromStage) s.ToStage = s.FromStage; });
         p.CreateAndAddNumericEditorRow("Last stage", s.ToStage, 1, Math.Max(1, nStages), 0, (nud, _) => { s.ToStage = (int)(nud.Value ?? s.ToStage); if (s.ToStage < s.FromStage) s.FromStage = s.ToStage; });
@@ -314,28 +315,28 @@ public sealed class ColumnInternalsWindow : Window
             if (s.Type == InternalType.RandomPacking && s.PackingModel == PackingModel.RochaBravoFair) { s.PackingModel = PackingModel.RobbinsKisterGill; s.HetpModel = HetpModel.Onda; }
             Rebuild();
         });
-        p.CreateAndAddTextBoxRow(_nf, "Column diameter (" + _su.distance + ", 0 = size)", s.Diameter > 0 ? Show(_su.distance, s.Diameter) : 0.0,
+        p.CreateAndAddTextBoxRow(_nf, L10n.T("Column diameter ({0}, 0 = size)", _su.distance), s.Diameter > 0 ? Show(_su.distance, s.Diameter) : 0.0,
             (tb, _) => { if (UtilityHelpers.TryVal(tb.Text, out var v)) s.Diameter = v > 0 ? cv.ConvertToSI(_su.distance, v) : 0; });
 
         if (s.IsTray)
         {
             p.CreateAndAddLabelRow("Tray geometry");
-            p.CreateAndAddTextBoxRow(_nf, "Tray spacing (" + _su.distance + ")", Show(_su.distance, s.TraySpacing),
+            p.CreateAndAddTextBoxRow(_nf, L10n.T("Tray spacing ({0})", _su.distance), Show(_su.distance, s.TraySpacing),
                 (tb, _) => { if (UtilityHelpers.TryVal(tb.Text, out var v) && v > 0) s.TraySpacing = cv.ConvertToSI(_su.distance, v); });
             p.CreateAndAddTextBoxRow(_nf, "Downcomer area fraction (single pass)", s.DowncomerAreaFraction,
                 (tb, _) => { if (UtilityHelpers.TryVal(tb.Text, out var v) && v > 0 && v < 0.5) s.DowncomerAreaFraction = v; });
-            p.CreateAndAddTextBoxRow(_nf, "Weir height (" + _su.distance + ")", Show(_su.distance, s.WeirHeight),
+            p.CreateAndAddTextBoxRow(_nf, L10n.T("Weir height ({0})", _su.distance), Show(_su.distance, s.WeirHeight),
                 (tb, _) => { if (UtilityHelpers.TryVal(tb.Text, out var v) && v > 0) s.WeirHeight = cv.ConvertToSI(_su.distance, v); });
-            p.CreateAndAddTextBoxRow(_nf, "Downcomer clearance (" + _su.distance + ", 0 = weir minus 10 mm)", s.DowncomerClearance > 0 ? Show(_su.distance, s.DowncomerClearance) : 0.0,
+            p.CreateAndAddTextBoxRow(_nf, L10n.T("Downcomer clearance ({0}, 0 = weir minus 10 mm)", _su.distance), s.DowncomerClearance > 0 ? Show(_su.distance, s.DowncomerClearance) : 0.0,
                 (tb, _) => { if (UtilityHelpers.TryVal(tb.Text, out var v)) s.DowncomerClearance = v > 0 ? cv.ConvertToSI(_su.distance, v) : 0; });
             if (s.Type == InternalType.SieveTray)
             {
-                p.CreateAndAddTextBoxRow(_nf, "Hole diameter (" + _su.distance + ")", Show(_su.distance, s.HoleDiameter),
+                p.CreateAndAddTextBoxRow(_nf, L10n.T("Hole diameter ({0})", _su.distance), Show(_su.distance, s.HoleDiameter),
                     (tb, _) => { if (UtilityHelpers.TryVal(tb.Text, out var v) && v > 0) s.HoleDiameter = cv.ConvertToSI(_su.distance, v); });
                 p.CreateAndAddTextBoxRow(_nf, "Hole area fraction of the active area", s.HoleAreaFraction,
                     (tb, _) => { if (UtilityHelpers.TryVal(tb.Text, out var v) && v > 0 && v < 0.5) s.HoleAreaFraction = v; });
             }
-            p.CreateAndAddTextBoxRow(_nf, (s.Type == InternalType.ValveTray ? "Deck" : "Plate") + " thickness (" + _su.distance + ")", Show(_su.distance, s.PlateThickness),
+            p.CreateAndAddTextBoxRow(_nf, s.Type == InternalType.ValveTray ? L10n.T("Deck thickness ({0})", _su.distance) : L10n.T("Plate thickness ({0})", _su.distance), Show(_su.distance, s.PlateThickness),
                 (tb, _) => { if (UtilityHelpers.TryVal(tb.Text, out var v) && v > 0) s.PlateThickness = cv.ConvertToSI(_su.distance, v); });
             if (s.Type == InternalType.SieveTray)
                 p.CreateAndAddDescriptionRow("Usual values: spacing 0.45 to 0.6 m, downcomer 12 %, weir 40 to 50 mm (6 to 12 mm in vacuum), holes 5 mm, hole area 10 %, plate 5 mm carbon steel or 3 mm stainless.");
@@ -344,15 +345,15 @@ public sealed class ColumnInternalsWindow : Window
                 p.CreateAndAddLabelRow("Valves");
                 p.CreateAndAddDropDownRow("Valve tray procedure", ValveModels, (int)s.ValveModel, (dd, _) => { if (dd.SelectedIndex >= 0) { s.ValveModel = (ValveTrayModel)dd.SelectedIndex; Rebuild(); } });
                 p.CreateAndAddDescriptionRow(s.ValveModel == ValveTrayModel.Klein
-                    ? "Klein's closed and open balance points from the valve weight for the dry pressure drop; flooding by the correlation chosen below."
-                    : "The Glitsch manual: per cent of flood at constant V/L from the CAF chart and the system factor, downcomer design velocity, dry drop through NU/78.5 ft2 of holes (V-1 flat or V-4 venturi units), total drop with 0.4 (h_w + h_ow), backup and the leakage point. Single-pass trays.");
+                    ? L10n.T("Klein's closed and open balance points from the valve weight for the dry pressure drop; flooding by the correlation chosen below.")
+                    : L10n.T("The Glitsch manual: per cent of flood at constant V/L from the CAF chart and the system factor, downcomer design velocity, dry drop through NU/78.5 ft2 of holes (V-1 flat or V-4 venturi units), total drop with 0.4 (h_w + h_ow), backup and the leakage point. Single-pass trays."));
                 p.CreateAndAddTextBoxRow(_nf, "Valves per m2 of active area", s.ValvesPerArea,
                     (tb, _) => { if (UtilityHelpers.TryVal(tb.Text, out var v) && v > 0) s.ValvesPerArea = v; });
-                p.CreateAndAddTextBoxRow(_nf, "Deck hole diameter under the valve (" + _su.distance + ")", Show(_su.distance, s.ValveHoleDiameter),
+                p.CreateAndAddTextBoxRow(_nf, L10n.T("Deck hole diameter under the valve ({0})", _su.distance), Show(_su.distance, s.ValveHoleDiameter),
                     (tb, _) => { if (UtilityHelpers.TryVal(tb.Text, out var v) && v > 0) s.ValveHoleDiameter = cv.ConvertToSI(_su.distance, v); });
-                p.CreateAndAddTextBoxRow(_nf, "Valve thickness (" + _su.distance + ")", Show(_su.distance, s.ValveThickness),
+                p.CreateAndAddTextBoxRow(_nf, L10n.T("Valve thickness ({0})", _su.distance), Show(_su.distance, s.ValveThickness),
                     (tb, _) => { if (UtilityHelpers.TryVal(tb.Text, out var v) && v > 0) s.ValveThickness = cv.ConvertToSI(_su.distance, v); });
-                p.CreateAndAddTextBoxRow(_nf, "Valve metal density (" + _su.density + ")", Show(_su.density, s.ValveDensity),
+                p.CreateAndAddTextBoxRow(_nf, L10n.T("Valve metal density ({0})", _su.density), Show(_su.density, s.ValveDensity),
                     (tb, _) => { if (UtilityHelpers.TryVal(tb.Text, out var v) && v > 0) s.ValveDensity = cv.ConvertToSI(_su.density, v); });
                 p.CreateAndAddDropDownRow("Valve legs", ValveLegNames, (int)s.ValveLegs, (dd, _) => { if (dd.SelectedIndex >= 0) s.ValveLegs = (ValveLegs)dd.SelectedIndex; });
                 p.CreateAndAddCheckBoxRow("Venturi (contoured) orifice", s.ValveVenturi, (cb, _) => s.ValveVenturi = cb.IsChecked ?? false);
@@ -361,34 +362,34 @@ public sealed class ColumnInternalsWindow : Window
             if (s.Type == InternalType.BubbleCapTray)
             {
                 p.CreateAndAddLabelRow("Caps (Bolles)");
-                p.CreateAndAddTextBoxRow(_nf, "Cap inside diameter (" + _su.distance + ")", Show(_su.distance, s.CapDiameter),
+                p.CreateAndAddTextBoxRow(_nf, L10n.T("Cap inside diameter ({0})", _su.distance), Show(_su.distance, s.CapDiameter),
                     (tb, _) => { if (UtilityHelpers.TryVal(tb.Text, out var v) && v > 0) s.CapDiameter = cv.ConvertToSI(_su.distance, v); });
-                p.CreateAndAddTextBoxRow(_nf, "Riser inside diameter (" + _su.distance + ")", Show(_su.distance, s.RiserDiameter),
+                p.CreateAndAddTextBoxRow(_nf, L10n.T("Riser inside diameter ({0})", _su.distance), Show(_su.distance, s.RiserDiameter),
                     (tb, _) => { if (UtilityHelpers.TryVal(tb.Text, out var v) && v > 0) s.RiserDiameter = cv.ConvertToSI(_su.distance, v); });
                 p.CreateAndAddTextBoxRow(_nf, "Cap pitch over the cap outside diameter", s.CapPitchRatio,
                     (tb, _) => { if (UtilityHelpers.TryVal(tb.Text, out var v) && v > 1) s.CapPitchRatio = v; });
                 p.CreateAndAddTextBoxRow(_nf, "Slots per cap", s.SlotsPerCap,
                     (tb, _) => { if (UtilityHelpers.TryVal(tb.Text, out var v) && v >= 1) s.SlotsPerCap = (int)Math.Round(v); });
-                p.CreateAndAddTextBoxRow(_nf, "Slot width (" + _su.distance + ")", Show(_su.distance, s.SlotWidth),
+                p.CreateAndAddTextBoxRow(_nf, L10n.T("Slot width ({0})", _su.distance), Show(_su.distance, s.SlotWidth),
                     (tb, _) => { if (UtilityHelpers.TryVal(tb.Text, out var v) && v > 0) s.SlotWidth = cv.ConvertToSI(_su.distance, v); });
-                p.CreateAndAddTextBoxRow(_nf, "Slot height (" + _su.distance + ")", Show(_su.distance, s.SlotHeight),
+                p.CreateAndAddTextBoxRow(_nf, L10n.T("Slot height ({0})", _su.distance), Show(_su.distance, s.SlotHeight),
                     (tb, _) => { if (UtilityHelpers.TryVal(tb.Text, out var v) && v > 0) s.SlotHeight = cv.ConvertToSI(_su.distance, v); });
                 p.CreateAndAddTextBoxRow(_nf, "Slot top width over base width (1 rectangular, 0 triangular)", s.SlotTopWidthRatio,
                     (tb, _) => { if (UtilityHelpers.TryVal(tb.Text, out var v) && v >= 0 && v <= 1) s.SlotTopWidthRatio = v; });
                 p.CreateAndAddDropDownRow("Cap pressure drop", CapMethods, (int)s.CapMethod, (dd, _) => { if (dd.SelectedIndex >= 0) { s.CapMethod = (BubbleCapMethod)dd.SelectedIndex; Rebuild(); } });
                 if (s.CapMethod == BubbleCapMethod.Dauphine)
                 {
-                    p.CreateAndAddTextBoxRow(_nf, "Riser height above the tray (" + _su.distance + ")", Show(_su.distance, s.RiserHeight),
+                    p.CreateAndAddTextBoxRow(_nf, L10n.T("Riser height above the tray ({0})", _su.distance), Show(_su.distance, s.RiserHeight),
                         (tb, _) => { if (UtilityHelpers.TryVal(tb.Text, out var v) && v > 0) s.RiserHeight = cv.ConvertToSI(_su.distance, v); });
-                    p.CreateAndAddTextBoxRow(_nf, "Cap inside height above the tray (" + _su.distance + ")", Show(_su.distance, s.CapInsideHeight),
+                    p.CreateAndAddTextBoxRow(_nf, L10n.T("Cap inside height above the tray ({0})", _su.distance), Show(_su.distance, s.CapInsideHeight),
                         (tb, _) => { if (UtilityHelpers.TryVal(tb.Text, out var v) && v > 0) s.CapInsideHeight = cv.ConvertToSI(_su.distance, v); });
                     p.CreateAndAddDescriptionRow("Dauphine: riser, reversal and dry slot drops corrected for the wet cap (Ludwig eqs. 8-232 to 8-237); the cap must not exceed the riser plus reversal plus slot height, or the vapour blows under the shroud ring.");
                 }
-                p.CreateAndAddTextBoxRow(_nf, "Static slot seal, weir top above the slots (" + _su.distance + ")", Show(_su.distance, s.StaticSeal),
+                p.CreateAndAddTextBoxRow(_nf, L10n.T("Static slot seal, weir top above the slots ({0})", _su.distance), Show(_su.distance, s.StaticSeal),
                     (tb, _) => { if (UtilityHelpers.TryVal(tb.Text, out var v) && v >= 0) s.StaticSeal = cv.ConvertToSI(_su.distance, v); });
-                p.CreateAndAddTextBoxRow(_nf, "Skirt clearance (" + _su.distance + ")", Show(_su.distance, s.SkirtClearance),
+                p.CreateAndAddTextBoxRow(_nf, L10n.T("Skirt clearance ({0})", _su.distance), Show(_su.distance, s.SkirtClearance),
                     (tb, _) => { if (UtilityHelpers.TryVal(tb.Text, out var v) && v >= 0) s.SkirtClearance = cv.ConvertToSI(_su.distance, v); });
-                p.CreateAndAddTextBoxRow(_nf, "Liquid gradient across the tray (" + _su.distance + ", 0 = Davies estimate)", s.LiquidGradient > 0 ? Show(_su.distance, s.LiquidGradient) : 0.0,
+                p.CreateAndAddTextBoxRow(_nf, L10n.T("Liquid gradient across the tray ({0}, 0 = Davies estimate)", _su.distance), s.LiquidGradient > 0 ? Show(_su.distance, s.LiquidGradient) : 0.0,
                     (tb, _) => { if (UtilityHelpers.TryVal(tb.Text, out var v)) s.LiquidGradient = v > 0 ? cv.ConvertToSI(_su.distance, v) : 0; });
                 p.CreateAndAddDescriptionRow("A 4 in cap has about a 98 mm inside diameter, a 68 mm riser, 40 to 50 slots 3 mm wide and 38 mm tall on a 140 mm pitch. The static seal is usually 13 to 38 mm (0.5 to 1.5 in). Bolles keeps the gradient below half the cap drop.");
             }
@@ -401,8 +402,8 @@ public sealed class ColumnInternalsWindow : Window
             {
                 p.CreateAndAddDropDownRow("Entrainment flooding correlation", FloodModels, (int)s.FloodModel, (dd, _) => { if (dd.SelectedIndex >= 0) { s.FloodModel = (TrayFloodModel)dd.SelectedIndex; Rebuild(); } });
                 p.CreateAndAddDescriptionRow(s.FloodModel == TrayFloodModel.Fair
-                    ? "Fair's chart on the net area, with the surface tension correction; the industry standard and the one Towler and Sinnott and ChemSep use."
-                    : "Kister and Haas: the correlation Kister recommends for sieve and valve trays (hole area 6 to 20 %, spacing above 14 in, non-foaming systems).");
+                    ? L10n.T("Fair's chart on the net area, with the surface tension correction; the industry standard and the one Towler and Sinnott and ChemSep use.")
+                    : L10n.T("Kister and Haas: the correlation Kister recommends for sieve and valve trays (hole area 6 to 20 %, spacing above 14 in, non-foaming systems)."));
             }
             if (s.Type == InternalType.ValveTray && s.ValveModel == ValveTrayModel.Klein && s.FloodModel == TrayFloodModel.KisterHaas)
                 p.CreateAndAddTextBoxRow(_nf, "Open valve area fraction of the active area", s.ValveOpenAreaFraction,
@@ -464,19 +465,19 @@ public sealed class ColumnInternalsWindow : Window
                 string F(double v, string fmt) => double.IsNaN(v) ? "n/a" : v.ToString(fmt, CultureInfo.CurrentCulture);
                 p.CreateAndAddTwoLabelsRow("Packing factor Fp", F(pk.Fp, "0") + " 1/m" + (double.IsNaN(pk.Fpd) ? "" : ", Fpd " + F(pk.Fpd, "0") + " 1/m"));
                 p.CreateAndAddTwoLabelsRow("Area, void fraction", F(pk.a, "0") + " m2/m3, " + F(pk.Epsilon, "0.000"));
-                if (pk.Structured) p.CreateAndAddTwoLabelsRow("Corrugation side, angle", F(pk.EffectiveCorrugationSide * 1000, "0.0") + " mm" + (double.IsNaN(pk.CorrugationSide) ? " (estimated)" : "") + ", " + F(pk.CorrugationAngle, "0") + " deg");
-                p.CreateAndAddTwoLabelsRow("Billet-Schultes constants", pk.HasBilletHydraulics ? "C_h " + F(pk.Ch, "0.000") + ", C_p " + F(pk.Cp, "0.000") + ", C_s " + F(pk.Cs, "0.000") + ", C_Fl " + F(pk.CFl, "0.000") + (pk.HasBilletMassTransfer ? ", C_L " + F(pk.CL, "0.000") + ", C_V " + F(pk.CV, "0.000") : ", without mass transfer constants") : "not available");
+                if (pk.Structured) p.CreateAndAddTwoLabelsRow("Corrugation side, angle", F(pk.EffectiveCorrugationSide * 1000, "0.0") + " mm" + (double.IsNaN(pk.CorrugationSide) ? " " + L10n.T("(estimated)") : "") + ", " + F(pk.CorrugationAngle, "0") + " deg");
+                p.CreateAndAddTwoLabelsRow("Billet-Schultes constants", pk.HasBilletHydraulics ? "C_h " + F(pk.Ch, "0.000") + ", C_p " + F(pk.Cp, "0.000") + ", C_s " + F(pk.Cs, "0.000") + ", C_Fl " + F(pk.CFl, "0.000") + (pk.HasBilletMassTransfer ? ", C_L " + F(pk.CL, "0.000") + ", C_V " + F(pk.CV, "0.000") : ", without mass transfer constants") : L10n.T("not available"));
                 p.CreateAndAddTwoLabelsRow("Source", pk.Source);
             }
-            p.CreateAndAddTextBoxRow(_nf, "Bed height (" + _su.distance + ", 0 = stages times HETP)", s.BedHeight > 0 ? Show(_su.distance, s.BedHeight) : 0.0,
+            p.CreateAndAddTextBoxRow(_nf, L10n.T("Bed height ({0}, 0 = stages times HETP)", _su.distance), s.BedHeight > 0 ? Show(_su.distance, s.BedHeight) : 0.0,
                 (tb, _) => { if (UtilityHelpers.TryVal(tb.Text, out var v)) s.BedHeight = v > 0 ? cv.ConvertToSI(_su.distance, v) : 0; });
             p.CreateAndAddLabelRow("Models");
             p.CreateAndAddDropDownRow("Capacity and pressure drop", PackingModels, (int)s.PackingModel, (dd, _) => { if (dd.SelectedIndex >= 0) { s.PackingModel = (PackingModel)dd.SelectedIndex; Rebuild(); } });
             p.CreateAndAddDescriptionRow(s.PackingModel == PackingModel.RobbinsKisterGill
-                ? "Robbins (1991) pressure drop with the flood point at the Kister and Gill pressure drop 0.115 Fp^0.7 in H2O/ft; needs only the packing factor."
+                ? L10n.T("Robbins (1991) pressure drop with the flood point at the Kister and Gill pressure drop 0.115 Fp^0.7 in H2O/ft; needs only the packing factor.")
                 : s.PackingModel == PackingModel.BilletSchultes
-                    ? "Billet and Schultes (1999): loading and flooding velocities, holdup and pressure drop from the packing constants; the preferred route when the constants exist."
-                    : "Rocha, Bravo and Fair (1993): holdup and pressure drop of corrugated sheet packings from the channel geometry, flooding where the pressure drop reaches the Kister and Gill value; structured packings only.");
+                    ? L10n.T("Billet and Schultes (1999): loading and flooding velocities, holdup and pressure drop from the packing constants; the preferred route when the constants exist.")
+                    : L10n.T("Rocha, Bravo and Fair (1993): holdup and pressure drop of corrugated sheet packings from the channel geometry, flooding where the pressure drop reaches the Kister and Gill value; structured packings only."));
             p.CreateAndAddDropDownRow("HETP", HetpModels, (int)s.HetpModel, (dd, _) => { if (dd.SelectedIndex >= 0) { s.HetpModel = (HetpModel)dd.SelectedIndex; Rebuild(); } });
             p.CreateAndAddDescriptionRow("Kister's advice: measured HETP data first, rules of thumb next (1.5 times the packing size for Pall-type rings; 100/a + 4 in for structured packings), mass transfer models last. The rule-of-thumb value is always shown beside the model. Rocha, Bravo and Fair (1996) is the mass transfer model for corrugated sheets.");
             p.CreateAndAddTextBoxRow(_nf, "Liquid diffusivity (m2/s, 0 = estimate)", s.LiquidDiffusivity,
@@ -560,7 +561,7 @@ public sealed class ColumnInternalsWindow : Window
         if (!col.Calculated) { _status.Text = "The column has not been solved; solve the flowsheet first."; return; }
 
         _run.IsEnabled = false; _iterate.IsEnabled = false; _export.IsEnabled = false;
-        _status.Text = iterate ? "Rating and solving..." : "Rating...";
+        _status.Text = iterate ? L10n.T("Rating and solving...") : L10n.T("Rating...");
         var input = _in.Clone();
         try
         {
@@ -573,7 +574,7 @@ public sealed class ColumnInternalsWindow : Window
             ShowResult(result);
             var warn = result.Sections.Sum(s => s.Warnings.Count + s.Stages.Sum(r => r.Warnings.Count));
             var head = iterate ? (result.Converged ? "Settled after " + result.Iterations + " pass(es). " : "Not settled after " + result.Iterations + " pass(es); see the summary. ") : "Done. ";
-            _status.Text = head + (warn == 0 ? "There aren't any warnings." : warn + " warning(s); see the notes column and the summary.");
+            _status.Text = head + (warn == 0 ? L10n.T("There aren't any warnings.") : L10n.T("{0} warning(s); see the notes column and the summary.", warn));
             _export.IsEnabled = true;
             _applyP.IsEnabled = !iterate;
             _applyE.IsEnabled = !iterate && result.Sections.Any(sec => sec.Stages.Any(r => !double.IsNaN(r.OConnellEfficiency)));
@@ -583,7 +584,7 @@ public sealed class ColumnInternalsWindow : Window
         }
         catch (Exception ex)
         {
-            _status.Text = "The rating failed: " + ex.Message;
+            _status.Text = L10n.T("The rating failed: {0}", ex.Message);
         }
         finally { _run.IsEnabled = true; _iterate.IsEnabled = true; }
     }
@@ -600,7 +601,7 @@ public sealed class ColumnInternalsWindow : Window
             _applyP.IsEnabled = false; _applyE.IsEnabled = false;
             try { _fs.UpdateOpenEditForms(); } catch { }
         }
-        catch (Exception ex) { _status.Text = "Could not write to the column: " + ex.Message; }
+        catch (Exception ex) { _status.Text = L10n.T("Could not write to the column: {0}", ex.Message); }
     }
 
     private void ApplyStagesToColumn()
@@ -616,7 +617,7 @@ public sealed class ColumnInternalsWindow : Window
             Rebuild();
             try { _fs.UpdateOpenEditForms(); } catch { }
         }
-        catch (Exception ex) { _status.Text = "Could not re-stage the column: " + ex.Message; }
+        catch (Exception ex) { _status.Text = L10n.T("Could not re-stage the column: {0}", ex.Message); }
     }
 
     private void SetSummaryPlaceholder()
@@ -633,15 +634,15 @@ public sealed class ColumnInternalsWindow : Window
         string DP(double pa) => N(Show(_su.deltaP, pa)) + " " + _su.deltaP;
         foreach (var sr in res.Sections)
         {
-            p.CreateAndAddLabelRow(sr.Section.Name + " (stages " + sr.Section.FromStage + " to " + sr.Section.ToStage + ", " + TypeNames[(int)sr.Section.Type].ToLowerInvariant() + ")");
+            p.CreateAndAddLabelRow(L10n.T("{0} (stages {1} to {2}, {3})", sr.Section.Name, sr.Section.FromStage, sr.Section.ToStage, TypeNames[(int)sr.Section.Type].ToLowerInvariant()));
             if (sr.Stages.Count == 0) { foreach (var w in sr.Warnings) p.CreateAndAddDescriptionRow(w); continue; }
-            p.CreateAndAddTwoLabelsRow("Diameter", D(sr.Diameter) + (sr.Section.Diameter > 0 ? " (given; " + D(sr.RequiredDiameter) + " would put the worst stage at the target flood)" : " (sized for the target flood)"));
-            p.CreateAndAddTwoLabelsRow("Highest fraction of flood", N(sr.MaxFloodFraction, "0.00") + " on stage " + sr.LimitingStage);
+            p.CreateAndAddTwoLabelsRow("Diameter", sr.Section.Diameter > 0 ? L10n.T("{0} (given; {1} would put the worst stage at the target flood)", D(sr.Diameter), D(sr.RequiredDiameter)) : L10n.T("{0} (sized for the target flood)", D(sr.Diameter)));
+            p.CreateAndAddTwoLabelsRow("Highest fraction of flood", L10n.T("{0} on stage {1}", N(sr.MaxFloodFraction, "0.00"), sr.LimitingStage));
             p.CreateAndAddTwoLabelsRow("Pressure drop over the section", DP(sr.TotalPressureDrop));
             if (!sr.Section.IsTray)
             {
                 p.CreateAndAddTwoLabelsRow("Average HETP", D(sr.AverageHETP));
-                p.CreateAndAddTwoLabelsRow("Bed height", D(sr.BedHeight) + (sr.Section.BedHeight > 0 ? " (given)" : " (stages times HETP)"));
+                p.CreateAndAddTwoLabelsRow("Bed height", sr.Section.BedHeight > 0 ? L10n.T("{0} (given)", D(sr.BedHeight)) : L10n.T("{0} (stages times HETP)", D(sr.BedHeight)));
             }
             else
             {
@@ -651,7 +652,7 @@ public sealed class ColumnInternalsWindow : Window
             var stageWarnings = sr.Stages.Where(r => r.Warnings.Count > 0).Select(r => "stage " + r.Stage + ": " + string.Join(" ", r.Warnings)).ToList();
             if (stageWarnings.Count > 0) p.CreateAndAddDescriptionRow(string.Join(" | ", stageWarnings.Take(6)) + (stageWarnings.Count > 6 ? " | ..." : ""));
         }
-        p.CreateAndAddTwoLabelsRow("Whole column", "pressure drop " + DP(res.TotalPressureDrop) + ", internals height " + D(res.TotalHeight));
+        p.CreateAndAddTwoLabelsRow("Whole column", L10n.T("pressure drop {0}, internals height {1}", DP(res.TotalPressureDrop), D(res.TotalHeight)));
         if (res.Log.Count > 0)
         {
             p.CreateAndAddLabelRow("Iteration with the solver");
@@ -708,7 +709,7 @@ public sealed class ColumnInternalsWindow : Window
         var path = files[0].TryGetLocalPath();
         if (path == null) { _status.Text = "The file could not be read from that location."; return; }
         try { ApplyLoadedCase(ColumnInternalsInput.LoadFromFile(path), files[0].Name); }
-        catch (Exception ex) { _status.Text = "The case could not be loaded: " + ex.Message; }
+        catch (Exception ex) { _status.Text = L10n.T("The case could not be loaded: {0}", ex.Message); }
     }
 
     private async Task SaveCaseAsync()
@@ -723,8 +724,8 @@ public sealed class ColumnInternalsWindow : Window
         if (file == null) return;
         var path = file.TryGetLocalPath();
         if (path == null) { _status.Text = "The file could not be written to that location."; return; }
-        try { _in.SaveToFile(path); _status.Text = "Saved " + file.Name + "."; }
-        catch (Exception ex) { _status.Text = "The case could not be saved: " + ex.Message; }
+        try { _in.SaveToFile(path); _status.Text = L10n.T("Saved {0}.", file.Name); }
+        catch (Exception ex) { _status.Text = L10n.T("The case could not be saved: {0}", ex.Message); }
     }
 
     private async Task ExportAsync()
@@ -756,6 +757,6 @@ public sealed class ColumnInternalsWindow : Window
         await using var stream = await file.OpenWriteAsync();
         await using var writer = new System.IO.StreamWriter(stream);
         await writer.WriteAsync(sb.ToString());
-        _status.Text = "Exported to " + file.Name + ".";
+        _status.Text = L10n.T("Exported to {0}.", file.Name);
     }
 }

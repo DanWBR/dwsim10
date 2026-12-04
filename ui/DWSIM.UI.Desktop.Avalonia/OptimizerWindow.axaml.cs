@@ -11,6 +11,7 @@ using DWSIM.Interfaces;
 using DWSIM.Interfaces.Enums;
 using DWSIM.SharedClasses.Flowsheet.Optimization;
 using cv = DWSIM.SharedClasses.SystemsOfUnits.Converter;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -285,7 +286,7 @@ public partial class OptimizerWindow : Window
             var su = _flowsheet.FlowsheetOptions.SelectedUnitSystem;
             _selectedVar.propID = prop;
             _selectedVar.unit = obj.GetPropertyUnit(prop, su);
-            TbVarUnit.Text = "Units: " + (string.IsNullOrEmpty(_selectedVar.unit) ? "-" : _selectedVar.unit);
+            TbVarUnit.Text = L10n.T("Units: {0}", string.IsNullOrEmpty(_selectedVar.unit) ? "-" : _selectedVar.unit);
             UpdateSelectedVarLabel();
         };
         TbVarInitial.TextChanged += (_, _) => { if (!_loading && _selectedVar != null && UtilityHelpers.TryVal(TbVarInitial.Text, out var v)) _selectedVar.initialvalue = v; };
@@ -334,7 +335,7 @@ public partial class OptimizerWindow : Window
             PopulateVarProps();
             var pidx = IndexOfPropID(CbVarProp, v.propID ?? "");
             if (pidx >= 0) CbVarProp.SelectedIndex = pidx;
-            TbVarUnit.Text = "Units: " + (string.IsNullOrEmpty(v.unit) ? "-" : v.unit);
+            TbVarUnit.Text = L10n.T("Units: {0}", string.IsNullOrEmpty(v.unit) ? "-" : v.unit);
             TbVarInitial.Text = v.initialvalue.ToString("G6", CultureInfo.InvariantCulture);
             TbVarLower.Text = v.lowerlimit.GetValueOrDefault().ToString("G6", CultureInfo.InvariantCulture);
             TbVarUpper.Text = v.upperlimit.GetValueOrDefault().ToString("G6", CultureInfo.InvariantCulture);
@@ -425,8 +426,8 @@ public partial class OptimizerWindow : Window
         DWSIM.GlobalSettings.Settings.CalculatorStopRequested = false;
 
         var methodIdx = Math.Max(0, Array.IndexOf(Methods, c.solvm));
-        AppendLog($"Optimization '{c.name}': {c.type} using {MethodNames[methodIdx]}");
-        AppendLog($"{indvars.Count} IND variable(s), tolerance {c.tolerance:G4}, max {c.maxits} function evaluations.");
+        AppendLog(L10n.T("Optimization '{0}': {1} using {2}", c.name, c.type, MethodNames[methodIdx]));
+        AppendLog(L10n.T("{0} IND variable(s), tolerance {1:G4}, max {2} function evaluations.", indvars.Count, c.tolerance, c.maxits));
         AppendLog("");
         TbProgress.Text = "Running...";
 
@@ -435,14 +436,14 @@ public partial class OptimizerWindow : Window
             await Task.Run(() => RunSolver(c, indvars));
             UpdateVariableValues(c);
             AppendLog("");
-            AppendLog("Final values:");
+            AppendLog(L10n.T("Final values:"));
             foreach (var v in c.variables.Values)
                 AppendLog($"  [{v.type}] {v.name} = {v.currentvalue:G8} {v.unit}");
             TbProgress.Text = "Complete.";
         }
         catch (OperationCanceledException)
         {
-            AppendLog("Run aborted by the user.");
+            AppendLog(L10n.T("Run aborted by the user."));
             TbProgress.Text = "Aborted.";
         }
         catch (Exception ex)
@@ -450,9 +451,9 @@ public partial class OptimizerWindow : Window
             var inner = ex;
             while (inner.InnerException != null) inner = inner.InnerException;
             AppendLog(inner is OperationCanceledException
-                ? "Run aborted by the user."
-                : "ERROR: " + inner.Message);
-            TbProgress.Text = inner is OperationCanceledException ? "Aborted." : "Failed.";
+                ? L10n.T("Run aborted by the user.")
+                : L10n.T("ERROR: {0}", inner.Message));
+            TbProgress.Text = inner is OperationCanceledException ? L10n.T("Aborted.") : L10n.T("Failed.");
         }
         finally
         {

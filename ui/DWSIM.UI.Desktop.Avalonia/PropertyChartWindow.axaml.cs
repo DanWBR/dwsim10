@@ -9,6 +9,7 @@ using Avalonia.Controls.Shapes;
 using Avalonia.Media;
 using DWSIM.Interfaces;
 using DWSIM.Interfaces.Enums;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -44,7 +45,7 @@ public partial class PropertyChartWindow : Window
             var csv = BuildCsv();
             var top = GetTopLevel(this);
             if (top?.Clipboard != null) await top.Clipboard.SetTextAsync(csv);
-            StatusLabel.Text = $"Copied {_lastRows.Count} row(s) to clipboard.";
+            StatusLabel.Text = L10n.T("Copied {0} row(s) to clipboard.", _lastRows.Count);
         };
 
         PlotSurface.SizeChanged += (_, _) => Render();
@@ -83,7 +84,7 @@ public partial class PropertyChartWindow : Window
         foreach (var p in _currentProps) CbProperty.Items.Add(p);
         if (CbProperty.Items.Count > 0) CbProperty.SelectedIndex = 0;
 
-        StatusLabel.Text = $"{_currentObjects.Count} object(s) of type {typeName}. {_currentProps.Count} property(ies) available.";
+        StatusLabel.Text = L10n.T("{0} object(s) of type {1}. {2} property(ies) available.", _currentObjects.Count, typeName, _currentProps.Count);
     }
 
     private void RebuildPlot()
@@ -113,7 +114,7 @@ public partial class PropertyChartWindow : Window
         _lastRows = rows;
         _lastUnit = TryGetUnit(prop, _flowsheet);
         Render();
-        StatusLabel.Text = $"Plotted {rows.Count} value(s).";
+        StatusLabel.Text = L10n.T("Plotted {0} value(s).", rows.Count);
     }
 
     private void Render()

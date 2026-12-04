@@ -10,6 +10,7 @@ using Avalonia.Media;
 using DWSIM.Interfaces;
 using DWSIM.Thermodynamics.BaseClasses;
 using DWSIM.Thermodynamics.CompoundEditing;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -65,7 +66,7 @@ public sealed class CompoundDiffWindow : Window
         _nf = nf;
         _canTake = canTake;
 
-        Title = "Compare compound: " + leftTitle + " vs " + rightTitle;
+        Title = L10n.T("Compare compound: {0} vs {1}", leftTitle, rightTitle);
         Width = 1000;
         Height = 640;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
@@ -103,7 +104,7 @@ public sealed class CompoundDiffWindow : Window
 
         _onlyDiff.IsCheckedChanged += (_, _) => Refresh();
 
-        var takeAll = new Button { Content = "Take all from " + rightTitle.ToLowerInvariant(), IsVisible = canTake && offerTakeAll };
+        var takeAll = new Button { Content = L10n.T("Take all from {0}", rightTitle.ToLowerInvariant()), IsVisible = canTake && offerTakeAll };
         takeAll.Classes.Add("panel");
         takeAll.Click += (_, _) => { foreach (var r in _rows.Where(x => x.CanTake).ToList()) Take(r); };
         var close = new Button { Content = "Close", Width = 90, IsCancel = true, IsDefault = true };
@@ -113,7 +114,7 @@ public sealed class CompoundDiffWindow : Window
         var top = new StackPanel { Margin = new Thickness(12, 10, 12, 6), Spacing = 6 };
         top.Children.Add(new TextBlock
         {
-            Text = "Highlighted rows differ. " + (canTake ? "Take copies the file's value into the editor; the simulation doesn't receive anything until you press OK in the editor." : "This compound is read-only."),
+            Text = canTake ? L10n.T("Highlighted rows differ. Take copies the file's value into the editor; the simulation doesn't receive anything until you press OK in the editor.") : L10n.T("Highlighted rows differ. This compound is read-only."),
             TextWrapping = TextWrapping.Wrap, FontSize = DWSIM.UI.Shared.Avalonia.UiScale.Font(11), Opacity = 0.75
         });
         var topRow = new DockPanel();
@@ -167,7 +168,7 @@ public sealed class CompoundDiffWindow : Window
         _grid.ItemsSource = null;
         _grid.ItemsSource = shown;
         var n = _rows.Count(r => r.Differs);
-        _summary.Text = n == 0 ? "There aren't any differences left." : $"{n} propert{(n == 1 ? "y" : "ies")} differ.";
+        _summary.Text = n == 0 ? L10n.T("There aren't any differences left.") : L10n.N("{0} property differs.", "{0} properties differ.", n, n);
     }
 
     private void Take(Row row)
@@ -181,7 +182,7 @@ public sealed class CompoundDiffWindow : Window
         }
         catch (Exception ex)
         {
-            _summary.Text = "Could not take '" + row.Property + "': " + ex.Message;
+            _summary.Text = L10n.T("Could not take '{0}': {1}", row.Property, ex.Message);
         }
     }
 

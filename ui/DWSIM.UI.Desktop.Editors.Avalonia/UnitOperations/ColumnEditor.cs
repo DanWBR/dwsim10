@@ -12,6 +12,7 @@ using ColumnSpec = DWSIM.UnitOperations.UnitOperations.Auxiliary.SepOps.ColumnSp
 using DistillationColumn = DWSIM.UnitOperations.UnitOperations.DistillationColumn;
 using Thickness = Avalonia.Thickness;
 using cv = DWSIM.SharedClasses.SystemsOfUnits.Converter;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Editors
 {
@@ -237,12 +238,12 @@ namespace DWSIM.UI.Desktop.Editors
                 try
                 {
                     column.TestConvergence();
-                    flowsheet.ShowMessage("The column converged with the current settings.",
+                    flowsheet.ShowMessage(L10n.T("The column converged with the current settings."),
                         IFlowsheet.MessageType.Information);
                 }
                 catch (Exception ex)
                 {
-                    flowsheet.ShowMessage("The column did not converge: " + ex.Message,
+                    flowsheet.ShowMessage(L10n.T("The column did not converge: {0}", ex.Message),
                         IFlowsheet.MessageType.GeneralError);
                 }
             });
@@ -263,7 +264,7 @@ namespace DWSIM.UI.Desktop.Editors
                     }
                     catch (Exception ex)
                     {
-                        flowsheet.ShowMessage("Could not convert the column: " + ex.Message,
+                        flowsheet.ShowMessage(L10n.T("Could not convert the column: {0}", ex.Message),
                             IFlowsheet.MessageType.GeneralError);
                     }
                 });
@@ -296,9 +297,7 @@ namespace DWSIM.UI.Desktop.Editors
             body.Children.Add(bp);
             body.Children.Add(new TextBlock
             {
-                Text = "This will remove the condenser and the reboiler stages of the column and add a condenser drum " +
-                       "with reflux and a kettle reboiler, with their valves and level and pressure controllers, as separate " +
-                       "objects on the flowsheet. Continue?",
+                Text = L10n.T("This will remove the condenser and the reboiler stages of the column and add a condenser drum with reflux and a kettle reboiler, with their valves and level and pressure controllers, as separate objects on the flowsheet. Continue?"),
                 TextWrapping = global::Avalonia.Media.TextWrapping.Wrap, Margin = new Thickness(16)
             });
             dlg.Content = body;

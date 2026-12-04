@@ -10,6 +10,7 @@ using DWSIM.ExtensionMethods;
 using DWSIM.Interfaces;
 using DWSIM.Interfaces.Enums;
 using RxnBaseClasses = DWSIM.Thermodynamics.BaseClasses;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia.Reactions
 {
@@ -184,9 +185,9 @@ namespace DWSIM.UI.Desktop.Avalonia.Reactions
             _tbEquation.Text = eq;
             _tbHeat.Text = ((hp - hr) / brsc).ToString("G6", CultureInfo.CurrentCulture);
             var balance = bp - br;
-            _tbBalance.Text = Math.Abs(balance) < 1e-3 ? "OK" : balance.ToString("G6", CultureInfo.CurrentCulture) + " kg/kmol";
+            _tbBalance.Text = Math.Abs(balance) < 1e-3 ? L10n.T("OK") : L10n.T("{0} kg/kmol", balance.ToString("G6", CultureInfo.CurrentCulture));
 
-            _baseCompText.Text = baseRow?.Compound ?? "(none)";
+            _baseCompText.Text = baseRow?.Compound ?? L10n.T("(none)");
             OnRecomputed();
         }
 

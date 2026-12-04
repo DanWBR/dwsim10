@@ -10,6 +10,7 @@ using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using DWSIM.UI.Shared.Avalonia;
 using UserDB = DWSIM.Thermodynamics.Databases.UserDB;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -196,11 +197,11 @@ public sealed class DatabaseManagerWindow : Window
                     Id = cp.ID.ToString()
                 });
             }
-            _status.Text = $"{_rows.Count} compound(s) in this database.";
+            _status.Text = L10n.T("{0} compound(s) in this database.", _rows.Count);
         }
         catch (Exception ex)
         {
-            _status.Text = "Could not read this database: " + ex.Message;
+            _status.Text = L10n.T("Could not read this database: {0}", ex.Message);
         }
     }
 
@@ -213,11 +214,11 @@ public sealed class DatabaseManagerWindow : Window
         {
             UserDB.RemoveCompound(path, row.Id);
             LoadCompounds();
-            _status.Text = $"'{row.Name}' removed.";
+            _status.Text = L10n.T("'{0}' removed.", row.Name);
         }
         catch (Exception ex)
         {
-            _status.Text = "Could not remove the compound: " + ex.Message;
+            _status.Text = L10n.T("Could not remove the compound: {0}", ex.Message);
         }
     }
 
@@ -272,7 +273,7 @@ public sealed class DatabaseManagerWindow : Window
         }
         catch (Exception ex)
         {
-            _status.Text = "Could not create the database: " + ex.Message;
+            _status.Text = L10n.T("Could not create the database: {0}", ex.Message);
         }
     }
 

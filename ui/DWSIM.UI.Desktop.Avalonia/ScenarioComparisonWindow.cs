@@ -11,6 +11,7 @@ using Avalonia.Platform.Storage;
 using DWSIM.Automation.DynamicRunner.Scenarios;
 using DWSIM.Interfaces;
 using DWSIM.UI.Shared.Avalonia;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -65,7 +66,7 @@ public sealed class ScenarioComparisonWindow : Window
     {
         Control ScenarioBar(string which, TextBox name, TextBlock label, Action capture, Func<Task> load, Func<Task> save)
         {
-            var btnCapture = new Button { Content = "Capture " + which + " now", Width = 140 };
+            var btnCapture = new Button { Content = L10n.T("Capture {0} now", which), Width = 140 };
             btnCapture.Classes.Add("dialog");
             btnCapture.Click += (_, _) => capture();
             var btnLoad = new Button { Content = "Load...", Width = 90 };
@@ -77,7 +78,7 @@ public sealed class ScenarioComparisonWindow : Window
             return new StackPanel
             {
                 Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(12, 4, 12, 2),
-                Children = { new TextBlock { Text = "Scenario " + which, Width = 80, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center }, name, btnCapture, btnLoad, btnSave, label }
+                Children = { new TextBlock { Text = L10n.T("Scenario {0}", which), Width = 80, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center }, name, btnCapture, btnLoad, btnSave, label }
             };
         }
         var barA = ScenarioBar("A", _nameA, _labelA, () => Capture(true), () => LoadAsync(true), () => SaveAsync(true));
@@ -132,8 +133,8 @@ public sealed class ScenarioComparisonWindow : Window
 
     private void UpdateLabels()
     {
-        _labelA.Text = _a == null ? "not captured" : _a.Values.Count + " values, " + _a.Taken.ToString("g", CultureInfo.CurrentCulture);
-        _labelB.Text = _b == null ? "not captured" : _b.Values.Count + " values, " + _b.Taken.ToString("g", CultureInfo.CurrentCulture);
+        _labelA.Text = _a == null ? L10n.T("not captured") : L10n.T("{0} values, {1}", _a.Values.Count, _a.Taken.ToString("g", CultureInfo.CurrentCulture));
+        _labelB.Text = _b == null ? L10n.T("not captured") : L10n.T("{0} values, {1}", _b.Values.Count, _b.Taken.ToString("g", CultureInfo.CurrentCulture));
     }
 
     private void Capture(bool isA)
@@ -142,11 +143,11 @@ public sealed class ScenarioComparisonWindow : Window
         {
             var snap = ScenarioComparison.Snapshot(_fs, (isA ? _nameA.Text : _nameB.Text) ?? (isA ? "A" : "B"));
             if (isA) _a = snap; else _b = snap;
-            _status.Text = "Captured " + snap.Values.Count + " values into " + (isA ? "A" : "B") + ".";
+            _status.Text = L10n.T("Captured {0} values into {1}.", snap.Values.Count, isA ? "A" : "B");
             UpdateLabels();
             Compare();
         }
-        catch (Exception ex) { _status.Text = "Capture failed: " + ex.Message; }
+        catch (Exception ex) { _status.Text = L10n.T("Capture failed: {0}", ex.Message); }
     }
 
     private async Task LoadAsync(bool isA)
@@ -159,17 +160,17 @@ public sealed class ScenarioComparisonWindow : Window
         {
             var snap = ScenarioSnapshot.LoadFromFile(path);
             if (isA) { _a = snap; _nameA.Text = snap.Label; } else { _b = snap; _nameB.Text = snap.Label; }
-            _status.Text = "Loaded " + files[0].Name + " (" + snap.Values.Count + " values).";
+            _status.Text = L10n.T("Loaded {0} ({1} values).", files[0].Name, snap.Values.Count);
             UpdateLabels();
             Compare();
         }
-        catch (Exception ex) { _status.Text = "The snapshot could not be loaded: " + ex.Message; }
+        catch (Exception ex) { _status.Text = L10n.T("The snapshot could not be loaded: {0}", ex.Message); }
     }
 
     private async Task SaveAsync(bool isA)
     {
         var snap = isA ? _a : _b;
-        if (snap == null) { _status.Text = "Capture " + (isA ? "A" : "B") + " first."; return; }
+        if (snap == null) { _status.Text = L10n.T("Capture {0} first.", isA ? "A" : "B"); return; }
         snap.Label = (isA ? _nameA.Text : _nameB.Text) ?? snap.Label;
         var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
@@ -181,8 +182,8 @@ public sealed class ScenarioComparisonWindow : Window
         if (file == null) return;
         var path = file.TryGetLocalPath();
         if (path == null) { _status.Text = "The file could not be written to that location."; return; }
-        try { snap.SaveToFile(path); _status.Text = "Saved " + file.Name + "."; }
-        catch (Exception ex) { _status.Text = "The snapshot could not be saved: " + ex.Message; }
+        try { snap.SaveToFile(path); _status.Text = L10n.T("Saved {0}.", file.Name); }
+        catch (Exception ex) { _status.Text = L10n.T("The snapshot could not be saved: {0}", ex.Message); }
     }
 
     private void Compare()
@@ -198,7 +199,7 @@ public sealed class ScenarioComparisonWindow : Window
             foreach (var s in _result.Summary) _summary.Children.Add(new TextBlock { Text = s, TextWrapping = TextWrapping.Wrap });
             _copy.IsEnabled = true;
         }
-        catch (Exception ex) { _status.Text = "Comparison failed: " + ex.Message; }
+        catch (Exception ex) { _status.Text = L10n.T("Comparison failed: {0}", ex.Message); }
         FillTable();
     }
 

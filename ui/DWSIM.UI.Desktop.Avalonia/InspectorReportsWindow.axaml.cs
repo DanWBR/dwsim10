@@ -6,6 +6,7 @@ using System.Linq;
 using System.Reflection;
 using Avalonia.Controls;
 using S = DWSIM.GlobalSettings.Settings;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -100,7 +101,7 @@ public partial class InspectorReportsWindow : Window
             Walk(item, depth: 0);
 
         foreach (var n in _flat) LbItems.Items.Add(n.Display);
-        LblCount.Text = $"{_flat.Count} item(s).";
+        LblCount.Text = L10n.T("{0} item(s).", _flat.Count);
     }
 
     private void Walk(object item, int depth)
@@ -135,7 +136,7 @@ public partial class InspectorReportsWindow : Window
         }
         catch (Exception ex)
         {
-            LblCount.Text = $"Error reading item: {ex.Message}";
+            LblCount.Text = L10n.T("Error reading item: {0}", ex.Message);
         }
     }
 
@@ -157,7 +158,7 @@ public partial class InspectorReportsWindow : Window
         }
         catch (Exception ex)
         {
-            LblCount.Text = $"Could not open the report: {ex.Message}";
+            LblCount.Text = L10n.T("Could not open the report: {0}", ex.Message);
         }
     }
 }

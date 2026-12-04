@@ -27,6 +27,7 @@ using DWSIM.Drawing.SkiaSharp.Appearance;
 using DWSIM.Interfaces;
 using DWSIM.UI.Shared.Avalonia;
 using SkiaSharp;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Editors
 {
@@ -280,7 +281,7 @@ namespace DWSIM.UI.Desktop.Editors
                         {
                             var preset = p;
                             var b = new Button { Content = preset.ToString("0"), MinWidth = 36, Padding = new Thickness(4, 2) };
-                            ToolTip.SetTip(b, $"Set to {preset:0} degrees");
+                            ToolTip.SetTip(b, L10n.T("Set to {0:0} degrees", preset));
                             b.Click += (_, _) => nud.Value = (decimal)preset;
                             line.Children.Add(b);
                         }

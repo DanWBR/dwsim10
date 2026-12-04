@@ -15,6 +15,7 @@ using DWSIM.Thermodynamics.BaseClasses;
 using DWSIM.Thermodynamics.CompoundEditing;
 using DWSIM.Thermodynamics.PropertyPackages.Auxiliary;
 using DWSIM.UI.Shared.Avalonia;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -227,7 +228,7 @@ public sealed class CompoundPropertyEditorWindow : Window
 
         if (_dirty && _live != null && _clone != null && !_readOnly)
         {
-            if (await ConfirmAsync("Apply changes?", $"Apply the changes made to '{_live.Name}' to the simulation before switching? Choosing No discards them."))
+            if (await ConfirmAsync("Apply changes?", L10n.T("Apply the changes made to '{0}' to the simulation before switching? Choosing No discards them.", _live.Name)))
                 Apply();
         }
 
@@ -247,8 +248,8 @@ public sealed class CompoundPropertyEditorWindow : Window
         RefreshAll();
         if (_blocks.SelectedIndex < 0) _blocks.SelectedIndex = 0; else RefreshExplainer();
         SetStatus(_readOnly
-            ? "This compound is not in the simulation, so it is shown read-only. Add it to the simulation to edit it."
-            : "Original (you haven't made changes yet). Values are applied to the simulation only when you press OK.");
+            ? L10n.T("This compound is not in the simulation, so it is shown read-only. Add it to the simulation to edit it.")
+            : L10n.T("Original (you haven't made changes yet). Values are applied to the simulation only when you press OK."));
     }
 
     private void MarkDirty()
@@ -366,7 +367,7 @@ public sealed class CompoundPropertyEditorWindow : Window
                                 if (d.Key == SolidForms.ActiveFormKey)
                                 {
                                     var forms = SolidForms.GetForms(_clone!);
-                                    SetStatus(forms.Count > 0 ? SolidForms.Describe(forms) : "Modified (not applied yet).");
+                                    SetStatus(forms.Count > 0 ? SolidForms.Describe(forms) : L10n.T("Modified (not applied yet)."));
                                     Dispatcher.UIThread.Post(RebuildPanel, DispatcherPriority.Background);
                                 }
                             }
@@ -426,7 +427,7 @@ public sealed class CompoundPropertyEditorWindow : Window
             {
                 _invalid.Add(d.Key);
                 tb.Foreground = Brushes.Red;
-                SetStatus($"'{text}' is not a number. Fix the value shown in red before pressing OK.");
+                SetStatus(L10n.T("'{0}' is not a number. Fix the value shown in red before pressing OK.", text));
                 return;
             }
             _invalid.Remove(d.Key);
@@ -535,7 +536,7 @@ public sealed class CompoundPropertyEditorWindow : Window
                 string msg = "";
                 if (!CompoundEquationCatalog.TryValidateExpression(text, ref msg))
                 {
-                    SetStatus("The expression cannot be evaluated: " + msg);
+                    SetStatus(L10n.T("The expression cannot be evaluated: {0}", msg));
                     tb.Foreground = Brushes.Red;
                     return;
                 }
@@ -596,7 +597,7 @@ public sealed class CompoundPropertyEditorWindow : Window
             {
                 var used = info.IsNotDefined ? (b.Key == "EnthalpyOfVaporization" && i == 0) : info.IsExpression || info.UsesCoefficient((char)('A' + i));
                 boxes[i].Opacity = used ? 1.0 : 0.45;
-                ToolTip.SetTip(boxes[i], used ? null : "This formula does not use this coefficient; the value is kept but ignored.");
+                ToolTip.SetTip(boxes[i], used ? null : L10n.T("This formula does not use this coefficient; the value is kept but ignored."));
             }
         }
     }
@@ -667,12 +668,12 @@ public sealed class CompoundPropertyEditorWindow : Window
         if (_clone == null) return;
         var issues = CompoundValidator.Validate(_clone).OrderByDescending(i => i.Severity).ToList();
         var nWarn = issues.Count(i => i.Severity == CompoundIssueSeverity.Warning);
-        _warningsHeader.Text = issues.Count == 0 ? "There aren't any warnings." : $"{nWarn} warning(s), {issues.Count - nWarn} note(s).";
+        _warningsHeader.Text = issues.Count == 0 ? L10n.T("There aren't any warnings.") : L10n.T("{0} warning(s), {1} note(s).", nWarn, issues.Count - nWarn);
         foreach (var i in issues)
         {
             var tb = new TextBlock
             {
-                Text = (i.Severity == CompoundIssueSeverity.Warning ? "Warning: " : "Note: ") + i.Message,
+                Text = i.Severity == CompoundIssueSeverity.Warning ? L10n.T("Warning: {0}", i.Message) : L10n.T("Note: {0}", i.Message),
                 TextWrapping = TextWrapping.Wrap,
                 FontSize = UiScale.Font(11),
                 Opacity = i.Severity == CompoundIssueSeverity.Warning ? 1.0 : 0.75
@@ -688,7 +689,7 @@ public sealed class CompoundPropertyEditorWindow : Window
     private void RefreshLinkBar()
     {
         var linked = _clone?.LinkedJsonFile ?? "";
-        _linkPath.Text = linked == "" ? "(not linked)" : linked;
+        _linkPath.Text = linked == "" ? L10n.T("(not linked)") : linked;
         ToolTip.SetTip(_linkPath, linked == "" ? null : linked);
         var has = linked != "";
         _btnReload.IsEnabled = has && !_readOnly;
@@ -710,7 +711,7 @@ public sealed class CompoundPropertyEditorWindow : Window
         _clone.LinkedJsonFile = file.Path.LocalPath;
         MarkDirty();
         RefreshLinkBar();
-        SetStatus("Linked to " + file.Path.LocalPath + ". Use Reload to bring its values into the editor, or Save to write the editor's values to it.");
+        SetStatus(L10n.T("Linked to {0}. Use Reload to bring its values into the editor, or Save to write the editor's values to it.", file.Path.LocalPath));
     }
 
     private async System.Threading.Tasks.Task ReloadFromFileAsync(bool offerReloadAll)
@@ -728,7 +729,7 @@ public sealed class CompoundPropertyEditorWindow : Window
 
         if (!string.Equals(fromFile.Name, _clone.Name, StringComparison.OrdinalIgnoreCase))
         {
-            if (!await ConfirmAsync("Different compound", $"The file contains '{fromFile.Name}', but the editor shows '{_clone.Name}'. Compare them anyway?")) return;
+            if (!await ConfirmAsync("Different compound", L10n.T("The file contains '{0}', but the editor shows '{1}'. Compare them anyway?", fromFile.Name, _clone.Name))) return;
         }
 
         var diff = CompoundDiff.Compare(_clone, fromFile);
@@ -770,7 +771,7 @@ public sealed class CompoundPropertyEditorWindow : Window
             CompoundEditor.SaveToJson(_clone, path);
             if (!_readOnly) MarkDirty();
             RefreshLinkBar();
-            SetStatus("Saved to " + path + ". The file holds what the editor shows now.");
+            SetStatus(L10n.T("Saved to {0}. The file holds what the editor shows now.", path));
         }
         catch (Exception ex)
         {

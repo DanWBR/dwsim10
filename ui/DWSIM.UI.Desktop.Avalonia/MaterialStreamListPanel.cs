@@ -16,6 +16,7 @@ using DWSIM.Interfaces;
 using DWSIM.Interfaces.Enums;
 using DWSIM.Interfaces.Enums.GraphicObjects;
 using cv = DWSIM.SharedClasses.SystemsOfUnits.Converter;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -201,8 +202,7 @@ public sealed class MaterialStreamListPanel : DockPanel
 
             if (_streams.Count == 0)
             {
-                _lblLastUpdate.Text = "Updated on: " + DateTime.Now.ToString("HH:mm:ss") +
-                                      " (there aren't any material streams)";
+                _lblLastUpdate.Text = L10n.T("Updated on: {0} (there aren't any material streams)", DateTime.Now.ToString("HH:mm:ss"));
                 return;
             }
 
@@ -265,7 +265,7 @@ public sealed class MaterialStreamListPanel : DockPanel
                 });
             }
 
-            _lblLastUpdate.Text = "Updated on: " + DateTime.Now.ToString("HH:mm:ss");
+            _lblLastUpdate.Text = L10n.T("Updated on: {0}", DateTime.Now.ToString("HH:mm:ss"));
         }
         finally
         {

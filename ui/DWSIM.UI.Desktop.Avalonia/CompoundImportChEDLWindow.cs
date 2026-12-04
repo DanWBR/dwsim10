@@ -9,6 +9,7 @@ using Avalonia.Media;
 using DWSIM.Interfaces;
 using DWSIM.Thermodynamics.Databases.ChEDLThermoLink;
 using ConstantProperties = DWSIM.Thermodynamics.BaseClasses.ConstantProperties;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -117,8 +118,7 @@ public sealed class CompoundImportChEDLWindow : Window
 
         var link = new TextBlock
         {
-            Text = "Data from the ChEDL Thermo Python library (https://github.com/CalebBell/thermo). " +
-                   "The first search initializes the Python environment and may take a while.",
+            Text = L10n.T("Data from the ChEDL Thermo Python library (https://github.com/CalebBell/thermo). The first search initializes the Python environment and may take a while."),
             FontSize = DWSIM.UI.Shared.Avalonia.UiScale.Font(11),
             Opacity = 0.75,
             TextWrapping = TextWrapping.Wrap,
@@ -223,7 +223,7 @@ public sealed class CompoundImportChEDLWindow : Window
 
         _btnAdd.IsEnabled = true;
         _btnExport.IsEnabled = true;
-        _status.Text = $"'{_compound.Name}' downloaded. Review the data and add it to the simulation.";
+        _status.Text = L10n.T("'{0}' downloaded. Review the data and add it to the simulation.", _compound.Name);
     }
 
     private string NameToImport()

@@ -77,6 +77,19 @@ namespace DWSIM.Localization
         }
 
         /// <summary>
+        /// True when the text is already a translation that the catalogs give for another text. A
+        /// text that the code translated with T, and that is also an English text of the catalogs
+        /// (the Portuguese "Data", for "Date"), must not be translated a second time.
+        /// </summary>
+        public bool IsTranslation(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return false;
+            foreach (var c in _chain)
+                if (c.IsTranslation(text)) return true;
+            return false;
+        }
+
+        /// <summary>
         /// The translation of a string that the code reads by its key (the name of an old .resx
         /// entry). When the catalogs don't carry it, the English text comes back, and the key
         /// itself when the caller doesn't have the English text either.

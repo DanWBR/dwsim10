@@ -16,6 +16,7 @@ using DWSIM.Interfaces;
 using DWSIM.Interfaces.Enums.GraphicObjects;
 using DWSIM.UI.Shared.Avalonia;
 using cv = DWSIM.SharedClasses.SystemsOfUnits.Converter;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -99,7 +100,7 @@ public sealed class DepressurizationWindow : Window
         }
         catch (Exception ex)
         {
-            _status.Text = "The case file next to the flowsheet could not be loaded: " + ex.Message;
+            _status.Text = L10n.T("The case file next to the flowsheet could not be loaded: {0}", ex.Message);
         }
     }
 
@@ -118,7 +119,7 @@ public sealed class DepressurizationWindow : Window
         _keepState = true;
         try { _left.Content = BuildInputPanel(); }
         finally { _keepState = false; }
-        _status.Text = "Loaded " + fileName + (loaded.SourceStreamName != _in.SourceStreamName && loaded.SourceStreamName != "" ? " (the stream '" + loaded.SourceStreamName + "' is not in this flowsheet; pick one)." : ".");
+        _status.Text = loaded.SourceStreamName != _in.SourceStreamName && loaded.SourceStreamName != "" ? L10n.T("Loaded {0} (the stream '{1}' is not in this flowsheet; pick one).", fileName, loaded.SourceStreamName) : L10n.T("Loaded {0}.", fileName);
     }
 
     // ---------------------------------------------------------------- layout
@@ -162,9 +163,9 @@ public sealed class DepressurizationWindow : Window
         p.CreateAndAddLabelRow("Fluid");
         p.CreateAndAddDescriptionRow("The vessel is filled with the composition of the stream you pick, flashed at the initial pressure and temperature below. The stream's own flow does not matter.");
         _streamBox = p.CreateAndAddDropDownRow("Source stream", _streams.Select(s => s.Tag).ToList(), Math.Max(-1, _streams.FindIndex(x => x.Name == _in.SourceStreamName)), (dd, _) => OnStreamChanged());
-        _pBox = p.CreateAndAddTextBoxRow(_nf, "Initial pressure (" + _su.pressure + ")", Show(_su.pressure, _in.InitialPressure),
+        _pBox = p.CreateAndAddTextBoxRow(_nf, L10n.T("Initial pressure ({0})", _su.pressure), Show(_su.pressure, _in.InitialPressure),
             (tb, _) => { if (UtilityHelpers.TryVal(tb.Text, out var v)) _in.InitialPressure = cv.ConvertToSI(_su.pressure, v); });
-        _tBox = p.CreateAndAddTextBoxRow(_nf, "Initial temperature (" + _su.temperature + ")", Show(_su.temperature, _in.InitialTemperature),
+        _tBox = p.CreateAndAddTextBoxRow(_nf, L10n.T("Initial temperature ({0})", _su.temperature), Show(_su.temperature, _in.InitialTemperature),
             (tb, _) => { if (UtilityHelpers.TryVal(tb.Text, out var v)) _in.InitialTemperature = cv.ConvertToSI(_su.temperature, v); });
         p.CreateAndAddTextBoxRow(_nf, "Initial liquid level (volume fraction, 0 to 1)", _in.InitialLiquidVolumeFraction,
             (tb, _) => { if (UtilityHelpers.TryVal(tb.Text, out var v)) _in.InitialLiquidVolumeFraction = v; });
@@ -172,14 +173,14 @@ public sealed class DepressurizationWindow : Window
 
         p.CreateAndAddLabelRow("Vessel");
         p.CreateAndAddDropDownRow("Orientation", new List<string> { "Vertical", "Horizontal" }, _in.Horizontal ? 1 : 0, (dd, _) => _in.Horizontal = dd.SelectedIndex == 1);
-        p.CreateAndAddTextBoxRow(_nf, "Diameter (" + _su.distance + ")", Show(_su.distance, _in.Diameter),
+        p.CreateAndAddTextBoxRow(_nf, L10n.T("Diameter ({0})", _su.distance), Show(_su.distance, _in.Diameter),
             (tb, _) => { if (UtilityHelpers.TryVal(tb.Text, out var v)) _in.Diameter = cv.ConvertToSI(_su.distance, v); });
-        p.CreateAndAddTextBoxRow(_nf, "Length, tangent to tangent (" + _su.distance + ")", Show(_su.distance, _in.Length),
+        p.CreateAndAddTextBoxRow(_nf, L10n.T("Length, tangent to tangent ({0})", _su.distance), Show(_su.distance, _in.Length),
             (tb, _) => { if (UtilityHelpers.TryVal(tb.Text, out var v)) _in.Length = cv.ConvertToSI(_su.distance, v); });
         p.CreateAndAddDropDownRow("Head type", Heads, Math.Max(0, Heads.IndexOf(_in.HeadType)), (dd, _) => { if (dd.SelectedIndex >= 0) _in.HeadType = Heads[dd.SelectedIndex]; });
-        p.CreateAndAddTextBoxRow(_nf, "Wall thickness (" + _su.thickness + ")", Show(_su.thickness, _in.WallThickness),
+        p.CreateAndAddTextBoxRow(_nf, L10n.T("Wall thickness ({0})", _su.thickness), Show(_su.thickness, _in.WallThickness),
             (tb, _) => { if (UtilityHelpers.TryVal(tb.Text, out var v)) _in.WallThickness = cv.ConvertToSI(_su.thickness, v); });
-        p.CreateAndAddTextBoxRow(_nf, "Outlet nozzle height above the bottom (" + _su.distance + ", 0 = top)", Show(_su.distance, _in.OutletNozzleElevation),
+        p.CreateAndAddTextBoxRow(_nf, L10n.T("Outlet nozzle height above the bottom ({0}, 0 = top)", _su.distance), Show(_su.distance, _in.OutletNozzleElevation),
             (tb, _) => { if (UtilityHelpers.TryVal(tb.Text, out var v)) _in.OutletNozzleElevation = cv.ConvertToSI(_su.distance, v); });
         p.CreateAndAddDescriptionRow("Liquid leaves through the outlet while the level is above the nozzle: a liquid-full vessel blows down as liquid until a gas space forms, and a pipe with a hole at its end passes liquid until the level falls below the hole.");
         p.CreateAndAddCheckBoxRow("Outlet carries the homogeneous two-phase mixture (pipe blowdown)", _in.OutletHomogeneous,
@@ -189,13 +190,13 @@ public sealed class DepressurizationWindow : Window
 
         p.CreateAndAddLabelRow("Blowdown valve or restriction orifice");
         p.CreateAndAddDescriptionRow("A sharp-edged orifice is described by its bore and discharge coefficient (0.6 to 0.65 for a thin plate). A valve can be given by its Cv instead; leave Cv at zero to use the orifice. Flow through it follows the ISA choked-flow forms.");
-        p.CreateAndAddTextBoxRow(_nf, "Orifice bore (" + _su.distance + ")", Show(_su.distance, _in.OrificeDiameter),
+        p.CreateAndAddTextBoxRow(_nf, L10n.T("Orifice bore ({0})", _su.distance), Show(_su.distance, _in.OrificeDiameter),
             (tb, _) => { if (UtilityHelpers.TryVal(tb.Text, out var v)) _in.OrificeDiameter = cv.ConvertToSI(_su.distance, v); });
         p.CreateAndAddTextBoxRow(_nf, "Discharge coefficient", _in.DischargeCoefficient,
             (tb, _) => { if (UtilityHelpers.TryVal(tb.Text, out var v)) _in.DischargeCoefficient = v; });
         p.CreateAndAddTextBoxRow(_nf, "Valve Cv (0 = use the orifice)", _in.FlowCoefficientCv,
             (tb, _) => { if (UtilityHelpers.TryVal(tb.Text, out var v)) _in.FlowCoefficientCv = v; });
-        p.CreateAndAddTextBoxRow(_nf, "Back pressure at the outlet (" + _su.pressure + ")", Show(_su.pressure, _in.BackPressure),
+        p.CreateAndAddTextBoxRow(_nf, L10n.T("Back pressure at the outlet ({0})", _su.pressure), Show(_su.pressure, _in.BackPressure),
             (tb, _) => { if (UtilityHelpers.TryVal(tb.Text, out var v)) _in.BackPressure = cv.ConvertToSI(_su.pressure, v); });
         p.CreateAndAddTextBoxRow(_nf, "Valve opening time (s, 0 = instant)", _in.ValveOpeningTime,
             (tb, _) => { if (UtilityHelpers.TryVal(tb.Text, out var v)) _in.ValveOpeningTime = v; });
@@ -204,7 +205,7 @@ public sealed class DepressurizationWindow : Window
         p.CreateAndAddDropDownRow("Case", new List<string> { "Adiabatic (cold blowdown)", "Fire (API 521)", "Isothermal" }, (int)_in.Mode,
             (dd, _) => { if (dd.SelectedIndex >= 0) _in.Mode = (DepressurizationMode)dd.SelectedIndex; });
         p.CreateAndAddDescriptionRow("Adiabatic: the content cools as it expands and exchanges heat with the metal and the ambient; the answer is the lowest fluid and wall temperature. Fire: API 521 pool-fire heat on the wetted wall, plus a flux you give on the dry wall; the answer is the relief flow and the hottest metal. Isothermal: the content keeps its temperature.");
-        p.CreateAndAddTextBoxRow(_nf, "Ambient temperature (" + _su.temperature + ")", Show(_su.temperature, _in.AmbientTemperature),
+        p.CreateAndAddTextBoxRow(_nf, L10n.T("Ambient temperature ({0})", _su.temperature), Show(_su.temperature, _in.AmbientTemperature),
             (tb, _) => { if (UtilityHelpers.TryVal(tb.Text, out var v)) _in.AmbientTemperature = cv.ConvertToSI(_su.temperature, v); });
         p.CreateAndAddCheckBoxRow("Include the wall (metal thermal mass, wall-to-fluid and ambient heat transfer)", _in.IncludeWallHeatTransfer,
             (cb, _) => _in.IncludeWallHeatTransfer = cb.IsChecked == true);
@@ -217,13 +218,13 @@ public sealed class DepressurizationWindow : Window
             (cb, _) => _in.FireAdequateDrainage = cb.IsChecked == true);
         p.CreateAndAddTextBoxRow(_nf, "Fire: heat flux on the dry wall (W/m2)", _in.FireDryWallHeatFlux,
             (tb, _) => { if (UtilityHelpers.TryVal(tb.Text, out var v)) _in.FireDryWallHeatFlux = v; });
-        p.CreateAndAddTextBoxRow(_nf, "Fire: vessel bottom elevation above grade (" + _su.distance + ")", Show(_su.distance, _in.VesselBottomElevation),
+        p.CreateAndAddTextBoxRow(_nf, L10n.T("Fire: vessel bottom elevation above grade ({0})", _su.distance), Show(_su.distance, _in.VesselBottomElevation),
             (tb, _) => { if (UtilityHelpers.TryVal(tb.Text, out var v)) _in.VesselBottomElevation = cv.ConvertToSI(_su.distance, v); });
 
         p.CreateAndAddLabelRow("Integration");
         p.CreateAndAddTextBoxRow(_nf, "Time step (s)", _in.TimeStep, (tb, _) => { if (UtilityHelpers.TryVal(tb.Text, out var v)) _in.TimeStep = v; });
         p.CreateAndAddTextBoxRow(_nf, "Duration (s)", _in.Duration, (tb, _) => { if (UtilityHelpers.TryVal(tb.Text, out var v)) _in.Duration = v; });
-        p.CreateAndAddTextBoxRow(_nf, "Stop at pressure (" + _su.pressure + ", 0 = run to the end)", _in.StopAtPressure > 0 ? Show(_su.pressure, _in.StopAtPressure) : 0.0,
+        p.CreateAndAddTextBoxRow(_nf, L10n.T("Stop at pressure ({0}, 0 = run to the end)", _su.pressure), _in.StopAtPressure > 0 ? Show(_su.pressure, _in.StopAtPressure) : 0.0,
             (tb, _) => { if (UtilityHelpers.TryVal(tb.Text, out var v)) _in.StopAtPressure = v > 0 ? cv.ConvertToSI(_su.pressure, v) : 0.0; });
         p.CreateAndAddDescriptionRow("API 521 asks for the pressure to fall to the lower of 50 % of the design pressure or 6.9 barg within 15 minutes; enter that pressure to read the time straight off the results.");
         return p;
@@ -324,12 +325,12 @@ public sealed class DepressurizationWindow : Window
         try
         {
             var result = await Task.Run(() => DepressurizationStudy.Run(_fs, input,
-                frac => Dispatcher.UIThread.Post(() => { _progress.Value = frac; _status.Text = $"Running... {frac * 100:F0} %"; }),
+                frac => Dispatcher.UIThread.Post(() => { _progress.Value = frac; _status.Text = L10n.T("Running... {0:F0} %", frac * 100); }),
                 token), token);
             _result = result;
             ShowResult(result);
-            _status.Text = result.Aborted ? "Stopped by the user; showing what was computed." :
-                $"Done: {result.Points.Count - 1} steps in {result.Elapsed.TotalSeconds:F1} s." + (result.Warnings.Count > 0 ? " " + string.Join(" ", result.Warnings) : "");
+            _status.Text = result.Aborted ? L10n.T("Stopped by the user; showing what was computed.") :
+                L10n.T("Done: {0} steps in {1:F1} s.", result.Points.Count - 1, result.Elapsed.TotalSeconds) + (result.Warnings.Count > 0 ? " " + string.Join(" ", result.Warnings) : "");
             _export.IsEnabled = true;
         }
         catch (OperationCanceledException)
@@ -338,7 +339,7 @@ public sealed class DepressurizationWindow : Window
         }
         catch (Exception ex)
         {
-            _status.Text = "The study failed: " + ex.Message;
+            _status.Text = L10n.T("The study failed: {0}", ex.Message);
         }
         finally
         {
@@ -367,7 +368,7 @@ public sealed class DepressurizationWindow : Window
         p.CreateAndAddTwoLabelsRow("Initial inventory", Show(_su.mass, r.InitialMass).ToString(_nf, CultureInfo.CurrentCulture) + " " + _su.mass);
         p.CreateAndAddTwoLabelsRow("Final pressure", P(r.FinalPressure) + " at " + T(r.FinalTemperature));
         p.CreateAndAddTwoLabelsRow("Time to halve the pressure", Time(r.TimeToHalfPressure));
-        if (_in.StopAtPressure > 0) p.CreateAndAddTwoLabelsRow("Time to reach " + P(_in.StopAtPressure), Time(r.TimeToStopPressure));
+        if (_in.StopAtPressure > 0) p.CreateAndAddTwoLabelsRow(L10n.T("Time to reach {0}", P(_in.StopAtPressure)), Time(r.TimeToStopPressure));
         p.CreateAndAddTwoLabelsRow("Peak released flow", Show(_su.massflow, r.PeakMassFlow).ToString(_nf, CultureInfo.CurrentCulture) + " " + _su.massflow);
         p.CreateAndAddTwoLabelsRow("Mass released", Show(_su.mass, r.TotalMassReleased).ToString(_nf, CultureInfo.CurrentCulture) + " " + _su.mass);
         p.CreateAndAddTwoLabelsRow("Lowest content temperature", T(r.MinimumFluidTemperature));
@@ -375,25 +376,25 @@ public sealed class DepressurizationWindow : Window
         p.CreateAndAddTwoLabelsRow("Lowest dry wall temperature", T(r.MinimumDryWallTemperature));
         if (_in.Mode == DepressurizationMode.Fire) p.CreateAndAddTwoLabelsRow("Highest dry wall temperature", T(r.MaximumDryWallTemperature));
         p.CreateAndAddDescriptionRow(_in.Mode == DepressurizationMode.Fire
-            ? "The peak released flow is the relief load of this case; the highest dry wall temperature is the metal check (API 521 uses the wall reaching about 590 C as the rupture criterion for carbon steel)."
-            : "The lowest content and wall temperatures are what the material of the vessel and of the downstream piping must tolerate (MDMT); the wall lags the gas because the metal has thermal mass.");
+            ? L10n.T("The peak released flow is the relief load of this case; the highest dry wall temperature is the metal check (API 521 uses the wall reaching about 590 C as the rupture criterion for carbon steel).")
+            : L10n.T("The lowest content and wall temperatures are what the material of the vessel and of the downstream piping must tolerate (MDMT); the wall lags the gas because the metal has thermal mass."));
         _summary.Children.Add(p);
 
         var t = r.Points.Select(x => x.Time).ToArray();
         _plotP.Clear();
-        _plotP.AddSeries("Pressure", t, r.Points.Select(x => Show(_su.pressure, x.Pressure)).ToArray());
+        _plotP.AddSeries(L10n.T("Pressure"), t, r.Points.Select(x => Show(_su.pressure, x.Pressure)).ToArray());
         _plotP.InvalidateVisual();
 
         _plotT.Clear();
-        _plotT.AddSeries("Content", t, r.Points.Select(x => Show(_su.temperature, x.Temperature)).ToArray());
-        var wet = _plotT.AddSeries("Wetted wall", t, r.Points.Select(x => Show(_su.temperature, x.WettedWallTemperature)).ToArray(), false, new[] { 4.0, 3.0 });
+        _plotT.AddSeries(L10n.T("Content"), t, r.Points.Select(x => Show(_su.temperature, x.Temperature)).ToArray());
+        var wet = _plotT.AddSeries(L10n.T("Wetted wall"), t, r.Points.Select(x => Show(_su.temperature, x.WettedWallTemperature)).ToArray(), false, new[] { 4.0, 3.0 });
         if (wet != null) wet.Color = Colors.DarkOrange;
-        var dry = _plotT.AddSeries("Dry wall", t, r.Points.Select(x => Show(_su.temperature, x.DryWallTemperature)).ToArray(), false, new[] { 2.0, 2.0 });
+        var dry = _plotT.AddSeries(L10n.T("Dry wall"), t, r.Points.Select(x => Show(_su.temperature, x.DryWallTemperature)).ToArray(), false, new[] { 2.0, 2.0 });
         if (dry != null) dry.Color = Colors.Firebrick;
         _plotT.InvalidateVisual();
 
         _plotW.Clear();
-        _plotW.AddSeries("Mass flow", t, r.Points.Select(x => Show(_su.massflow, x.MassFlow)).ToArray());
+        _plotW.AddSeries(L10n.T("Mass flow"), t, r.Points.Select(x => Show(_su.massflow, x.MassFlow)).ToArray());
         _plotW.InvalidateVisual();
 
         var ci = CultureInfo.CurrentCulture;
@@ -435,7 +436,7 @@ public sealed class DepressurizationWindow : Window
         }
         catch (Exception ex)
         {
-            _status.Text = "The case could not be loaded: " + ex.Message;
+            _status.Text = L10n.T("The case could not be loaded: {0}", ex.Message);
         }
     }
 
@@ -455,11 +456,11 @@ public sealed class DepressurizationWindow : Window
         try
         {
             _in.SaveToFile(path);
-            _status.Text = "Saved " + file.Name + ".";
+            _status.Text = L10n.T("Saved {0}.", file.Name);
         }
         catch (Exception ex)
         {
-            _status.Text = "The case could not be saved: " + ex.Message;
+            _status.Text = L10n.T("The case could not be saved: {0}", ex.Message);
         }
     }
 
@@ -488,6 +489,6 @@ public sealed class DepressurizationWindow : Window
         await using var stream = await file.OpenWriteAsync();
         await using var writer = new System.IO.StreamWriter(stream);
         await writer.WriteAsync(sb.ToString());
-        _status.Text = "Exported to " + file.Name + ".";
+        _status.Text = L10n.T("Exported to {0}.", file.Name);
     }
 }

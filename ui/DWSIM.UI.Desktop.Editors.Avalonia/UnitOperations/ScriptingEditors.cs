@@ -20,6 +20,7 @@ using PythonScriptUO = DWSIM.UnitOperations.UnitOperations.CustomUO;
 using ExcelParameter = DWSIM.UnitOperations.UnitOperations.Auxiliary.ExcelParameter;
 using SpreadsheetCalculationEngine = DWSIM.UnitOperations.UnitOperations.Auxiliary.SpreadsheetCalculationEngine;
 using SpreadsheetUO = DWSIM.UnitOperations.UnitOperations.ExcelUO;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Editors
 {
@@ -156,9 +157,7 @@ namespace DWSIM.UI.Desktop.Editors
                 spreadsheet.CalculationEngine = (SpreadsheetCalculationEngine)dd.SelectedIndex;
             });
 
-            panel.CreateAndAddDescriptionRow("Automatic uses Excel when it is installed (Windows) and the internal " +
-                "engine otherwise. The internal engine reads .xlsx and .xlsm workbooks and implements the common " +
-                "worksheet functions; it does not run macros, add-ins or iterative calculation.");
+            panel.CreateAndAddDescriptionRow(L10n.T("Automatic uses Excel when it is installed (Windows) and the internal engine otherwise. The internal engine reads .xlsx and .xlsm workbooks and implements the common worksheet functions; it does not run macros, add-ins or iterative calculation."));
 
             Apply();
         }
@@ -178,21 +177,20 @@ namespace DWSIM.UI.Desktop.Editors
                     var name = spreadsheet.EmbeddedFileName;
                     if (string.IsNullOrEmpty(name) || !flowsheet.FileDatabaseProvider.CheckIfExists(name))
                     {
-                        flowsheet.ShowMessage("An embedded spreadsheet isn't selected.", IFlowsheet.MessageType.GeneralError);
+                        flowsheet.ShowMessage(L10n.T("An embedded spreadsheet isn't selected."), IFlowsheet.MessageType.GeneralError);
                         return;
                     }
                     path = System.IO.Path.Combine(System.IO.Path.GetTempPath(),
                         Guid.NewGuid().ToString("N").Substring(0, 8) + "_" + System.IO.Path.GetFileName(name));
                     flowsheet.FileDatabaseProvider.ExportFile(name, path);
-                    flowsheet.ShowMessage("The embedded spreadsheet was copied to " + path +
-                        ". Changes made to that copy do not go back into the flowsheet.", IFlowsheet.MessageType.Information);
+                    flowsheet.ShowMessage(L10n.T("The embedded spreadsheet was copied to {0}. Changes made to that copy do not go back into the flowsheet.", path), IFlowsheet.MessageType.Information);
                 }
                 else
                 {
                     path = spreadsheet.Filename;
                     if (string.IsNullOrEmpty(path) || !System.IO.File.Exists(path))
                     {
-                        flowsheet.ShowMessage("The spreadsheet file '" + path + "' does not exist.", IFlowsheet.MessageType.GeneralError);
+                        flowsheet.ShowMessage(L10n.T("The spreadsheet file '{0}' does not exist.", path), IFlowsheet.MessageType.GeneralError);
                         return;
                     }
                 }
@@ -313,7 +311,7 @@ namespace DWSIM.UI.Desktop.Editors
             panel.CreateAndAddCheckBoxRow("Update Process Data on Save", uo.UpdateOnSave,
                 (cb, e) => uo.UpdateOnSave = cb.IsChecked.GetValueOrDefault());
 
-            panel.CreateAndAddTwoLabelsRow("Initialized", uo.Initialized ? "Yes" : "No");
+            panel.CreateAndAddTwoLabelsRow("Initialized", uo.Initialized ? L10n.T("Yes") : L10n.T("No"));
 
             Apply();
         }
@@ -714,7 +712,7 @@ namespace DWSIM.UI.Desktop.Editors
 
             var add = new Button { Content = "Add", MinWidth = 80 };
             var remove = new Button { Content = "Remove", MinWidth = 80, Margin = new Thickness(6, 0, 0, 0) };
-            ToolTip.SetTip(add, "Adds a " + list.Kind + " input variable.");
+            ToolTip.SetTip(add, L10n.T("Adds a {0} input variable.", list.Kind));
             ToolTip.SetTip(remove, "Removes the selected variable.");
 
             void Refresh() => remove.IsEnabled = grid.SelectedItem is VariableRow;
@@ -776,8 +774,7 @@ namespace DWSIM.UI.Desktop.Editors
             if (hint)
                 stack.Children.Add(new TextBlock
                 {
-                    Text = "To edit a name or a value, double-click the cell, or select it and type. " +
-                           "Press Enter or leave the cell to apply the change.",
+                    Text = L10n.T("To edit a name or a value, double-click the cell, or select it and type. Press Enter or leave the cell to apply the change."),
                     TextWrapping = TextWrapping.Wrap,
                     Opacity = 0.7,
                     Margin = new Thickness(2, 4, 0, 0)
@@ -918,10 +915,10 @@ namespace DWSIM.UI.Desktop.Editors
                 {
                     var info = uo._seluo;
 
-                    panel.CreateAndAddTwoLabelsRow("CAPE-OPEN Object", info == null ? "N/A" : info.Name);
-                    panel.CreateAndAddTwoLabelsRow("Description", info == null ? "N/A" : info.Description);
+                    panel.CreateAndAddTwoLabelsRow("CAPE-OPEN Object", info == null ? L10n.T("N/A") : info.Name);
+                    panel.CreateAndAddTwoLabelsRow("Description", info == null ? L10n.T("N/A") : info.Description);
                     panel.CreateAndAddTwoLabelsRow("Object / CAPE-OPEN Version",
-                        info == null ? "N/A" : info.Version + " / " + info.CapeVersion);
+                        info == null ? L10n.T("N/A") : info.Version + " / " + info.CapeVersion);
 
                     // the hosted object brings its own dialog, which is a COM window
                     var editor = panel.CreateAndAddButtonRow("Open CAPE-OPEN Object Editor", null,

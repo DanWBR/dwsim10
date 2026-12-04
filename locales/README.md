@@ -43,6 +43,15 @@ extensions add with `L10n.AddFolder`, and then `%APPDATA%/DWSIM/locales`. When t
 the same entry, the later folder wins, so that a translator can try a corrected file in the user
 folder without reinstalling DWSIM.
 
+The Avalonia interface translates its windows as they load: when a control is loaded, and
+whenever one of its texts changes, a text that has an entry without a key in the catalogs is
+replaced by its translation (`UiTranslator` in `DWSIM.UI.Shared.Avalonia`). The windows keep their
+English literals. Text boxes, the cells of data grids, the items of lists that hold the user's
+data, and every control under one marked with `UiTranslator.NoTranslate` keep their texts. An
+AXAML file can also ask for a translation with `{l:T 'Text'}` (`xmlns:l="using:DWSIM.UI.Shared.Avalonia"`).
+A text that the code builds, or that doesn't reach a control (a log message, the title of a chart
+series), goes through `L10n.T` in the code.
+
 The language `qps` is a pseudo-language. It turns every text of the templates into
 `[Ţéɱþéŕàţüŕé ~~~~]`, so that a text that still shows plain English doesn't go through the
 catalogs, and a label that cuts the longer text shows where the layout is too tight.
@@ -69,8 +78,13 @@ dotnet run --project tools/DWSIM.L10n -- check --verbose
   literal arguments of the calls that `l10n.json` lists (`L10n.T`, `L10n.N`, `L10n.Key` and the
   helpers that build rows of the editors), the literals assigned to the text properties
   (`label.Text = "..."`), the literals followed by `.Localize()`, the text attributes of the AXAML
-  files and the entries of the English `.resx` files. It leaves out the texts that the code builds
-  at run time (`$"..."` and concatenations), and it reports how many it left out.
+  files and the entries of the English `.resx` files. A call may also name `listArgs`, the
+  arguments that hold lists of options (`new List<string> { "Molar", "Mass" }`), and a domain may
+  name `literalFiles`, the files whose every literal is a text (the options of the drop-downs, and
+  the names that the windows show but the engine keeps). It leaves out the texts that the code
+  builds at run time (`$"..."` and concatenations), and it reports how many it left out. With
+  `--verbose`, it lists each of them with its file and line, so that the code can pass the text
+  to `L10n.T("... {0}", value)` instead.
 - **merge:** Brings each `<language>/<domain>.po` up to date with the templates. The translations
   stay, and a new text comes in empty. When the English text of a keyed entry changes, the old
   translation stays for review and the entry becomes fuzzy. If a translated text left the

@@ -14,6 +14,7 @@ using DWSIM.Automation.DynamicRunner.LiveSliders;
 using DWSIM.Automation.DynamicRunner.Scenarios;
 using DWSIM.Interfaces;
 using DWSIM.UI.Shared.Avalonia;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -151,7 +152,7 @@ public sealed class LiveSlidersWindow : Window
         DockPanel.SetDock(bottom, global::Avalonia.Controls.Dock.Bottom);
         root.Children.Add(bottom);
         root.Children.Add(grid);
-        _status.Text = _specObjects.Count == 0 ? "Solve the flowsheet first: the objects don't offer a specification yet." : "Add a slider and a watched result.";
+        _status.Text = _specObjects.Count == 0 ? L10n.T("Solve the flowsheet first: the objects don't offer a specification yet.") : L10n.T("Add a slider and a watched result.");
         return root;
     }
 
@@ -276,7 +277,7 @@ public sealed class LiveSlidersWindow : Window
                     _watches[i].ValueText.Text = Fmt(sample.Outputs[i]) + " " + _watches[i].Unit;
                     _watches[i].ValueText.Foreground = sample.Solved ? null : Brushes.DarkOrange;
                 }
-                _status.Text = sample.Solved ? "Solved in " + sample.Seconds.ToString("F2", CultureInfo.InvariantCulture) + " s." : "Did not solve: " + sample.Error;
+                _status.Text = sample.Solved ? L10n.T("Solved in {0} s.", sample.Seconds.ToString("F2", CultureInfo.InvariantCulture)) : L10n.T("Did not solve: {0}", sample.Error);
                 if (sample.Solved) { _history.Add(sample); DrawTrace(); }
             } while (_pending);
         }
@@ -292,10 +293,10 @@ public sealed class LiveSlidersWindow : Window
         if (_sliders.Count > 0 && _watches.Count > 0 && _history.Count > 0)
         {
             var pts = _history.Where(h => h.Inputs.Length > 0 && h.Outputs.Length > 0 && !double.IsNaN(h.Outputs[0])).OrderBy(h => h.Inputs[0]).ToList();
-            _plot.AddSeries("trace", pts.Select(h => h.Inputs[0]).ToArray(), pts.Select(h => h.Outputs[0]).ToArray());
-            _plot.AddSeries("positions", pts.Select(h => h.Inputs[0]).ToArray(), pts.Select(h => h.Outputs[0]).ToArray(), true);
+            _plot.AddSeries(L10n.T("trace"), pts.Select(h => h.Inputs[0]).ToArray(), pts.Select(h => h.Outputs[0]).ToArray());
+            _plot.AddSeries(L10n.T("positions"), pts.Select(h => h.Inputs[0]).ToArray(), pts.Select(h => h.Outputs[0]).ToArray(), true);
             var last = _history[_history.Count - 1];
-            if (!double.IsNaN(last.Outputs[0])) _plot.AddSeries("now", new[] { last.Inputs[0] }, new[] { last.Outputs[0] }, true);
+            if (!double.IsNaN(last.Outputs[0])) _plot.AddSeries(L10n.T("now"), new[] { last.Inputs[0] }, new[] { last.Outputs[0] }, true);
         }
         _plot.InvalidateVisual();
     }
@@ -308,8 +309,8 @@ public sealed class LiveSlidersWindow : Window
         if (string.IsNullOrWhiteSpace(fp)) return;
         var path = System.IO.Path.ChangeExtension(fp, LiveSliderInput.FileExtension);
         if (!System.IO.File.Exists(path)) return;
-        try { ApplyCase(LiveSliderInput.LoadFromFile(path)); _status.Text = "Loaded " + System.IO.Path.GetFileName(path) + "."; }
-        catch (Exception ex) { _status.Text = "The case file next to the flowsheet could not be loaded: " + ex.Message; }
+        try { ApplyCase(LiveSliderInput.LoadFromFile(path)); _status.Text = L10n.T("Loaded {0}.", System.IO.Path.GetFileName(path)); }
+        catch (Exception ex) { _status.Text = L10n.T("The case file next to the flowsheet could not be loaded: {0}", ex.Message); }
     }
 
     private void ApplyCase(LiveSliderInput input)
@@ -332,8 +333,8 @@ public sealed class LiveSlidersWindow : Window
         if (files.Count == 0) return;
         var path = files[0].TryGetLocalPath();
         if (path == null) { _status.Text = "The file could not be read from that location."; return; }
-        try { ApplyCase(LiveSliderInput.LoadFromFile(path)); _status.Text = "Loaded " + files[0].Name + "."; }
-        catch (Exception ex) { _status.Text = "The case could not be loaded: " + ex.Message; }
+        try { ApplyCase(LiveSliderInput.LoadFromFile(path)); _status.Text = L10n.T("Loaded {0}.", files[0].Name); }
+        catch (Exception ex) { _status.Text = L10n.T("The case could not be loaded: {0}", ex.Message); }
     }
 
     private async Task SaveCaseAsync()
@@ -351,7 +352,7 @@ public sealed class LiveSlidersWindow : Window
         if (file == null) return;
         var path = file.TryGetLocalPath();
         if (path == null) { _status.Text = "The file could not be written to that location."; return; }
-        try { input.SaveToFile(path); _status.Text = "Saved " + file.Name + "."; }
-        catch (Exception ex) { _status.Text = "The case could not be saved: " + ex.Message; }
+        try { input.SaveToFile(path); _status.Text = L10n.T("Saved {0}.", file.Name); }
+        catch (Exception ex) { _status.Text = L10n.T("The case could not be saved: {0}", ex.Message); }
     }
 }

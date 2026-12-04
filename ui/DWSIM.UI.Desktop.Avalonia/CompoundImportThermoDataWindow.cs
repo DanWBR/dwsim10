@@ -12,6 +12,7 @@ using Avalonia.Media;
 using DWSIM.Interfaces;
 using DWSIM.UI.Desktop.Editors;
 using BuiltConstantProperties = DWSIM.PureCompoundData.Builder.BuiltConstantProperties;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -148,15 +149,13 @@ public sealed class CompoundImportThermoDataWindow : Window
     {
         if (PureCompoundImporter.DatabaseInstalled)
         {
-            _status.Text = "Database: " + PureCompoundImporter.DatabasePath;
+            _status.Text = L10n.T("Database: {0}", PureCompoundImporter.DatabasePath);
             return;
         }
 
         var download = await ConfirmAsync(
             "Download pure-compound database",
-            "The local pure-compound database is not installed." + Environment.NewLine + Environment.NewLine +
-            "Download the pre-built database now?" + Environment.NewLine + Environment.NewLine +
-            "Destination: " + PureCompoundImporter.DatabasePath);
+            L10n.T("The local pure-compound database is not installed.{0}{0}Download the pre-built database now?{0}{0}Destination: {1}", Environment.NewLine, PureCompoundImporter.DatabasePath));
 
         if (!download)
         {
@@ -174,8 +173,8 @@ public sealed class CompoundImportThermoDataWindow : Window
         void Report(long bytes, long total) => global::Avalonia.Threading.Dispatcher.UIThread.Post(() =>
         {
             _status.Text = total > 0
-                ? $"Downloading the database: {bytes / 1048576.0:N1} of {total / 1048576.0:N1} MB"
-                : $"Downloading the database: {bytes / 1048576.0:N1} MB";
+                ? L10n.T("Downloading the database: {0:N1} of {1:N1} MB", bytes / 1048576.0, total / 1048576.0)
+                : L10n.T("Downloading the database: {0:N1} MB", bytes / 1048576.0);
         });
 
         try
@@ -183,11 +182,11 @@ public sealed class CompoundImportThermoDataWindow : Window
             await PureCompoundImporter.DownloadDatabaseAsync(Report, CancellationToken.None);
             _search.IsEnabled = true;
             _btnSearch.IsEnabled = true;
-            _status.Text = "Database installed at " + PureCompoundImporter.DatabasePath;
+            _status.Text = L10n.T("Database installed at {0}", PureCompoundImporter.DatabasePath);
         }
         catch (Exception ex)
         {
-            _status.Text = "Download failed: " + ex.Message;
+            _status.Text = L10n.T("Download failed: {0}", ex.Message);
         }
     }
 
@@ -219,7 +218,7 @@ public sealed class CompoundImportThermoDataWindow : Window
         }
         catch (Exception ex)
         {
-            _status.Text = "Error searching the local index: " + ex.Message;
+            _status.Text = L10n.T("Error searching the local index: {0}", ex.Message);
             _btnSearch.IsEnabled = true;
             return;
         }
@@ -230,11 +229,11 @@ public sealed class CompoundImportThermoDataWindow : Window
 
         if (_candidates.Count == 0)
         {
-            _status.Text = $"'{text}' didn't match any compounds.";
+            _status.Text = L10n.T("'{0}' didn't match any compounds.", text);
             return;
         }
 
-        _status.Text = $"{_candidates.Count} compound(s) found.";
+        _status.Text = L10n.T("{0} compound(s) found.", _candidates.Count);
         _candidateGrid.SelectedIndex = 0;
     }
 
@@ -256,7 +255,7 @@ public sealed class CompoundImportThermoDataWindow : Window
         }
         catch (Exception ex)
         {
-            _status.Text = "Error loading properties: " + ex.Message;
+            _status.Text = L10n.T("Error loading properties: {0}", ex.Message);
             return;
         }
 
@@ -271,7 +270,7 @@ public sealed class CompoundImportThermoDataWindow : Window
 
         _btnAdd.IsEnabled = true;
         _btnExport.IsEnabled = true;
-        _status.Text = $"{candidate.Name}: {candidate.RecordCount} record(s) in the index.";
+        _status.Text = L10n.T("{0}: {1} record(s) in the index.", candidate.Name, candidate.RecordCount);
     }
 
     // -------------------------------------------------------------------------

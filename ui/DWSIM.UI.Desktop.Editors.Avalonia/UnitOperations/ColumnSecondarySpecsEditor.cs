@@ -10,6 +10,7 @@ using Column = DWSIM.UnitOperations.UnitOperations.Column;
 using ColumnSecondarySpec = DWSIM.UnitOperations.UnitOperations.Auxiliary.SepOps.ColumnSecondarySpec;
 using StreamInformation = DWSIM.UnitOperations.UnitOperations.Auxiliary.SepOps.StreamInformation;
 using cv = DWSIM.SharedClasses.SystemsOfUnits.Converter;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Editors
 {
@@ -69,10 +70,7 @@ namespace DWSIM.UI.Desktop.Editors
 
             panel.CreateAndAddLabelRow("Secondary Specifications");
             panel.CreateAndAddDescriptionRow(
-                "Each specification sets a property of a product (a distillation curve point, the flash point, a density, or any stream property) " +
-                "and moves one free variable of the column to reach it: the value of the condenser or reboiler specification, or a side draw rate. " +
-                "The column solves as usual inside an outer loop, so the specifications above keep their type and only their value moves. " +
-                "Each variable can serve one specification.");
+                L10n.T("Each specification sets a property of a product (a distillation curve point, the flash point, a density, or any stream property) and moves one free variable of the column to reach it: the value of the condenser or reboiler specification, or a side draw rate. The column solves as usual inside an outer loop, so the specifications above keep their type and only their value moves. Each variable can serve one specification."));
 
             var products = column.MaterialStreams.Values
                 .Where(s => s.StreamBehavior == StreamInformation.Behavior.Distillate || s.StreamBehavior == StreamInformation.Behavior.OverheadVapor ||
@@ -97,7 +95,7 @@ namespace DWSIM.UI.Desktop.Editors
             {
                 index++;
                 var s = spec;
-                panel.CreateAndAddLabelRow("Specification " + index + (string.IsNullOrEmpty(s.Name) ? "" : ": " + s.Name));
+                panel.CreateAndAddLabelRow(L10n.T("Specification {0}", index) + (string.IsNullOrEmpty(s.Name) ? "" : ": " + s.Name));
                 panel.CreateAndAddCheckBoxRow("Active", s.Enabled, (cb, _) => s.Enabled = cb.IsChecked == true);
                 panel.CreateAndAddStringEditorRow("Name", s.Name, (tb, _) => s.Name = tb.Text ?? "");
 
@@ -118,9 +116,9 @@ namespace DWSIM.UI.Desktop.Editors
                 panel.CreateAndAddStringEditorRow("Property ID", s.PropertyName, (tb, _) => { s.PropertyName = tb.Text ?? ""; Populate(host, column); });
 
                 var (vu, tu) = UnitsOf(su, s.PropertyName);
-                targetBox = panel.CreateAndAddTextBoxRow(nf, "Target" + (vu != "" ? " (" + vu + ")" : ""), FromSI(vu, s.TargetValue),
+                targetBox = panel.CreateAndAddTextBoxRow(nf, (vu != "" ? L10n.T("Target ({0})", vu) : L10n.T("Target")), FromSI(vu, s.TargetValue),
                     (tb, _) => { if (TryParse(tb.Text, out var v)) s.TargetValue = ToSI(vu, v); });
-                tolBox = panel.CreateAndAddTextBoxRow(nf, "Tolerance" + (tu != "" ? " (" + tu + ")" : "") + ", 0 = 0.1 % of the target", FromSI(tu, s.Tolerance),
+                tolBox = panel.CreateAndAddTextBoxRow(nf, (tu != "" ? L10n.T("Tolerance ({0}), 0 = 0.1 % of the target", tu) : L10n.T("Tolerance, 0 = 0.1 % of the target")), FromSI(tu, s.Tolerance),
                     (tb, _) => { if (TryParse(tb.Text, out var v)) s.Tolerance = Math.Max(0, ToSI(tu, v)); });
 
                 panel.CreateAndAddDropDownRow("Variable moved", variables.Select(v => v.Label).ToList(),
@@ -137,12 +135,12 @@ namespace DWSIM.UI.Desktop.Editors
 
                 if (!double.IsNaN(s.CalculatedValue))
                 {
-                    panel.CreateAndAddTwoLabelsRow("Calculated", FromSI(vu, s.CalculatedValue).ToString(nf) + (vu != "" ? " " + vu : "") + (s.Converged ? "" : " (not met)"));
+                    panel.CreateAndAddTwoLabelsRow("Calculated", FromSI(vu, s.CalculatedValue).ToString(nf) + (vu != "" ? " " + vu : "") + (s.Converged ? "" : " " + L10n.T("(not met)")));
                     if (!double.IsNaN(s.ManipulatedValue))
                         panel.CreateAndAddTwoLabelsRow("Variable", s.ManipulatedValue.ToString(nf));
                 }
 
-                panel.CreateAndAddButtonRow("Remove specification " + index, null, (_, _) =>
+                panel.CreateAndAddButtonRow(L10n.T("Remove specification {0}", index), null, (_, _) =>
                 {
                     column.SecondarySpecs.Remove(s);
                     Populate(host, column);

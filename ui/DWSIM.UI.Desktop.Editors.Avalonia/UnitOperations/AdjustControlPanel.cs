@@ -11,6 +11,7 @@ using DWSIM.Interfaces.Enums;
 using DWSIM.UI.Shared.Avalonia;
 using Adjust = DWSIM.UnitOperations.SpecialOps.Adjust;
 using cv = DWSIM.SharedClasses.SystemsOfUnits.Converter;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Editors
 {
@@ -68,7 +69,7 @@ namespace DWSIM.UI.Desktop.Editors
             var method = panel.CreateAndAddDropDownRow("Convergence method", Methods,
                 Math.Max(0, adjust.SolvingMethodSelf), (dd, e) => adjust.SolvingMethodSelf = dd.SelectedIndex);
 
-            panel.CreateAndAddTextBoxRow(nf, "Adjust value (" + controlledUnit + ")",
+            panel.CreateAndAddTextBoxRow(nf, L10n.T("Adjust value ({0})", controlledUnit),
                 AdjustEditor.SetPointInDisplayUnit(adjust),
                 (tb, e) =>
                 {
@@ -85,7 +86,7 @@ namespace DWSIM.UI.Desktop.Editors
             panel.CreateAndAddTextBoxRow(nf, "Maximum iterations", adjust.MaximumIterations,
                 (tb, e) => { if (UnitOpEditorRows.TryParse(tb.Text, out var v)) adjust.MaximumIterations = (int)v; });
 
-            panel.CreateAndAddLabelRow("Min / Max Limits (" + manipulatedUnit + ")");
+            panel.CreateAndAddLabelRow(L10n.T("Min / Max Limits ({0})", manipulatedUnit));
 
             panel.CreateAndAddTextBoxRow(nf, "Minimum", adjust.MinVal.GetValueOrDefault(),
                 (tb, e) => { if (UnitOpEditorRows.TryParse(tb.Text, out var v)) adjust.MinVal = v; });
@@ -308,8 +309,8 @@ namespace DWSIM.UI.Desktop.Editors
                     adjust.GraphicObject.Calculated = !failed;
 
                     status.Text = failed
-                        ? "Failed: " + task.Exception.InnerException.Message
-                        : "Value adjusted successfully.";
+                        ? L10n.T("Failed: {0}", task.Exception.InnerException.Message)
+                        : L10n.T("Value adjusted successfully.");
 
                     flowsheet.UpdateInterface();
                     flowsheet.UpdateOpenEditForms();

@@ -19,6 +19,7 @@ using DWSIM.SharedClasses.DataRegression.Reporting;
 using DWSIM.UI.Desktop.Avalonia.Controls;
 using DWSIM.UI.Shared.Avalonia;
 using Newtonsoft.Json;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -339,8 +340,8 @@ public sealed class DataRegressionWindow : Window
     {
         _engine.LogLine += (_, args) => AppendLog(args.Message);
         _engine.IterationCompleted += (_, args) => AppendLog(args.IsException
-            ? $"Iteration #{args.Iteration}, Exception: {args.ExceptionMessage}\n"
-            : $"Iteration #{args.Iteration}, Function Value = {args.FunctionValue:E} {args.ParameterText}\n");
+            ? L10n.T("Iteration #{0}, Exception: {1}\n", args.Iteration, args.ExceptionMessage)
+            : L10n.T("Iteration #{0}, Function Value = {1:E} {2}\n", args.Iteration, args.FunctionValue, args.ParameterText));
         _engine.ObjectiveEvaluated += (_, _) => Dispatcher.UIThread.Post(RefreshOutputs);
     }
 
@@ -387,9 +388,7 @@ public sealed class DataRegressionWindow : Window
         if (!DWSIM.PhaseEquilibriumData.Index.PhaseEqBundle.IsInstalled())
         {
             var download = await ConfirmAsync("Download phase-equilibrium database",
-                "The local phase-equilibrium database is not installed.\n\n" +
-                "Download the pre-built database (about 94 MB compressed, about 800 MB installed) now?\n\n" +
-                "Destination: " + DWSIM.PhaseEquilibriumData.Index.PhaseEqBundle.DefaultDbPath());
+                L10n.T("The local phase-equilibrium database is not installed.\n\nDownload the pre-built database (about 94 MB compressed, about 800 MB installed) now?\n\nDestination: {0}", DWSIM.PhaseEquilibriumData.Index.PhaseEqBundle.DefaultDbPath()));
             if (!download) return;
 
             var dl = new PhaseEqDownloadDialog();
@@ -418,7 +417,7 @@ public sealed class DataRegressionWindow : Window
                 TL = p.TL, TS = p.TS
             });
         }
-        _status.Text = $"{points.Count} data point(s) loaded.";
+        _status.Text = L10n.T("{0} data point(s) loaded.", points.Count);
     }
 
     /// <summary>Minimal yes/no prompt; Avalonia has no built-in message box.</summary>
@@ -614,7 +613,7 @@ public sealed class DataRegressionWindow : Window
             SetActionsEnabled(false);
             _log.Clear();
             _tbLog.Text = "";
-            _status.Text = once ? "Evaluating..." : "Running regression...";
+            _status.Text = once ? L10n.T("Evaluating...") : L10n.T("Running regression...");
 
             var initval = CaseAccessor.GetInitialVector(_case, def.ParameterCount);
             _engine.ResetCancel();
@@ -633,7 +632,7 @@ public sealed class DataRegressionWindow : Window
         {
             var baseex = ex;
             while (baseex.InnerException != null) baseex = baseex.InnerException;
-            AppendLog("Error: " + baseex.Message + "\n");
+            AppendLog(L10n.T("Error: {0}\n", baseex.Message));
             _status.Text = "Failed.";
         }
         finally
@@ -695,7 +694,7 @@ public sealed class DataRegressionWindow : Window
                 ? new double[] { 4, 3 }
                 : null;
 
-            _plot.AddSeries(string.IsNullOrEmpty(titles[i]) ? $"Series {i + 1}" : titles[i],
+            _plot.AddSeries(string.IsNullOrEmpty(titles[i]) ? L10n.T("Series {0}", i + 1) : titles[i],
                 x, y, scatter, dashes);
         }
 
@@ -796,11 +795,11 @@ public sealed class DataRegressionWindow : Window
             _case = loaded;
             LoadFromCase();
             RefreshOutputs();
-            _status.Text = "Case loaded from " + Path.GetFileName(path) + ".";
+            _status.Text = L10n.T("Case loaded from {0}.", Path.GetFileName(path));
         }
         catch (Exception ex)
         {
-            _status.Text = "Could not load the case: " + ex.Message;
+            _status.Text = L10n.T("Could not load the case: {0}", ex.Message);
         }
     }
 
@@ -820,11 +819,11 @@ public sealed class DataRegressionWindow : Window
         try
         {
             File.WriteAllText(path, JsonConvert.SerializeObject(_case, Formatting.Indented));
-            _status.Text = "Case saved to " + Path.GetFileName(path) + ".";
+            _status.Text = L10n.T("Case saved to {0}.", Path.GetFileName(path));
         }
         catch (Exception ex)
         {
-            _status.Text = "Could not save the case: " + ex.Message;
+            _status.Text = L10n.T("Could not save the case: {0}", ex.Message);
         }
     }
 
@@ -862,7 +861,7 @@ public sealed class DataRegressionWindow : Window
             });
             added += 1;
         }
-        _status.Text = added > 0 ? $"{added} data point(s) pasted." : "The clipboard doesn't have numeric rows.";
+        _status.Text = added > 0 ? L10n.T("{0} data point(s) pasted.", added) : L10n.T("The clipboard doesn't have numeric rows.");
     }
 
     private async Task ExportBipsAsync()
@@ -890,11 +889,11 @@ public sealed class DataRegressionWindow : Window
                 Parameters = p
             };
             File.WriteAllText(path, JsonConvert.SerializeObject(payload, Formatting.Indented));
-            _status.Text = "Parameters exported to " + Path.GetFileName(path) + ".";
+            _status.Text = L10n.T("Parameters exported to {0}.", Path.GetFileName(path));
         }
         catch (Exception ex)
         {
-            _status.Text = "Could not export the parameters: " + ex.Message;
+            _status.Text = L10n.T("Could not export the parameters: {0}", ex.Message);
         }
     }
 

@@ -12,6 +12,7 @@ using DWSIM.ExtensionMethods;
 using DWSIM.Interfaces;
 using DWSIM.Interfaces.Enums;
 using RxnBaseClasses = DWSIM.Thermodynamics.BaseClasses;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia.Reactions
 {
@@ -52,7 +53,7 @@ namespace DWSIM.UI.Desktop.Avalonia.Reactions
 
         private void BuildUI()
         {
-            Title = _existing == null ? "Add Reaction Set" : "Edit Reaction Set";
+            Title = _existing == null ? L10n.T("Add Reaction Set") : L10n.T("Edit Reaction Set");
             Width = 720;
             Height = 520;
             WindowStartupLocation = WindowStartupLocation.CenterOwner;

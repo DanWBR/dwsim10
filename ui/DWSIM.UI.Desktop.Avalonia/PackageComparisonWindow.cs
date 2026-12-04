@@ -16,6 +16,7 @@ using DWSIM.PhaseEquilibriumData.Core;
 using DWSIM.PhaseEquilibriumData.Index;
 using DWSIM.UI.Shared.Avalonia;
 using cv = DWSIM.SharedClasses.SystemsOfUnits.Converter;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -90,7 +91,7 @@ public sealed class PackageComparisonWindow : Window
         var path = System.IO.Path.ChangeExtension(fp, PackageComparisonInput.FileExtension);
         if (!System.IO.File.Exists(path)) return;
         try { ApplyLoadedCase(PackageComparisonInput.LoadFromFile(path), System.IO.Path.GetFileName(path)); }
-        catch (Exception ex) { _status.Text = "The case file next to the flowsheet could not be loaded: " + ex.Message; }
+        catch (Exception ex) { _status.Text = L10n.T("The case file next to the flowsheet could not be loaded: {0}", ex.Message); }
     }
 
     private void ApplyLoadedCase(PackageComparisonInput loaded, string fileName)
@@ -102,7 +103,7 @@ public sealed class PackageComparisonWindow : Window
         _selected.Clear();
         foreach (var p in _packages) if (wanted.Count == 0 || wanted.Contains(p)) _selected.Add(p);
         _left.Content = BuildInputPanel();
-        _status.Text = "Loaded " + fileName + ".";
+        _status.Text = L10n.T("Loaded {0}.", fileName);
     }
 
     private async Task LoadCaseAsync()
@@ -112,7 +113,7 @@ public sealed class PackageComparisonWindow : Window
         var path = files[0].TryGetLocalPath();
         if (path == null) { _status.Text = "The file could not be read from that location."; return; }
         try { ApplyLoadedCase(PackageComparisonInput.LoadFromFile(path), files[0].Name); }
-        catch (Exception ex) { _status.Text = "The case could not be loaded: " + ex.Message; }
+        catch (Exception ex) { _status.Text = L10n.T("The case could not be loaded: {0}", ex.Message); }
     }
 
     private async Task SaveCaseAsync()
@@ -129,8 +130,8 @@ public sealed class PackageComparisonWindow : Window
         if (file == null) return;
         var path = file.TryGetLocalPath();
         if (path == null) { _status.Text = "The file could not be written to that location."; return; }
-        try { _in.SaveToFile(path); _status.Text = "Saved " + file.Name + "."; }
-        catch (Exception ex) { _status.Text = "The case could not be saved: " + ex.Message; }
+        try { _in.SaveToFile(path); _status.Text = L10n.T("Saved {0}.", file.Name); }
+        catch (Exception ex) { _status.Text = L10n.T("The case could not be saved: {0}", ex.Message); }
     }
 
     // ---------------------------------------------------------------- layout
@@ -183,9 +184,9 @@ public sealed class PackageComparisonWindow : Window
         p.CreateAndAddDropDownRow("Compound 2", _compounds, Math.Max(0, _compounds.IndexOf(_in.Compound2)), (dd, _) => { if (dd.SelectedIndex >= 0) _in.Compound2 = _compounds[dd.SelectedIndex]; });
         p.CreateAndAddDropDownRow("Diagram", new List<string> { "T-x-y at a fixed pressure", "P-x-y at a fixed temperature" }, (int)_in.Kind, (dd, _) => { _in.Kind = (DiagramKind)Math.Max(0, dd.SelectedIndex); _left.Content = BuildInputPanel(); });
         if (_in.Kind == DiagramKind.Txy)
-            p.CreateAndAddTextBoxRow(_nf, "Pressure (" + PUnit + ")", cv.ConvertFromSI(PUnit, _in.Pressure), (tb, _) => { if (UtilityHelpers.TryVal(tb.Text, out var v)) _in.Pressure = cv.ConvertToSI(PUnit, v); });
+            p.CreateAndAddTextBoxRow(_nf, L10n.T("Pressure ({0})", PUnit), cv.ConvertFromSI(PUnit, _in.Pressure), (tb, _) => { if (UtilityHelpers.TryVal(tb.Text, out var v)) _in.Pressure = cv.ConvertToSI(PUnit, v); });
         else
-            p.CreateAndAddTextBoxRow(_nf, "Temperature (" + TUnit + ")", cv.ConvertFromSI(TUnit, _in.Temperature), (tb, _) => { if (UtilityHelpers.TryVal(tb.Text, out var v)) _in.Temperature = cv.ConvertToSI(TUnit, v); });
+            p.CreateAndAddTextBoxRow(_nf, L10n.T("Temperature ({0})", TUnit), cv.ConvertFromSI(TUnit, _in.Temperature), (tb, _) => { if (UtilityHelpers.TryVal(tb.Text, out var v)) _in.Temperature = cv.ConvertToSI(TUnit, v); });
         p.CreateAndAddTextBoxRow(_nf, "Points per curve", _in.Points, (tb, _) => { if (UtilityHelpers.TryVal(tb.Text, out var v)) _in.Points = (int)v; });
 
         p.CreateAndAddLabelRow("Property packages");
@@ -204,7 +205,7 @@ public sealed class PackageComparisonWindow : Window
         p.CreateAndAddTwoButtonsRow("From the database...", null, "Clear", null,
             async (_, _) => await LoadFromDatabaseAsync(),
             (_, _) => { _in.DataText = ""; _in.DatasetLabel = ""; _dataBox.Text = ""; _dataLabel.Text = DataSummary(); });
-        p.CreateAndAddDescriptionRow("Or type one point per line: x1, y1, T (" + TUnit + "), P (" + PUnit + "). Leave y1 empty when it was not measured.");
+        p.CreateAndAddDescriptionRow(L10n.T("Or type one point per line: x1, y1, T ({0}), P ({1}). Leave y1 empty when it was not measured.", TUnit, PUnit));
         _dataBox = p.CreateAndAddMultilineMonoSpaceTextBoxRow(DataToText(), 160, false, (tb, _) => { });
         return p;
     }
@@ -235,10 +236,10 @@ public sealed class PackageComparisonWindow : Window
             var line = raw.Trim();
             if (line.Length == 0) continue;
             var parts = line.Split(new[] { ',', ';', '\t' });
-            if (parts.Length < 3) { _status.Text = "Line " + lineNo + " of the data needs x1, y1, T and P."; return false; }
+            if (parts.Length < 3) { _status.Text = L10n.T("Line {0} of the data needs x1, y1, T and P.", lineNo); return false; }
             double x, y = double.NaN, t = double.NaN, pr = double.NaN;
-            if (!UtilityHelpers.TryVal(parts[0], out x)) { _status.Text = "Line " + lineNo + ": x1 is not a number."; return false; }
-            if (parts[1].Trim().Length > 0 && !UtilityHelpers.TryVal(parts[1], out y)) { _status.Text = "Line " + lineNo + ": y1 is not a number."; return false; }
+            if (!UtilityHelpers.TryVal(parts[0], out x)) { _status.Text = L10n.T("Line {0}: x1 is not a number.", lineNo); return false; }
+            if (parts[1].Trim().Length > 0 && !UtilityHelpers.TryVal(parts[1], out y)) { _status.Text = L10n.T("Line {0}: y1 is not a number.", lineNo); return false; }
             if (parts.Length > 2 && parts[2].Trim().Length > 0 && UtilityHelpers.TryVal(parts[2], out var tv)) t = cv.ConvertToSI(TUnit, tv);
             if (parts.Length > 3 && parts[3].Trim().Length > 0 && UtilityHelpers.TryVal(parts[3], out var pv)) pr = cv.ConvertToSI(PUnit, pv);
             points.Add(new ExperimentalPoint { X1 = x, Y1 = y, T = t, P = pr });
@@ -266,7 +267,7 @@ public sealed class PackageComparisonWindow : Window
         if (_in.Kind == DiagramKind.Txy && points.Count > 0 && points.All(pt => pt.P > 0)) _in.Pressure = points.Average(pt => pt.P);
         if (_in.Kind == DiagramKind.Pxy && points.Count > 0 && points.All(pt => pt.T > 0)) _in.Temperature = points.Average(pt => pt.T);
         _left.Content = BuildInputPanel();
-        _status.Text = points.Count + " point(s) loaded; the fixed " + (_in.Kind == DiagramKind.Txy ? "pressure" : "temperature") + " was set from the dataset.";
+        _status.Text = _in.Kind == DiagramKind.Txy ? L10n.T("{0} point(s) loaded; the fixed pressure was set from the dataset.", points.Count) : L10n.T("{0} point(s) loaded; the fixed temperature was set from the dataset.", points.Count);
     }
 
     private Control BuildResultsSide(Control leftDock)
@@ -368,15 +369,15 @@ public sealed class PackageComparisonWindow : Window
         _plot.YAxisTitle = (txy ? "T (" : "P (") + yUnit + ")";
         foreach (var c in r.Curves.Where(c => !c.Failed))
         {
-            _plot.AddSeries(c.Tag + " bubble", c.X, c.Bubble.Select(show).ToArray());
+            _plot.AddSeries(L10n.T("{0} bubble", c.Tag), c.X, c.Bubble.Select(show).ToArray());
             _plot.AddSeries(c.Tag + " dew", c.X, c.Dew.Select(show).ToArray(), false, new[] { 3.0, 3.0 });
         }
         var withB = r.Data.Where(pt => (txy ? pt.T : pt.P) > 0).ToList();
         if (withB.Count > 0)
         {
-            _plot.AddSeries("measured (x1)", withB.Select(pt => pt.X1).ToArray(), withB.Select(pt => show(txy ? pt.T : pt.P)).ToArray(), true);
+            _plot.AddSeries(L10n.T("measured (x1)"), withB.Select(pt => pt.X1).ToArray(), withB.Select(pt => show(txy ? pt.T : pt.P)).ToArray(), true);
             var withY = withB.Where(pt => !double.IsNaN(pt.Y1)).ToList();
-            if (withY.Count > 0) _plot.AddSeries("measured (y1)", withY.Select(pt => pt.Y1).ToArray(), withY.Select(pt => show(txy ? pt.T : pt.P)).ToArray(), true);
+            if (withY.Count > 0) _plot.AddSeries(L10n.T("measured (y1)"), withY.Select(pt => pt.Y1).ToArray(), withY.Select(pt => show(txy ? pt.T : pt.P)).ToArray(), true);
         }
         _plot.InvalidateVisual();
 
@@ -390,7 +391,7 @@ public sealed class PackageComparisonWindow : Window
             _plotDev.AddSeries(c.Tag, c.DeviationX, c.DeviationBubble, true);
             any = true;
         }
-        if (any) _plotDev.AddSeries("zero", new[] { 0.0, 1.0 }, new[] { 0.0, 0.0 }, false, new[] { 3.0, 3.0 });
+        if (any) _plotDev.AddSeries(L10n.T("zero"), new[] { 0.0, 1.0 }, new[] { 0.0, 0.0 }, false, new[] { 3.0, 3.0 });
         _plotDev.IsVisible = any;
         _plotDev.InvalidateVisual();
     }

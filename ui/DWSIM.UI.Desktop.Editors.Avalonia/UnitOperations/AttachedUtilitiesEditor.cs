@@ -6,6 +6,7 @@ using Avalonia.Controls;
 using DWSIM.Interfaces;
 using DWSIM.Interfaces.Enums;
 using DWSIM.UI.Shared.Avalonia;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Editors
 {
@@ -70,8 +71,7 @@ namespace DWSIM.UI.Desktop.Editors
 
             panel.CreateAndAddLabelRow("Attached Utilities");
             panel.CreateAndAddDescriptionRow(
-                "A utility attached here follows the object: it is stored with the simulation, and " +
-                "what it calculates shows up among the object's properties.");
+                L10n.T("A utility attached here follows the object: it is stored with the simulation, and what it calculates shows up among the object's properties."));
 
             var offered = OfferedFor(simobj);
             var picker = panel.CreateAndAddDropDownRow("Utility",

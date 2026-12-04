@@ -102,8 +102,10 @@
     <Content Include="$(MSBuildThisFileDirectory)..\..\content\whatsnew.txt" Link="whatsnew.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
-  <!-- The translation catalogs, into locales/<language>/ next to the executable. -->
+  <!-- The translation catalogs, into locales/<language>/ next to the executable. The templates go
+       too, because the pseudo-language (qps) is built from them. -->
   <ItemGroup>
+    <Content Include="$(MSBuildThisFileDirectory)..\..\locales\templates\*.pot" Link="locales\templates\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="$(MSBuildThisFileDirectory)..\..\locales\**\*.po" Link="locales\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 

@@ -29,6 +29,7 @@ using DWSIM.Interfaces;
 using DWSIM.Interfaces.Enums;
 using DWSIM.UI.Desktop.Editors;
 using DWSIM.UI.Shared.Avalonia;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -48,8 +49,8 @@ public sealed class AppearanceEditorWindow : Window
         try { flowsheet?.RegisterSnapshot(SnapshotType.ObjectLayout); } catch { }
 
         Title = list.Count == 1
-            ? "Edit Appearance - " + (list[0].Tag ?? list[0].Name) + " (" + AppearanceDescriptors.TypeName(list[0]) + ")"
-            : $"Edit Appearance - {list.Count} objects";
+            ? L10n.T("Edit Appearance - {0} ({1})", list[0].Tag ?? list[0].Name, AppearanceDescriptors.TypeName(list[0]))
+            : L10n.T("Edit Appearance - {0} objects", list.Count);
         Width = 470;
         Height = 640;
         MinWidth = 380;

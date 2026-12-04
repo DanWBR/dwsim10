@@ -13,6 +13,7 @@ using DWSIM.Interfaces;
 using DWSIM.Interfaces.Enums;
 using DWSIM.Thermodynamics.PropertyPackages;
 using DWSIM.UI.Shared.Avalonia;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -204,12 +205,12 @@ public partial class SimulationSetupWizard : Window
         if (page == ReactionsPageIndex)
             _finderPanel?.RefreshSuggestions();
 
-        LblHeaderTitle.Text = "Step " + (page + 1) + " of " + _pages.Count + " - " + Steps[page].Title;
+        LblHeaderTitle.Text = L10n.T("Step {0} of {1} - {2}", page + 1, _pages.Count, Steps[page].Title);
         LblHeaderDesc.Text = Steps[page].Description;
 
         LblFooter.Text = page == _pages.Count - 1
-            ? "Everything is already applied to the simulation. Click 'Finish' to start building your process."
-            : "Everything you change here is applied right away. You can close the wizard at any time.";
+            ? L10n.T("Everything is already applied to the simulation. Click 'Finish' to start building your process.")
+            : L10n.T("Everything you change here is applied right away. You can close the wizard at any time.");
 
         BtnBack.IsEnabled = page > 0;
         BtnNext.IsEnabled = page < _pages.Count - 1;
@@ -280,17 +281,13 @@ public partial class SimulationSetupWizard : Window
 
         stack.Children.Add(new TextBlock
         {
-            Text = "The next steps walk through what a new simulation needs: the compounds, the " +
-                   "reactions between them, the thermodynamic models, the system of units, and " +
-                   "how the flowsheet behaves while you work.",
+            Text = L10n.T("The next steps walk through what a new simulation needs: the compounds, the reactions between them, the thermodynamic models, the system of units, and how the flowsheet behaves while you work."),
             TextWrapping = TextWrapping.Wrap
         });
 
         stack.Children.Add(new TextBlock
         {
-            Text = "These settings aren't exclusive to the wizard. Everything can be changed later in " +
-                   "Simulation Settings, and every change you make is applied to the simulation " +
-                   "as you make it, so you can close the wizard whenever you want.",
+            Text = L10n.T("These settings aren't exclusive to the wizard. Everything can be changed later in Simulation Settings, and every change you make is applied to the simulation as you make it, so you can close the wizard whenever you want."),
             TextWrapping = TextWrapping.Wrap
         });
 
@@ -338,15 +335,13 @@ public partial class SimulationSetupWizard : Window
     {
         var errors = new List<string>();
         _processes = DWSIM.SharedClasses.ProcessCatalog.ProcessCatalogLoader.LoadAll(UserProcessCatalogFolder(), errors);
-        foreach (var er in errors) _flowsheet.ShowMessage("Process catalog: " + er, IFlowsheet.MessageType.Warning);
+        foreach (var er in errors) _flowsheet.ShowMessage(L10n.T("Process catalog: {0}", er), IFlowsheet.MessageType.Warning);
 
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("0.9*,1.3*,1.5*"), RowDefinitions = new RowDefinitions("Auto,*") };
 
         var intro = new TextBlock
         {
-            Text = "Pick the industry and the process you will simulate. DWSIM then fills in the compounds, the property " +
-                   "package, the reactions and the units, and you can change any of them on the next steps. Pick Blank " +
-                   "Simulation to choose everything yourself.",
+            Text = L10n.T("Pick the industry and the process you will simulate. DWSIM then fills in the compounds, the property package, the reactions and the units, and you can change any of them on the next steps. Pick Blank Simulation to choose everything yourself."),
             TextWrapping = TextWrapping.Wrap,
             Margin = new Thickness(0, 0, 0, 8)
         };
@@ -519,9 +514,7 @@ public partial class SimulationSetupWizard : Window
         if (p != null && p.IsExampleOnly)
         {
             _processName.Text = p.Name;
-            _processDetails.Text = p.Description + Environment.NewLine + Environment.NewLine + "Industry: " + p.Industry +
-                                   Environment.NewLine + Environment.NewLine +
-                                   "The wizard doesn't set this process up: open one of the ready-made simulations below, or go on with the next steps to choose everything yourself.";
+            _processDetails.Text = L10n.T("{0}Industry: {1}{2}{2}The wizard doesn't set this process up: open one of the ready-made simulations below, or go on with the next steps to choose everything yourself.", (p.Description + Environment.NewLine + Environment.NewLine), p.Industry, Environment.NewLine);
             int lvl = DWSIM.SharedClasses.ProcessCatalog.ProcessApplier.GetRequiredLevel(_flowsheet, p);
             _processBadge.IsVisible = lvl > 0;
             if (lvl > 0) FlowsheetView.FillLevelBadge(_processBadge, lvl, DWSIM.SharedClasses.Utility.GetUserAccessLevel());
@@ -575,17 +568,17 @@ public partial class SimulationSetupWizard : Window
     {
         if (_examplesList.SelectedItem is not DWSIM.SharedClasses.ProcessCatalog.ExampleSpec ex || OpenExample == null) return;
         _openExample.IsEnabled = false;
-        _exampleStatus.Text = ex.IsCase ? "Downloading the case..." : "Opening the sample...";
+        _exampleStatus.Text = ex.IsCase ? L10n.T("Downloading the case...") : L10n.T("Opening the sample...");
         try
         {
             var file = await System.Threading.Tasks.Task.Run(() => DWSIM.SharedClasses.ProcessCatalog.ProcessExamples.GetFile(ex,
-                px => global::Avalonia.Threading.Dispatcher.UIThread.Post(() => _exampleStatus.Text = "Downloading the case (" + px + " %)...")));
+                px => global::Avalonia.Threading.Dispatcher.UIThread.Post(() => _exampleStatus.Text = L10n.T("Downloading the case ({0} %)...", px))));
             Close();
             OpenExample(file);
         }
         catch (Exception exc)
         {
-            _exampleStatus.Text = "Couldn't open it: " + exc.Message;
+            _exampleStatus.Text = L10n.T("Couldn't open it: {0}", exc.Message);
             _openExample.IsEnabled = true;
         }
     }
@@ -665,7 +658,7 @@ public partial class SimulationSetupWizard : Window
             }
             var report = DWSIM.SharedClasses.ProcessCatalog.ProcessApplier.BuildSkeleton(_flowsheet, _appliedProcess, addExternal);
             foreach (var r in report) _flowsheet.ShowMessage(_appliedProcess.Name + ": " + r, IFlowsheet.MessageType.Warning);
-            _flowsheet.ShowMessage("Starting flowsheet of " + _appliedProcess.Name + " created. Check the feed streams and the specifications before you solve it.",
+            _flowsheet.ShowMessage(L10n.T("Starting flowsheet of {0} created. Check the feed streams and the specifications before you solve it.", _appliedProcess.Name),
                                    IFlowsheet.MessageType.Information);
             _flowsheet.UpdateInterface();
             ZoomToFit?.Invoke();
@@ -829,8 +822,7 @@ public partial class SimulationSetupWizard : Window
 
     private void UpdateCompoundCount()
     {
-        _compoundCount.Text = _compoundRows.Count + " compounds listed, " +
-                              _flowsheet.SelectedCompounds.Count + " added to the simulation.";
+        _compoundCount.Text = L10n.T("{0} compounds listed, {1} added to the simulation.", _compoundRows.Count, _flowsheet.SelectedCompounds.Count);
     }
 
     private void OnCompoundAddedChanged(CompoundRow row, bool added)
@@ -846,7 +838,7 @@ public partial class SimulationSetupWizard : Window
         }
         catch (Exception ex)
         {
-            _flowsheet.ShowMessage("Could not change the compound list: " + ex.Message,
+            _flowsheet.ShowMessage(L10n.T("Could not change the compound list: {0}", ex.Message),
                 IFlowsheet.MessageType.GeneralError);
         }
 
@@ -872,7 +864,7 @@ public partial class SimulationSetupWizard : Window
         {
             return new TextBlock
             {
-                Text = "The reaction finder could not be loaded: " + ex.Message,
+                Text = L10n.T("The reaction finder could not be loaded: {0}", ex.Message),
                 TextWrapping = TextWrapping.Wrap
             };
         }
@@ -997,7 +989,7 @@ public partial class SimulationSetupWizard : Window
         }
         catch (Exception ex)
         {
-            _flowsheet.ShowMessage("Could not add '" + name + "': " + ex.Message,
+            _flowsheet.ShowMessage(L10n.T("Could not add '{0}': {1}", name, ex.Message),
                 IFlowsheet.MessageType.GeneralError);
         }
     }
@@ -1029,7 +1021,7 @@ public partial class SimulationSetupWizard : Window
 
             var window = new Window
             {
-                Title = "Edit '" + pp.Tag + "' (" + pp.ComponentName + ")",
+                Title = L10n.T("Edit '{0}' ({1})", pp.Tag, pp.ComponentName),
                 Width = 620,
                 Height = 460,
                 WindowStartupLocation = WindowStartupLocation.CenterOwner,

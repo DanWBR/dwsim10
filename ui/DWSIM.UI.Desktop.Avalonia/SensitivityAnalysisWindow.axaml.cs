@@ -10,6 +10,7 @@ using DWSIM.Interfaces;
 using DWSIM.Interfaces.Enums;
 using DWSIM.SharedClasses.Flowsheet.Optimization;
 using cv = DWSIM.SharedClasses.SystemsOfUnits.Converter;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -95,7 +96,7 @@ public partial class SensitivityAnalysisWindow : Window
             var pidx = IndexOfPropID(CbIndepProp, c.iv1.propID ?? "");
             if (pidx >= 0) CbIndepProp.SelectedIndex = pidx;
 
-            TbIndepUnit.Text = "Units: " + (string.IsNullOrEmpty(c.iv1.unit) ? "-" : c.iv1.unit);
+            TbIndepUnit.Text = L10n.T("Units: {0}", string.IsNullOrEmpty(c.iv1.unit) ? "-" : c.iv1.unit);
             TbMin.Text = c.iv1.lowerlimit.GetValueOrDefault().ToString("G6", CultureInfo.InvariantCulture);
             TbMax.Text = c.iv1.upperlimit.GetValueOrDefault().ToString("G6", CultureInfo.InvariantCulture);
             NudPoints.Value = Math.Max(2, c.iv1.points);
@@ -262,7 +263,7 @@ public partial class SensitivityAnalysisWindow : Window
         var su = _flowsheet.FlowsheetOptions.SelectedUnitSystem;
         _case.iv1.propID = prop;
         _case.iv1.unit = obj.GetPropertyUnit(prop, su);
-        TbIndepUnit.Text = "Units: " + (string.IsNullOrEmpty(_case.iv1.unit) ? "-" : _case.iv1.unit);
+        TbIndepUnit.Text = L10n.T("Units: {0}", string.IsNullOrEmpty(_case.iv1.unit) ? "-" : _case.iv1.unit);
     }
 
     private void PopulateIndepProps()
@@ -435,7 +436,7 @@ public partial class SensitivityAnalysisWindow : Window
                 var snapshot = sb.ToString();
                 Dispatcher.UIThread.Post(() =>
                 {
-                    TbProgress.Text = $"Point {done}/{points}...";
+                    TbProgress.Text = L10n.T("Point {0}/{1}...", done, points);
                     TbResults.Text = snapshot;
                 });
             }
@@ -444,7 +445,7 @@ public partial class SensitivityAnalysisWindow : Window
             foreach (var row in rows) c.results.Add(row);
             c.stats = sb.ToString();
 
-            TbProgress.Text = _abort ? "Aborted." : "Complete.";
+            TbProgress.Text = _abort ? L10n.T("Aborted.") : L10n.T("Complete.");
         }
         catch (Exception ex)
         {

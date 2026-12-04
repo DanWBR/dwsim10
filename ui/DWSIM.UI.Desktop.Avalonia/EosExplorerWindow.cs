@@ -14,6 +14,7 @@ using DWSIM.Automation.DynamicRunner.EosExplorer;
 using DWSIM.Interfaces;
 using DWSIM.UI.Shared.Avalonia;
 using cv = DWSIM.SharedClasses.SystemsOfUnits.Converter;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -88,7 +89,7 @@ public sealed class EosExplorerWindow : Window
         var path = System.IO.Path.ChangeExtension(fp, EosExplorerInput.FileExtension);
         if (!System.IO.File.Exists(path)) return;
         try { ApplyLoadedCase(EosExplorerInput.LoadFromFile(path), System.IO.Path.GetFileName(path)); }
-        catch (Exception ex) { _status.Text = "The case file next to the flowsheet could not be loaded: " + ex.Message; }
+        catch (Exception ex) { _status.Text = L10n.T("The case file next to the flowsheet could not be loaded: {0}", ex.Message); }
     }
 
     private void ApplyLoadedCase(EosExplorerInput loaded, string fileName)
@@ -96,7 +97,7 @@ public sealed class EosExplorerWindow : Window
         _in.CopyFrom(loaded);
         if (!_compounds.Contains(_in.CompoundName) && _compounds.Count > 0) _in.CompoundName = _compounds[0];
         _left.Content = BuildInputPanel();
-        _status.Text = "Loaded " + fileName + ".";
+        _status.Text = L10n.T("Loaded {0}.", fileName);
     }
 
     private async Task LoadCaseAsync()
@@ -106,7 +107,7 @@ public sealed class EosExplorerWindow : Window
         var path = files[0].TryGetLocalPath();
         if (path == null) { _status.Text = "The file could not be read from that location."; return; }
         try { ApplyLoadedCase(EosExplorerInput.LoadFromFile(path), files[0].Name); }
-        catch (Exception ex) { _status.Text = "The case could not be loaded: " + ex.Message; }
+        catch (Exception ex) { _status.Text = L10n.T("The case could not be loaded: {0}", ex.Message); }
     }
 
     private async Task SaveCaseAsync()
@@ -121,8 +122,8 @@ public sealed class EosExplorerWindow : Window
         if (file == null) return;
         var path = file.TryGetLocalPath();
         if (path == null) { _status.Text = "The file could not be written to that location."; return; }
-        try { _in.SaveToFile(path); _status.Text = "Saved " + file.Name + "."; }
-        catch (Exception ex) { _status.Text = "The case could not be saved: " + ex.Message; }
+        try { _in.SaveToFile(path); _status.Text = L10n.T("Saved {0}.", file.Name); }
+        catch (Exception ex) { _status.Text = L10n.T("The case could not be saved: {0}", ex.Message); }
     }
 
     // ---------------------------------------------------------------- layout
@@ -178,7 +179,7 @@ public sealed class EosExplorerWindow : Window
         p.CreateAndAddDescriptionRow("van der Waals (1873) has the loop and the critical point but a poor vapour pressure and Zc = 3/8. Redlich-Kwong adds the 1/sqrt(T) attraction. Soave replaced it by alpha(T, omega) fitted to vapour pressures; Peng-Robinson moved the volume terms to fix liquid densities and gives Zc = 0.307.");
 
         p.CreateAndAddLabelRow("Isotherms");
-        _tempBox = p.CreateAndAddStringEditorRow("Temperatures (" + _su.temperature + "), separated by ;", TemperaturesShown(), (tb, _) => ReadTemperatures(tb.Text));
+        _tempBox = p.CreateAndAddStringEditorRow(L10n.T("Temperatures ({0}), separated by ;", _su.temperature), TemperaturesShown(), (tb, _) => ReadTemperatures(tb.Text));
         p.CreateAndAddButtonRow("Use 0.8, 0.9, 1.0 and 1.1 Tc", null, (_, _) => { _in.Temperatures = ""; ShowDefaultTemperatures(); });
         p.CreateAndAddDescriptionRow("Below Tc the isotherm loops: the equation has three volume roots between the liquid and the vapour, and the flat line the Maxwell construction draws across the loop, at equal fugacity of the two roots, is the saturation pressure the equation predicts. At Tc the loop shrinks to an inflection; above it there is one root at every pressure and the fluid doesn't condense.");
         p.CreateAndAddTextBoxRow(_nf, "Largest volume, in critical volumes", _in.VolumeRangeInCriticalVolumes, (tb, _) => { if (UtilityHelpers.TryVal(tb.Text, out var v)) _in.VolumeRangeInCriticalVolumes = v; });
@@ -323,11 +324,11 @@ public sealed class EosExplorerWindow : Window
         }
         foreach (var iso in r.Isotherms.Where(i => i.Subcritical && !double.IsNaN(i.SaturationPressure)))
         {
-            var tie = _plotPV.AddSeries("Maxwell tie line, Tr " + iso.ReducedTemperature.ToString("F2", ci),
+            var tie = _plotPV.AddSeries(L10n.T("Maxwell tie line, Tr {0}", iso.ReducedTemperature.ToString("F2", ci)),
                 new[] { iso.LiquidVolume / vc, iso.VaporVolume / vc }, new[] { iso.SaturationPressure / r.Pc, iso.SaturationPressure / r.Pc }, false, new[] { 4.0, 2.0 });
             if (tie != null) { tie.Color = Colors.DimGray; tie.Thickness = 1.2; }
         }
-        var cp = _plotPV.AddSeries("Critical point", new[] { 1.0 }, new[] { 1.0 }, true);
+        var cp = _plotPV.AddSeries(L10n.T("Critical point"), new[] { 1.0 }, new[] { 1.0 }, true);
         if (cp != null) cp.Color = Colors.Black;
         _plotPV.InvalidateVisual();
 
@@ -344,7 +345,7 @@ public sealed class EosExplorerWindow : Window
         _plotSat.XAxisTitle = "T (" + _su.temperature + ")";
         _plotSat.YAxisTitle = "Psat (" + _su.pressure + ")";
         _plotSat.AddSeries(EosExplorerStudy.EquationName(r.Equation), r.SaturationT.Select(t => Show(_su.temperature, t)).ToArray(), r.SaturationP.Select(p => Show(_su.pressure, p)).ToArray());
-        _plotSat.AddSeries("Database correlation", r.SaturationT.Select(t => Show(_su.temperature, t)).ToArray(), r.SaturationPDatabase.Select(p => Show(_su.pressure, p)).ToArray(), false, new[] { 3.0, 3.0 });
+        _plotSat.AddSeries(L10n.T("Database correlation"), r.SaturationT.Select(t => Show(_su.temperature, t)).ToArray(), r.SaturationPDatabase.Select(p => Show(_su.pressure, p)).ToArray(), false, new[] { 3.0, 3.0 });
         _plotSat.InvalidateVisual();
 
         _table.ItemsSource = r.Isotherms.Select(iso => new Row

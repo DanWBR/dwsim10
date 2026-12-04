@@ -10,6 +10,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform.Storage;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -39,7 +40,7 @@ public sealed class ImageViewerWindow : Window
     public ImageViewerWindow(byte[] png, string title)
     {
         _png = png;
-        Title = string.IsNullOrWhiteSpace(title) ? "Image" : title;
+        Title = string.IsNullOrWhiteSpace(title) ? L10n.T("Image") : title;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         IconHelper.ApplyWindowIcon(this);
 
@@ -108,7 +109,7 @@ public sealed class ImageViewerWindow : Window
         _scroll.VerticalScrollBarVisibility = global::Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled;
         SetImageSize(scale);
         _image.Cursor = Cursor.Default;
-        _lblZoom.Text = $"{scale * 100:0} % (fitted)";
+        _lblZoom.Text = L10n.T("{0:0} % (fitted)", scale * 100);
     }
 
     private void ShowZoomed(double zoom)

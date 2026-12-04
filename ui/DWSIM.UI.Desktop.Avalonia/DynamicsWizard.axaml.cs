@@ -15,6 +15,7 @@ using Avalonia.Threading;
 using DWSIM.Automation.DynamicRunner;
 using DWSIM.Automation.DynamicRunner.Setup;
 using DWSIM.Interfaces;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -258,13 +259,13 @@ public partial class DynamicsWizard : Window
 
         PageHost.Content = _pages[page];
 
-        LblHeaderTitle.Text = "Step " + (page + 1) + " of " + _pages.Count + " - " + Steps[page].Title;
+        LblHeaderTitle.Text = L10n.T("Step {0} of {1} - {2}", page + 1, _pages.Count, Steps[page].Title);
         LblHeaderDesc.Text = Steps[page].Description;
 
         var blockers = _issues.Count(i => i.Severity == DynamicsIssueSeverity.Blocker);
         LblFooter.Text = blockers > 0
-            ? blockers + " blocker" + (blockers == 1 ? "" : "s") + " left; the run will fail until they are settled."
-            : "The wizard doesn't write anything until you click Apply on a step.";
+            ? L10n.N("{0} blocker left; the run will fail until it is settled.", "{0} blockers left; the run will fail until they are settled.", blockers, blockers)
+            : L10n.T("The wizard doesn't write anything until you click Apply on a step.");
 
         BtnBack.IsEnabled = page > 0;
         BtnNext.IsEnabled = page < _pages.Count - 1;
@@ -332,7 +333,7 @@ public partial class DynamicsWizard : Window
         catch (Exception ex)
         {
             _issues = Array.Empty<DynamicsIssue>();
-            _flowsheet.ShowMessage("Dynamics Wizard could not scan the flowsheet: " + ex.Message,
+            _flowsheet.ShowMessage(L10n.T("Dynamics Wizard could not scan the flowsheet: {0}", ex.Message),
                 IFlowsheet.MessageType.GeneralError);
         }
 
@@ -362,10 +363,8 @@ public partial class DynamicsWizard : Window
         var warnings = _issues.Count(i => i.Severity == DynamicsIssueSeverity.Warning);
 
         _scanSummary.Text = _issues.Count == 0
-            ? "There isn't anything to change: this flowsheet is ready to run dynamically."
-            : blockers + " blocker" + (blockers == 1 ? "" : "s") + ", " +
-              warnings + " warning" + (warnings == 1 ? "" : "s") +
-              ". The steps on the left cover them in the order they matter.";
+            ? L10n.T("There isn't anything to change: this flowsheet is ready to run dynamically.")
+            : L10n.T("{0}, {1}. The steps on the left cover them in the order they matter.", L10n.N("{0} blocker", "{0} blockers", blockers, blockers), L10n.N("{0} warning", "{0} warnings", warnings, warnings));
 
         var unsupported = _issues
             .Where(i => i.Code == "UNSUPPORTED_OBJECT")
@@ -373,9 +372,8 @@ public partial class DynamicsWizard : Window
             .ToList();
 
         _unsupported.Text = unsupported.Count == 0
-            ? "Every object in this flowsheet has a dynamic model."
-            : "Solved at steady state on every step, because they don't have a dynamic model: " +
-              string.Join(", ", unsupported) + ".";
+            ? L10n.T("Every object in this flowsheet has a dynamic model.")
+            : L10n.T("Solved at steady state on every step, because they don't have a dynamic model: {0}.", string.Join(", ", unsupported));
     }
 
     // -------------------------------------------------------------------------
@@ -388,10 +386,7 @@ public partial class DynamicsWizard : Window
 
         stack.Children.Add(new TextBlock
         {
-            Text = "A steady-state solution tells you where the process settles, but not how it gets " +
-                   "there. Integrating over time needs values the steady state never had to supply: how " +
-                   "much each vessel holds, how the valves resolve flow from pressure, where the " +
-                   "network is pinned down, and what keeps the levels in range.",
+            Text = L10n.T("A steady-state solution tells you where the process settles, but not how it gets there. Integrating over time needs values the steady state never had to supply: how much each vessel holds, how the valves resolve flow from pressure, where the network is pinned down, and what keeps the levels in range."),
             TextWrapping = TextWrapping.Wrap
         });
 
@@ -698,7 +693,7 @@ public partial class DynamicsWizard : Window
         var chosen = rows.Where(r => r.Selected && r.CanApply).ToList();
         if (chosen.Count == 0)
         {
-            _flowsheet.ShowMessage("You haven't selected anything to apply on this step.", IFlowsheet.MessageType.Information);
+            _flowsheet.ShowMessage(L10n.T("You haven't selected anything to apply on this step."), IFlowsheet.MessageType.Information);
             return;
         }
 
@@ -727,7 +722,7 @@ public partial class DynamicsWizard : Window
 
         foreach (var failure in failed.Take(5))
         {
-            _flowsheet.ShowMessage("Dynamics Wizard could not apply " + failure, IFlowsheet.MessageType.GeneralError);
+            _flowsheet.ShowMessage(L10n.T("Dynamics Wizard could not apply {0}", failure), IFlowsheet.MessageType.GeneralError);
         }
 
         if (done > 0)
@@ -754,8 +749,7 @@ public partial class DynamicsWizard : Window
 
         run.Children.Add(new TextBlock
         {
-            Text = "This turns dynamic mode on, integrates for a few steps, and reports whatever the " +
-                   "solver says.",
+            Text = L10n.T("This turns dynamic mode on, integrates for a few steps, and reports whatever the solver says."),
             TextWrapping = TextWrapping.Wrap
         });
 
@@ -810,9 +804,8 @@ public partial class DynamicsWizard : Window
         var blockers = _issues.Where(i => i.Severity == DynamicsIssueSeverity.Blocker).ToList();
         if (blockers.Count > 0)
         {
-            _runStatus.Text = "Settle the blockers first: " +
-                              string.Join("; ", blockers.Take(3).Select(b =>
-                                  (string.IsNullOrEmpty(b.ObjectTag) ? "" : b.ObjectTag + " - ") + b.Message));
+            _runStatus.Text = L10n.T("Settle the blockers first: {0}", string.Join("; ", blockers.Take(3).Select(b =>
+                                  (string.IsNullOrEmpty(b.ObjectTag) ? "" : b.ObjectTag + " - ") + b.Message)));
             return;
         }
 
@@ -847,14 +840,11 @@ public partial class DynamicsWizard : Window
             {
                 var first = result.Exceptions.First();
                 while (first.InnerException != null) first = first.InnerException;
-                _runStatus.Text = "The run stopped after " + result.Steps + " step" +
-                                  (result.Steps == 1 ? "" : "s") + ": " + first.Message;
+                _runStatus.Text = L10n.N("The run stopped after {0} step: {1}", "The run stopped after {0} steps: {1}", result.Steps, result.Steps, first.Message);
             }
             else
             {
-                _runStatus.Text = "Ran " + result.Steps + " step" + (result.Steps == 1 ? "" : "s") +
-                                  " to t = " + result.FinalTimeSeconds.ToString("G4", CultureInfo.CurrentCulture) +
-                                  " s without error. The flowsheet integrates.";
+                _runStatus.Text = L10n.N("Ran {0} step to t = {1} s without error. The flowsheet integrates.", "Ran {0} steps to t = {1} s without error. The flowsheet integrates.", result.Steps, result.Steps, result.FinalTimeSeconds.ToString("G4", CultureInfo.CurrentCulture));
             }
         }
         catch (IntegratorBusyException)
@@ -863,7 +853,7 @@ public partial class DynamicsWizard : Window
         }
         catch (Exception ex)
         {
-            _runStatus.Text = "The run could not start: " + ex.Message;
+            _runStatus.Text = L10n.T("The run could not start: {0}", ex.Message);
         }
         finally
         {

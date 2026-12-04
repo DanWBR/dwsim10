@@ -18,6 +18,7 @@ using DWSIM.Thermodynamics.Streams;
 using DWSIM.Thermodynamics.Utilities.PetroleumCharacterization;
 using DWSIM.UI.Shared.Avalonia;
 using cv = DWSIM.SharedClasses.SystemsOfUnits.Converter;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -275,8 +276,8 @@ public sealed class BulkPseudocompoundsWindow : Window
         _btnExportXml.IsEnabled = ok;
         _btnExportJson.IsEnabled = ok;
         _status.Text = ok
-            ? $"{_compounds.Count} pseudocompound(s) estimated."
-            : "Enter a name on at least one row.";
+            ? L10n.T("{0} pseudocompound(s) estimated.", _compounds.Count)
+            : L10n.T("Enter a name on at least one row.");
     }
 
     /// <summary>Reads a tab or space separated table from the clipboard into the grid.</summary>
@@ -312,7 +313,7 @@ public sealed class BulkPseudocompoundsWindow : Window
         }
 
         for (int i = 0; i < 5; i++) _rows.Add(new PseudoRow());
-        _status.Text = $"{count} row(s) pasted.";
+        _status.Text = L10n.T("{0} row(s) pasted.", count);
     }
 
     // -------------------------------------------------------------------------
@@ -341,12 +342,12 @@ public sealed class BulkPseudocompoundsWindow : Window
             }
 
             _flowsheet.UpdateInterface();
-            _status.Text = $"{_compounds.Count} compound(s) added to the simulation.";
+            _status.Text = L10n.T("{0} compound(s) added to the simulation.", _compounds.Count);
             _flowsheet.ShowMessage(_status.Text, IFlowsheet.MessageType.Information);
         }
         catch (Exception ex)
         {
-            _status.Text = "Failed to add the compounds: " + ex.Message;
+            _status.Text = L10n.T("Failed to add the compounds: {0}", ex.Message);
         }
     }
 
@@ -374,11 +375,11 @@ public sealed class BulkPseudocompoundsWindow : Window
             {
                 DWSIM.Thermodynamics.Databases.UserDB.AddCompounds(_compounds.ToArray(), stream, true);
             }
-            _status.Text = "Compounds exported to " + path + ".";
+            _status.Text = L10n.T("Compounds exported to {0}.", path);
         }
         catch (Exception ex)
         {
-            _status.Text = "Export failed: " + ex.Message;
+            _status.Text = L10n.T("Export failed: {0}", ex.Message);
         }
     }
 
@@ -402,11 +403,11 @@ public sealed class BulkPseudocompoundsWindow : Window
                 File.WriteAllText(Path.Combine(dir, name + ".json"),
                     Newtonsoft.Json.JsonConvert.SerializeObject(comp, Newtonsoft.Json.Formatting.Indented));
             }
-            _status.Text = $"{_compounds.Count} JSON file(s) written to {dir}.";
+            _status.Text = L10n.T("{0} JSON file(s) written to {1}.", _compounds.Count, dir);
         }
         catch (Exception ex)
         {
-            _status.Text = "Export failed: " + ex.Message;
+            _status.Text = L10n.T("Export failed: {0}", ex.Message);
         }
     }
 }

@@ -16,6 +16,7 @@ using Reactor_PFR = DWSIM.UnitOperations.Reactors.Reactor_PFR;
 using Reactor_Polymerization = DWSIM.UnitOperations.Reactors.Reactor_Polymerization;
 using IC = System.Globalization.CultureInfo;
 using Thickness = Avalonia.Thickness;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Editors
 {
@@ -87,8 +88,7 @@ namespace DWSIM.UI.Desktop.Editors
                 elements.CreateAndAddButtonRow("Edit Element Matrix", null,
                     (btn, e) => GeneralEditorsAvalonia.ShowGibbsElementMatrix(reactor));
                 elements.CreateAndAddDescriptionRow(
-                    "One row per element, one coefficient per reactive compound. The engine seeds " +
-                    "the matrix from the compound formulas.");
+                    L10n.T("One row per element, one coefficient per reactive compound. The engine seeds the matrix from the compound formulas."));
                 tabs.Items.Add(new TabItem { Header = "Elements", Content = elements });
 
                 tabs.Items.Add(new TabItem { Header = "Convergence", Content = BuildGibbsConvergence(reactor) });
@@ -130,8 +130,7 @@ namespace DWSIM.UI.Desktop.Editors
             var panel = new AvaloniaEditorPanel();
 
             panel.CreateAndAddDescriptionRow(
-                "Compounds taken into account by the Gibbs energy minimization. If you don't check any, " +
-                "every compound is treated as reactive.");
+                L10n.T("Compounds taken into account by the Gibbs energy minimization. If you don't check any, every compound is treated as reactive."));
 
             if (reactor.ComponentIDs == null) reactor.ComponentIDs = new List<string>();
 
@@ -469,8 +468,7 @@ namespace DWSIM.UI.Desktop.Editors
 
                     var catalyst = new AvaloniaEditorPanel();
                     catalyst.CreateAndAddDescriptionRow(
-                        "Catalyst Loading information are required when dealing with Heterogeneous " +
-                        "Catalytic Reactions.");
+                        L10n.T("Catalyst Loading information are required when dealing with Heterogeneous Catalytic Reactions."));
                     catalyst.CreateAndAddValueUnitRow(reactor, "Catalyst Loading", UnitOfMeasure.density,
                         reactor.CatalystLoading, v => reactor.CatalystLoading = v);
                     catalyst.CreateAndAddValueUnitRow(reactor, "Catalyst Particle Diameter",

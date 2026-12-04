@@ -5,6 +5,7 @@ using DWSIM.Thermodynamics.BaseClasses;
 using DWSIM.Thermodynamics.Streams;
 
 using cv = DWSIM.SharedClasses.SystemsOfUnits.Converter;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Editors
 {
@@ -65,58 +66,58 @@ namespace DWSIM.UI.Desktop.Editors
             double nbp = compound.Normal_Boiling_Point;
             double tfus = compound.TemperatureOfFusion;
 
-            curves.Add(Curve("Ideal Gas Heat Capacity", su.heatCapacityCp, 200, 1500,
+            curves.Add(Curve(L10n.T("Ideal Gas Heat Capacity"), su.heatCapacityCp, 200, 1500,
                 T => pp.AUX_CPi(compound.Name, T)));
 
-            curves.Add(Curve("Vapor Viscosity", su.viscosity,
+            curves.Add(Curve(L10n.T("Vapor Viscosity"), su.viscosity,
                 compound.Vapor_Viscosity_Tmin != 0 ? 0.6 * compound.Vapor_Viscosity_Tmin : 0.6 * tc,
                 compound.Vapor_Viscosity_Tmin != 0 ? compound.Vapor_Viscosity_Tmax : tc,
                 T => pp.AUX_VAPVISCi(compound, T)));
 
-            curves.Add(Curve("Vapor Thermal Conductivity", su.thermalConductivity,
+            curves.Add(Curve(L10n.T("Vapor Thermal Conductivity"), su.thermalConductivity,
                 Fallback(compound.Vapor_Thermal_Conductivity_Tmin, nbp),
                 Fallback(compound.Vapor_Thermal_Conductivity_Tmax, tc),
                 T => pp.AUX_VAPTHERMCONDi(compound, T, 101325)));
 
-            curves.Add(Curve("Liquid Heat Capacity", su.heatCapacityCp,
+            curves.Add(Curve(L10n.T("Liquid Heat Capacity"), su.heatCapacityCp,
                 Fallback(compound.Liquid_Heat_Capacity_Tmin, tfus, nbp * 0.6),
                 Fallback(compound.Liquid_Heat_Capacity_Tmax, nbp * 0.99),
                 T => pp.AUX_LIQ_Cpi(compound, T)));
 
-            curves.Add(Curve("Heat of Vaporization", su.enthalpy,
+            curves.Add(Curve(L10n.T("Heat of Vaporization"), su.enthalpy,
                 Fallback(compound.HVap_TMIN, 0.6 * tc),
                 Fallback(compound.HVap_TMAX, tc * 0.999),
                 T => Convert.ToDouble(pp.AUX_HVAPi(compound.Name, T))));
 
-            curves.Add(Curve("Vapor Pressure", su.pressure,
+            curves.Add(Curve(L10n.T("Vapor Pressure"), su.pressure,
                 Fallback(compound.Vapor_Pressure_TMIN, 0.4 * tc),
                 Fallback(compound.Vapor_Pressure_TMAX, tc),
                 T => Convert.ToDouble(pp.AUX_PVAPi(compound.Name, T))));
 
-            curves.Add(Curve("Surface Tension", su.surfaceTension,
+            curves.Add(Curve(L10n.T("Surface Tension"), su.surfaceTension,
                 Fallback(compound.Surface_Tension_Tmin, tfus, nbp * 0.6),
                 Fallback(compound.Surface_Tension_Tmax, nbp * 0.999),
                 T => pp.AUX_SURFTi(compound, T)));
 
-            curves.Add(Curve("Liquid Viscosity", su.viscosity, 0.6 * tc, tc,
+            curves.Add(Curve(L10n.T("Liquid Viscosity"), su.viscosity, 0.6 * tc, tc,
                 T => Convert.ToDouble(pp.AUX_LIQVISCi(compound.Name, T, 101325))));
 
-            curves.Add(Curve("Liquid Density", su.density,
+            curves.Add(Curve(L10n.T("Liquid Density"), su.density,
                 Fallback(compound.Liquid_Density_Tmin, tfus, nbp * 0.6),
                 Fallback(compound.Liquid_Density_Tmax, nbp * 0.999),
                 T => pp.AUX_LIQDENSi(compound, T)));
 
-            curves.Add(Curve("Liquid Thermal Conductivity", su.thermalConductivity,
+            curves.Add(Curve(L10n.T("Liquid Thermal Conductivity"), su.thermalConductivity,
                 Fallback(compound.Liquid_Thermal_Conductivity_Tmin, tfus, nbp * 0.6),
                 Fallback(compound.Liquid_Thermal_Conductivity_Tmax, nbp * 0.999),
                 T => pp.AUX_LIQTHERMCONDi(compound, T)));
 
-            curves.Add(Curve("Solid Density", su.density,
+            curves.Add(Curve(L10n.T("Solid Density"), su.density,
                 Fallback(compound.Solid_Density_Tmin, 50),
                 SolidTmax(compound.Solid_Density_Tmax, tfus, nbp),
                 T => pp.AUX_SOLIDDENSi(compound, T)));
 
-            curves.Add(Curve("Solid Heat Capacity", su.heatCapacityCp,
+            curves.Add(Curve(L10n.T("Solid Heat Capacity"), su.heatCapacityCp,
                 Fallback(compound.Solid_Heat_Capacity_Tmin, 50),
                 SolidTmax(compound.Solid_Heat_Capacity_Tmax, tfus, nbp),
                 T => pp.AUX_SolidHeatCapacity(compound, T)));

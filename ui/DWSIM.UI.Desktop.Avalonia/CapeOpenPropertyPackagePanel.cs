@@ -9,6 +9,7 @@ using Avalonia.Media;
 using DWSIM.Interfaces;
 using DWSIM.SharedClasses;
 using DWSIM.Thermodynamics.PropertyPackages;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -64,9 +65,7 @@ public sealed class CapeOpenPropertyPackagePanel : UserControl
 
         root.Children.Add(new TextBlock
         {
-            Text = "Select the CAPE-OPEN Property Package Manager (CAPE-OPEN 1.1) or Thermo System (CAPE-OPEN 1.0), " +
-                   "then the property package it should deliver. The flowsheet compounds and phases are matched " +
-                   "to the package's below.",
+            Text = L10n.T("Select the CAPE-OPEN Property Package Manager (CAPE-OPEN 1.1) or Thermo System (CAPE-OPEN 1.0), then the property package it should deliver. The flowsheet compounds and phases are matched to the package's below."),
             TextWrapping = TextWrapping.Wrap
         });
 
@@ -119,8 +118,7 @@ public sealed class CapeOpenPropertyPackagePanel : UserControl
 
         if (!OperatingSystem.IsWindows())
         {
-            _status.Text = "CAPE-OPEN property packages are Windows COM components. They can be selected and used only " +
-                           "when DWSIM runs on Windows.";
+            _status.Text = L10n.T("CAPE-OPEN property packages are Windows COM components. They can be selected and used only when DWSIM runs on Windows.");
             return;
         }
 
@@ -131,7 +129,7 @@ public sealed class CapeOpenPropertyPackagePanel : UserControl
         }
         catch (Exception ex)
         {
-            _status.Text = "The registry scan failed: " + ex.Message;
+            _status.Text = L10n.T("The registry scan failed: {0}", ex.Message);
             return;
         }
 
@@ -161,14 +159,13 @@ public sealed class CapeOpenPropertyPackagePanel : UserControl
         _loading = false;
 
         if (_serverList.Count == 0)
-            _status.Text = "A CAPE-OPEN Property Package Manager or Thermo System isn't registered on this computer. " +
-                           "Install one (COCO's TEA, for example) and open this window again.";
+            _status.Text = L10n.T("A CAPE-OPEN Property Package Manager or Thermo System isn't registered on this computer. Install one (COCO's TEA, for example) and open this window again.");
         else if (current == null)
-            _status.Text = "Select a Property Package Manager or Thermo System (" + _serverList.Count + " found on this computer).";
+            _status.Text = L10n.T("Select a Property Package Manager or Thermo System ({0} found on this computer).", _serverList.Count);
         else if (!_pp.HasPropertyPackage)
             _status.Text = "Select a property package.";
         else if (!_status.Text!.StartsWith("Error"))
-            _status.Text = "Using property package '" + _pp._ppname + "' from '" + current.Name + "'.";
+            _status.Text = L10n.T("Using property package '{0}' from '{1}'.", _pp._ppname, current.Name);
     }
 
     private void ShowServerInfo(CapeOpenObjInfo info)
@@ -210,8 +207,8 @@ public sealed class CapeOpenPropertyPackagePanel : UserControl
             {
                 ListPackages("");
                 _status.Text = _packages.Items.Count == 0
-                    ? "'" + info.Name + "' doesn't offer any property packages. Use 'Edit manager settings' to create one."
-                    : "Select one of the " + _packages.Items.Count + " property package(s) offered by '" + info.Name + "'.";
+                    ? L10n.T("'{0}' doesn't offer any property packages. Use 'Edit manager settings' to create one.", info.Name)
+                    : L10n.T("Select one of the {0} property package(s) offered by '{1}'.", _packages.Items.Count, info.Name);
             }
             else
             {
@@ -233,7 +230,7 @@ public sealed class CapeOpenPropertyPackagePanel : UserControl
         if (_packages.SelectedItem is not string name) return;
 
         if (TryRun(() => _pp.SelectPropertyPackage(name, FlowsheetCompounds)))
-            _status.Text = "Property package '" + name + "' selected.";
+            _status.Text = L10n.T("Property package '{0}' selected.", name);
 
         UpdateState();
         RebuildMappings();
@@ -336,7 +333,7 @@ public sealed class CapeOpenPropertyPackagePanel : UserControl
         }
         catch (Exception ex)
         {
-            _status.Text = "Error: " + ex.Message + (ex.InnerException != null && ex.InnerException.Message != ex.Message ? " " + ex.InnerException.Message : "");
+            _status.Text = L10n.T("Error: {0}", ex.Message + (ex.InnerException != null && ex.InnerException.Message != ex.Message ? " " + ex.InnerException.Message : ""));
             return false;
         }
     }

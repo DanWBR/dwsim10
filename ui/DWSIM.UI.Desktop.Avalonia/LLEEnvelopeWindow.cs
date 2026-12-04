@@ -12,6 +12,7 @@ using DWSIM.Thermodynamics.PropertyPackages;
 using DWSIM.Thermodynamics.Utilities.LLE;
 using DWSIM.UI.Shared.Avalonia;
 using cv = DWSIM.SharedClasses.SystemsOfUnits.Converter;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -74,10 +75,10 @@ public sealed class LLEEnvelopeWindow : Window
 
         p.CreateAndAddLabelRow("Conditions");
         _pp = p.CreateAndAddDropDownRow("Property Package", packages, packages.Count > 0 ? 0 : -1, null);
-        p.CreateAndAddTextBoxRow(_nf, "Temperature (" + _su.temperature + ")",
+        p.CreateAndAddTextBoxRow(_nf, L10n.T("Temperature ({0})", _su.temperature),
             cv.ConvertFromSI(_su.temperature, _t),
             (tb, e) => { if (UtilityHelpers.TryVal(tb.Text, out var v)) _t = cv.ConvertToSI(_su.temperature, v); });
-        p.CreateAndAddTextBoxRow(_nf, "Pressure (" + _su.pressure + ")",
+        p.CreateAndAddTextBoxRow(_nf, L10n.T("Pressure ({0})", _su.pressure),
             cv.ConvertFromSI(_su.pressure, _p),
             (tb, e) => { if (UtilityHelpers.TryVal(tb.Text, out var v)) _p = cv.ConvertToSI(_su.pressure, v); });
         p.CreateAndAddDescriptionRow("The property package must predict a liquid phase split, otherwise the tool doesn't find any tie lines.");
@@ -189,8 +190,8 @@ public sealed class LLEEnvelopeWindow : Window
 
         _btnRun.IsEnabled = true;
         _status.Text = ties.Count == 0
-            ? "A liquid phase split wasn't found: the system is miscible at these conditions."
-            : $"{ties.Count} tie line(s) traced." + (errors.Count > 0 ? " " + errors[0] : "");
+            ? L10n.T("A liquid phase split wasn't found: the system is miscible at these conditions.")
+            : L10n.T("{0} tie line(s) traced.", ties.Count) + (errors.Count > 0 ? " " + errors[0] : "");
     }
 }
 

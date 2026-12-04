@@ -11,6 +11,7 @@ using DWSIM.UI.Desktop.Avalonia.Controls;
 using DWSIM.UI.Shared.Avalonia;
 using cv = DWSIM.SharedClasses.SystemsOfUnits.Converter;
 using sc = DWSIM.Thermodynamics.ShortcutUtilities;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -85,9 +86,9 @@ public partial class BinaryEnvelopeWindow : Window
             _compounds.Count > 1 ? 1 : -1, null);
         _cbType = panel.CreateAndAddDropDownRow("Envelope Type", EnvelopeTypes.ToList(), 1, null);
 
-        _tbT = panel.CreateAndAddTextBoxRow(nf, "Temperature (" + su.temperature + ")",
+        _tbT = panel.CreateAndAddTextBoxRow(nf, L10n.T("Temperature ({0})", su.temperature),
             cv.ConvertFromSI(su.temperature, 298.15), null);
-        _tbP = panel.CreateAndAddTextBoxRow(nf, "Pressure (" + su.pressure + ")",
+        _tbP = panel.CreateAndAddTextBoxRow(nf, L10n.T("Pressure ({0})", su.pressure),
             cv.ConvertFromSI(su.pressure, 101325.0), null);
         panel.CreateAndAddDescriptionRow(
             "T-x/y diagrams are built at the pressure above; P-x/y diagrams at the temperature above.");
@@ -143,7 +144,7 @@ public partial class BinaryEnvelopeWindow : Window
         var pp = _flowsheet.PropertyPackages.Values.FirstOrDefault(x => x.Tag == ppTag) as PropertyPackage;
         if (pp == null)
         {
-            StatusLabel.Text = $"Property package '{ppTag}' could not be resolved.";
+            StatusLabel.Text = L10n.T("Property package '{0}' could not be resolved.", ppTag);
             return;
         }
 
@@ -189,14 +190,14 @@ public partial class BinaryEnvelopeWindow : Window
                 _plot.Clear();
                 GridData.ItemsSource = null;
                 _lastReport = results.ExceptionResult.Message;
-                StatusLabel.Text = "Calculation failed: " + results.ExceptionResult.Message;
+                StatusLabel.Text = L10n.T("Calculation failed: {0}", results.ExceptionResult.Message);
                 return;
             }
 
             _lastReport = results.TextOutput;
             PopulateDataGrid(results, calcType, comp1.Name);
             RenderPlot(results, calcType, comp1.Name, comp2.Name, pp.ComponentName);
-            StatusLabel.Text = $"Done. {_plot.Series.Count} curve(s) plotted.";
+            StatusLabel.Text = L10n.T("Done. {0} curve(s) plotted.", _plot.Series.Count);
         }
         catch (Exception ex)
         {
@@ -235,17 +236,17 @@ public partial class BinaryEnvelopeWindow : Window
         _plot.YAxisTitle = txy ? $"Temperature ({su.temperature})" : $"Pressure ({su.pressure})";
 
         var px = C("px");
-        _plot.AddSeries("Bubble Points", px, C("py1"));
-        _plot.AddSeries("Dew Points", px, C("py2"));
+        _plot.AddSeries(L10n.T("Bubble Points"), px, C("py1"));
+        _plot.AddSeries(L10n.T("Dew Points"), px, C("py2"));
 
         var py3 = C("py3");
-        _plot.AddSeries("Liquid-Liquid (1)", C("px1l1"), py3);
-        _plot.AddSeries("Liquid-Liquid (2)", C("px1l2"), py3);
+        _plot.AddSeries(L10n.T("Liquid-Liquid (1)"), C("px1l1"), py3);
+        _plot.AddSeries(L10n.T("Liquid-Liquid (2)"), C("px1l2"), py3);
 
         // SLE and the critical line are only produced for T-x/y.
-        _plot.AddSeries("Solid-Liquid (1)", C("pxs1"), C("pys1"));
-        _plot.AddSeries("Solid-Liquid (2)", C("pxs2"), C("pys2"));
-        _plot.AddSeries("Critical Line", C("pxc"), C("pyc"));
+        _plot.AddSeries(L10n.T("Solid-Liquid (1)"), C("pxs1"), C("pys1"));
+        _plot.AddSeries(L10n.T("Solid-Liquid (2)"), C("pxs2"), C("pys2"));
+        _plot.AddSeries(L10n.T("Critical Line"), C("pxc"), C("pyc"));
 
         _plot.InvalidateVisual();
     }
@@ -281,9 +282,9 @@ public partial class BinaryEnvelopeWindow : Window
                 });
 
         GridData.Columns.Clear();
-        GridData.Columns.Add(new DataGridTextColumn { Header = $"{comp1} Mole Fraction", Binding = new global::Avalonia.Data.Binding("X"), Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
-        GridData.Columns.Add(new DataGridTextColumn { Header = $"Bubble Point ({yunit})", Binding = new global::Avalonia.Data.Binding("Bubble"), Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
-        GridData.Columns.Add(new DataGridTextColumn { Header = $"Dew Point ({yunit})", Binding = new global::Avalonia.Data.Binding("Dew"), Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
+        GridData.Columns.Add(new DataGridTextColumn { Header = L10n.T("{0} Mole Fraction", comp1), Binding = new global::Avalonia.Data.Binding("X"), Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
+        GridData.Columns.Add(new DataGridTextColumn { Header = L10n.T("Bubble Point ({0})", yunit), Binding = new global::Avalonia.Data.Binding("Bubble"), Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
+        GridData.Columns.Add(new DataGridTextColumn { Header = L10n.T("Dew Point ({0})", yunit), Binding = new global::Avalonia.Data.Binding("Dew"), Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
         GridData.ItemsSource = rows;
     }
 

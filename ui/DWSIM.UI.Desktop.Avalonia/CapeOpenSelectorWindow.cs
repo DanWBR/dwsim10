@@ -8,6 +8,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
 using COInfo = DWSIM.UnitOperations.UnitOperations.Auxiliary.CapeOpen.CapeOpenUnitOpInfo;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -123,7 +124,7 @@ public sealed class CapeOpenSelectorWindow : Window
         }
         catch (Exception ex)
         {
-            _status.Text = "Registry scan failed: " + ex.Message;
+            _status.Text = L10n.T("Registry scan failed: {0}", ex.Message);
             return;
         }
 
@@ -135,7 +136,7 @@ public sealed class CapeOpenSelectorWindow : Window
             return;
         }
 
-        _status.Text = $"{_items.Count} unit operation(s) found.";
+        _status.Text = L10n.T("{0} unit operation(s) found.", _items.Count);
         _list.SelectedIndex = 0;
     }
 
@@ -147,9 +148,9 @@ public sealed class CapeOpenSelectorWindow : Window
 
         var uo = _items[idx];
         _name.Text = uo.Name;
-        _version.Text = "Version: " + (string.IsNullOrEmpty(uo.Version) ? "-" : uo.Version);
-        _capeVersion.Text = "CAPE-OPEN version: " + (string.IsNullOrEmpty(uo.CapeVersion) ? "-" : uo.CapeVersion);
-        _vendor.Text = "Vendor: " + (string.IsNullOrEmpty(uo.VendorURL) ? "-" : uo.VendorURL);
+        _version.Text = L10n.T("Version: {0}", string.IsNullOrEmpty(uo.Version) ? "-" : uo.Version);
+        _capeVersion.Text = L10n.T("CAPE-OPEN version: {0}", string.IsNullOrEmpty(uo.CapeVersion) ? "-" : uo.CapeVersion);
+        _vendor.Text = L10n.T("Vendor: {0}", string.IsNullOrEmpty(uo.VendorURL) ? "-" : uo.VendorURL);
         _description.Text = uo.Description ?? "";
         _about.Text = uo.AboutInfo ?? "";
     }

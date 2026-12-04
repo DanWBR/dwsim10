@@ -10,6 +10,7 @@ using AMedia = Avalonia.Media;
 using AControls = Avalonia.Controls;
 using AShapes = Avalonia.Controls.Shapes;
 using cv = DWSIM.SharedClasses.SystemsOfUnits.Converter;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Editors
 {
@@ -168,7 +169,7 @@ namespace DWSIM.UI.Desktop.Editors
                 {
                     // the surface refuses some connections ("This connection is not allowed."); an
                     // exception left to escape this handler takes the whole application down
-                    fs.ShowMessage(simobj.GraphicObject.Tag + ": could not connect '" + newTag + "': " + ex.Message,
+                    fs.ShowMessage(L10n.T("{0}: could not connect '{1}': {2}", simobj.GraphicObject.Tag, newTag, ex.Message),
                         IFlowsheet.MessageType.GeneralError);
                 }
 
@@ -234,8 +235,7 @@ namespace DWSIM.UI.Desktop.Editors
             }
 
             panel.CreateAndAddDescriptionRow(
-                "Parameters listed below drive the dynamic-mode integration (volumes, conductances, " +
-                "initial conditions). They are stored on the object and persisted with the simulation.");
+                L10n.T("Parameters listed below drive the dynamic-mode integration (volumes, conductances, initial conditions). They are stored on the object and persisted with the simulation."));
 
             var col1 = (IDictionary<string, object>)simobj.ExtraProperties;
             var col2 = (IDictionary<string, object>)simobj.ExtraPropertiesDescriptions;
@@ -360,7 +360,7 @@ namespace DWSIM.UI.Desktop.Editors
                 return;
             }
 
-            panel.CreateAndAddDescriptionRow($"{lengths.Count} increment(s). Two charts: pressure and temperature along the length.");
+            panel.CreateAndAddDescriptionRow(L10n.T("{0} increment(s). Two charts: pressure and temperature along the length.", lengths.Count));
             panel.CreateAndAddControlRow(MakeLineChart($"Pressure along length ({su.pressure})", $"Length ({su.distance})", lengths, pressures));
             panel.CreateAndAddControlRow(MakeLineChart($"Temperature along length ({su.temperature})", $"Length ({su.distance})", lengths, temps));
         }

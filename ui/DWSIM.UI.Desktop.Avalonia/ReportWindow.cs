@@ -14,6 +14,7 @@ using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using DWSIM.Interfaces;
 using R = DWSIM.Reports;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia
 {
@@ -494,7 +495,7 @@ namespace DWSIM.UI.Desktop.Avalonia
         {
             var logo = _editor.Current.Branding.Logo;
             var has = logo != null && logo.Length > 0;
-            _logoState.Text = has ? "Logo set" : "No logo";
+            _logoState.Text = has ? L10n.T("Logo set") : L10n.T("No logo");
             _clearLogo.IsEnabled = has;
         }
 
@@ -531,7 +532,7 @@ namespace DWSIM.UI.Desktop.Avalonia
             var colour = (_accent.Text ?? "").Trim();
             var valid = R.ReportStyle.TryParse(colour.Length == 0 ? R.ReportStyle.DefaultAccent : colour, out var r, out var g, out var b);
             _accentSwatch.Background = valid ? new SolidColorBrush(Color.FromRgb((byte)r, (byte)g, (byte)b)) : Brushes.Transparent;
-            ToolTip.SetTip(_accent, valid ? null : "Write the colour as #RRGGBB, or leave it empty for the colour of the program.");
+            ToolTip.SetTip(_accent, valid ? null : L10n.T("Write the colour as #RRGGBB, or leave it empty for the colour of the program."));
         }
 
         private void ShowNewMenu(Control anchor)
@@ -672,9 +673,9 @@ namespace DWSIM.UI.Desktop.Avalonia
             Filter(_objects, _objectSearch.Text);
             Filter(_properties, _propertySearch.Text);
             _objectButtons.IsEnabled = _schema.Objects.Count > 0;
-            _objectsHint.Text = _schema.Objects.Count > 0 ? "When no object is ticked, the section covers all of them." : "This section does not choose objects.";
+            _objectsHint.Text = _schema.Objects.Count > 0 ? L10n.T("When no object is ticked, the section covers all of them.") : L10n.T("This section does not choose objects.");
             _propertyButtons.IsEnabled = _schema.Properties.Count > 0;
-            _propertiesHint.Text = _schema.Properties.Count > 0 ? "When no property is ticked, the section uses its default ones." : "This section does not choose properties.";
+            _propertiesHint.Text = _schema.Properties.Count > 0 ? L10n.T("When no property is ticked, the section uses its default ones.") : L10n.T("This section does not choose properties.");
             _loading = false;
         }
 
@@ -849,7 +850,7 @@ namespace DWSIM.UI.Desktop.Avalonia
                 _image.Source = _bitmap;
                 _image.Width = page.Width * scale;
                 _image.Height = page.Height * scale;
-                _pageLabel.Text = "Page " + (_page + 1) + " of " + _editor.Pages.Count;
+                _pageLabel.Text = L10n.T("Page {0} of {1}", _page + 1, _editor.Pages.Count);
             }
             old?.Dispose();
             _scroll.Offset = default;

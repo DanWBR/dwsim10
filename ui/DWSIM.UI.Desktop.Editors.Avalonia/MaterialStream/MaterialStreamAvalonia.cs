@@ -12,6 +12,7 @@ using DWSIM.Thermodynamics.Streams;
 using DWSIM.UI.Shared.Avalonia;
 using cv = DWSIM.SharedClasses.SystemsOfUnits.Converter;
 using StringResources = DWSIM.UI.Shared.Avalonia.StringArrays;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Editors
 {
@@ -76,7 +77,7 @@ namespace DWSIM.UI.Desktop.Editors
                 panel.CreateAndAddDescriptionRow("Except for compound amounts, property values are updated/stored as they are changed/edited.");
 
                 panel.CreateAndAddLabelRow("Material Stream Details");
-                panel.CreateAndAddTwoLabelsRow("Status", ms.GraphicObject.Active ? "Active" : "Inactive");
+                panel.CreateAndAddTwoLabelsRow("Status", ms.GraphicObject.Active ? L10n.T("Active") : L10n.T("Inactive"));
                 panel.CreateAndAddStringEditorRow("Name", ms.GraphicObject.Tag, (tb, e) =>
                 {
                     ms.GraphicObject.Tag = tb.Text;
@@ -143,19 +144,19 @@ namespace DWSIM.UI.Desktop.Editors
                     ApplySpec();
                 });
 
-            tbT = panel.CreateAndAddTextBoxRow(nf, "Temperature (" + su.temperature + ")",
+            tbT = panel.CreateAndAddTextBoxRow(nf, L10n.T("Temperature ({0})", su.temperature),
                 cv.ConvertFromSI(su.temperature, ms.Phases[0].Properties.temperature.GetValueOrDefault()),
                 (tb, e) => { if (TryVal(tb.Text, out var v)) ms.Phases[0].Properties.temperature = cv.ConvertToSI(su.temperature, v); });
 
-            tbP = panel.CreateAndAddTextBoxRow(nf, "Pressure (" + su.pressure + ")",
+            tbP = panel.CreateAndAddTextBoxRow(nf, L10n.T("Pressure ({0})", su.pressure),
                 cv.ConvertFromSI(su.pressure, ms.Phases[0].Properties.pressure.GetValueOrDefault()),
                 (tb, e) => { if (TryVal(tb.Text, out var v)) ms.Phases[0].Properties.pressure = cv.ConvertToSI(su.pressure, v); });
 
-            tbH = panel.CreateAndAddTextBoxRow(nf, "Specific Enthalpy (" + su.enthalpy + ")",
+            tbH = panel.CreateAndAddTextBoxRow(nf, L10n.T("Specific Enthalpy ({0})", su.enthalpy),
                 cv.ConvertFromSI(su.enthalpy, ms.Phases[0].Properties.enthalpy.GetValueOrDefault()),
                 (tb, e) => { if (TryVal(tb.Text, out var v)) ms.Phases[0].Properties.enthalpy = cv.ConvertToSI(su.enthalpy, v); });
 
-            tbS = panel.CreateAndAddTextBoxRow(nf, "Specific Entropy (" + su.entropy + ")",
+            tbS = panel.CreateAndAddTextBoxRow(nf, L10n.T("Specific Entropy ({0})", su.entropy),
                 cv.ConvertFromSI(su.entropy, ms.Phases[0].Properties.entropy.GetValueOrDefault()),
                 (tb, e) => { if (TryVal(tb.Text, out var v)) ms.Phases[0].Properties.entropy = cv.ConvertToSI(su.entropy, v); });
 
@@ -193,7 +194,7 @@ namespace DWSIM.UI.Desktop.Editors
                 if (txtV != null) txtV.Background = ms.DefinedFlow == FlowSpec.Volumetric ? UserDefinedBrush : null;
             }
 
-            txtW = panel.CreateAndAddTextBoxRow(nf, "Mass Flow (" + su.massflow + ")",
+            txtW = panel.CreateAndAddTextBoxRow(nf, L10n.T("Mass Flow ({0})", su.massflow),
                 cv.ConvertFromSI(su.massflow, ms.Phases[0].Properties.massflow.GetValueOrDefault()),
                 (tb, e) =>
                 {
@@ -211,7 +212,7 @@ namespace DWSIM.UI.Desktop.Editors
                     }
                 });
 
-            txtQ = panel.CreateAndAddTextBoxRow(nf, "Molar Flow (" + su.molarflow + ")",
+            txtQ = panel.CreateAndAddTextBoxRow(nf, L10n.T("Molar Flow ({0})", su.molarflow),
                 cv.ConvertFromSI(su.molarflow, ms.Phases[0].Properties.molarflow.GetValueOrDefault()),
                 (tb, e) =>
                 {
@@ -225,7 +226,7 @@ namespace DWSIM.UI.Desktop.Editors
                     }
                 });
 
-            txtV = panel.CreateAndAddTextBoxRow(nf, "Volumetric Flow (" + su.volumetricFlow + ")",
+            txtV = panel.CreateAndAddTextBoxRow(nf, L10n.T("Volumetric Flow ({0})", su.volumetricFlow),
                 cv.ConvertFromSI(su.volumetricFlow, ms.Phases[0].Properties.volumetric_flow.GetValueOrDefault()),
                 (tb, e) =>
                 {

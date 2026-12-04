@@ -6,6 +6,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Media;
 using DWSIM.UI.Shared.Avalonia;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia.Controls;
 
@@ -132,8 +133,7 @@ public class ObjectEditorContainer : ContentControl
         panel.CreateAndAddLabelRow(typeName);
         panel.CreateAndAddTwoLabelsRow("Object name", name);
         panel.CreateAndAddDescriptionRow(
-            "Full editor will be available in Phase 3. " +
-            "Implement PopulateEditorPanel with AvaloniaEditorPanel as the container.");
+            L10n.T("Full editor will be available in Phase 3. Implement PopulateEditorPanel with AvaloniaEditorPanel as the container."));
         return panel;
     }
 }

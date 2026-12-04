@@ -6,6 +6,7 @@ using DWSIM.Interfaces.Enums;
 using DWSIM.UI.Shared.Avalonia;
 using Compressor = DWSIM.UnitOperations.UnitOperations.Compressor;
 using Expander = DWSIM.UnitOperations.UnitOperations.Expander;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Editors
 {
@@ -126,7 +127,7 @@ namespace DWSIM.UI.Desktop.Editors
                     // the expander does not run off an energy stream; the Windows form says so
                     // and falls back to the outlet pressure
                     simobj.GetFlowsheet().ShowMessage(
-                        "This calculation mode is not available for expanders.",
+                        L10n.T("This calculation mode is not available for expanders."),
                         IFlowsheet.MessageType.Warning);
                     dd.SelectedIndex = 0;
                     return;

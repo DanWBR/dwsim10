@@ -11,6 +11,7 @@ using Avalonia.Media;
 using DWSIM.Interfaces;
 using DWSIM.Thermodynamics.Databases.ChemeoLink;
 using ConstantProperties = DWSIM.Thermodynamics.BaseClasses.ConstantProperties;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -149,7 +150,7 @@ public sealed class CompoundImportOnlineWindow : Window
         }
         catch (Exception ex)
         {
-            _status.Text = "Error getting data from Cheméo: " + (ex.InnerException?.Message ?? ex.Message);
+            _status.Text = L10n.T("Error getting data from Cheméo: {0}", ex.InnerException?.Message ?? ex.Message);
             _btnSearch.IsEnabled = true;
             return;
         }
@@ -159,8 +160,8 @@ public sealed class CompoundImportOnlineWindow : Window
         foreach (var item in _found) _matches.Items.Add(item[1]);
 
         _status.Text = _found.Count == 0
-            ? "Could not find matching compounds for the given search text."
-            : $"{_found.Count} compound(s) found. Select one and get its data.";
+            ? L10n.T("Could not find matching compounds for the given search text.")
+            : L10n.T("{0} compound(s) found. Select one and get its data.", _found.Count);
     }
 
     private async Task FetchAsync()
@@ -183,7 +184,7 @@ public sealed class CompoundImportOnlineWindow : Window
         }
         catch (Exception ex)
         {
-            _status.Text = "Error getting data from Cheméo: " + (ex.InnerException?.Message ?? ex.Message);
+            _status.Text = L10n.T("Error getting data from Cheméo: {0}", ex.InnerException?.Message ?? ex.Message);
             _btnFetch.IsEnabled = true;
             return;
         }
@@ -200,7 +201,7 @@ public sealed class CompoundImportOnlineWindow : Window
 
         _btnAdd.IsEnabled = true;
         _btnExport.IsEnabled = true;
-        _status.Text = $"'{_compound.Name}' downloaded. Review the data and add it to the simulation.";
+        _status.Text = L10n.T("'{0}' downloaded. Review the data and add it to the simulation.", _compound.Name);
     }
 
 }

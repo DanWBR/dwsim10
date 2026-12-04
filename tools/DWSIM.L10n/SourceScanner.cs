@@ -63,6 +63,11 @@ namespace DWSIM.Tools.L10n
         /// <summary>The literals that the scan saw but could not take (interpolated, concatenated).</summary>
         public int Skipped { get; private set; }
 
+        /// <summary>Where the skipped literals are: "file:line: code".</summary>
+        public List<string> SkippedAt { get; } = new List<string>();
+
+        private string _path = "";
+
         public SourceScanner(Config config)
         {
             _config = config;
@@ -83,8 +88,25 @@ namespace DWSIM.Tools.L10n
             return new Regex(@"(?<![\w])" + string.Join(@"\s*\.\s*", parts) + @"\s*(?:<[^<>()]*>)?\s*\(", RegexOptions.Compiled);
         }
 
+        /// <summary>Every literal of a file whose literals are all texts (see DomainConfig.LiteralFiles).</summary>
+        public List<FoundText> ScanAllLiterals(string path, string text)
+        {
+            var vb = Path.GetExtension(path).Equals(".vb", StringComparison.OrdinalIgnoreCase);
+            var literals = vb ? LexVB(text, out _) : LexCSharp(text, out _);
+            var lineStarts = LineStarts(text);
+            var found = new List<FoundText>();
+            foreach (var lit in literals)
+            {
+                if (!lit.Extractable || string.IsNullOrEmpty(lit.Value) || !Letter.IsMatch(lit.Value)) continue;
+                var line = LineOf(lineStarts, lit.Start);
+                found.Add(new FoundText { Id = lit.Value, Line = line, Comment = NoteFor(text, lineStarts, line) });
+            }
+            return found;
+        }
+
         public List<FoundText> Scan(string path, string text)
         {
+            _path = path;
             var ext = Path.GetExtension(path).ToLowerInvariant();
             if (ext == ".axaml" || ext == ".xaml") return ScanXaml(path, text);
             var vb = ext == ".vb";
@@ -111,6 +133,16 @@ namespace DWSIM.Tools.L10n
                 return byStart.TryGetValue(from, out var lit) && lit.End == to ? lit : null;
             }
 
+            void Skip(int at)
+            {
+                Skipped++;
+                var line = LineOf(lineStarts, at);
+                var start = lineStarts[line - 1];
+                var end = text.IndexOf('\n', start);
+                if (end < 0) end = text.Length;
+                SkippedAt.Add(_path + ":" + line + ": " + text.Substring(start, end - start).Trim());
+            }
+
             void Add(Literal lit, string context, string id, string plural)
             {
                 if (lit != null) used.Add(lit.Start);
@@ -133,7 +165,7 @@ namespace DWSIM.Tools.L10n
                         var s = Arg(spec.Args[0]);
                         var p = Arg(spec.Args[1]);
                         if (s != null && p != null && s.Extractable && p.Extractable) { Add(s, null, s.Value, p.Value); used.Add(p.Start); }
-                        else Skipped++;
+                        else Skip(m.Index);
                     }
                     else if (spec.Kind == "key")
                     {
@@ -141,7 +173,7 @@ namespace DWSIM.Tools.L10n
                         var k = Arg(spec.Args[0]);
                         var e = Arg(spec.Args[1]);
                         if (k != null && e != null && k.Extractable && e.Extractable) { Add(e, k.Value, e.Value, null); used.Add(k.Start); }
-                        else Skipped++;
+                        else Skip(m.Index);
                     }
                     else
                     {
@@ -150,8 +182,14 @@ namespace DWSIM.Tools.L10n
                             if (i >= args.Count) continue;
                             var lit = Arg(i);
                             if (lit != null && lit.Extractable) Add(lit, null, lit.Value, null);
-                            else if (HasLiteral(literals, args[i].start, args[i].end)) Skipped++;
+                            else if (HasLiteral(literals, args[i].start, args[i].end)) Skip(args[i].start);
                         }
+                    }
+                    foreach (var i in spec.ListArgs)
+                    {
+                        if (i >= args.Count) continue;
+                        foreach (var lit in literals.Where(l => l.Start >= args[i].start && l.End <= args[i].end && !used.Contains(l.Start)))
+                            if (lit.Extractable) Add(lit, null, lit.Value, null);
                     }
                 }
             }
@@ -168,7 +206,7 @@ namespace DWSIM.Tools.L10n
                     var ends = vb ? next == '\0' || next == '\n' || next == ',' || next == ')' || next == '}'
                                   : next == ';' || next == ',' || next == '}' || next == ')' || next == ']';
                     if (lit.Extractable && ends) Add(lit, null, lit.Value, null);
-                    else if (!used.Contains(lit.Start)) Skipped++;
+                    else if (!used.Contains(lit.Start)) Skip(lit.Start);
                 }
             }
 

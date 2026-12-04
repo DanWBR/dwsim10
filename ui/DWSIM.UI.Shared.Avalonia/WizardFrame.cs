@@ -21,6 +21,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Shared.Avalonia
 {
@@ -120,7 +121,7 @@ namespace DWSIM.UI.Shared.Avalonia
             if (Page >= 0) Leaving?.Invoke(Page, page);
             Page = page;
             host.Content = pages[page];
-            title.Text = "Step " + (page + 1) + " of " + pages.Length + " - " + steps[page];
+            title.Text = L10n.T("Step {0} of {1} - {2}", page + 1, pages.Length, steps[page]);
             description.Text = texts[page];
             for (var i = 0; i < labels.Count; i++)
             {

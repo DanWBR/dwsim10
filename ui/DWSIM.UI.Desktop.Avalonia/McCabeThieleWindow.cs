@@ -16,6 +16,7 @@ using DWSIM.Interfaces;
 using DWSIM.Interfaces.Enums.GraphicObjects;
 using DWSIM.UI.Shared.Avalonia;
 using cv = DWSIM.SharedClasses.SystemsOfUnits.Converter;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -93,7 +94,7 @@ public sealed class McCabeThieleWindow : Window
         var path = System.IO.Path.ChangeExtension(fp, McCabeThieleInput.FileExtension);
         if (!System.IO.File.Exists(path)) return;
         try { ApplyLoadedCase(McCabeThieleInput.LoadFromFile(path), System.IO.Path.GetFileName(path)); }
-        catch (Exception ex) { _status.Text = "The case file next to the flowsheet could not be loaded: " + ex.Message; }
+        catch (Exception ex) { _status.Text = L10n.T("The case file next to the flowsheet could not be loaded: {0}", ex.Message); }
     }
 
     private void ApplyLoadedCase(McCabeThieleInput loaded, string fileName)
@@ -103,7 +104,7 @@ public sealed class McCabeThieleWindow : Window
         if (!_compounds.Contains(_in.HeavyKey) && _compounds.Count > 1) _in.HeavyKey = _compounds[1];
         if (!_packages.Contains(_in.PropertyPackageTag) && _packages.Count > 0) _in.PropertyPackageTag = _packages[0];
         _left.Content = BuildInputPanel();
-        _status.Text = "Loaded " + fileName + ".";
+        _status.Text = L10n.T("Loaded {0}.", fileName);
     }
 
     private async Task LoadCaseAsync()
@@ -113,7 +114,7 @@ public sealed class McCabeThieleWindow : Window
         var path = files[0].TryGetLocalPath();
         if (path == null) { _status.Text = "The file could not be read from that location."; return; }
         try { ApplyLoadedCase(McCabeThieleInput.LoadFromFile(path), files[0].Name); }
-        catch (Exception ex) { _status.Text = "The case could not be loaded: " + ex.Message; }
+        catch (Exception ex) { _status.Text = L10n.T("The case could not be loaded: {0}", ex.Message); }
     }
 
     private async Task SaveCaseAsync()
@@ -128,8 +129,8 @@ public sealed class McCabeThieleWindow : Window
         if (file == null) return;
         var path = file.TryGetLocalPath();
         if (path == null) { _status.Text = "The file could not be written to that location."; return; }
-        try { _in.SaveToFile(path); _status.Text = "Saved " + file.Name + "."; }
-        catch (Exception ex) { _status.Text = "The case could not be saved: " + ex.Message; }
+        try { _in.SaveToFile(path); _status.Text = L10n.T("Saved {0}.", file.Name); }
+        catch (Exception ex) { _status.Text = L10n.T("The case could not be saved: {0}", ex.Message); }
     }
 
     // ---------------------------------------------------------------- layout
@@ -184,7 +185,7 @@ public sealed class McCabeThieleWindow : Window
         _ppBox = p.CreateAndAddDropDownRow("Property package", _packages, Math.Max(0, _packages.IndexOf(_in.PropertyPackageTag)), (dd, _) => { if (dd.SelectedIndex >= 0) _in.PropertyPackageTag = _packages[dd.SelectedIndex]; });
         _lkBox = p.CreateAndAddDropDownRow("Light key (more volatile)", _compounds, Math.Max(0, _compounds.IndexOf(_in.LightKey)), (dd, _) => { if (dd.SelectedIndex >= 0) _in.LightKey = _compounds[dd.SelectedIndex]; });
         _hkBox = p.CreateAndAddDropDownRow("Heavy key", _compounds, Math.Max(0, _compounds.IndexOf(_in.HeavyKey)), (dd, _) => { if (dd.SelectedIndex >= 0) _in.HeavyKey = _compounds[dd.SelectedIndex]; });
-        _pBox = p.CreateAndAddTextBoxRow(_nf, "Column pressure (" + _su.pressure + ")", Show(_su.pressure, _in.Pressure),
+        _pBox = p.CreateAndAddTextBoxRow(_nf, L10n.T("Column pressure ({0})", _su.pressure), Show(_su.pressure, _in.Pressure),
             (tb, _) => { if (UtilityHelpers.TryVal(tb.Text, out var v)) _in.Pressure = cv.ConvertToSI(_su.pressure, v); });
 
         p.CreateAndAddLabelRow("Feed and products (mole fraction of the light key)");
@@ -258,11 +259,11 @@ public sealed class McCabeThieleWindow : Window
         {
             McCabeThieleStudy.FillFromShortcutColumn(_fs, obj, _in);
             _left.Content = BuildInputPanel();
-            _status.Text = "Inputs taken from " + obj.GraphicObject.Tag + ". The feed composition is the light key over light plus heavy key in its feed.";
+            _status.Text = L10n.T("Inputs taken from {0}. The feed composition is the light key over light plus heavy key in its feed.", obj.GraphicObject.Tag);
         }
         catch (Exception ex)
         {
-            _status.Text = "Could not read the column: " + ex.Message;
+            _status.Text = L10n.T("Could not read the column: {0}", ex.Message);
         }
     }
 
@@ -282,7 +283,7 @@ public sealed class McCabeThieleWindow : Window
                 frac => Dispatcher.UIThread.Post(() => { _progress.Value = frac; }), token), token);
             _result = result;
             ShowResult(result);
-            _status.Text = result.Feasible ? "Done." : "Done; the construction could not be completed, see the warnings.";
+            _status.Text = result.Feasible ? L10n.T("Done.") : L10n.T("Done; the construction could not be completed, see the warnings.");
             _copy.IsEnabled = true;
         }
         catch (OperationCanceledException) { _status.Text = "Stopped."; }
@@ -309,23 +310,23 @@ public sealed class McCabeThieleWindow : Window
         _plot.PlotTitle = "McCabe-Thiele diagram: " + _in.LightKey + " / " + _in.HeavyKey;
         _plot.XAxisTitle = "x, mole fraction of " + _in.LightKey + " in the liquid";
         _plot.YAxisTitle = "y, mole fraction of " + _in.LightKey + " in the vapour";
-        _plot.AddSeries("Equilibrium", r.EquilibriumX, r.EquilibriumY);
-        _plot.AddSeries("y = x", new[] { 0.0, 1.0 }, new[] { 0.0, 1.0 }, false, new[] { 3.0, 3.0 });
-        _plot.AddSeries("Rectifying line", r.RectifyingX, r.RectifyingY);
-        _plot.AddSeries("Stripping line", r.StrippingX, r.StrippingY);
-        _plot.AddSeries("q-line", r.QLineX, r.QLineY, false, new[] { 2.0, 2.0 });
-        var stairs = _plot.AddSeries("Stages", r.StairX, r.StairY);
+        _plot.AddSeries(L10n.T("Equilibrium"), r.EquilibriumX, r.EquilibriumY);
+        _plot.AddSeries(L10n.T("y = x"), new[] { 0.0, 1.0 }, new[] { 0.0, 1.0 }, false, new[] { 3.0, 3.0 });
+        _plot.AddSeries(L10n.T("Rectifying line"), r.RectifyingX, r.RectifyingY);
+        _plot.AddSeries(L10n.T("Stripping line"), r.StrippingX, r.StrippingY);
+        _plot.AddSeries(L10n.T("q-line"), r.QLineX, r.QLineY, false, new[] { 2.0, 2.0 });
+        var stairs = _plot.AddSeries(L10n.T("Stages"), r.StairX, r.StairY);
         if (stairs != null) stairs.Thickness = 1.2;
-        _plot.AddSeries("Pinch", new[] { r.PinchX }, new[] { r.PinchY }, true);
+        _plot.AddSeries(L10n.T("Pinch"), new[] { r.PinchX }, new[] { r.PinchY }, true);
         _plot.InvalidateVisual();
 
         _plotTxy.Clear();
         _plotTxy.PlotTitle = "T-x-y at " + Show(_su.pressure, _in.Pressure).ToString(_nf, ci) + " " + _su.pressure;
         _plotTxy.XAxisTitle = "x, y";
         _plotTxy.YAxisTitle = "T (" + _su.temperature + ")";
-        _plotTxy.AddSeries("Bubble point", r.EquilibriumX, r.EquilibriumT.Select(t => Show(_su.temperature, t)).ToArray());
-        _plotTxy.AddSeries("Dew point", r.EquilibriumX, r.DewT.Select(t => Show(_su.temperature, t)).ToArray());
-        _plotTxy.AddSeries("Stages", r.Stages.Select(s => s.X).ToArray(), r.Stages.Select(s => Show(_su.temperature, s.Temperature)).ToArray(), true);
+        _plotTxy.AddSeries(L10n.T("Bubble point"), r.EquilibriumX, r.EquilibriumT.Select(t => Show(_su.temperature, t)).ToArray());
+        _plotTxy.AddSeries(L10n.T("Dew point"), r.EquilibriumX, r.DewT.Select(t => Show(_su.temperature, t)).ToArray());
+        _plotTxy.AddSeries(L10n.T("Stages"), r.Stages.Select(s => s.X).ToArray(), r.Stages.Select(s => Show(_su.temperature, s.Temperature)).ToArray(), true);
         _plotTxy.InvalidateVisual();
 
         _table.ItemsSource = r.Stages.Select(s => new Row

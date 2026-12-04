@@ -10,6 +10,7 @@ using DWSIM.Interfaces.Enums.GraphicObjects;
 using DWSIM.Thermodynamics.Utilities.Sizing;
 using DWSIM.UI.Shared.Avalonia;
 using cv = DWSIM.SharedClasses.SystemsOfUnits.Converter;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -147,19 +148,19 @@ public sealed class SeparatorSizingWindow : Window
         }
         catch (Exception ex)
         {
-            _status.Text = "Sizing failed: " + ex.Message;
+            _status.Text = L10n.T("Sizing failed: {0}", ex.Message);
             return;
         }
 
         var p = new AvaloniaEditorPanel();
         p.CreateAndAddLabelRow("Vessel");
         p.CreateAndAddTwoLabelsRow("Minimum Diameter", res.Diameter.ToString("N1") + " mm");
-        p.CreateAndAddTwoLabelsRow(_orientation.SelectedIndex == 1 ? "Minimum Length" : "Minimum Height",
+        p.CreateAndAddTwoLabelsRow(_orientation.SelectedIndex == 1 ? L10n.T("Minimum Length") : L10n.T("Minimum Height"),
             res.Length.ToString("N1") + " mm");
         if (_orientation.SelectedIndex != 1)
             p.CreateAndAddDescriptionRow(res.DiameterSetByLiquid
-                ? "The liquid holdup set the diameter: the gas alone would need a narrower vessel, but the liquid would not fit at this L/D. A shorter residence time or a higher L/D gives a narrower vessel."
-                : "The gas velocity set the diameter; the liquid holdup fits within the height at this L/D.");
+                ? L10n.T("The liquid holdup set the diameter: the gas alone would need a narrower vessel, but the liquid would not fit at this L/D. A shorter residence time or a higher L/D gives a narrower vessel.")
+                : L10n.T("The gas velocity set the diameter; the liquid holdup fits within the height at this L/D."));
 
         p.CreateAndAddLabelRow("Nozzles");
         p.CreateAndAddTwoLabelsRow("Inlet", res.InletNozzle.ToString("N2") + " in");

@@ -17,6 +17,7 @@ using cv = DWSIM.SharedClasses.SystemsOfUnits.Converter;
 using StringResources = DWSIM.UI.Shared.Avalonia.StringArrays;
 using Exp = DWSIM.UnitOperations.UnitOperations.Expander;
 using DWSIM.Interfaces.Enums;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Editors
 {
@@ -86,14 +87,13 @@ namespace DWSIM.UI.Desktop.Editors
                 var matrix = rg.ElementMatrix;
 
                 panel.CreateAndAddLabelRow("Element Matrix");
-                panel.CreateAndAddDescriptionRow("One row per element, one coefficient per reactive compound: " +
-                    (compounds.Count > 0 ? string.Join(", ", compounds) : "you haven't selected reactive compounds"));
+                panel.CreateAndAddDescriptionRow(L10n.T("One row per element, one coefficient per reactive compound: {0}", compounds.Count > 0 ? string.Join(", ", compounds) : L10n.T("you haven't selected reactive compounds")));
 
                 for (int i2 = 0; i2 < elements.Count; i2++)
                 {
                     var row = i2;
 
-                    panel.CreateAndAddStringEditorRow(string.Format("Element {0}", row + 1), elements[row],
+                    panel.CreateAndAddStringEditorRow(L10n.T("Element {0}", row + 1), elements[row],
                         (tb, e) =>
                         {
                             var els = rg.Elements;
@@ -325,7 +325,7 @@ namespace DWSIM.UI.Desktop.Editors
 
             panel.CreateAndAddLabelRow("Object Details");
             panel.CreateAndAddTwoLabelsRow("Type", simobj.GetDisplayName());
-            panel.CreateAndAddTwoLabelsRow("Status", simobj.GraphicObject.Active ? "Active" : "Inactive");
+            panel.CreateAndAddTwoLabelsRow("Status", simobj.GraphicObject.Active ? L10n.T("Active") : L10n.T("Inactive"));
 
             panel.CreateAndAddStringEditorRow("Name", simobj.GraphicObject.Tag, (tb, e) =>
             {
@@ -434,7 +434,7 @@ namespace DWSIM.UI.Desktop.Editors
 
                 case ObjectType.EnergyStream:
                     var es = (EnergyStream)simobj;
-                    panel.CreateAndAddTextBoxRow(nf, "Heat Flow (" + su.heatflow + ")",
+                    panel.CreateAndAddTextBoxRow(nf, L10n.T("Heat Flow ({0})", su.heatflow),
                         cv.ConvertFromSI(su.heatflow, es.EnergyFlow.GetValueOrDefault()),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) es.EnergyFlow = cv.ConvertToSI(su.heatflow, v); });
                     break;
@@ -471,14 +471,14 @@ namespace DWSIM.UI.Desktop.Editors
                     panel.CreateAndAddLabelRow("Outlet 1");
                     panel.CreateAndAddTextBoxRow(nf, "Split Ratio (fraction, 0-1)", Convert.ToDouble(sp.Ratios[0]),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) sp.Ratios[0] = v; });
-                    panel.CreateAndAddTextBoxRow(nf, "Mass Flow Spec (" + su.massflow + ")",
+                    panel.CreateAndAddTextBoxRow(nf, L10n.T("Mass Flow Spec ({0})", su.massflow),
                         cv.ConvertFromSI(su.massflow, sp.StreamFlowSpec),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) sp.StreamFlowSpec = cv.ConvertToSI(su.massflow, v); });
 
                     panel.CreateAndAddLabelRow("Outlet 2");
                     panel.CreateAndAddTextBoxRow(nf, "Split Ratio (fraction, 0-1)", Convert.ToDouble(sp.Ratios[1]),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) sp.Ratios[1] = v; });
-                    panel.CreateAndAddTextBoxRow(nf, "Mass Flow Spec (" + su.massflow + ")",
+                    panel.CreateAndAddTextBoxRow(nf, L10n.T("Mass Flow Spec ({0})", su.massflow),
                         cv.ConvertFromSI(su.massflow, sp.Stream2FlowSpec),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) sp.Stream2FlowSpec = cv.ConvertToSI(su.massflow, v); });
 
@@ -499,10 +499,10 @@ namespace DWSIM.UI.Desktop.Editors
                     int vpos = Math.Max(0, Array.IndexOf(valveModes, valve.CalcMode));
                     panel.CreateAndAddDropDownRow("Calculation Mode", StringResources.valvecalcmode().ToList(), vpos,
                         (dd, e) => { if (dd.SelectedIndex >= 0 && dd.SelectedIndex < valveModes.Length) valve.CalcMode = valveModes[dd.SelectedIndex]; });
-                    panel.CreateAndAddTextBoxRow(nf, "Outlet Pressure (" + su.pressure + ")",
+                    panel.CreateAndAddTextBoxRow(nf, L10n.T("Outlet Pressure ({0})", su.pressure),
                         cv.ConvertFromSI(su.pressure, valve.OutletPressure.GetValueOrDefault()),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) valve.OutletPressure = cv.ConvertToSI(su.pressure, v); });
-                    panel.CreateAndAddTextBoxRow(nf, "Pressure Drop (" + su.deltaP + ")",
+                    panel.CreateAndAddTextBoxRow(nf, L10n.T("Pressure Drop ({0})", su.deltaP),
                         cv.ConvertFromSI(su.deltaP, valve.DeltaP.GetValueOrDefault()),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) valve.DeltaP = cv.ConvertToSI(su.deltaP, v); });
                     break;
@@ -517,15 +517,15 @@ namespace DWSIM.UI.Desktop.Editors
                     int ppos = Math.Max(0, Array.IndexOf(pumpModes, pump.CalcMode));
                     panel.CreateAndAddDropDownRow("Calculation Mode", StringResources.pumpcalcmode().ToList(), ppos,
                         (dd, e) => { if (dd.SelectedIndex >= 0 && dd.SelectedIndex < pumpModes.Length) pump.CalcMode = pumpModes[dd.SelectedIndex]; });
-                    panel.CreateAndAddTextBoxRow(nf, "Outlet Pressure (" + su.pressure + ")",
+                    panel.CreateAndAddTextBoxRow(nf, L10n.T("Outlet Pressure ({0})", su.pressure),
                         cv.ConvertFromSI(su.pressure, pump.Pout),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) pump.Pout = cv.ConvertToSI(su.pressure, v); });
-                    panel.CreateAndAddTextBoxRow(nf, "Pressure Increase (" + su.deltaP + ")",
+                    panel.CreateAndAddTextBoxRow(nf, L10n.T("Pressure Increase ({0})", su.deltaP),
                         cv.ConvertFromSI(su.deltaP, pump.DeltaP.GetValueOrDefault()),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) pump.DeltaP = cv.ConvertToSI(su.deltaP, v); });
                     panel.CreateAndAddTextBoxRow(nf, "Efficiency (%)", pump.Eficiencia.GetValueOrDefault(),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) pump.Eficiencia = v; });
-                    panel.CreateAndAddTextBoxRow(nf, "Power (" + su.heatflow + ")",
+                    panel.CreateAndAddTextBoxRow(nf, L10n.T("Power ({0})", su.heatflow),
                         cv.ConvertFromSI(su.heatflow, pump.DeltaQ.GetValueOrDefault()),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) pump.DeltaQ = cv.ConvertToSI(su.heatflow, v); });
                     break;
@@ -544,15 +544,15 @@ namespace DWSIM.UI.Desktop.Editors
                     panel.CreateAndAddDropDownRow("Thermodynamic Path",
                         new List<string> { "Adiabatic", "Polytropic" }, (int)ce.ProcessPath,
                         (dd, e) => ce.ProcessPath = (Compressor.ProcessPathType)dd.SelectedIndex);
-                    panel.CreateAndAddTextBoxRow(nf, "Outlet Pressure (" + su.pressure + ")",
+                    panel.CreateAndAddTextBoxRow(nf, L10n.T("Outlet Pressure ({0})", su.pressure),
                         cv.ConvertFromSI(su.pressure, ce.POut),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) ce.POut = cv.ConvertToSI(su.pressure, v); });
-                    panel.CreateAndAddTextBoxRow(nf, "Pressure Increase (" + su.deltaP + ")",
+                    panel.CreateAndAddTextBoxRow(nf, L10n.T("Pressure Increase ({0})", su.deltaP),
                         cv.ConvertFromSI(su.deltaP, ce.DeltaP),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) ce.DeltaP = cv.ConvertToSI(su.deltaP, v); });
                     panel.CreateAndAddTextBoxRow(nf, "Pressure Ratio", ce.PressureRatio,
                         (tb, e) => { if (TryVal(tb.Text, out var v)) ce.PressureRatio = v; });
-                    panel.CreateAndAddTextBoxRow(nf, "Power Required (" + su.heatflow + ")",
+                    panel.CreateAndAddTextBoxRow(nf, L10n.T("Power Required ({0})", su.heatflow),
                         cv.ConvertFromSI(su.heatflow, ce.DeltaQ),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) ce.DeltaQ = cv.ConvertToSI(su.heatflow, v); });
                     panel.CreateAndAddTextBoxRow(nf, "Adiabatic Efficiency (%)", ce.AdiabaticEfficiency,
@@ -574,13 +574,13 @@ namespace DWSIM.UI.Desktop.Editors
                     panel.CreateAndAddDropDownRow("Thermodynamic Path",
                         new List<string> { "Adiabatic", "Polytropic" }, (int)xe.ProcessPath,
                         (dd, e) => xe.ProcessPath = (Exp.ProcessPathType)dd.SelectedIndex);
-                    panel.CreateAndAddTextBoxRow(nf, "Outlet Pressure (" + su.pressure + ")",
+                    panel.CreateAndAddTextBoxRow(nf, L10n.T("Outlet Pressure ({0})", su.pressure),
                         cv.ConvertFromSI(su.pressure, xe.POut),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) xe.POut = cv.ConvertToSI(su.pressure, v); });
-                    panel.CreateAndAddTextBoxRow(nf, "Pressure Drop (" + su.deltaP + ")",
+                    panel.CreateAndAddTextBoxRow(nf, L10n.T("Pressure Drop ({0})", su.deltaP),
                         cv.ConvertFromSI(su.deltaP, xe.DeltaP),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) xe.DeltaP = cv.ConvertToSI(su.deltaP, v); });
-                    panel.CreateAndAddTextBoxRow(nf, "Power Generated (" + su.heatflow + ")",
+                    panel.CreateAndAddTextBoxRow(nf, L10n.T("Power Generated ({0})", su.heatflow),
                         cv.ConvertFromSI(su.heatflow, xe.DeltaQ),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) xe.DeltaQ = cv.ConvertToSI(su.heatflow, v); });
                     panel.CreateAndAddTextBoxRow(nf, "Adiabatic Efficiency (%)", xe.AdiabaticEfficiency,
@@ -598,13 +598,13 @@ namespace DWSIM.UI.Desktop.Editors
                     int hcPos = Math.Max(0, Array.IndexOf(hcModes, hc.CalcMode));
                     panel.CreateAndAddDropDownRow("Calculation Mode", StringResources.heatercalcmode().ToList(), hcPos,
                         (dd, e) => { if (dd.SelectedIndex >= 0 && dd.SelectedIndex < hcModes.Length) hc.CalcMode = hcModes[dd.SelectedIndex]; });
-                    panel.CreateAndAddTextBoxRow(nf, "Pressure Drop (" + su.deltaP + ")",
+                    panel.CreateAndAddTextBoxRow(nf, L10n.T("Pressure Drop ({0})", su.deltaP),
                         cv.ConvertFromSI(su.deltaP, hc.DeltaP.GetValueOrDefault()),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) hc.DeltaP = cv.ConvertToSI(su.deltaP, v); });
-                    panel.CreateAndAddTextBoxRow(nf, "Outlet Temperature (" + su.temperature + ")",
+                    panel.CreateAndAddTextBoxRow(nf, L10n.T("Outlet Temperature ({0})", su.temperature),
                         cv.ConvertFromSI(su.temperature, hc.OutletTemperature.GetValueOrDefault()),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) hc.OutletTemperature = cv.ConvertToSI(su.temperature, v); });
-                    panel.CreateAndAddTextBoxRow(nf, "Heat Added (" + su.heatflow + ")",
+                    panel.CreateAndAddTextBoxRow(nf, L10n.T("Heat Added ({0})", su.heatflow),
                         cv.ConvertFromSI(su.heatflow, hc.DeltaQ.GetValueOrDefault()),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) hc.DeltaQ = cv.ConvertToSI(su.heatflow, v); });
                     panel.CreateAndAddTextBoxRow(nf, "Efficiency (%)", hc.Eficiencia.GetValueOrDefault(),
@@ -622,13 +622,13 @@ namespace DWSIM.UI.Desktop.Editors
                     int ccPos = Math.Max(0, Array.IndexOf(ccModes, cc.CalcMode));
                     panel.CreateAndAddDropDownRow("Calculation Mode", StringResources.heatercalcmode().ToList(), ccPos,
                         (dd, e) => { if (dd.SelectedIndex >= 0 && dd.SelectedIndex < ccModes.Length) cc.CalcMode = ccModes[dd.SelectedIndex]; });
-                    panel.CreateAndAddTextBoxRow(nf, "Pressure Drop (" + su.deltaP + ")",
+                    panel.CreateAndAddTextBoxRow(nf, L10n.T("Pressure Drop ({0})", su.deltaP),
                         cv.ConvertFromSI(su.deltaP, cc.DeltaP.GetValueOrDefault()),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) cc.DeltaP = cv.ConvertToSI(su.deltaP, v); });
-                    panel.CreateAndAddTextBoxRow(nf, "Outlet Temperature (" + su.temperature + ")",
+                    panel.CreateAndAddTextBoxRow(nf, L10n.T("Outlet Temperature ({0})", su.temperature),
                         cv.ConvertFromSI(su.temperature, cc.OutletTemperature.GetValueOrDefault()),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) cc.OutletTemperature = cv.ConvertToSI(su.temperature, v); });
-                    panel.CreateAndAddTextBoxRow(nf, "Heat Removed (" + su.heatflow + ")",
+                    panel.CreateAndAddTextBoxRow(nf, L10n.T("Heat Removed ({0})", su.heatflow),
                         cv.ConvertFromSI(su.heatflow, cc.DeltaQ.GetValueOrDefault()),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) cc.DeltaQ = cv.ConvertToSI(su.heatflow, v); });
                     panel.CreateAndAddTextBoxRow(nf, "Efficiency (%)", cc.Eficiencia.GetValueOrDefault(),
@@ -645,15 +645,15 @@ namespace DWSIM.UI.Desktop.Editors
                         (dd, e) => vessel.CalculationMode = (Vessel.CalculationModes)dd.SelectedIndex);
                     panel.CreateAndAddCheckBoxRow("Override Separation Pressure", vessel.OverrideP,
                         (cb, e) => vessel.OverrideP = cb.IsChecked.GetValueOrDefault());
-                    panel.CreateAndAddTextBoxRow(nf, "Separation Pressure (" + su.pressure + ")",
+                    panel.CreateAndAddTextBoxRow(nf, L10n.T("Separation Pressure ({0})", su.pressure),
                         cv.ConvertFromSI(su.pressure, vessel.FlashPressure),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) vessel.FlashPressure = cv.ConvertToSI(su.pressure, v); });
                     panel.CreateAndAddCheckBoxRow("Override Separation Temperature", vessel.OverrideT,
                         (cb, e) => vessel.OverrideT = cb.IsChecked.GetValueOrDefault());
-                    panel.CreateAndAddTextBoxRow(nf, "Separation Temperature (" + su.temperature + ")",
+                    panel.CreateAndAddTextBoxRow(nf, L10n.T("Separation Temperature ({0})", su.temperature),
                         cv.ConvertFromSI(su.temperature, vessel.FlashTemperature),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) vessel.FlashTemperature = cv.ConvertToSI(su.temperature, v); });
-                    panel.CreateAndAddTextBoxRow(nf, "Heating/Cooling Amount (" + su.heatflow + ")",
+                    panel.CreateAndAddTextBoxRow(nf, L10n.T("Heating/Cooling Amount ({0})", su.heatflow),
                         vessel.HeatingCoolingAmount.HasValue ? cv.ConvertFromSI(su.heatflow, vessel.HeatingCoolingAmount.Value) : double.NaN,
                         (tb, e) => { if (TryVal(tb.Text, out var v)) vessel.HeatingCoolingAmount = cv.ConvertToSI(su.heatflow, v); });
                     break;
@@ -671,33 +671,33 @@ namespace DWSIM.UI.Desktop.Editors
                     panel.CreateAndAddDropDownRow("Defined Temperature (Calc Area Mode)",
                         StringResources.hxspectemp().ToList(), hxTempPos,
                         (dd, e) => hx.DefinedTemperature = dd.SelectedIndex == 0 ? SpecifiedTemperature.Cold_Fluid : SpecifiedTemperature.Hot_Fluid);
-                    panel.CreateAndAddTextBoxRow(nf, "Overall HTC (" + su.heat_transf_coeff + ")",
+                    panel.CreateAndAddTextBoxRow(nf, L10n.T("Overall HTC ({0})", su.heat_transf_coeff),
                         cv.ConvertFromSI(su.heat_transf_coeff, hx.OverallCoefficient.GetValueOrDefault()),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) hx.OverallCoefficient = cv.ConvertToSI(su.heat_transf_coeff, v); });
-                    panel.CreateAndAddTextBoxRow(nf, "Heat Exchange Area (" + su.area + ")",
+                    panel.CreateAndAddTextBoxRow(nf, L10n.T("Heat Exchange Area ({0})", su.area),
                         cv.ConvertFromSI(su.area, hx.Area.GetValueOrDefault()),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) hx.Area = cv.ConvertToSI(su.area, v); });
-                    panel.CreateAndAddTextBoxRow(nf, "Heat Exchanged (" + su.heatflow + ")",
+                    panel.CreateAndAddTextBoxRow(nf, L10n.T("Heat Exchanged ({0})", su.heatflow),
                         cv.ConvertFromSI(su.heatflow, hx.Q.GetValueOrDefault()),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) hx.Q = cv.ConvertToSI(su.heatflow, v); });
-                    panel.CreateAndAddTextBoxRow(nf, "Outlet Temperature (Hot) (" + su.temperature + ")",
+                    panel.CreateAndAddTextBoxRow(nf, L10n.T("Outlet Temperature (Hot) ({0})", su.temperature),
                         cv.ConvertFromSI(su.temperature, hx.HotSideOutletTemperature),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) hx.HotSideOutletTemperature = cv.ConvertToSI(su.temperature, v); });
-                    panel.CreateAndAddTextBoxRow(nf, "Outlet Temperature (Cold) (" + su.temperature + ")",
+                    panel.CreateAndAddTextBoxRow(nf, L10n.T("Outlet Temperature (Cold) ({0})", su.temperature),
                         cv.ConvertFromSI(su.temperature, hx.ColdSideOutletTemperature),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) hx.ColdSideOutletTemperature = cv.ConvertToSI(su.temperature, v); });
-                    panel.CreateAndAddTextBoxRow(nf, "Pressure Drop (Hot) (" + su.deltaP + ")",
+                    panel.CreateAndAddTextBoxRow(nf, L10n.T("Pressure Drop (Hot) ({0})", su.deltaP),
                         cv.ConvertFromSI(su.deltaP, hx.HotSidePressureDrop),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) hx.HotSidePressureDrop = cv.ConvertToSI(su.deltaP, v); });
-                    panel.CreateAndAddTextBoxRow(nf, "Pressure Drop (Cold) (" + su.deltaP + ")",
+                    panel.CreateAndAddTextBoxRow(nf, L10n.T("Pressure Drop (Cold) ({0})", su.deltaP),
                         cv.ConvertFromSI(su.deltaP, hx.ColdSidePressureDrop),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) hx.ColdSidePressureDrop = cv.ConvertToSI(su.deltaP, v); });
-                    panel.CreateAndAddTextBoxRow(nf, "Min Temperature Approach (" + su.deltaT + ")",
+                    panel.CreateAndAddTextBoxRow(nf, L10n.T("Min Temperature Approach ({0})", su.deltaT),
                         cv.ConvertFromSI(su.deltaT, hx.MITA),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) hx.MITA = cv.ConvertToSI(su.deltaT, v); });
                     panel.CreateAndAddTextBoxRow(nf, "Thermal Efficiency (%)", hx.ThermalEfficiency,
                         (tb, e) => { if (TryVal(tb.Text, out var v)) hx.ThermalEfficiency = v; });
-                    panel.CreateAndAddTextBoxRow(nf, "Heat Loss (" + su.heatflow + ")",
+                    panel.CreateAndAddTextBoxRow(nf, L10n.T("Heat Loss ({0})", su.heatflow),
                         cv.ConvertFromSI(su.heatflow, hx.HeatLoss),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) hx.HeatLoss = cv.ConvertToSI(su.heatflow, v); });
                     panel.CreateAndAddCheckBoxRow("Force Pinch at Outlets", hx.PinchPointAtOutlets,
@@ -738,22 +738,22 @@ namespace DWSIM.UI.Desktop.Editors
                             default: cstr.ReactorOperationMode = OperationMode.Adiabatic; break;
                         }
                     });
-                    panel.CreateAndAddTextBoxRow(nf, "Outlet Temperature (" + su.temperature + ")",
+                    panel.CreateAndAddTextBoxRow(nf, L10n.T("Outlet Temperature ({0})", su.temperature),
                         cv.ConvertFromSI(su.temperature, cstr.OutletTemperature),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) cstr.OutletTemperature = cv.ConvertToSI(su.temperature, v); });
-                    panel.CreateAndAddTextBoxRow(nf, "Reactor Volume (" + su.volume + ")",
+                    panel.CreateAndAddTextBoxRow(nf, L10n.T("Reactor Volume ({0})", su.volume),
                         cv.ConvertFromSI(su.volume, cstr.Volume),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) cstr.Volume = cv.ConvertToSI(su.volume, v); });
-                    panel.CreateAndAddTextBoxRow(nf, "Headspace Volume (" + su.volume + ")",
+                    panel.CreateAndAddTextBoxRow(nf, L10n.T("Headspace Volume ({0})", su.volume),
                         cv.ConvertFromSI(su.volume, cstr.Headspace),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) cstr.Headspace = cv.ConvertToSI(su.volume, v); });
                     panel.CreateAndAddCheckBoxRow("Mixture Reactions Use Headspace (Single Outlet)",
                         cstr.MixtureUsesHeadspaceInSingleOutlet,
                         (cb, e) => cstr.MixtureUsesHeadspaceInSingleOutlet = cb.IsChecked.GetValueOrDefault());
-                    panel.CreateAndAddTextBoxRow(nf, "Catalyst Amount (" + su.mass + ")",
+                    panel.CreateAndAddTextBoxRow(nf, L10n.T("Catalyst Amount ({0})", su.mass),
                         cv.ConvertFromSI(su.mass, cstr.CatalystAmount),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) cstr.CatalystAmount = cv.ConvertToSI(su.mass, v); });
-                    panel.CreateAndAddTextBoxRow(nf, "Pressure Drop (" + su.deltaP + ")",
+                    panel.CreateAndAddTextBoxRow(nf, L10n.T("Pressure Drop ({0})", su.deltaP),
                         cv.ConvertFromSI(su.deltaP, cstr.DeltaP.GetValueOrDefault()),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) cstr.DeltaP = cv.ConvertToSI(su.deltaP, v); });
                     if (cstr.ReactorOperationMode == OperationMode.HeatExchange)
@@ -763,23 +763,23 @@ namespace DWSIM.UI.Desktop.Editors
                             new List<string> { "Auto (from geometry)", "User-Specified" },
                             (int)cstr.HeatExchangeAreaCalculationMode,
                             (dd, e) => cstr.HeatExchangeAreaCalculationMode = (HeatExchangeAreaMode)dd.SelectedIndex);
-                        panel.CreateAndAddTextBoxRow(nf, "Heat Exchange Area (" + su.area + ")",
+                        panel.CreateAndAddTextBoxRow(nf, L10n.T("Heat Exchange Area ({0})", su.area),
                             cv.ConvertFromSI(su.area, cstr.HeatExchangeArea),
                             (tb, e) => { if (TryVal(tb.Text, out var v)) cstr.HeatExchangeArea = cv.ConvertToSI(su.area, v); });
-                        panel.CreateAndAddTextBoxRow(nf, "Overall HTC (" + su.heat_transf_coeff + ")",
+                        panel.CreateAndAddTextBoxRow(nf, L10n.T("Overall HTC ({0})", su.heat_transf_coeff),
                             cv.ConvertFromSI(su.heat_transf_coeff, cstr.OverallHeatTransferCoefficient),
                             (tb, e) => { if (TryVal(tb.Text, out var v)) cstr.OverallHeatTransferCoefficient = cv.ConvertToSI(su.heat_transf_coeff, v); });
                         panel.CreateAndAddDropDownRow("Coolant Flow Direction",
                             new List<string> { "Constant Temperature", "Co-current", "Counter-current" },
                             (int)cstr.HeatExchangeCoolantFlowDirection,
                             (dd, e) => cstr.HeatExchangeCoolantFlowDirection = (HeatExchangeCoolantMode)dd.SelectedIndex);
-                        panel.CreateAndAddTextBoxRow(nf, "Coolant Inlet Temperature (" + su.temperature + ")",
+                        panel.CreateAndAddTextBoxRow(nf, L10n.T("Coolant Inlet Temperature ({0})", su.temperature),
                             cv.ConvertFromSI(su.temperature, cstr.CoolantInletTemperature),
                             (tb, e) => { if (TryVal(tb.Text, out var v)) cstr.CoolantInletTemperature = cv.ConvertToSI(su.temperature, v); });
-                        panel.CreateAndAddTextBoxRow(nf, "Coolant Mass Flow (" + su.massflow + ")",
+                        panel.CreateAndAddTextBoxRow(nf, L10n.T("Coolant Mass Flow ({0})", su.massflow),
                             cv.ConvertFromSI(su.massflow, cstr.CoolantMassFlowRate),
                             (tb, e) => { if (TryVal(tb.Text, out var v)) cstr.CoolantMassFlowRate = cv.ConvertToSI(su.massflow, v); });
-                        panel.CreateAndAddTextBoxRow(nf, "Coolant Specific Heat (" + su.heatCapacityCp + ")",
+                        panel.CreateAndAddTextBoxRow(nf, L10n.T("Coolant Specific Heat ({0})", su.heatCapacityCp),
                             cv.ConvertFromSI(su.heatCapacityCp, cstr.CoolantSpecificHeat),
                             (tb, e) => { if (TryVal(tb.Text, out var v)) cstr.CoolantSpecificHeat = cv.ConvertToSI(su.heatCapacityCp, v); });
                     }
@@ -821,7 +821,7 @@ namespace DWSIM.UI.Desktop.Editors
                         new List<string> { "Implicit Runge-Kutta", "Explicit Runge-Kutta", "Adams-Moulton", "Gear's BDF" },
                         pfr.InternalSolver,
                         (dd, e) => pfr.InternalSolver = dd.SelectedIndex);
-                    panel.CreateAndAddTextBoxRow(nf, "Outlet Temperature (" + su.temperature + ")",
+                    panel.CreateAndAddTextBoxRow(nf, L10n.T("Outlet Temperature ({0})", su.temperature),
                         cv.ConvertFromSI(su.temperature, pfr.OutletTemperature),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) pfr.OutletTemperature = cv.ConvertToSI(su.temperature, v); });
                     panel.CreateAndAddLabelRow("Sizing");
@@ -829,13 +829,13 @@ namespace DWSIM.UI.Desktop.Editors
                         new List<string> { "Specify Length", "Specify Diameter" },
                         pfr.ReactorSizingType == Reactor_PFR.SizingType.Length ? 0 : 1,
                         (dd, e) => pfr.ReactorSizingType = dd.SelectedIndex == 0 ? Reactor_PFR.SizingType.Length : Reactor_PFR.SizingType.Diameter);
-                    panel.CreateAndAddTextBoxRow(nf, "Reactive Volume (" + su.volume + ")",
+                    panel.CreateAndAddTextBoxRow(nf, L10n.T("Reactive Volume ({0})", su.volume),
                         cv.ConvertFromSI(su.volume, pfr.Volume),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) pfr.Volume = cv.ConvertToSI(su.volume, v); });
-                    panel.CreateAndAddTextBoxRow(nf, "Tube Length (" + su.distance + ")",
+                    panel.CreateAndAddTextBoxRow(nf, L10n.T("Tube Length ({0})", su.distance),
                         cv.ConvertFromSI(su.distance, pfr.Length),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) pfr.Length = cv.ConvertToSI(su.distance, v); });
-                    panel.CreateAndAddTextBoxRow(nf, "Tube Diameter (" + su.diameter + ")",
+                    panel.CreateAndAddTextBoxRow(nf, L10n.T("Tube Diameter ({0})", su.diameter),
                         cv.ConvertFromSI(su.diameter, pfr.Diameter),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) pfr.Diameter = cv.ConvertToSI(su.diameter, v); });
                     panel.CreateAndAddTextBoxRow(nf, "Number of Tubes", (double)pfr.NumberOfTubes,
@@ -843,10 +843,10 @@ namespace DWSIM.UI.Desktop.Editors
                     panel.CreateAndAddTextBoxRow(nf, "ODE Volume Step (0-1)", pfr.dV,
                         (tb, e) => { if (TryVal(tb.Text, out var v)) pfr.dV = v; });
                     panel.CreateAndAddLabelRow("Catalyst");
-                    panel.CreateAndAddTextBoxRow(nf, "Catalyst Loading (" + su.density + ")",
+                    panel.CreateAndAddTextBoxRow(nf, L10n.T("Catalyst Loading ({0})", su.density),
                         cv.ConvertFromSI(su.density, pfr.CatalystLoading),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) pfr.CatalystLoading = cv.ConvertToSI(su.density, v); });
-                    panel.CreateAndAddTextBoxRow(nf, "Catalyst Particle Diameter (" + su.diameter + ")",
+                    panel.CreateAndAddTextBoxRow(nf, L10n.T("Catalyst Particle Diameter ({0})", su.diameter),
                         cv.ConvertFromSI(su.diameter, pfr.CatalystParticleDiameter),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) pfr.CatalystParticleDiameter = cv.ConvertToSI(su.diameter, v); });
                     panel.CreateAndAddTextBoxRow(nf, "Catalyst Void Fraction", pfr.CatalystVoidFraction,
@@ -855,7 +855,7 @@ namespace DWSIM.UI.Desktop.Editors
                         (tb, e) => { if (TryVal(tb.Text, out var v)) pfr.CatalystParticleSphericity = v; });
                     panel.CreateAndAddCheckBoxRow("Use User-Defined Pressure Drop", pfr.UseUserDefinedPressureDrop,
                         (cb, e) => pfr.UseUserDefinedPressureDrop = cb.IsChecked.GetValueOrDefault());
-                    panel.CreateAndAddTextBoxRow(nf, "Pressure Drop (" + su.deltaP + ")",
+                    panel.CreateAndAddTextBoxRow(nf, L10n.T("Pressure Drop ({0})", su.deltaP),
                         cv.ConvertFromSI(su.deltaP, pfr.UserDefinedPressureDrop),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) pfr.UserDefinedPressureDrop = cv.ConvertToSI(su.deltaP, v); });
                     panel.CreateAndAddDropDownRow("Slurry Viscosity Correction",
@@ -869,23 +869,23 @@ namespace DWSIM.UI.Desktop.Editors
                             new List<string> { "Auto (from geometry)", "User-Specified" },
                             (int)pfr.HeatExchangeAreaCalculationMode,
                             (dd, e) => pfr.HeatExchangeAreaCalculationMode = (HeatExchangeAreaMode)dd.SelectedIndex);
-                        panel.CreateAndAddTextBoxRow(nf, "Heat Exchange Area (" + su.area + ")",
+                        panel.CreateAndAddTextBoxRow(nf, L10n.T("Heat Exchange Area ({0})", su.area),
                             cv.ConvertFromSI(su.area, pfr.HeatExchangeArea),
                             (tb, e) => { if (TryVal(tb.Text, out var v)) pfr.HeatExchangeArea = cv.ConvertToSI(su.area, v); });
-                        panel.CreateAndAddTextBoxRow(nf, "Overall HTC (" + su.heat_transf_coeff + ")",
+                        panel.CreateAndAddTextBoxRow(nf, L10n.T("Overall HTC ({0})", su.heat_transf_coeff),
                             cv.ConvertFromSI(su.heat_transf_coeff, pfr.OverallHeatTransferCoefficient),
                             (tb, e) => { if (TryVal(tb.Text, out var v)) pfr.OverallHeatTransferCoefficient = cv.ConvertToSI(su.heat_transf_coeff, v); });
                         panel.CreateAndAddDropDownRow("Coolant Flow Direction",
                             new List<string> { "Constant Temperature", "Co-current", "Counter-current" },
                             (int)pfr.HeatExchangeCoolantFlowDirection,
                             (dd, e) => pfr.HeatExchangeCoolantFlowDirection = (HeatExchangeCoolantMode)dd.SelectedIndex);
-                        panel.CreateAndAddTextBoxRow(nf, "Coolant Inlet Temperature (" + su.temperature + ")",
+                        panel.CreateAndAddTextBoxRow(nf, L10n.T("Coolant Inlet Temperature ({0})", su.temperature),
                             cv.ConvertFromSI(su.temperature, pfr.CoolantInletTemperature),
                             (tb, e) => { if (TryVal(tb.Text, out var v)) pfr.CoolantInletTemperature = cv.ConvertToSI(su.temperature, v); });
-                        panel.CreateAndAddTextBoxRow(nf, "Coolant Mass Flow (" + su.massflow + ")",
+                        panel.CreateAndAddTextBoxRow(nf, L10n.T("Coolant Mass Flow ({0})", su.massflow),
                             cv.ConvertFromSI(su.massflow, pfr.CoolantMassFlowRate),
                             (tb, e) => { if (TryVal(tb.Text, out var v)) pfr.CoolantMassFlowRate = cv.ConvertToSI(su.massflow, v); });
-                        panel.CreateAndAddTextBoxRow(nf, "Coolant Specific Heat (" + su.heatCapacityCp + ")",
+                        panel.CreateAndAddTextBoxRow(nf, L10n.T("Coolant Specific Heat ({0})", su.heatCapacityCp),
                             cv.ConvertFromSI(su.heatCapacityCp, pfr.CoolantSpecificHeat),
                             (tb, e) => { if (TryVal(tb.Text, out var v)) pfr.CoolantSpecificHeat = cv.ConvertToSI(su.heatCapacityCp, v); });
                     }
@@ -929,10 +929,10 @@ namespace DWSIM.UI.Desktop.Editors
                         (tb, e) => { if (TryVal(tb.Text, out var v)) sc.m_heavykeymolarfrac = v; });
                     panel.CreateAndAddTextBoxRow(nf, "Reflux Ratio", sc.m_refluxratio,
                         (tb, e) => { if (TryVal(tb.Text, out var v)) sc.m_refluxratio = v; });
-                    panel.CreateAndAddTextBoxRow(nf, "Condenser Pressure (" + su.pressure + ")",
+                    panel.CreateAndAddTextBoxRow(nf, L10n.T("Condenser Pressure ({0})", su.pressure),
                         cv.ConvertFromSI(su.pressure, sc.m_condenserpressure),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) sc.m_condenserpressure = cv.ConvertToSI(su.pressure, v); });
-                    panel.CreateAndAddTextBoxRow(nf, "Reboiler Pressure (" + su.pressure + ")",
+                    panel.CreateAndAddTextBoxRow(nf, L10n.T("Reboiler Pressure ({0})", su.pressure),
                         cv.ConvertFromSI(su.pressure, sc.m_boilerpressure),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) sc.m_boilerpressure = cv.ConvertToSI(su.pressure, v); });
                     break;
@@ -941,7 +941,7 @@ namespace DWSIM.UI.Desktop.Editors
                 case ObjectType.Filter:
                 {
                     var f = (Filter)simobj;
-                    panel.CreateAndAddTwoLabelsRow("Calculated Pressure Drop (" + su.pressure + ")",
+                    panel.CreateAndAddTwoLabelsRow(L10n.T("Calculated Pressure Drop ({0})", su.pressure),
                         cv.ConvertFromSI(su.pressure, f.PressureDrop).ToString(nf, IC));
                     panel.CreateAndAddNumericEditorRow("Total Filter Area (m²)", f.TotalFilterArea, 0.001, 100000, 4,
                         (sp, e) => f.TotalFilterArea = (double)sp.Value.GetValueOrDefault());
@@ -967,10 +967,10 @@ namespace DWSIM.UI.Desktop.Editors
                     int rcModePos = Array.IndexOf(rcModeVals, rc.ReactorOperationMode); if (rcModePos < 0) rcModePos = 0;
                     panel.CreateAndAddDropDownRow("Calculation Mode", rcModeNames.ToList(), rcModePos,
                         (dd, e) => { if (dd.SelectedIndex >= 0 && dd.SelectedIndex < rcModeVals.Length) rc.ReactorOperationMode = rcModeVals[dd.SelectedIndex]; });
-                    panel.CreateAndAddTextBoxRow(nf, "Outlet Temperature (" + su.temperature + ")",
+                    panel.CreateAndAddTextBoxRow(nf, L10n.T("Outlet Temperature ({0})", su.temperature),
                         cv.ConvertFromSI(su.temperature, rc.OutletTemperature),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) rc.OutletTemperature = cv.ConvertToSI(su.temperature, v); });
-                    panel.CreateAndAddTextBoxRow(nf, "Pressure Drop (" + su.pressure + ")",
+                    panel.CreateAndAddTextBoxRow(nf, L10n.T("Pressure Drop ({0})", su.pressure),
                         cv.ConvertFromSI(su.pressure, rc.DeltaP.GetValueOrDefault()),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) rc.DeltaP = cv.ConvertToSI(su.pressure, v); });
                     break;
@@ -989,10 +989,10 @@ namespace DWSIM.UI.Desktop.Editors
                     int reqModePos = Array.IndexOf(reqModeVals, req.ReactorOperationMode); if (reqModePos < 0) reqModePos = 0;
                     panel.CreateAndAddDropDownRow("Calculation Mode", reqModeNames.ToList(), reqModePos,
                         (dd, e) => { if (dd.SelectedIndex >= 0 && dd.SelectedIndex < reqModeVals.Length) req.ReactorOperationMode = reqModeVals[dd.SelectedIndex]; });
-                    panel.CreateAndAddTextBoxRow(nf, "Outlet Temperature (" + su.temperature + ")",
+                    panel.CreateAndAddTextBoxRow(nf, L10n.T("Outlet Temperature ({0})", su.temperature),
                         cv.ConvertFromSI(su.temperature, req.OutletTemperature),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) { req.OutletTemperature = cv.ConvertToSI(su.temperature, v); req.OutletTemperatureIsEstimate = req.ReactorOperationMode == OperationMode.Adiabatic; } });
-                    panel.CreateAndAddTextBoxRow(nf, "Pressure Drop (" + su.pressure + ")",
+                    panel.CreateAndAddTextBoxRow(nf, L10n.T("Pressure Drop ({0})", su.pressure),
                         cv.ConvertFromSI(su.pressure, req.DeltaP.GetValueOrDefault()),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) req.DeltaP = cv.ConvertToSI(su.pressure, v); });
                     break;
@@ -1005,7 +1005,7 @@ namespace DWSIM.UI.Desktop.Editors
                         new List<string> { "Calculate Equilibrium", "Vapor", "Liquid", "Solid" },
                         (int)rg.ReactivePhaseBehavior,
                         (dd, e) => { if (dd.SelectedIndex >= 0) rg.ReactivePhaseBehavior = (Reactor_Gibbs.ReactivePhaseType)dd.SelectedIndex; });
-                    panel.CreateAndAddTextBoxRow(nf, "Pressure Drop (" + su.pressure + ")",
+                    panel.CreateAndAddTextBoxRow(nf, L10n.T("Pressure Drop ({0})", su.pressure),
                         cv.ConvertFromSI(su.pressure, rg.DeltaP.GetValueOrDefault()),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) rg.DeltaP = cv.ConvertToSI(su.pressure, v); });
 
@@ -1076,7 +1076,7 @@ namespace DWSIM.UI.Desktop.Editors
                 case ObjectType.OT_Recycle:
                 {
                     var rcl = (Recycle)simobj;
-                    panel.CreateAndAddTwoLabelsRow("Converged", rcl.Converged ? "Yes" : "No");
+                    panel.CreateAndAddTwoLabelsRow("Converged", rcl.Converged ? L10n.T("Yes") : L10n.T("No"));
                     panel.CreateAndAddTwoLabelsRow("Iterations Taken", rcl.IterationsTaken.ToString());
                     panel.CreateAndAddNumericEditorRow("Maximum Iterations", rcl.MaximumIterations, 1, 10000, 0,
                         (sp, e) => rcl.MaximumIterations = (int)sp.Value.GetValueOrDefault());
@@ -1321,7 +1321,7 @@ namespace DWSIM.UI.Desktop.Editors
                 case ObjectType.Tank:
                 {
                     var tank = (Tank)simobj;
-                    panel.CreateAndAddTextBoxRow(nf, "Volume (" + su.volume + ")",
+                    panel.CreateAndAddTextBoxRow(nf, L10n.T("Volume ({0})", su.volume),
                         cv.ConvertFromSI(su.volume, tank.Volume),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) tank.Volume = cv.ConvertToSI(su.volume, v); });
                     break;
@@ -1333,10 +1333,10 @@ namespace DWSIM.UI.Desktop.Editors
                     panel.CreateAndAddDropDownRow("Pressure Tappings",
                         new List<string> { "Corner", "Flange", "Radius" }, (int)op.OrifType,
                         (dd, e) => { if (dd.SelectedIndex >= 0) op.OrifType = (OrificePlate.OrificeType)dd.SelectedIndex; });
-                    panel.CreateAndAddTextBoxRow(nf, "Orifice Diameter (" + su.diameter + ")",
+                    panel.CreateAndAddTextBoxRow(nf, L10n.T("Orifice Diameter ({0})", su.diameter),
                         cv.ConvertFromSI(su.diameter, op.OrificeDiameter),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) op.OrificeDiameter = cv.ConvertToSI(su.diameter, v); });
-                    panel.CreateAndAddTextBoxRow(nf, "Internal Pipe Diameter (" + su.diameter + ")",
+                    panel.CreateAndAddTextBoxRow(nf, L10n.T("Internal Pipe Diameter ({0})", su.diameter),
                         cv.ConvertFromSI(su.diameter, op.InternalPipeDiameter),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) op.InternalPipeDiameter = cv.ConvertToSI(su.diameter, v); });
                     panel.CreateAndAddDropDownRow("Two-Phase Model",
@@ -1568,11 +1568,11 @@ namespace DWSIM.UI.Desktop.Editors
                 (cb, e) => col.CreateSolverConvergengeReport = cb.IsChecked.GetValueOrDefault());
 
             panel.CreateAndAddLabelRow("Operating Specifications");
-            panel.CreateAndAddTextBoxRow(nf, "Condenser Pressure Drop (" + su.deltaP + ")",
+            panel.CreateAndAddTextBoxRow(nf, L10n.T("Condenser Pressure Drop ({0})", su.deltaP),
                 cv.ConvertFromSI(su.deltaP, col.CondenserDeltaP),
                 (tb, e) => { if (TryVal(tb.Text, out var v)) col.CondenserDeltaP = cv.ConvertToSI(su.deltaP, v); });
             // an empty drop (NaN) is a custom per-stage profile; clearing the box sets it
-            var colDrop = panel.CreateAndAddTextBoxRow(nf, "Column Pressure Drop (" + su.deltaP + ")",
+            var colDrop = panel.CreateAndAddTextBoxRow(nf, L10n.T("Column Pressure Drop ({0})", su.deltaP),
                 cv.ConvertFromSI(su.deltaP, col.ColumnPressureDrop),
                 (tb, e) =>
                 {
@@ -1583,32 +1583,32 @@ namespace DWSIM.UI.Desktop.Editors
             colDrop.Watermark = "custom per-stage profile";
             panel.CreateAndAddTextBoxRow(nf, "Reflux Ratio", col.RefluxRatio,
                 (tb, e) => { if (TryVal(tb.Text, out var v)) col.RefluxRatio = v; });
-            panel.CreateAndAddTextBoxRow(nf, "Distillate Flow Rate (" + su.molarflow + ")",
+            panel.CreateAndAddTextBoxRow(nf, L10n.T("Distillate Flow Rate ({0})", su.molarflow),
                 cv.ConvertFromSI(su.molarflow, col.DistillateFlowRate),
                 (tb, e) => { if (TryVal(tb.Text, out var v)) col.DistillateFlowRate = cv.ConvertToSI(su.molarflow, v); });
-            panel.CreateAndAddTextBoxRow(nf, "Vapor Flow Rate (" + su.molarflow + ")",
+            panel.CreateAndAddTextBoxRow(nf, L10n.T("Vapor Flow Rate ({0})", su.molarflow),
                 cv.ConvertFromSI(su.molarflow, col.VaporFlowRate),
                 (tb, e) => { if (TryVal(tb.Text, out var v)) col.VaporFlowRate = cv.ConvertToSI(su.molarflow, v); });
-            panel.CreateAndAddTextBoxRow(nf, "Reboiler Duty (" + su.heatflow + ")",
+            panel.CreateAndAddTextBoxRow(nf, L10n.T("Reboiler Duty ({0})", su.heatflow),
                 cv.ConvertFromSI(su.heatflow, col.ReboilerDuty),
                 (tb, e) => { if (TryVal(tb.Text, out var v)) col.ReboilerDuty = cv.ConvertToSI(su.heatflow, v); });
-            panel.CreateAndAddTextBoxRow(nf, "Condenser Duty (" + su.heatflow + ")",
+            panel.CreateAndAddTextBoxRow(nf, L10n.T("Condenser Duty ({0})", su.heatflow),
                 cv.ConvertFromSI(su.heatflow, col.CondenserDuty),
                 (tb, e) => { if (TryVal(tb.Text, out var v)) col.CondenserDuty = cv.ConvertToSI(su.heatflow, v); });
 
             panel.CreateAndAddLabelRow("Geometry (Sizing)");
-            panel.CreateAndAddTextBoxRow(nf, "Tray Spacing (" + su.distance + ")",
+            panel.CreateAndAddTextBoxRow(nf, L10n.T("Tray Spacing ({0})", su.distance),
                 cv.ConvertFromSI(su.distance, col.TraySpacing),
                 (tb, e) => { if (TryVal(tb.Text, out var v)) col.TraySpacing = cv.ConvertToSI(su.distance, v); });
-            panel.CreateAndAddTextBoxRow(nf, "Top Spacing (" + su.distance + ")",
+            panel.CreateAndAddTextBoxRow(nf, L10n.T("Top Spacing ({0})", su.distance),
                 cv.ConvertFromSI(su.distance, col.TopSpacing),
                 (tb, e) => { if (TryVal(tb.Text, out var v)) col.TopSpacing = cv.ConvertToSI(su.distance, v); });
-            panel.CreateAndAddTextBoxRow(nf, "Bottom Spacing (" + su.distance + ")",
+            panel.CreateAndAddTextBoxRow(nf, L10n.T("Bottom Spacing ({0})", su.distance),
                 cv.ConvertFromSI(su.distance, col.BottomSpacing),
                 (tb, e) => { if (TryVal(tb.Text, out var v)) col.BottomSpacing = cv.ConvertToSI(su.distance, v); });
-            panel.CreateAndAddTwoLabelsRow("Estimated Diameter (" + su.distance + ")",
+            panel.CreateAndAddTwoLabelsRow(L10n.T("Estimated Diameter ({0})", su.distance),
                 cv.ConvertFromSI(su.distance, col.EstimatedDiameter).ToString(nf, IC));
-            panel.CreateAndAddTwoLabelsRow("Estimated Height (" + su.distance + ")",
+            panel.CreateAndAddTwoLabelsRow(L10n.T("Estimated Height ({0})", su.distance),
                 cv.ConvertFromSI(su.distance, col.EstimatedHeight).ToString(nf, IC));
 
             PopulateColumnStreams(col, panel, su, nf);
@@ -1622,18 +1622,18 @@ namespace DWSIM.UI.Desktop.Editors
                 return;
             }
 
-            panel.CreateAndAddDescriptionRow($"{col.Stages.Count} stage(s). Edit pressure, temperature and Murphree efficiency below.");
+            panel.CreateAndAddDescriptionRow(L10n.T("{0} stage(s). Edit pressure, temperature and Murphree efficiency below.", col.Stages.Count));
 
             int stageIdx = 0;
             foreach (var stage in col.Stages)
             {
                 int idx = stageIdx++;
                 var st = stage;
-                panel.CreateAndAddLabelRow2(col.IsAutomaticStageName(st.Name) ? st.Name : $"Stage {idx + 1}: {st.Name}");
-                panel.CreateAndAddTextBoxRow(nf, "  Pressure (" + su.pressure + ")",
+                panel.CreateAndAddLabelRow2(col.IsAutomaticStageName(st.Name) ? st.Name : L10n.T("Stage {0}: {1}", idx + 1, st.Name));
+                panel.CreateAndAddTextBoxRow(nf, L10n.T("  Pressure ({0})", su.pressure),
                     cv.ConvertFromSI(su.pressure, st.P),
                     (tb, e) => { if (TryVal(tb.Text, out var v)) st.P = cv.ConvertToSI(su.pressure, v); });
-                panel.CreateAndAddTextBoxRow(nf, "  Temperature (" + su.temperature + ")",
+                panel.CreateAndAddTextBoxRow(nf, L10n.T("  Temperature ({0})", su.temperature),
                     cv.ConvertFromSI(su.temperature, st.T),
                     (tb, e) => { if (TryVal(tb.Text, out var v)) st.T = cv.ConvertToSI(su.temperature, v); });
                 panel.CreateAndAddTextBoxRow(nf, "  Murphree Efficiency", st.Efficiency,
@@ -1723,14 +1723,14 @@ namespace DWSIM.UI.Desktop.Editors
                 var tag = TagOf(info.StreamID);
                 // Phase.B / Phase.None have no editor entry; the engine treats them as liquid.
                 var phaseIdx = info.StreamPhase == StreamInformation.Phase.V ? 1 : 0;
-                panel.CreateAndAddDropDownRow(tag + " / Draw Phase", phases, phaseIdx, (dd, e) =>
+                panel.CreateAndAddDropDownRow(L10n.T("{0} / Draw Phase", tag), phases, phaseIdx, (dd, e) =>
                 {
                     if (dd.SelectedIndex < 0) return;
                     info.StreamPhase = dd.SelectedIndex == 1
                         ? StreamInformation.Phase.V
                         : StreamInformation.Phase.L;
                 });
-                panel.CreateAndAddTextBoxRow(nf, tag + " / Molar Flow (" + su.molarflow + ")",
+                panel.CreateAndAddTextBoxRow(nf, L10n.T("{0} / Molar Flow ({1})", tag, su.molarflow),
                     cv.ConvertFromSI(su.molarflow, info.FlowRate.Value),
                     (tb, e) => { if (TryVal(tb.Text, out var v)) info.FlowRate.Value = cv.ConvertToSI(su.molarflow, v); });
             }
@@ -1822,13 +1822,13 @@ namespace DWSIM.UI.Desktop.Editors
                 return;
             }
 
-            panel.CreateAndAddTextBoxRow(nf, "Distillate Flow Rate (" + su.molarflow + ")",
+            panel.CreateAndAddTextBoxRow(nf, L10n.T("Distillate Flow Rate ({0})", su.molarflow),
                 ie.DistillateFlowRate.HasValue ? cv.ConvertFromSI(su.molarflow, ie.DistillateFlowRate.Value) : double.NaN,
                 (tb, e) => { if (TryVal(tb.Text, out var v)) ie.DistillateFlowRate = cv.ConvertToSI(su.molarflow, v); });
-            panel.CreateAndAddTextBoxRow(nf, "Vapor Product Flow Rate (" + su.molarflow + ")",
+            panel.CreateAndAddTextBoxRow(nf, L10n.T("Vapor Product Flow Rate ({0})", su.molarflow),
                 ie.VaporProductFlowRate.HasValue ? cv.ConvertFromSI(su.molarflow, ie.VaporProductFlowRate.Value) : double.NaN,
                 (tb, e) => { if (TryVal(tb.Text, out var v)) ie.VaporProductFlowRate = cv.ConvertToSI(su.molarflow, v); });
-            panel.CreateAndAddTextBoxRow(nf, "Bottoms Flow Rate (" + su.molarflow + ")",
+            panel.CreateAndAddTextBoxRow(nf, L10n.T("Bottoms Flow Rate ({0})", su.molarflow),
                 ie.BottomsFlowRate.HasValue ? cv.ConvertFromSI(su.molarflow, ie.BottomsFlowRate.Value) : double.NaN,
                 (tb, e) => { if (TryVal(tb.Text, out var v)) ie.BottomsFlowRate = cv.ConvertToSI(su.molarflow, v); });
             panel.CreateAndAddTextBoxRow(nf, "Initial Reflux Ratio",
@@ -1846,21 +1846,21 @@ namespace DWSIM.UI.Desktop.Editors
             {
                 int idx = i;
                 var tParam = ie.StageTemps[idx];
-                panel.CreateAndAddTextBoxRow(nf, $"  Stage {idx + 1} T (" + su.temperature + ")",
+                panel.CreateAndAddTextBoxRow(nf, "  " + L10n.T("Stage {0} T ({1})", idx + 1, su.temperature),
                     cv.ConvertFromSI(su.temperature, tParam.Value),
                     (tb, e) => { if (TryVal(tb.Text, out var v)) tParam.Value = cv.ConvertToSI(su.temperature, v); });
 
                 if (idx < ie.VapMolarFlows.Count)
                 {
                     var vParam = ie.VapMolarFlows[idx];
-                    panel.CreateAndAddTextBoxRow(nf, $"  Stage {idx + 1} V (" + su.molarflow + ")",
+                    panel.CreateAndAddTextBoxRow(nf, "  " + L10n.T("Stage {0} V ({1})", idx + 1, su.molarflow),
                         cv.ConvertFromSI(su.molarflow, vParam.Value),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) vParam.Value = cv.ConvertToSI(su.molarflow, v); });
                 }
                 if (idx < ie.LiqMolarFlows.Count)
                 {
                     var lParam = ie.LiqMolarFlows[idx];
-                    panel.CreateAndAddTextBoxRow(nf, $"  Stage {idx + 1} L (" + su.molarflow + ")",
+                    panel.CreateAndAddTextBoxRow(nf, "  " + L10n.T("Stage {0} L ({1})", idx + 1, su.molarflow),
                         cv.ConvertFromSI(su.molarflow, lParam.Value),
                         (tb, e) => { if (TryVal(tb.Text, out var v)) lParam.Value = cv.ConvertToSI(su.molarflow, v); });
                 }

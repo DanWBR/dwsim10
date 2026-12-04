@@ -171,6 +171,9 @@ namespace DWSIM.Localization
 
         public static bool TryTranslate(string text, out string translation) => _current.TryTranslate(text, out translation);
 
+        /// <summary>True when the text is already the translation of another text (see <see cref="Translator.IsTranslation"/>).</summary>
+        public static bool IsTranslation(string text) => _current.IsTranslation(text);
+
         /// <summary>"pt_BR" and "PT-br" become "pt-BR"; an empty code becomes "en".</summary>
         public static string Normalize(string language)
         {

@@ -8,6 +8,7 @@ using DWSIM.Interfaces;
 using DWSIM.Interfaces.Enums.GraphicObjects;
 using DWSIM.Thermodynamics.Streams;
 using sc = DWSIM.Thermodynamics.ShortcutUtilities;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -57,7 +58,7 @@ public partial class TrueCriticalPointWindow : Window
         var tag = _streams[CbStream.SelectedIndex];
         if (_flowsheet.GetFlowsheetSimulationObject(tag) is not MaterialStream ms)
         {
-            StatusLabel.Text = $"'{tag}' is not a material stream.";
+            StatusLabel.Text = L10n.T("'{0}' is not a material stream.", tag);
             return;
         }
 
@@ -73,7 +74,7 @@ public partial class TrueCriticalPointWindow : Window
             TbResults.Text = results.ExceptionResult == null
                 ? results.TextOutput
                 : results.ExceptionResult.Message;
-            StatusLabel.Text = results.ExceptionResult == null ? "Done." : "Calculation failed.";
+            StatusLabel.Text = results.ExceptionResult == null ? L10n.T("Done.") : L10n.T("Calculation failed.");
         }
         catch (Exception ex)
         {

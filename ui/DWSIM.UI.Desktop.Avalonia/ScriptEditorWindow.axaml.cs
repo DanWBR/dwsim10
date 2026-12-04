@@ -7,6 +7,7 @@ using AvaloniaEdit;
 using AvaloniaEdit.Highlighting;
 using DWSIM.Interfaces;
 using DWSIM.Interfaces.Enums;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -283,7 +284,7 @@ public partial class ScriptEditorWindow : Window
         var script = new DWSIM.FlowsheetSolver.Script
         {
             ID = Guid.NewGuid().ToString(),
-            Title = "Script" + (_items.Count + 1)
+            Title = L10n.T("Script{0}", _items.Count + 1)
         };
 
         // the flowsheet owns the scripts, which is what gets them saved with the simulation
@@ -301,7 +302,7 @@ public partial class ScriptEditorWindow : Window
         var script = new DWSIM.FlowsheetSolver.Script
         {
             ID = Guid.NewGuid().ToString(),
-            Title = _current.Title + " (copy)",
+            Title = L10n.T("{0} (copy)", _current.Title),
             ScriptText = _current.ScriptText,
             PythonInterpreter = _current.PythonInterpreter,
             LinkedObjectType = _current.LinkedObjectType,
@@ -321,7 +322,7 @@ public partial class ScriptEditorWindow : Window
         if (ScriptList.SelectedItem is not ScriptItem item) return;
 
         if (!await ConfirmAsync("Remove Script",
-                $"Remove the script '{item.Script.Title}'?")) return;
+                L10n.T("Remove the script '{0}'?", item.Script.Title))) return;
 
         _flowsheet?.Scripts.Remove(item.Script.ID);
         _items.Remove(item);

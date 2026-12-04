@@ -86,6 +86,30 @@ class A {
         }
 
         [Test]
+        public void ListArgumentsAndLiteralFiles()
+        {
+            var config = new Config
+            {
+                Calls = { new CallSpec { Name = "CreateAndAddDropDownRow", Args = new List<int> { 0 }, ListArgs = new List<int> { 1 } } },
+            };
+            var scanner = new SourceScanner(config);
+            var code = "p.CreateAndAddDropDownRow(\"Basis\", new List<string> { \"Molar\", \"Mass\" }, 0, null);";
+            Assert.That(scanner.Scan("A.cs", code).Select(f => f.Id), Is.EquivalentTo(new[] { "Basis", "Molar", "Mass" }));
+
+            var names = "static class N { static string[] A = { \"Streams\", \"Pressure Changers\", \"-\" }; }";
+            Assert.That(scanner.ScanAllLiterals("N.cs", names).Select(f => f.Id), Is.EqualTo(new[] { "Streams", "Pressure Changers" }));
+        }
+
+        [Test]
+        public void TheScannerSaysWhereItLeftATextOut()
+        {
+            var scanner = Scanner();
+            scanner.Scan("W.cs", "class W {\n  void F() {\n    label.Text = \"Joined \" + x;\n  }\n}");
+            Assert.That(scanner.Skipped, Is.EqualTo(1));
+            Assert.That(scanner.SkippedAt, Is.EqualTo(new[] { "W.cs:3: label.Text = \"Joined \" + x;" }));
+        }
+
+        [Test]
         public void CSharpKeepsTheEscapesOfRegularStrings()
         {
             Assert.That(Ids("A.cs", "x.Text = \"Line\\nTwo \\\"q\\\" \\u00e9\";"), Is.EqualTo(new[] { "Line\nTwo \"q\" é" }));

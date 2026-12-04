@@ -13,6 +13,7 @@ using Column = DWSIM.UnitOperations.UnitOperations.Column;
 using Parameter = DWSIM.UnitOperations.UnitOperations.Auxiliary.SepOps.Parameter;
 using Thickness = Avalonia.Thickness;
 using cv = DWSIM.SharedClasses.SystemsOfUnits.Converter;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Editors
 {
@@ -168,8 +169,7 @@ namespace DWSIM.UI.Desktop.Editors
 
             var options = new AvaloniaEditorPanel();
             options.CreateAndAddDescriptionRow(
-                "Check the boxes for the data sets that you want to use as initial estimates to " +
-                "solve the column.");
+                L10n.T("Check the boxes for the data sets that you want to use as initial estimates to solve the column."));
 
             options.CreateAndAddCheckBoxRow("Temperatures", column.UseTemperatureEstimates,
                 (cb, e) => column.UseTemperatureEstimates = cb.IsChecked.GetValueOrDefault());
@@ -236,7 +236,7 @@ namespace DWSIM.UI.Desktop.Editors
             {
                 if (column.Tf == null || column.Tf.Length == 0)
                 {
-                    flowsheet.ShowMessage("There isn't a solution to read from. Solve the column first.",
+                    flowsheet.ShowMessage(L10n.T("There isn't a solution to read from. Solve the column first."),
                         IFlowsheet.MessageType.Warning);
                     return;
                 }

@@ -11,6 +11,7 @@ using DWSIM.UI.Shared.Avalonia;
 using Reactors = DWSIM.UnitOperations.Reactors;
 using UOps = DWSIM.UnitOperations.UnitOperations;
 using cv = DWSIM.SharedClasses.SystemsOfUnits.Converter;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Editors
 {
@@ -554,9 +555,7 @@ namespace DWSIM.UI.Desktop.Editors
 
                     BioRows.Section(panel, "Sigma Theory");
 
-                    panel.CreateAndAddDescriptionRow("The particulate compounds (cells, debris, solids) are recovered by Stokes settling over the " +
-                        "effective Sigma; the other compounds keep the recovery fractions. The Sigma factor is the value at the reference speed " +
-                        "(0 = at the bowl speed) and scales with the square of the speed.");
+                    panel.CreateAndAddDescriptionRow(L10n.T("The particulate compounds (cells, debris, solids) are recovered by Stokes settling over the effective Sigma; the other compounds keep the recovery fractions. The Sigma factor is the value at the reference speed (0 = at the bowl speed) and scales with the square of the speed."));
 
                     BioRows.Number(panel, centrifuge, "Reference Bowl Speed (rpm, 0 = bowl speed)",
                         centrifuge.ReferenceBowlSpeed_rpm, v => centrifuge.ReferenceBowlSpeed_rpm = v);
@@ -594,7 +593,7 @@ namespace DWSIM.UI.Desktop.Editors
 
                     BioRows.Section(panel, "Sigma Theory");
                     panel.CreateAndAddResultRow(centrifuge,
-                        centrifuge.Result_SigmaFromGeometry ? "Sigma at Bowl Speed (from geometry)" : "Sigma at Bowl Speed",
+                        centrifuge.Result_SigmaFromGeometry ? L10n.T("Sigma at Bowl Speed (from geometry)") : L10n.T("Sigma at Bowl Speed"),
                         UnitOfMeasure.area, centrifuge.Result_Sigma_m2);
                     BioRows.Result(panel, centrifuge, "Sigma Efficiency", centrifuge.Result_SigmaEfficiency, "");
                     panel.CreateAndAddResultRow(centrifuge, "Effective Sigma", UnitOfMeasure.area, centrifuge.Result_SigmaEffective_m2);
@@ -796,7 +795,7 @@ namespace DWSIM.UI.Desktop.Editors
                     BioRows.Result(panel, column, "Load Volume per Cycle",
                         column.Result_LoadVolumeFraction * 100.0, "% of CV");
                     panel.CreateAndAddTwoLabelsRow("Saturated?",
-                        column.Result_Saturated ? "YES - column exceeded" : "no");
+                        column.Result_Saturated ? L10n.T("YES - column exceeded") : L10n.T("no"));
                 },
                 extras: new[] { ("Recovery", BuildRecovery(column)) });
         }
@@ -959,7 +958,7 @@ namespace DWSIM.UI.Desktop.Editors
                         BioRows.Result(panel, crystallizer, "Solute activity coefficient", crystallizer.Result_ActivityCoefficient, "");
                         panel.CreateAndAddResultRow(crystallizer, "Saturation temperature of the liquor", UnitOfMeasure.temperature, crystallizer.Result_SaturationT_K);
                         if (!string.IsNullOrEmpty(crystallizer.Result_StableForm))
-                            panel.CreateAndAddDescriptionRow("Stable form of the solute at the operating temperature: " + crystallizer.Result_StableForm);
+                            panel.CreateAndAddDescriptionRow(L10n.T("Stable form of the solute at the operating temperature: {0}", crystallizer.Result_StableForm));
                     }
 
                     BioRows.Section(panel, "Yield");

@@ -11,6 +11,7 @@ using DWSIM.UI.Desktop.Editors;
 using ConstantProperties = DWSIM.Thermodynamics.BaseClasses.ConstantProperties;
 using PROPS = DWSIM.Thermodynamics.PropertyPackages.Auxiliary.PROPS;
 using UserDB = DWSIM.Thermodynamics.Databases.UserDB;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -59,7 +60,7 @@ public partial class CompoundCreatorWindow : Window
 
         if (_flowsheet.AvailableCompounds.ContainsKey(compound.Name))
         {
-            LblStatus.Text = $"A compound called '{compound.Name}' already exists. Choose another name.";
+            LblStatus.Text = L10n.T("A compound called '{0}' already exists. Choose another name.", compound.Name);
             return;
         }
 
@@ -96,7 +97,7 @@ public partial class CompoundCreatorWindow : Window
         {
             if (File.Exists(path) && UserDB.ReadComps(path).Any(c => c.Name == compound.Name))
             {
-                LblStatus.Text = $"'{Path.GetFileName(path)}' already holds a compound called '{compound.Name}'.";
+                LblStatus.Text = L10n.T("'{0}' already holds a compound called '{1}'.", Path.GetFileName(path), compound.Name);
                 return;
             }
 
@@ -124,7 +125,7 @@ public partial class CompoundCreatorWindow : Window
         }
         catch (Exception ex)
         {
-            LblStatus.Text = "Could not save the compound: " + ex.Message;
+            LblStatus.Text = L10n.T("Could not save the compound: {0}", ex.Message);
         }
     }
 
@@ -157,8 +158,7 @@ public partial class CompoundCreatorWindow : Window
             zc = pc * vc / (R * tc);
             if (zc < 0.1 || zc > 0.6)
             {
-                LblStatus.Text = $"The critical volume gives a critical compressibility of {zc:G3}, where 0.2 to 0.4 is expected. " +
-                                 "The field is in m³/kmol: 1 cm³/mol is 0.001 m³/kmol.";
+                LblStatus.Text = L10n.T("The critical volume gives a critical compressibility of {0:G3}, where 0.2 to 0.4 is expected. The field is in m³/kmol: 1 cm³/mol is 0.001 m³/kmol.", zc);
                 return null;
             }
         }

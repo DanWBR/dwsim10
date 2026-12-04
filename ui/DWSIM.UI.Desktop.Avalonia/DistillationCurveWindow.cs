@@ -15,6 +15,7 @@ using DWSIM.Thermodynamics.BaseClasses;
 using DWSIM.Thermodynamics.Streams;
 using DWSIM.UI.Shared.Avalonia;
 using LightEndsMix = DWSIM.SharedClasses.Utilities.PetroleumCharacterization.Assay.LightEnds;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -134,8 +135,8 @@ public sealed class DistillationCurveWindow : Window
 
         p.CreateAndAddLabelRow("Curve Data");
         p.CreateAndAddDescriptionRow("Enter curve data in the field below, separating the column values with spaces. Values should be input without thousands separator. First column is the curve basis data, following columns should contain the data according to the curve selection above.");
-        p.CreateAndAddDescriptionRow("Current Temperature units: " + su.temperature);
-        p.CreateAndAddDescriptionRow("Current Kinematic Viscosity units: " + su.cinematic_viscosity);
+        p.CreateAndAddDescriptionRow(L10n.T("Current Temperature units: {0}", su.temperature));
+        p.CreateAndAddDescriptionRow(L10n.T("Current Kinematic Viscosity units: {0}", su.cinematic_viscosity));
 
         _decSep1 = p.CreateAndAddDropDownRow("Decimal Separator", new List<string> { "Dot (.)", "Comma (,)" }, 0, null);
         _curveData = p.CreateAndAddMultilineMonoSpaceTextBoxRow("", 200, false, null);
@@ -195,7 +196,7 @@ public sealed class DistillationCurveWindow : Window
         }
         catch (Exception ex)
         {
-            _status.Text = "Error reading the light ends: " + ex.Message;
+            _status.Text = L10n.T("Error reading the light ends: {0}", ex.Message);
             return;
         }
 
@@ -205,7 +206,7 @@ public sealed class DistillationCurveWindow : Window
         }
         catch (Exception ex)
         {
-            _status.Text = "Error parsing curve data: " + ex.Message;
+            _status.Text = L10n.T("Error parsing curve data: {0}", ex.Message);
             return;
         }
 
@@ -230,7 +231,7 @@ public sealed class DistillationCurveWindow : Window
         }
         catch (Exception ex)
         {
-            _status.Text = "Error parsing pseudo compound cuts: " + ex.Message;
+            _status.Text = L10n.T("Error parsing pseudo compound cuts: {0}", ex.Message);
             return;
         }
 
@@ -244,7 +245,7 @@ public sealed class DistillationCurveWindow : Window
         }
         catch (Exception ex)
         {
-            _status.Text = "Characterization failed: " + (ex.InnerException?.Message ?? ex.Message);
+            _status.Text = L10n.T("Characterization failed: {0}", ex.InnerException?.Message ?? ex.Message);
             _btnRun.IsEnabled = true;
             return;
         }
@@ -260,14 +261,14 @@ public sealed class DistillationCurveWindow : Window
             AddToFlowsheet(comps);
             StoreAssay();
             _flowsheet.UpdateInterface();
-            _status.Text = $"Material stream '{_c.assayname}' added with {comps.Count} generated compound(s).";
+            _status.Text = L10n.T("Material stream '{0}' added with {1} generated compound(s).", _c.assayname, comps.Count);
             _flowsheet.ShowMessage(_status.Text, IFlowsheet.MessageType.Information);
 
             await OfferXmlExportAsync(comps);
         }
         catch (Exception ex)
         {
-            _status.Text = "Failed to add the generated compounds: " + ex.Message;
+            _status.Text = L10n.T("Failed to add the generated compounds: {0}", ex.Message);
         }
         finally
         {
@@ -402,7 +403,7 @@ public sealed class DistillationCurveWindow : Window
         }
         catch (Exception ex)
         {
-            _flowsheet.ShowMessage("The assay could not be stored with the simulation: " + ex.Message,
+            _flowsheet.ShowMessage(L10n.T("The assay could not be stored with the simulation: {0}", ex.Message),
                 IFlowsheet.MessageType.Warning);
         }
     }

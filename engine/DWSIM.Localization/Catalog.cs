@@ -29,6 +29,7 @@ namespace DWSIM.Localization
     {
         private readonly Dictionary<string, PoEntry> _byKey = new Dictionary<string, PoEntry>(StringComparer.Ordinal);
         private readonly Dictionary<string, PoEntry> _byContext = new Dictionary<string, PoEntry>(StringComparer.Ordinal);
+        private readonly HashSet<string> _translations = new HashSet<string>(StringComparer.Ordinal);
 
         public Catalog(string language)
         {
@@ -55,7 +56,12 @@ namespace DWSIM.Localization
             if (entry.Obsolete || entry.IsHeader || !entry.IsTranslated) return;
             _byKey[entry.LookupKey] = entry;
             if (entry.Context != null) _byContext[entry.Context] = entry;
+            var t = entry.Translation;
+            if (!string.IsNullOrEmpty(t) && t != entry.Id) _translations.Add(t);
         }
+
+        /// <summary>True when the text is the translation of another text of this catalog ("Data", for "Date").</summary>
+        public bool IsTranslation(string text) => text != null && _translations.Contains(text);
 
         /// <summary>The translation of an English text (with no context).</summary>
         public bool TryGet(string text, out string translation)

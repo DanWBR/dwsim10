@@ -6,6 +6,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia.Platform.Storage;
 using Avalonia.Styling;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -14,6 +15,36 @@ public class App : Application
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
+    }
+
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<global::Avalonia.Controls.DataGrid, object> _translatedGrids = new();
+
+    /// <summary>
+    /// Translates the texts of the windows as they load (nothing changes in English). The column
+    /// headers of the data grids are translated here, because the shared library doesn't
+    /// reference the data grid; a column added later is translated when it comes in.
+    /// </summary>
+    private static void InstallTranslator()
+    {
+        var T = DWSIM.UI.Shared.Avalonia.UiTranslator.Lookup;
+        DWSIM.UI.Shared.Avalonia.UiTranslator.Install();
+        if (!DWSIM.UI.Shared.Avalonia.UiTranslator.Installed) return;
+        void Translate(global::Avalonia.Controls.DataGridColumn col)
+        {
+            if (col.Header is string h && T(h) is string t) col.Header = t;
+        }
+        DWSIM.UI.Shared.Avalonia.UiTranslator.AddHandler(c =>
+        {
+            if (c is not global::Avalonia.Controls.DataGrid g || DWSIM.UI.Shared.Avalonia.UiTranslator.GetNoTranslate(g)) return;
+            foreach (var col in g.Columns) Translate(col);
+            if (_translatedGrids.TryGetValue(g, out _)) return;
+            _translatedGrids.Add(g, new object());
+            g.Columns.CollectionChanged += (s, e) =>
+            {
+                if (e.NewItems == null) return;
+                foreach (var col in e.NewItems.OfType<global::Avalonia.Controls.DataGridColumn>()) Translate(col);
+            };
+        });
     }
 
     public override void RegisterServices()
@@ -49,6 +80,7 @@ public class App : Application
         // The language of the interface, before any text is translated. A change in the settings
         // takes effect at the next start.
         DWSIM.UI.Shared.Avalonia.Localization.SetCulture(DWSIM.GlobalSettings.Settings.UILanguage);
+        InstallTranslator();
 
         // Apply the persisted UI scaling factor before any window is built, so the whole interface -
         // fonts, control heights and menu icons - comes up at the chosen size (issue #17).
@@ -80,9 +112,40 @@ public class App : Application
                 main.Opened += (_, _) => main.OpenFlowsheetFile(filePath);
 
             InstallFileActivationHandler(main);
+
+            desktop.Exit += (_, _) => { if (RestartOnExit) StartAgain(); };
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    /// <summary>
+    /// True when the user asked to restart DWSIM (after a change of language): the program starts
+    /// again once it exits. The main window clears it if the user decides to keep DWSIM open.
+    /// </summary>
+    internal static bool RestartOnExit { get; set; }
+
+    /// <summary>Closes the main window, which asks about the open simulations, and starts DWSIM again once it exits.</summary>
+    internal static void RequestRestart()
+    {
+        if (Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime desktop || desktop.MainWindow == null) return;
+        RestartOnExit = true;
+        desktop.MainWindow.Close();
+    }
+
+    private static void StartAgain()
+    {
+        try
+        {
+            var exe = System.Environment.ProcessPath;
+            if (string.IsNullOrEmpty(exe)) return;
+            var psi = new System.Diagnostics.ProcessStartInfo(exe) { UseShellExecute = false, WorkingDirectory = System.AppContext.BaseDirectory };
+            // a framework-dependent build that runs as "dotnet DWSIM.UI.Desktop.Avalonia.dll"
+            if (string.Equals(Path.GetFileNameWithoutExtension(exe), "dotnet", System.StringComparison.OrdinalIgnoreCase))
+                psi.ArgumentList.Add(typeof(App).Assembly.Location);
+            System.Diagnostics.Process.Start(psi);
+        }
+        catch { }
     }
 
     private void OnUIThreadException(object? sender, global::Avalonia.Threading.DispatcherUnhandledExceptionEventArgs e)
@@ -98,7 +161,7 @@ public class App : Application
 
         try
         {
-            fs.ShowMessage("Unexpected error: " + ex.Message, DWSIM.Interfaces.IFlowsheet.MessageType.GeneralError);
+            fs.ShowMessage(L10n.T("Unexpected error: {0}", ex.Message), DWSIM.Interfaces.IFlowsheet.MessageType.GeneralError);
             e.Handled = true;
         }
         catch { }

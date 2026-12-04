@@ -11,6 +11,7 @@ using DWSIM.Thermodynamics.PropertyPackages;
 using DWSIM.Thermodynamics.PropertyPackages.Auxiliary;
 using DWSIM.Thermodynamics.AdvancedEOS;
 using f = DWSIM.Interfaces.Enums.FlashSetting;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -48,7 +49,7 @@ public class PropertyPackageEditorWindow : Window
         foreach (var kv in DWSIM.Thermodynamics.PropertyPackages.Auxiliary.FlashAlgorithms.FlashAlgorithm.GetDefaultSettings())
             if (!_pp.FlashSettings.ContainsKey(kv.Key)) _pp.FlashSettings[kv.Key] = kv.Value;
 
-        Title = $"Edit '{pp.Tag}' ({pp.ComponentName})";
+        Title = L10n.T("Edit '{0}' ({1})", pp.Tag, pp.ComponentName);
         Width = 820;
         Height = 580;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
@@ -1038,8 +1039,7 @@ public class PropertyPackageEditorWindow : Window
         panel.Children.Add(MakeHeader("Forced Solids"));
         panel.Children.Add(new TextBlock
         {
-            Text = "Select the compounds which will be forcedly put into the solid phase.\n" +
-                   "This setting works only with the Nested Loops SVLE (Eutetic) Flash Algorithm.",
+            Text = L10n.T("Select the compounds which will be forcedly put into the solid phase.\nThis setting works only with the Nested Loops SVLE (Eutetic) Flash Algorithm."),
             FontSize = DWSIM.UI.Shared.Avalonia.UiScale.Font(10),
             Foreground = new SolidColorBrush(Color.Parse("#777")),
             TextWrapping = TextWrapping.Wrap,
@@ -1072,12 +1072,7 @@ public class PropertyPackageEditorWindow : Window
         panel.Children.Add(MakeHeader("Override Phase Properties"));
         panel.Children.Add(new TextBlock
         {
-            Text = "Write a Python script to override a calculated phase property. Select the " +
-                   "Phase/Property pair and write the script, which must set a variable named " +
-                   "'propval' with the override value.\n\n" +
-                   "Available variables: 'flowsheet' (the flowsheet), 'this' (the property package), " +
-                   "'matstr' (the associated material stream), 'phase' (the current phase), " +
-                   "'currval' (the current value), 'T' (K) and 'P' (Pa) of the material stream.",
+            Text = L10n.T("Write a Python script to override a calculated phase property. Select the Phase/Property pair and write the script, which must set a variable named 'propval' with the override value.\n\nAvailable variables: 'flowsheet' (the flowsheet), 'this' (the property package), 'matstr' (the associated material stream), 'phase' (the current phase), 'currval' (the current value), 'T' (K) and 'P' (Pa) of the material stream."),
             FontSize = DWSIM.UI.Shared.Avalonia.UiScale.Font(10),
             Foreground = new SolidColorBrush(Color.Parse("#777")),
             TextWrapping = TextWrapping.Wrap,
@@ -1184,7 +1179,7 @@ public class PropertyPackageEditorWindow : Window
             VerticalAlignment = VerticalAlignment.Center
         };
         btn.Classes.Add("panel");
-        ToolTip.SetTip(btn, $"Regress the {model} parameters for {c1} + {c2} from experimental data.");
+        ToolTip.SetTip(btn, L10n.T("Regress the {0} parameters for {1} + {2} from experimental data.", model, c1, c2));
 
         btn.Click += (_, _) =>
         {

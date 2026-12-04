@@ -5,6 +5,7 @@ using DWSIM.Interfaces.Enums;
 using DWSIM.UI.Shared.Avalonia;
 using Reactor = DWSIM.UnitOperations.Reactors.Reactor;
 using Reactors = DWSIM.UnitOperations.Reactors;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Editors
 {
@@ -145,8 +146,8 @@ namespace DWSIM.UI.Desktop.Editors
                 (cb, e) => { reactor.UseUtilityStream = cb.IsChecked.GetValueOrDefault(); Apply(); });
 
             calcInternal = panel.CreateAndAddCheckBoxRow(stirred
-                    ? "Auto-Calculate Internal HTC (Stirred Vessel)"
-                    : "Auto-Calculate Internal HTC (Dittus-Boelter)",
+                    ? L10n.T("Auto-Calculate Internal HTC (Stirred Vessel)")
+                    : L10n.T("Auto-Calculate Internal HTC (Dittus-Boelter)"),
                 reactor.CalculateInternalHTC,
                 (cb, e) => { reactor.CalculateInternalHTC = cb.IsChecked.GetValueOrDefault(); Apply(); });
 

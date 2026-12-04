@@ -40,7 +40,8 @@ Options:
   --domain <name>      Only this domain (may repeat).
   --language <code>    Only this language (may repeat).
   --require-complete   check: exit with 1 when a text is missing or fuzzy.
-  --verbose            check: list the glossary warnings.
+  --verbose            check: list the glossary warnings; extract: list the texts built at
+                       run time, which the code should pass to L10n.T(""... {0}"", value).
   --legacy <file>      seed: the JSON file that lists the old .resx files of each language.
 
 Exit codes: 0 when everything is fine, 1 when --require-complete finds a missing text, 2 on errors.";
@@ -88,7 +89,7 @@ Exit codes: 0 when everything is fine, 1 when --require-complete finds a missing
                 var config = Config.Load(configPath);
                 switch (command)
                 {
-                    case "extract": return Commands.Extract(config, domains, Console.Out);
+                    case "extract": return Commands.Extract(config, domains, Console.Out, verbose);
                     case "merge": return Commands.Merge(config, domains, languages, Console.Out);
                     case "check": return Commands.Check(config, domains, languages, requireComplete, verbose, Console.Out);
                     case "seed":

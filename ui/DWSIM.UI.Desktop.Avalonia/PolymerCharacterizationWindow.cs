@@ -11,6 +11,7 @@ using DWSIM.Interfaces.Enums.GraphicObjects;
 using DWSIM.Thermodynamics.BaseClasses;
 using DWSIM.Thermodynamics.Streams;
 using DWSIM.UI.Shared.Avalonia;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -198,11 +199,11 @@ public class PolymerCharacterizationWindow : Window
             _btnAdd.IsEnabled = true;
             double mwCut = m2 / m1;
             string note = mwCut < _mn * _pdi * 0.999 ? "  (add cuts to reach the target Mw)" : "";
-            _status.Text = $"{cuts.Count} cuts  |  Mn = {m1:N0}, Mw = {mwCut:N0} g/mol (target Mw = {_mn * _pdi:N0}){note}";
+            _status.Text = L10n.T("{0} cuts  |  Mn = {1:N0}, Mw = {2:N0} g/mol (target Mw = {3:N0}){4}", cuts.Count, m1, mwCut, _mn * _pdi, note);
         }
         catch (Exception ex)
         {
-            _status.Text = "Could not characterize: " + ex.Message;
+            _status.Text = L10n.T("Could not characterize: {0}", ex.Message);
         }
     }
 
@@ -256,10 +257,10 @@ public class PolymerCharacterizationWindow : Window
                 }
 
             _flowsheet.UpdateInterface();
-            _status.Text = $"Copolymer '{name}' added ({_massB:F0}% B, Mn={_coMn:N0}).";
+            _status.Text = L10n.T("Copolymer '{0}' added ({1:F0}% B, Mn={2:N0}).", name, _massB, _coMn);
             _flowsheet.ShowMessage(_status.Text, IFlowsheet.MessageType.Information);
         }
-        catch (Exception ex) { _status.Text = "Could not add copolymer: " + ex.Message; }
+        catch (Exception ex) { _status.Text = L10n.T("Could not add copolymer: {0}", ex.Message); }
     }
 
     private void AddToFlowsheet()
@@ -289,12 +290,12 @@ public class PolymerCharacterizationWindow : Window
             }
 
             _flowsheet.UpdateInterface();
-            _status.Text = $"{_cuts.Count} cut(s) added to the simulation.";
+            _status.Text = L10n.T("{0} cut(s) added to the simulation.", _cuts.Count);
             _flowsheet.ShowMessage(_status.Text, IFlowsheet.MessageType.Information);
         }
         catch (Exception ex)
         {
-            _status.Text = "Could not add cuts: " + ex.Message;
+            _status.Text = L10n.T("Could not add cuts: {0}", ex.Message);
         }
     }
 }

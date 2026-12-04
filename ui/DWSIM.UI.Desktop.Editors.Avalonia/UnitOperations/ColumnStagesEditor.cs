@@ -14,6 +14,7 @@ using Column = DWSIM.UnitOperations.UnitOperations.Column;
 using Stage = DWSIM.UnitOperations.UnitOperations.Auxiliary.SepOps.Stage;
 using Thickness = Avalonia.Thickness;
 using cv = DWSIM.SharedClasses.SystemsOfUnits.Converter;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Editors
 {
@@ -176,11 +177,11 @@ namespace DWSIM.UI.Desktop.Editors
 
             grid.Columns.Add(Column("Stage", "Stage", 0.6, readOnly: true));
             grid.Columns.Add(Column("Name", "Name", 1.4));
-            grid.Columns.Add(Column("Pressure (" + su.pressure + ")", "Pressure", 1.1));
+            grid.Columns.Add(Column(L10n.T("Pressure ({0})", su.pressure), "Pressure", 1.1));
             grid.Columns.Add(Column("Efficiency", "Efficiency", 1.0));
-            grid.Columns.Add(Column("Total Hole Area (" + su.area + ")", "HoleArea", 1.2));
-            grid.Columns.Add(Column("Downcomer Length (" + su.distance + ")", "DowncomerLength", 1.2));
-            grid.Columns.Add(Column("Downcomer Height (" + su.distance + ")", "DowncomerHeight", 1.2));
+            grid.Columns.Add(Column(L10n.T("Total Hole Area ({0})", su.area), "HoleArea", 1.2));
+            grid.Columns.Add(Column(L10n.T("Downcomer Length ({0})", su.distance), "DowncomerLength", 1.2));
+            grid.Columns.Add(Column(L10n.T("Downcomer Height ({0})", su.distance), "DowncomerHeight", 1.2));
 
             var note = new TextBlock
             {

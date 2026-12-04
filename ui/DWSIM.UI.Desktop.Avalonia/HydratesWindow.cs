@@ -11,6 +11,7 @@ using DWSIM.Thermodynamics.Streams;
 using DWSIM.Thermodynamics.Utilities.Hydrates;
 using DWSIM.UI.Shared.Avalonia;
 using cv = DWSIM.SharedClasses.SystemsOfUnits.Converter;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -123,8 +124,8 @@ public sealed class HydratesWindow : Window
         ShowResults(res, vaporOnly);
         _btnRun.IsEnabled = true;
         _status.Text = res.FormsHydrate
-            ? "Hydrates form at the stream conditions."
-            : "Hydrates don't form at the stream conditions.";
+            ? L10n.T("Hydrates form at the stream conditions.")
+            : L10n.T("Hydrates don't form at the stream conditions.");
     }
 
     private void ShowResults(HydrateResults res, bool vaporOnly)
@@ -142,7 +143,7 @@ public sealed class HydratesWindow : Window
         // above 600 atm the models have no meaningful answer
         p.CreateAndAddTwoLabelsRow("Formation Pressure at Stream T",
             res.FormationPressure > 600 * 101325
-                ? "not determined"
+                ? L10n.T("not determined")
                 : Fmt(cv.ConvertFromSI(_su.pressure, res.FormationPressure)) + " " + _su.pressure);
         p.CreateAndAddTwoLabelsRow("Structure at Stream T", res.StructureAtStreamTemperature);
         p.CreateAndAddTwoLabelsRow("Phases at Stream T",
@@ -151,7 +152,7 @@ public sealed class HydratesWindow : Window
 
         p.CreateAndAddTwoLabelsRow("Formation Temperature at Stream P",
             res.FormationTemperature < 0
-                ? "not determined"
+                ? L10n.T("not determined")
                 : Fmt(cv.ConvertFromSI(_su.temperature, res.FormationTemperature)) + " " + _su.temperature);
         p.CreateAndAddTwoLabelsRow("Structure at Stream P", res.StructureAtStreamPressure);
         p.CreateAndAddTwoLabelsRow("Phases at Stream P",
@@ -159,7 +160,7 @@ public sealed class HydratesWindow : Window
                 res.FormationTemperature, res.DetailsAtStreamPressure));
 
         p.CreateAndAddLabelRow("Verdict");
-        p.CreateAndAddTwoLabelsRow("Hydrates Form", res.FormsHydrate ? "Yes" : "No");
+        p.CreateAndAddTwoLabelsRow("Hydrates Form", res.FormsHydrate ? L10n.T("Yes") : L10n.T("No"));
         p.CreateAndAddTwoLabelsRow("Structure", res.FormsHydrate ? res.FormedStructure : "-");
 
         AddPhaseComposition(p, "Hydrate Phase Composition (at stream T)", res.DetailsAtStreamTemperature);

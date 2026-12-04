@@ -5,6 +5,7 @@ using DWSIM.Interfaces;
 using DWSIM.Interfaces.Enums.GraphicObjects;
 using DWSIM.Thermodynamics.Streams;
 using DWSIM.UI.Shared.Avalonia;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Editors
 {
@@ -264,7 +265,7 @@ namespace DWSIM.UI.Desktop.Editors
         {
             var p = new AvaloniaEditorPanel();
             p.CreateAndAddLabelRow("Object not found");
-            p.CreateAndAddDescriptionRow($"A simulation object named '{name}' doesn't exist in the flowsheet.");
+            p.CreateAndAddDescriptionRow(L10n.T("A simulation object named '{0}' doesn't exist in the flowsheet.", name));
             return p;
         }
     }

@@ -12,6 +12,7 @@ using DWSIM.Interfaces;
 using DWSIM.Thermodynamics.Utilities.BlackOil;
 using DWSIM.UI.Shared.Avalonia;
 using Newtonsoft.Json;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -181,7 +182,7 @@ public sealed class BlackOilCompoundCreatorWindow : Window
         catch (Exception ex)
         {
             _lblSG.Text = _lblMW.Text = _lblNBP.Text = "-";
-            _status.Text = "Error: " + ex.Message;
+            _status.Text = L10n.T("Error: {0}", ex.Message);
         }
     }
 
@@ -211,7 +212,7 @@ public sealed class BlackOilCompoundCreatorWindow : Window
             _lblCalReport.Text = $"Rs {r.RsPoints} pts | Bo {r.BoPoints} pts | Visc {r.ViscPoints} pts | Pb {(r.PbSet ? "measured" : "-")}";
             _status.Text = "";
         }
-        catch (Exception ex) { _status.Text = "Calibration error: " + ex.Message; }
+        catch (Exception ex) { _status.Text = L10n.T("Calibration error: {0}", ex.Message); }
     }
 
     private List<BlackOilLabPoint> ParseLabPoints()
@@ -271,12 +272,12 @@ public sealed class BlackOilCompoundCreatorWindow : Window
             File.WriteAllText(path, JsonConvert.SerializeObject(compound, Formatting.Indented));
             _tbOutput.Text = path;
 
-            _status.Text = "Saved to " + path + ". Restart DWSIM and select the Black Oil property package to use it.";
+            _status.Text = L10n.T("Saved to {0}. Restart DWSIM and select the Black Oil property package to use it.", path);
             _flowsheet?.ShowMessage("Black-oil compound saved to " + path + ".", IFlowsheet.MessageType.Information);
         }
         catch (Exception ex)
         {
-            _status.Text = "Could not save: " + ex.Message;
+            _status.Text = L10n.T("Could not save: {0}", ex.Message);
         }
     }
 

@@ -11,6 +11,7 @@ using DWSIM.UI.Desktop.Avalonia.Controls;
 using DWSIM.UI.Shared.Avalonia;
 using cv = DWSIM.SharedClasses.SystemsOfUnits.Converter;
 using sc = DWSIM.Thermodynamics.ShortcutUtilities;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -137,7 +138,7 @@ public partial class PhaseEnvelopeWindow : Window
                 if (bubble) _options.BubbleUseCustomParameters = v; else _options.DewUseCustomParameters = v;
             });
         c.CreateAndAddDescriptionRow(
-            $"Use the custom initialization options if the generated curve for {what} points has invalid points.");
+            L10n.T("Use the custom initialization options if the generated curve for {0} points has invalid points.", what));
 
         var initialFlash = bubble ? _options.BubbleCurveInitialFlash : _options.DewCurveInitialFlash;
         c.CreateAndAddDropDownRow("Initial Flash", flashes, Math.Max(0, flashes.IndexOf(initialFlash)),
@@ -148,7 +149,7 @@ public partial class PhaseEnvelopeWindow : Window
                 if (bubble) _options.BubbleCurveInitialFlash = v; else _options.DewCurveInitialFlash = v;
             });
 
-        c.CreateAndAddTextBoxRow(nf, "Initial Pressure (" + su.pressure + ")",
+        c.CreateAndAddTextBoxRow(nf, L10n.T("Initial Pressure ({0})", su.pressure),
             cv.ConvertFromSI(su.pressure, bubble ? _options.BubbleCurveInitialPressure : _options.DewCurveInitialPressure),
             (tb, e) =>
             {
@@ -157,7 +158,7 @@ public partial class PhaseEnvelopeWindow : Window
                 if (bubble) _options.BubbleCurveInitialPressure = si; else _options.DewCurveInitialPressure = si;
             });
 
-        c.CreateAndAddTextBoxRow(nf, "Initial Temperature (" + su.temperature + ")",
+        c.CreateAndAddTextBoxRow(nf, L10n.T("Initial Temperature ({0})", su.temperature),
             cv.ConvertFromSI(su.temperature, bubble ? _options.BubbleCurveInitialTemperature : _options.DewCurveInitialTemperature),
             (tb, e) =>
             {
@@ -166,7 +167,7 @@ public partial class PhaseEnvelopeWindow : Window
                 if (bubble) _options.BubbleCurveInitialTemperature = si; else _options.DewCurveInitialTemperature = si;
             });
 
-        c.CreateAndAddTextBoxRow(nf, "Maximum Temperature (" + su.temperature + ")",
+        c.CreateAndAddTextBoxRow(nf, L10n.T("Maximum Temperature ({0})", su.temperature),
             cv.ConvertFromSI(su.temperature, bubble ? _options.BubbleCurveMaximumTemperature : _options.DewCurveMaximumTemperature),
             (tb, e) =>
             {
@@ -175,7 +176,7 @@ public partial class PhaseEnvelopeWindow : Window
                 if (bubble) _options.BubbleCurveMaximumTemperature = si; else _options.DewCurveMaximumTemperature = si;
             });
 
-        c.CreateAndAddTextBoxRow(nf, "Pressure Step (" + su.deltaP + ")",
+        c.CreateAndAddTextBoxRow(nf, L10n.T("Pressure Step ({0})", su.deltaP),
             cv.ConvertFromSI(su.deltaP, bubble ? _options.BubbleCurveDeltaP : _options.DewCurveDeltaP),
             (tb, e) =>
             {
@@ -184,7 +185,7 @@ public partial class PhaseEnvelopeWindow : Window
                 if (bubble) _options.BubbleCurveDeltaP = si; else _options.DewCurveDeltaP = si;
             });
 
-        c.CreateAndAddTextBoxRow(nf, "Temperature Step (" + su.deltaT + ")",
+        c.CreateAndAddTextBoxRow(nf, L10n.T("Temperature Step ({0})", su.deltaT),
             cv.ConvertFromSI(su.deltaT, bubble ? _options.BubbleCurveDeltaT : _options.DewCurveDeltaT),
             (tb, e) =>
             {
@@ -233,7 +234,7 @@ public partial class PhaseEnvelopeWindow : Window
         var tag = _streams[_cbStream.SelectedIndex];
         if (_flowsheet.GetFlowsheetSimulationObject(tag) is not MaterialStream ms)
         {
-            StatusLabel.Text = $"'{tag}' is not a material stream.";
+            StatusLabel.Text = L10n.T("'{0}' is not a material stream.", tag);
             return;
         }
 
@@ -267,14 +268,14 @@ public partial class PhaseEnvelopeWindow : Window
                 _plot.Clear();
                 GridData.ItemsSource = null;
                 _lastReport = results.ExceptionResult.Message;
-                StatusLabel.Text = "Calculation failed: " + results.ExceptionResult.Message;
+                StatusLabel.Text = L10n.T("Calculation failed: {0}", results.ExceptionResult.Message);
                 return;
             }
 
             _lastReport = results.TextOutput;
             RenderPlot(results, calcType, ms, tag);
             PopulateDataGrid();
-            StatusLabel.Text = $"Done. {_plot.Series.Count} curve(s) plotted.";
+            StatusLabel.Text = L10n.T("Done. {0} curve(s) plotted.", _plot.Series.Count);
         }
         catch (Exception ex)
         {
@@ -317,83 +318,83 @@ public partial class PhaseEnvelopeWindow : Window
                 _plot.PlotTitle = "Pressure/Temperature diagram";
                 _plot.XAxisTitle = $"Temperature ({su.temperature})";
                 _plot.YAxisTitle = $"Pressure ({su.pressure})";
-                _plot.AddSeries("Bubble Points", C("TB"), C("PB"));
-                _plot.AddSeries("Dew Points", C("TD"), C("PD"));
+                _plot.AddSeries(L10n.T("Bubble Points"), C("TB"), C("PB"));
+                _plot.AddSeries(L10n.T("Dew Points"), C("TD"), C("PD"));
                 if (cp != null && cp.Count >= 2)
-                    _plot.AddSeries("Critical Point", new[] { cp[0] }, new[] { cp[1] }, scatter: true);
+                    _plot.AddSeries(L10n.T("Critical Point"), new[] { cp[0] }, new[] { cp[1] }, scatter: true);
                 if (_options.PhaseIdentificationCurve)
-                    _plot.AddSeries("Phase Identification Parameter", C("TI"), C("PI"));
+                    _plot.AddSeries(L10n.T("Phase Identification Parameter"), C("TI"), C("PI"));
                 if (_options.QualityLine)
-                    _plot.AddSeries($"Quality Curve VF = {_options.QualityValue}", C("TQ"), C("PQ"));
+                    _plot.AddSeries(L10n.T("Quality Curve VF = {0}", _options.QualityValue), C("TQ"), C("PQ"));
                 if (_options.StabilityCurve)
-                    _plot.AddSeries("Stability Curve", C("TE"), C("PE"));
+                    _plot.AddSeries(L10n.T("Stability Curve"), C("TE"), C("PE"));
                 if (_options.OperatingPoint)
-                    _plot.AddSeries("Operating Point", new[] { opT }, new[] { opP }, scatter: true);
-                _plot.AddSeries("SLE Liquidus", C("TSLE1"), C("PSLE1"));
-                _plot.AddSeries("SLE Solidus", C("TSLE2"), C("PSLE2"));
-                _plot.AddSeries("Widom Line (Cp)", C("TWidomCp"), C("PWidomCp"), dashes: new double[] { 4, 3 });
-                _plot.AddSeries("Widom Line (kT)", C("TWidomBetaT"), C("PWidomBetaT"), dashes: new double[] { 6, 2, 2, 2 });
-                _plot.AddSeries("Widom Line (avg)", C("TWidomAvg"), C("PWidomAvg"));
+                    _plot.AddSeries(L10n.T("Operating Point"), new[] { opT }, new[] { opP }, scatter: true);
+                _plot.AddSeries(L10n.T("SLE Liquidus"), C("TSLE1"), C("PSLE1"));
+                _plot.AddSeries(L10n.T("SLE Solidus"), C("TSLE2"), C("PSLE2"));
+                _plot.AddSeries(L10n.T("Widom Line (Cp)"), C("TWidomCp"), C("PWidomCp"), dashes: new double[] { 4, 3 });
+                _plot.AddSeries(L10n.T("Widom Line (kT)"), C("TWidomBetaT"), C("PWidomBetaT"), dashes: new double[] { 6, 2, 2, 2 });
+                _plot.AddSeries(L10n.T("Widom Line (avg)"), C("TWidomAvg"), C("PWidomAvg"));
                 break;
 
             case sc.CalculationType.PhaseEnvelopePH:
                 _plot.PlotTitle = "Pressure/Enthalpy diagram";
                 _plot.XAxisTitle = $"Enthalpy ({su.enthalpy})";
                 _plot.YAxisTitle = $"Pressure ({su.pressure})";
-                _plot.AddSeries("Bubble Points", C("HB"), C("PB"));
-                _plot.AddSeries("Dew Points", C("HD"), C("PD"));
+                _plot.AddSeries(L10n.T("Bubble Points"), C("HB"), C("PB"));
+                _plot.AddSeries(L10n.T("Dew Points"), C("HD"), C("PD"));
                 if (_options.OperatingPoint)
-                    _plot.AddSeries("Operating Point", new[] { opH }, new[] { opP }, scatter: true);
+                    _plot.AddSeries(L10n.T("Operating Point"), new[] { opH }, new[] { opP }, scatter: true);
                 break;
 
             case sc.CalculationType.PhaseEnvelopePS:
                 _plot.PlotTitle = "Pressure/Entropy diagram";
                 _plot.XAxisTitle = $"Entropy ({su.entropy})";
                 _plot.YAxisTitle = $"Pressure ({su.pressure})";
-                _plot.AddSeries("Bubble Points", C("SB"), C("PB"));
-                _plot.AddSeries("Dew Points", C("SD"), C("PD"));
+                _plot.AddSeries(L10n.T("Bubble Points"), C("SB"), C("PB"));
+                _plot.AddSeries(L10n.T("Dew Points"), C("SD"), C("PD"));
                 if (_options.OperatingPoint)
-                    _plot.AddSeries("Operating Point", new[] { opS }, new[] { opP }, scatter: true);
+                    _plot.AddSeries(L10n.T("Operating Point"), new[] { opS }, new[] { opP }, scatter: true);
                 break;
 
             case sc.CalculationType.PhaseEnvelopeTH:
                 _plot.PlotTitle = "Temperature/Enthalpy diagram";
                 _plot.XAxisTitle = $"Enthalpy ({su.enthalpy})";
                 _plot.YAxisTitle = $"Temperature ({su.temperature})";
-                _plot.AddSeries("Bubble Points", C("HB"), C("TB"));
-                _plot.AddSeries("Dew Points", C("HD"), C("TD"));
+                _plot.AddSeries(L10n.T("Bubble Points"), C("HB"), C("TB"));
+                _plot.AddSeries(L10n.T("Dew Points"), C("HD"), C("TD"));
                 if (_options.OperatingPoint)
-                    _plot.AddSeries("Operating Point", new[] { opH }, new[] { opT }, scatter: true);
+                    _plot.AddSeries(L10n.T("Operating Point"), new[] { opH }, new[] { opT }, scatter: true);
                 break;
 
             case sc.CalculationType.PhaseEnvelopeTS:
                 _plot.PlotTitle = "Temperature/Entropy diagram";
                 _plot.XAxisTitle = $"Entropy ({su.entropy})";
                 _plot.YAxisTitle = $"Temperature ({su.temperature})";
-                _plot.AddSeries("Bubble Points", C("SB"), C("TB"));
-                _plot.AddSeries("Dew Points", C("SD"), C("TD"));
+                _plot.AddSeries(L10n.T("Bubble Points"), C("SB"), C("TB"));
+                _plot.AddSeries(L10n.T("Dew Points"), C("SD"), C("TD"));
                 if (_options.OperatingPoint)
-                    _plot.AddSeries("Operating Point", new[] { opS }, new[] { opT }, scatter: true);
+                    _plot.AddSeries(L10n.T("Operating Point"), new[] { opS }, new[] { opT }, scatter: true);
                 break;
 
             case sc.CalculationType.PhaseEnvelopeVT:
                 _plot.PlotTitle = "Volume/Temperature diagram";
                 _plot.XAxisTitle = $"Temperature ({su.temperature})";
                 _plot.YAxisTitle = $"Volume ({su.molar_volume})";
-                _plot.AddSeries("Bubble Points", C("TB"), C("VB"));
-                _plot.AddSeries("Dew Points", C("TD"), C("VD"));
+                _plot.AddSeries(L10n.T("Bubble Points"), C("TB"), C("VB"));
+                _plot.AddSeries(L10n.T("Dew Points"), C("TD"), C("VD"));
                 if (cp != null && cp.Count >= 3)
-                    _plot.AddSeries("Critical Point", new[] { cp[0] }, new[] { cp[2] }, scatter: true);
+                    _plot.AddSeries(L10n.T("Critical Point"), new[] { cp[0] }, new[] { cp[2] }, scatter: true);
                 break;
 
             default: // PhaseEnvelopeVP
                 _plot.PlotTitle = "Volume/Pressure diagram";
                 _plot.XAxisTitle = $"Pressure ({su.pressure})";
                 _plot.YAxisTitle = $"Volume ({su.molar_volume})";
-                _plot.AddSeries("Bubble Points", C("PB"), C("VB"));
-                _plot.AddSeries("Dew Points", C("PD"), C("VD"));
+                _plot.AddSeries(L10n.T("Bubble Points"), C("PB"), C("VB"));
+                _plot.AddSeries(L10n.T("Dew Points"), C("PD"), C("VD"));
                 if (cp != null && cp.Count >= 3)
-                    _plot.AddSeries("Critical Point", new[] { cp[1] }, new[] { cp[2] }, scatter: true);
+                    _plot.AddSeries(L10n.T("Critical Point"), new[] { cp[1] }, new[] { cp[2] }, scatter: true);
                 break;
         }
 
@@ -413,8 +414,8 @@ public partial class PhaseEnvelopeWindow : Window
     private void PopulateDataGrid()
     {
         var nf = _flowsheet.FlowsheetOptions.NumberFormat;
-        var bubble = _plot.Series.FirstOrDefault(s => s.Title == "Bubble Points");
-        var dew = _plot.Series.FirstOrDefault(s => s.Title == "Dew Points");
+        var bubble = _plot.Series.FirstOrDefault(s => s.Title == L10n.T("Bubble Points"));
+        var dew = _plot.Series.FirstOrDefault(s => s.Title == L10n.T("Dew Points"));
         int n = Math.Max(bubble?.Count ?? 0, dew?.Count ?? 0);
 
         var rows = new List<PhaseRow>();
@@ -428,8 +429,8 @@ public partial class PhaseEnvelopeWindow : Window
             });
 
         GridData.Columns.Clear();
-        GridData.Columns.Add(new DataGridTextColumn { Header = $"Bubble {_plot.XAxisTitle}", Binding = new global::Avalonia.Data.Binding("BX"), Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
-        GridData.Columns.Add(new DataGridTextColumn { Header = $"Bubble {_plot.YAxisTitle}", Binding = new global::Avalonia.Data.Binding("BY"), Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
+        GridData.Columns.Add(new DataGridTextColumn { Header = L10n.T("Bubble {0}", _plot.XAxisTitle), Binding = new global::Avalonia.Data.Binding("BX"), Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
+        GridData.Columns.Add(new DataGridTextColumn { Header = L10n.T("Bubble {0}", _plot.YAxisTitle), Binding = new global::Avalonia.Data.Binding("BY"), Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
         GridData.Columns.Add(new DataGridTextColumn { Header = $"Dew {_plot.XAxisTitle}", Binding = new global::Avalonia.Data.Binding("DX"), Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
         GridData.Columns.Add(new DataGridTextColumn { Header = $"Dew {_plot.YAxisTitle}", Binding = new global::Avalonia.Data.Binding("DY"), Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
         GridData.ItemsSource = rows;

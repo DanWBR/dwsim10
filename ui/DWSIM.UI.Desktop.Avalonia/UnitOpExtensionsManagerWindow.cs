@@ -8,6 +8,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using DWSIM.Interfaces;
 using DWSIM.UnitOperations.UnitOperations;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -188,8 +189,8 @@ public sealed class UnitOpExtensionsManagerWindow : Window
     {
         _lblName.Text = er?.Extension.Name ?? "-";
         _lblDesc.Text = er?.Extension.Description ?? "";
-        _lblAuthor.Text = er == null ? "" : "Author: " + (er.Extension.Author ?? "-");
-        _lblWebsite.Text = er == null ? "" : "Website: " + (er.Extension.Website ?? "-");
+        _lblAuthor.Text = er == null ? "" : L10n.T("Author: {0}", er.Extension.Author ?? "-");
+        _lblWebsite.Text = er == null ? "" : L10n.T("Website: {0}", er.Extension.Website ?? "-");
     }
 
     /// <summary>
@@ -208,6 +209,6 @@ public sealed class UnitOpExtensionsManagerWindow : Window
         }
         uo.AttachedExtensions = updated;
 
-        _status.Text = $"{updated.Count} extension(s) attached to {uo.GraphicObject.Tag}.";
+        _status.Text = L10n.T("{0} extension(s) attached to {1}.", updated.Count, uo.GraphicObject.Tag);
     }
 }

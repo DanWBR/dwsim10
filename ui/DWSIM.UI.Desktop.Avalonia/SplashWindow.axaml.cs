@@ -6,6 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Threading;
 using DWSIM.SharedClasses;
 using DWSIM.Thermodynamics.BaseClasses;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -54,7 +55,7 @@ public partial class SplashWindow : Window
             {
                 var patronsList = Patrons.GetShortList();
                 Dispatcher.UIThread.Post(() =>
-                    LblPatrons.Text = "Special thanks to the following Patrons/Sponsors: " + patronsList);
+                    LblPatrons.Text = L10n.T("Special thanks to the following Patrons/Sponsors: {0}", patronsList));
             }
             catch
             {

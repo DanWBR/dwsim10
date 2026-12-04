@@ -6,6 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using DWSIM.UI.Shared.Avalonia;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -79,8 +80,7 @@ public sealed class BackupRecoveryWindow : Window
     {
         var header = new TextBlock
         {
-            Text = "The previous session did not close normally. These backup copies were found; " +
-                   "tick the ones to reopen.",
+            Text = L10n.T("The previous session did not close normally. These backup copies were found; tick the ones to reopen."),
             TextWrapping = TextWrapping.Wrap,
             Margin = new global::Avalonia.Thickness(0, 0, 0, 8)
         };

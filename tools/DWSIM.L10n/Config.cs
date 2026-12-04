@@ -33,6 +33,12 @@ namespace DWSIM.Tools.L10n
 
         /// <summary>"text" (default), "plural" (singular, plural) or "key" (key, English text).</summary>
         public string Kind { get; set; } = "text";
+
+        /// <summary>
+        /// The positions of the arguments that hold lists of texts, such as the options of a drop-down
+        /// (<c>new List&lt;string&gt; { "Molar", "Mass" }</c>): every literal inside them is a text.
+        /// </summary>
+        public List<int> ListArgs { get; set; } = new List<int>();
     }
 
     /// <summary>
@@ -58,6 +64,12 @@ namespace DWSIM.Tools.L10n
         public List<string> Sources { get; set; } = new List<string>();
 
         public List<string> Exclude { get; set; } = new List<string>();
+
+        /// <summary>
+        /// The globs of the source files, relative to the root, whose every literal is a text: the
+        /// classes that only return the options of the drop-downs.
+        /// </summary>
+        public List<string> LiteralFiles { get; set; } = new List<string>();
 
         /// <summary>The English .resx files whose entries the code reads by key.</summary>
         public List<ResxSource> Resx { get; set; } = new List<ResxSource>();

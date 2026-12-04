@@ -6,6 +6,7 @@ using Avalonia.Media;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Shared.Avalonia;
 
@@ -111,7 +112,7 @@ public static class AvaloniaEditorExtensions
 
         void SetPending(bool pending)
         {
-            ToolTip.SetTip(tb, pending ? "Press Enter to apply this value." : null);
+            ToolTip.SetTip(tb, pending ? L10n.T("Press Enter to apply this value.") : null);
             if (pending) tb.Foreground = EditingBrush; else tb.ClearValue(TemplatedControl.ForegroundProperty);
         }
 
@@ -853,7 +854,7 @@ public static class AvaloniaEditorExtensions
         var menu = new ContextMenu();
         var header = new MenuItem
         {
-            Header = $"Convert from [{unit}]",
+            Header = L10n.T("Convert from [{0}]", unit),
             IsEnabled = false
         };
         menu.Items.Add(header);
@@ -863,7 +864,7 @@ public static class AvaloniaEditorExtensions
         {
             if (alt == unit) continue;
             var altCopy = alt; // capture
-            var item = new MenuItem { Header = $"Copy as [{alt}]" };
+            var item = new MenuItem { Header = L10n.T("Copy as [{0}]", alt) };
             item.Click += (_, _) =>
             {
                 if (!double.TryParse(tb.Text, NumberStyles.Any, CultureInfo.InvariantCulture, out var current)) return;

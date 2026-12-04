@@ -13,6 +13,7 @@ using Spec = DWSIM.UnitOperations.SpecialOps.Spec;
 using SpecialOpObjectInfo = DWSIM.UnitOperations.SpecialOps.Helpers.SpecialOpObjectInfo;
 using Thickness = Avalonia.Thickness;
 using cv = DWSIM.SharedClasses.SystemsOfUnits.Converter;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Editors
 {
@@ -109,7 +110,7 @@ namespace DWSIM.UI.Desktop.Editors
                 : objects.ElementAtOrDefault(index);
 
             var selected = objects.FindIndex(x => x.Name == info.ID);
-            var objectPicker = panel.CreateAndAddDropDownRow(label + " Object", tags,
+            var objectPicker = panel.CreateAndAddDropDownRow(L10n.T("{0} Object", label), tags,
                 optional ? selected + 1 : Math.Max(0, selected), null);
 
             void ReloadProperties()
@@ -177,7 +178,7 @@ namespace DWSIM.UI.Desktop.Editors
 
             ReloadProperties();
 
-            propertyPicker = panel.CreateAndAddDropDownRow(label + " Property", captions.ToList(),
+            propertyPicker = panel.CreateAndAddDropDownRow(L10n.T("{0} Property", label), captions.ToList(),
                 Math.Max(0, properties.IndexOf(info.PropertyName ?? "")), (dd, e) => StoreProperty());
 
             if (withUnits) AddUnitPickers(panel, su, info, label, () => ShowValue());
@@ -242,7 +243,7 @@ namespace DWSIM.UI.Desktop.Editors
                 return units;
             }
 
-            var groupPicker = panel.CreateAndAddDropDownRow(label + " Units Group", groups,
+            var groupPicker = panel.CreateAndAddDropDownRow(L10n.T("{0} Units Group", label), groups,
                 Math.Max(0, groups.IndexOf(info.UnitsType.ToString())), (dd, e) =>
                 {
                     if (dd.SelectedIndex < 0) return;
@@ -257,7 +258,7 @@ namespace DWSIM.UI.Desktop.Editors
 
             var units0 = UnitsOf(info.UnitsType);
 
-            unitPicker = panel.CreateAndAddDropDownRow(label + " Units", units0,
+            unitPicker = panel.CreateAndAddDropDownRow(L10n.T("{0} Units", label), units0,
                 Math.Max(0, units0.IndexOf(info.Units ?? "")), (dd, e) =>
                 {
                     if (!(dd.SelectedItem is string picked)) return;
@@ -764,7 +765,7 @@ namespace DWSIM.UI.Desktop.Editors
                 },
                 results: panel =>
                 {
-                    panel.CreateAndAddTwoLabelsRow("Converged", recycle.Converged ? "Yes" : "No");
+                    panel.CreateAndAddTwoLabelsRow("Converged", recycle.Converged ? L10n.T("Yes") : L10n.T("No"));
                     panel.CreateAndAddResultRow("Iterations Taken", recycle.IterationsTaken.ToString());
 
                     // what the convergence log of the last solve says

@@ -9,6 +9,7 @@ using Avalonia.Media;
 using DWSIM.Automation.DynamicRunner.Insight;
 using DWSIM.Interfaces;
 using DWSIM.UI.Shared.Avalonia;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -80,7 +81,7 @@ public sealed class ExplainResultWindow : Window
         root.Children.Add(top);
         root.Children.Add(bottom);
         root.Children.Add(new ScrollViewer { Content = _body, AllowAutoHide = false });
-        _body.Children.Add(new TextBlock { Text = _objects.Count == 0 ? "The flowsheet doesn't have anything to explain yet." : "Pick an object and press Explain.", Opacity = 0.7 });
+        _body.Children.Add(new TextBlock { Text = _objects.Count == 0 ? L10n.T("The flowsheet doesn't have anything to explain yet.") : L10n.T("Pick an object and press Explain."), Opacity = 0.7 });
         return root;
     }
 
@@ -92,13 +93,13 @@ public sealed class ExplainResultWindow : Window
         if (idx < 0 || idx >= _objects.Count) return;
         var obj = _objects[idx];
         _run.IsEnabled = false; _copy.IsEnabled = false;
-        _status.Text = "Explaining " + obj.GraphicObject.Tag + "...";
+        _status.Text = L10n.T("Explaining {0}...", obj.GraphicObject.Tag);
         try
         {
             var r = await Task.Run(() => UnitInsightStudy.Explain(_fs, obj));
             _result = r;
             Show(r);
-            _status.Text = r.Warnings.Count == 0 ? "Done." : "Done, with warnings.";
+            _status.Text = r.Warnings.Count == 0 ? L10n.T("Done.") : L10n.T("Done, with warnings.");
             _copy.IsEnabled = true;
         }
         catch (Exception ex) { _status.Text = ex.Message; }

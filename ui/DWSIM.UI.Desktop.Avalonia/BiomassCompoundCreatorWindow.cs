@@ -13,6 +13,7 @@ using DWSIM.Interfaces;
 using DWSIM.Thermodynamics.Utilities.Biomass;
 using DWSIM.UI.Shared.Avalonia;
 using Newtonsoft.Json;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -94,8 +95,7 @@ public sealed class BiomassCompoundCreatorWindow : Window
         p.CreateAndAddLabelAndControlRow("Molar Weight (g/mol)", _lblMW);
         p.CreateAndAddLabelAndControlRow("Degree of Reduction", _lblGamma);
         p.CreateAndAddDescriptionRow(
-            "Per C-mol, referenced to CO2 / H2O / NH3 / SO4 (Roels-Heijnen): 4 + H/C - 2 O/C - 3 N/C + 6 S/C. " +
-            "Carbohydrate is about 4.00, yeast and bacteria about 4.2, lipid-rich biomass above 5.");
+            L10n.T("Per C-mol, referenced to CO2 / H2O / NH3 / SO4 (Roels-Heijnen): 4 + H/C - 2 O/C - 3 N/C + 6 S/C. Carbohydrate is about 4.00, yeast and bacteria about 4.2, lipid-rich biomass above 5."));
         p.CreateAndAddLabelAndControlRow("Per C-mol Formula", _lblPerCmol);
         p.CreateAndAddLabelAndControlRow("Enthalpy of Formation (kJ/kg)", _lblDHf);
 
@@ -200,13 +200,13 @@ public sealed class BiomassCompoundCreatorWindow : Window
             File.WriteAllText(path, JsonConvert.SerializeObject(compound, Formatting.Indented));
             _tbOutput.Text = path;
 
-            _status.Text = "Saved to " + path + ". Restart DWSIM to load the new compound.";
+            _status.Text = L10n.T("Saved to {0}. Restart DWSIM to load the new compound.", path);
             _flowsheet?.ShowMessage("Biomass compound saved to " + path + ".",
                 IFlowsheet.MessageType.Information);
         }
         catch (Exception ex)
         {
-            _status.Text = "Could not save: " + ex.Message;
+            _status.Text = L10n.T("Could not save: {0}", ex.Message);
         }
     }
 

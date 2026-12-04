@@ -8,6 +8,7 @@ using DWSIM.Automation.FluentAPI.Diagnostics;
 using DWSIM.Interfaces;
 using DWSIM.SharedClasses.SystemsOfUnits;
 using S = DWSIM.GlobalSettings.Settings;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -122,9 +123,8 @@ public partial class FlowsheetCheckWindow : Window
         var open = _dof?.Remaining ?? 0;
 
         LblSummary.Text = _findings.Count == 0
-            ? _title + ": the check didn't find anything wrong."
-            : _title + ": " + blockers + " blocker(s), " + warnings + " warning(s), " + infos + " note(s)" +
-              (open > 0 ? "; " + open + " specification(s) still missing." : ".");
+            ? L10n.T("{0}: the check didn't find anything wrong.", _title)
+            : open > 0 ? L10n.T("{0}: {1} blocker(s), {2} warning(s), {3} note(s); {4} specification(s) still missing.", _title, blockers, warnings, infos, open) : L10n.T("{0}: {1} blocker(s), {2} warning(s), {3} note(s).", _title, blockers, warnings, infos);
 
         GridFindings.ItemsSource = _findings.Select(f => new FindingRow(f)).ToList();
         ShowExplanation(null);
@@ -133,9 +133,9 @@ public partial class FlowsheetCheckWindow : Window
         GridObjects.ItemsSource = objects.Select(o => new ObjectRow(o)).ToList();
         LblDofSummary.Text = _dof == null ? "" :
             (_dof.IsFullySpecified
-                ? "Every catalogued object has all the values its calculation mode reads."
-                : _dof.Remaining + " specification(s) missing across " + objects.Count(o => o.Remaining > 0) + " object(s).") +
-            (_dof.Unsupported > 0 ? " " + _dof.Unsupported + " object(s) of types not catalogued; check their editors." : "");
+                ? L10n.T("Every catalogued object has all the values its calculation mode reads.")
+                : L10n.T("{0} specification(s) missing across {1} object(s).", _dof.Remaining, objects.Count(o => o.Remaining > 0))) +
+            (_dof.Unsupported > 0 ? " " + L10n.T("{0} object(s) of types not catalogued; check their editors.", _dof.Unsupported) : "");
         ShowObject(null);
     }
 
@@ -151,8 +151,8 @@ public partial class FlowsheetCheckWindow : Window
         if (finding == null)
         {
             LblTitle.Text = _findings.Count == 0
-                ? "There isn't anything to report."
-                : "Select a finding to read what it means.";
+                ? L10n.T("There isn't anything to report.")
+                : L10n.T("Select a finding to read what it means.");
             LblCode.Text = ""; LblMessage.Text = ""; LblFix.Text = "";
             LblMeaning.Text = ""; LblWhy.Text = ""; LblHow.Text = "";
             return;
@@ -161,7 +161,7 @@ public partial class FlowsheetCheckWindow : Window
         var explanation = FindingExplanations.For(finding);
         LblTitle.Text = explanation.Title;
         LblCode.Text = finding.Code + "  [" + finding.Severity.ToString().ToLowerInvariant() + "]" +
-                       (string.IsNullOrEmpty(finding.ObjectTag) ? "" : "  on " + finding.ObjectTag);
+                       (string.IsNullOrEmpty(finding.ObjectTag) ? "" : "  " + L10n.T("on {0}", finding.ObjectTag));
         LblMessage.Text = finding.Message;
         LblFix.Text = string.IsNullOrEmpty(finding.Fix) ? "" : "Fix: " + finding.Fix;
         LblMeaning.Text = explanation.Meaning;
@@ -185,9 +185,9 @@ public partial class FlowsheetCheckWindow : Window
 
         LblObjectTitle.Text = dof.ObjectTag + ": " +
             (dof.Supported
-                ? dof.Specified + " of " + dof.Required + " required specification(s) set"
-                : "specifications not catalogued for this type");
-        LblObjectMode.Text = dof.ObjectType + (string.IsNullOrEmpty(dof.Mode) ? "" : ", mode " + dof.Mode);
+                ? L10n.T("{0} of {1} required specification(s) set", dof.Specified, dof.Required)
+                : L10n.T("specifications not catalogued for this type"));
+        LblObjectMode.Text = dof.ObjectType + (string.IsNullOrEmpty(dof.Mode) ? "" : ", " + L10n.T("mode {0}", dof.Mode));
         LblObjectNote.Text = dof.Note;
 
         var su = _flowsheet.FlowsheetOptions.SelectedUnitSystem;

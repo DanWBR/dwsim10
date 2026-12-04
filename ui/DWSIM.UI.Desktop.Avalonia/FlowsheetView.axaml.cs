@@ -25,6 +25,7 @@ using DWSIM.UI.Desktop.Avalonia.Controls;
 using DWSIM.UI.Shared.Avalonia;
 using SkiaSharp;
 using unvell.ReoGrid;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -509,7 +510,7 @@ public partial class FlowsheetView : UserControl
                 if (DWSIM.GlobalSettings.Settings.UndoRedoRecalculateFlowsheet)
                     _flowsheet.RequestCalculation();
             }
-                    catch (Exception ex) { AppendLog($"Undo error: {ex.Message}"); }
+                    catch (Exception ex) { AppendLog(L10n.T("Undo error: {0}", ex.Message)); }
                 }
                 e.Handled = true;
             }
@@ -526,7 +527,7 @@ public partial class FlowsheetView : UserControl
                 if (DWSIM.GlobalSettings.Settings.UndoRedoRecalculateFlowsheet)
                     _flowsheet.RequestCalculation();
             }
-                    catch (Exception ex) { AppendLog($"Redo error: {ex.Message}"); }
+                    catch (Exception ex) { AppendLog(L10n.T("Redo error: {0}", ex.Message)); }
                 }
                 e.Handled = true;
             }
@@ -580,7 +581,7 @@ public partial class FlowsheetView : UserControl
             {
                 // Edit connections
                 OpenEditorFor(obj.Name);
-                AppendLog($"Edit connections for '{obj.Tag}'.");
+                AppendLog(L10n.T("Edit connections for '{0}'.", obj.Tag));
             }
             else if (mods.HasFlag(KeyModifiers.Alt))
             {
@@ -603,7 +604,7 @@ public partial class FlowsheetView : UserControl
             else if (mods.HasFlag(KeyModifiers.Control))
             {
                 // Debug - trigger the debug context menu action
-                AppendLog($"Debug mode for '{obj.Tag}' - use right-click > Debug Object.");
+                AppendLog(L10n.T("Debug mode for '{0}' - use right-click > Debug Object.", obj.Tag));
             }
             else
             {
@@ -814,16 +815,16 @@ public partial class FlowsheetView : UserControl
         if (string.IsNullOrEmpty(path)) return;
 
         SetStatus("Loading simulation...");
-        AppendLog($"Opening {Path.GetFileName(path)}");
+        AppendLog(L10n.T("Opening {0}", Path.GetFileName(path)));
 
         try
         {
             await LoadSimulationAsync(path);
-            AppendLog("Simulation loaded successfully.");
+            AppendLog(L10n.T("Simulation loaded successfully."));
         }
         catch (Exception ex)
         {
-            AppendLog($"Error loading simulation: {ex.Message}", DWSIM.Interfaces.IFlowsheet.MessageType.GeneralError);
+            AppendLog(L10n.T("Error loading simulation: {0}", ex.Message), DWSIM.Interfaces.IFlowsheet.MessageType.GeneralError);
             SetStatus("Load failed.");
         }
     }
@@ -977,7 +978,7 @@ public partial class FlowsheetView : UserControl
             {
                 if (!string.IsNullOrEmpty(output)) editor.AppendOutput(output);
                 editor.NotifyRunCompleted();
-                AppendLog("Script execution complete.");
+                AppendLog(L10n.T("Script execution complete."));
             });
         });
     }
@@ -1046,7 +1047,7 @@ public partial class FlowsheetView : UserControl
         UpdateResultsPanel();
         LoadFlowsheetExtensions();
         LoadFlowsheetPlugins();
-        AppendLog("New simulation created.");
+        AppendLog(L10n.T("New simulation created."));
 
         if (showWizard)
         {
@@ -1084,7 +1085,7 @@ public partial class FlowsheetView : UserControl
         if (_flowsheet == null) return;
 
         SetStatus("Saving...");
-        AppendLog($"Saving to {Path.GetFileName(path)}...");
+        AppendLog(L10n.T("Saving to {0}...", Path.GetFileName(path)));
 
         // the flowsheet picture shown by the welcome screens, drawn here on the UI thread
         byte[]? preview = null;
@@ -1148,20 +1149,20 @@ public partial class FlowsheetView : UserControl
             {
                 TitleChanged?.Invoke(this, EventArgs.Empty);
             }
-            AppendLog($"Saved to {Path.GetFileName(path)}.");
+            AppendLog(L10n.T("Saved to {0}.", Path.GetFileName(path)));
             SetStatus("Ready");
             RecentFilesManager.Add(path);
         }
         catch (Exception ex)
         {
-            AppendLog($"Save error: {ex.Message}");
+            AppendLog(L10n.T("Save error: {0}", ex.Message));
             SetStatus("Save failed.");
         }
     }
 
     private async Task SaveAsAsync()
     {
-        if (_flowsheet == null) { AppendLog("A simulation isn't loaded."); return; }
+        if (_flowsheet == null) { AppendLog(L10n.T("A simulation isn't loaded.")); return; }
 
         var topLevel = TopLevel.GetTopLevel(this) ?? throw new InvalidOperationException("No top level");
 
@@ -1190,12 +1191,12 @@ public partial class FlowsheetView : UserControl
     {
         if (_flowsheet == null)
         {
-            AppendLog("A simulation isn't loaded.");
+            AppendLog(L10n.T("A simulation isn't loaded."));
             return;
         }
 
-        SetStatus(customOrder ? "Solving (custom order)..." : "Solving...");
-        AppendLog(customOrder ? "Solve started (custom calculation order)." : "Solve started.");
+        SetStatus(customOrder ? L10n.T("Solving (custom order)...") : L10n.T("Solving..."));
+        AppendLog(customOrder ? L10n.T("Solve started (custom calculation order).") : L10n.T("Solve started."));
         DWSIM.GlobalSettings.Settings.CalculatorStopRequested = false;
 
         var dlg = new LoadingDialog("Solving Flowsheet", "Running calculation order. This may take a while for large flowsheets.");
@@ -1211,19 +1212,19 @@ public partial class FlowsheetView : UserControl
 
             if (errors.Count == 0)
             {
-                AppendLog("Solve complete.");
+                AppendLog(L10n.T("Solve complete."));
                 SetStatus("Ready");
             }
             else
             {
                 foreach (var ex in errors)
-                    AppendLog($"Error: {ex.Message}", DWSIM.Interfaces.IFlowsheet.MessageType.GeneralError);
+                    AppendLog(L10n.T("Error: {0}", ex.Message), DWSIM.Interfaces.IFlowsheet.MessageType.GeneralError);
                 SetStatus("Solve finished with errors.");
             }
         }
         catch (Exception ex)
         {
-            AppendLog($"Solver exception: {ex.Message}", DWSIM.Interfaces.IFlowsheet.MessageType.GeneralError);
+            AppendLog(L10n.T("Solver exception: {0}", ex.Message), DWSIM.Interfaces.IFlowsheet.MessageType.GeneralError);
             SetStatus("Solver error.");
         }
         finally
@@ -1427,7 +1428,7 @@ public partial class FlowsheetView : UserControl
             }
             catch (Exception ex)
             {
-                AppendLog($"Spreadsheet load warning: {ex.Message}", DWSIM.Interfaces.IFlowsheet.MessageType.Warning);
+                AppendLog(L10n.T("Spreadsheet load warning: {0}", ex.Message), DWSIM.Interfaces.IFlowsheet.MessageType.Warning);
             }
         };
 
@@ -1441,7 +1442,7 @@ public partial class FlowsheetView : UserControl
             }
             catch (Exception ex)
             {
-                AppendLog("Could not store the panel layout: " + ex.Message, DWSIM.Interfaces.IFlowsheet.MessageType.Warning);
+                AppendLog(L10n.T("Could not store the panel layout: {0}", ex.Message), DWSIM.Interfaces.IFlowsheet.MessageType.Warning);
             }
         };
 
@@ -1464,7 +1465,7 @@ public partial class FlowsheetView : UserControl
             }
             catch (Exception ex)
             {
-                AppendLog("Could not restore the panel layout, keeping the default one: " + ex.Message, DWSIM.Interfaces.IFlowsheet.MessageType.Warning);
+                AppendLog(L10n.T("Could not restore the panel layout, keeping the default one: {0}", ex.Message), DWSIM.Interfaces.IFlowsheet.MessageType.Warning);
             }
         };
 
@@ -1496,7 +1497,7 @@ public partial class FlowsheetView : UserControl
             }
             catch (Exception ex)
             {
-                AppendLog($"Spreadsheet save warning: {ex.Message}", DWSIM.Interfaces.IFlowsheet.MessageType.Warning);
+                AppendLog(L10n.T("Spreadsheet save warning: {0}", ex.Message), DWSIM.Interfaces.IFlowsheet.MessageType.Warning);
             }
         };
     }
@@ -1568,12 +1569,12 @@ public partial class FlowsheetView : UserControl
             DWSIM.FlowsheetSolver.FlowsheetSolver.FlowsheetSolvers.Count == 0 &&
             !_flowsheet.ExternalSolvers.Values.Any(es => es is Interfaces.IExternalFlowsheetSolver))
         {
-            AppendLog("Solver strategy set, but a flowsheet solver isn't installed: the sequential solver will run until one is.",
+            AppendLog(L10n.T("Solver strategy set, but a flowsheet solver isn't installed: the sequential solver will run until one is."),
                       Interfaces.IFlowsheet.MessageType.Warning);
         }
         else
         {
-            AppendLog($"Solver strategy: {strategy}.");
+            AppendLog(L10n.T("Solver strategy: {0}.", strategy));
         }
     }
 
@@ -1780,7 +1781,7 @@ public partial class FlowsheetView : UserControl
             _flowsheet.StoredSolutions.Add(id, _flowsheet.GetProcessData());
             RefreshStoredSolutions();
             CbStoredSolutions.SelectedItem = id;
-            AppendLog("Stored the current flowsheet state as '" + id + "'.");
+            AppendLog(L10n.T("Stored the current flowsheet state as '{0}'.", id));
         };
 
         BtnLoadSolution.Click += (_, _) =>
@@ -1790,7 +1791,7 @@ public partial class FlowsheetView : UserControl
             _flowsheet.LoadProcessData(_flowsheet.StoredSolutions[id]);
             _flowsheet.UpdateInterface();
             Canvas.Refresh();
-            AppendLog("Restored the flowsheet state '" + id + "'.");
+            AppendLog(L10n.T("Restored the flowsheet state '{0}'.", id));
         };
 
         BtnDeleteSolution.Click += (_, _) =>
@@ -1798,7 +1799,7 @@ public partial class FlowsheetView : UserControl
             if (_flowsheet == null || CbStoredSolutions.SelectedItem is not string id) return;
             _flowsheet.StoredSolutions.Remove(id);
             RefreshStoredSolutions();
-            AppendLog("Removed the flowsheet state '" + id + "'.");
+            AppendLog(L10n.T("Removed the flowsheet state '{0}'.", id));
         };
     }
 
@@ -1844,7 +1845,7 @@ public partial class FlowsheetView : UserControl
             if (_surface.LockLayout == locked) return;
             _surface.LockLayout = locked;
             Canvas.Refresh();
-            AppendLog(locked ? "Layout locked: objects cannot be moved." : "Layout unlocked.");
+            AppendLog(locked ? L10n.T("Layout locked: objects cannot be moved.") : L10n.T("Layout unlocked."));
         };
 
         // Alignment buttons
@@ -1872,7 +1873,7 @@ public partial class FlowsheetView : UserControl
             _surface.AlignSelectedObjects(direction);
             Canvas.Refresh();
         }
-        catch (Exception ex) { AppendLog($"Align error: {ex.Message}"); }
+        catch (Exception ex) { AppendLog(L10n.T("Align error: {0}", ex.Message)); }
     }
 
     private void SearchObject(string? query)
@@ -1898,11 +1899,11 @@ public partial class FlowsheetView : UserControl
                     }
                 }
                 Canvas.Refresh();
-                AppendLog($"Found '{go.Tag}'.");
+                AppendLog(L10n.T("Found '{0}'.", go.Tag));
                 return;
             }
         }
-        AppendLog($"Object '{query}' not found.");
+        AppendLog(L10n.T("Object '{0}' not found.", query));
     }
 
     /// <summary>
@@ -1985,7 +1986,7 @@ public partial class FlowsheetView : UserControl
                 if (obj.GraphicObject != null)
                     _surface.SelectedObjects[obj.Name] = obj.GraphicObject;
             Canvas.Refresh();
-            AppendLog($"Selected {_surface.SelectedObjects.Count} objects.");
+            AppendLog(L10n.T("Selected {0} objects.", _surface.SelectedObjects.Count));
         };
 
         MenuInvertSelection.Click += (_, _) =>
@@ -2065,73 +2066,73 @@ public partial class FlowsheetView : UserControl
         MenuUtilBE.Click  += (_, _) => OpenUtilityWindow(Interfaces.Enums.FlowsheetUtility.PhaseEnvelopeBinary);
         MenuUnitSystems.Click += (_, _) =>
         {
-            if (_flowsheet == null) { AppendLog("A simulation isn't loaded."); return; }
+            if (_flowsheet == null) { AppendLog(L10n.T("A simulation isn't loaded.")); return; }
             new UnitSystemEditorWindow(_flowsheet).Show(HostWindow);
         };
         MenuPetroleumChar.Click += (_, _) =>
         {
-            if (_flowsheet == null) { AppendLog("A simulation isn't loaded."); return; }
+            if (_flowsheet == null) { AppendLog(L10n.T("A simulation isn't loaded.")); return; }
             new PetroleumCharacterizationWindow(_flowsheet).Show(HostWindow);
         };
         MenuDistCurve.Click += (_, _) =>
         {
-            if (_flowsheet == null) { AppendLog("A simulation isn't loaded."); return; }
+            if (_flowsheet == null) { AppendLog(L10n.T("A simulation isn't loaded.")); return; }
             new DistillationCurveWindow(_flowsheet).Show(HostWindow);
         };
         MenuAssayManager.Click += (_, _) =>
         {
-            if (_flowsheet == null) { AppendLog("A simulation isn't loaded."); return; }
+            if (_flowsheet == null) { AppendLog(L10n.T("A simulation isn't loaded.")); return; }
             new AssayManagerWindow(_flowsheet).Show(HostWindow);
         };
         MenuPolymerChar.Click += (_, _) =>
         {
-            if (_flowsheet == null) { AppendLog("A simulation isn't loaded."); return; }
+            if (_flowsheet == null) { AppendLog(L10n.T("A simulation isn't loaded.")); return; }
             new PolymerCharacterizationWindow(_flowsheet).Show(HostWindow);
         };
         MenuBulkPseudos.Click += (_, _) =>
         {
-            if (_flowsheet == null) { AppendLog("A simulation isn't loaded."); return; }
+            if (_flowsheet == null) { AppendLog(L10n.T("A simulation isn't loaded.")); return; }
             new BulkPseudocompoundsWindow(_flowsheet).Show(HostWindow);
         };
         MenuUtilLLE.Click += (_, _) =>
         {
-            if (_flowsheet == null) { AppendLog("A simulation isn't loaded."); return; }
+            if (_flowsheet == null) { AppendLog(L10n.T("A simulation isn't loaded.")); return; }
             new LLEEnvelopeWindow(_flowsheet).Show(HostWindow);
         };
         MenuPureComp.Click += (_, _) =>
         {
-            if (_flowsheet == null) { AppendLog("A simulation isn't loaded."); return; }
+            if (_flowsheet == null) { AppendLog(L10n.T("A simulation isn't loaded.")); return; }
             new CompoundPropertyEditorWindow(_flowsheet).Show(HostWindow);
         };
         MenuHydrates.Click += (_, _) =>
         {
-            if (_flowsheet == null) { AppendLog("A simulation isn't loaded."); return; }
+            if (_flowsheet == null) { AppendLog(L10n.T("A simulation isn't loaded.")); return; }
             new HydratesWindow(_flowsheet).Show(HostWindow);
         };
         MenuColdFlow.Click += (_, _) =>
         {
-            if (_flowsheet == null) { AppendLog("A simulation isn't loaded."); return; }
+            if (_flowsheet == null) { AppendLog(L10n.T("A simulation isn't loaded.")); return; }
             new ColdFlowPropertiesWindow(_flowsheet).Show(HostWindow);
         };
         MenuStreamDistCurves.Click += (_, _) =>
         {
-            if (_flowsheet == null) { AppendLog("A simulation isn't loaded."); return; }
+            if (_flowsheet == null) { AppendLog(L10n.T("A simulation isn't loaded.")); return; }
             var sel = _surface?.SelectedObject;
             new StreamDistillationCurvesWindow(_flowsheet, sel != null && sel.ObjectType == ObjectType.MaterialStream ? sel.Tag : null).Show(HostWindow);
         };
         MenuSepSizing.Click += (_, _) =>
         {
-            if (_flowsheet == null) { AppendLog("A simulation isn't loaded."); return; }
+            if (_flowsheet == null) { AppendLog(L10n.T("A simulation isn't loaded.")); return; }
             new SeparatorSizingWindow(_flowsheet).Show(HostWindow);
         };
         MenuDepressurization.Click += (_, _) =>
         {
-            if (_flowsheet == null) { AppendLog("A simulation isn't loaded."); return; }
+            if (_flowsheet == null) { AppendLog(L10n.T("A simulation isn't loaded.")); return; }
             new DepressurizationWindow(_flowsheet).Show(HostWindow);
         };
         MenuColumnInternals.Click += (_, _) =>
         {
-            if (_flowsheet == null) { AppendLog("A simulation isn't loaded."); return; }
+            if (_flowsheet == null) { AppendLog(L10n.T("A simulation isn't loaded.")); return; }
             new ColumnInternalsWindow(_flowsheet).Show(HostWindow);
         };
         DWSIM.UI.Desktop.Editors.AttachedUtilitiesEditor.OpenUtility = utility =>
@@ -2142,72 +2143,72 @@ public partial class FlowsheetView : UserControl
         };
         MenuMcCabeThiele.Click += (_, _) =>
         {
-            if (_flowsheet == null) { AppendLog("A simulation isn't loaded."); return; }
-            if (_flowsheet.SelectedCompounds.Count < 2) { AppendLog("The McCabe-Thiele diagram needs two compounds in the simulation."); return; }
+            if (_flowsheet == null) { AppendLog(L10n.T("A simulation isn't loaded.")); return; }
+            if (_flowsheet.SelectedCompounds.Count < 2) { AppendLog(L10n.T("The McCabe-Thiele diagram needs two compounds in the simulation.")); return; }
             new McCabeThieleWindow(_flowsheet).Show(HostWindow);
         };
         MenuPackageComparison.Click += (_, _) =>
         {
-            if (_flowsheet == null) { AppendLog("A simulation isn't loaded."); return; }
-            if (_flowsheet.SelectedCompounds.Count < 2) { AppendLog("The property package comparison needs two compounds in the simulation."); return; }
+            if (_flowsheet == null) { AppendLog(L10n.T("A simulation isn't loaded.")); return; }
+            if (_flowsheet.SelectedCompounds.Count < 2) { AppendLog(L10n.T("The property package comparison needs two compounds in the simulation.")); return; }
             new PackageComparisonWindow(_flowsheet).Show(HostWindow);
         };
         MenuEosExplorer.Click += (_, _) =>
         {
-            if (_flowsheet == null) { AppendLog("A simulation isn't loaded."); return; }
-            if (_flowsheet.SelectedCompounds.Count < 1) { AppendLog("The equation of state explorer needs a compound in the simulation."); return; }
+            if (_flowsheet == null) { AppendLog(L10n.T("A simulation isn't loaded.")); return; }
+            if (_flowsheet.SelectedCompounds.Count < 1) { AppendLog(L10n.T("The equation of state explorer needs a compound in the simulation.")); return; }
             new EosExplorerWindow(_flowsheet).Show(HostWindow);
         };
         MenuPsvSizing.Click += (_, _) =>
         {
-            if (_flowsheet == null) { AppendLog("A simulation isn't loaded."); return; }
+            if (_flowsheet == null) { AppendLog(L10n.T("A simulation isn't loaded.")); return; }
             new PsvSizingWindow(_flowsheet).Show(HostWindow);
         };
 
         MenuReactions.Click += (_, _) =>
         {
-            if (_flowsheet == null) { AppendLog("A simulation isn't loaded."); return; }
+            if (_flowsheet == null) { AppendLog(L10n.T("A simulation isn't loaded.")); return; }
             new ReactionManagerWindow(_flowsheet).Show();
         };
 
         MenuSensitivity.Click += (_, _) =>
         {
-            if (_flowsheet == null) { AppendLog("A simulation isn't loaded."); return; }
+            if (_flowsheet == null) { AppendLog(L10n.T("A simulation isn't loaded.")); return; }
             new SensitivityAnalysisWindow(_flowsheet).Show();
         };
         MenuOptimizer.Click += (_, _) =>
         {
-            if (_flowsheet == null) { AppendLog("A simulation isn't loaded."); return; }
+            if (_flowsheet == null) { AppendLog(L10n.T("A simulation isn't loaded.")); return; }
             new OptimizerWindow(_flowsheet).Show();
         };
         MenuPropertyChart.Click += (_, _) =>
         {
-            if (_flowsheet == null) { AppendLog("A simulation isn't loaded."); return; }
+            if (_flowsheet == null) { AppendLog(L10n.T("A simulation isn't loaded.")); return; }
             new PropertyChartWindow(_flowsheet).Show();
         };
         MenuBalance.Click += (_, _) =>
         {
-            if (_flowsheet == null) { AppendLog("A simulation isn't loaded."); return; }
+            if (_flowsheet == null) { AppendLog(L10n.T("A simulation isn't loaded.")); return; }
             new BalanceSummaryWindow(_flowsheet).Show();
         };
         MenuLiveSliders.Click += (_, _) =>
         {
-            if (_flowsheet == null) { AppendLog("A simulation isn't loaded."); return; }
+            if (_flowsheet == null) { AppendLog(L10n.T("A simulation isn't loaded.")); return; }
             new LiveSlidersWindow(_flowsheet).Show(HostWindow);
         };
         MenuScenarioComparison.Click += (_, _) =>
         {
-            if (_flowsheet == null) { AppendLog("A simulation isn't loaded."); return; }
+            if (_flowsheet == null) { AppendLog(L10n.T("A simulation isn't loaded.")); return; }
             new ScenarioComparisonWindow(_flowsheet).Show(HostWindow);
         };
         MenuExplainResult.Click += (_, _) =>
         {
-            if (_flowsheet == null) { AppendLog("A simulation isn't loaded."); return; }
+            if (_flowsheet == null) { AppendLog(L10n.T("A simulation isn't loaded.")); return; }
             new ExplainResultWindow(_flowsheet, _surface?.SelectedObject?.Name).Show(HostWindow);
         };
         MenuFlowsheetCheck.Click += (_, _) =>
         {
-            if (_flowsheet == null) { AppendLog("A simulation isn't loaded."); return; }
+            if (_flowsheet == null) { AppendLog(L10n.T("A simulation isn't loaded.")); return; }
             new FlowsheetCheckWindow(_flowsheet, name =>
             {
                 if (_flowsheet.SimulationObjects.TryGetValue(name, out var obj) && obj.GraphicObject != null)
@@ -2223,14 +2224,14 @@ public partial class FlowsheetView : UserControl
         };
         MenuCreateCompound.Click += (_, _) =>
         {
-            if (_flowsheet == null) { AppendLog("A simulation isn't loaded."); return; }
+            if (_flowsheet == null) { AppendLog(L10n.T("A simulation isn't loaded.")); return; }
             new CompoundCreatorWindow(_flowsheet).Show();
         };
         MenuBiomassCompound.Click += (_, _) =>
             new BiomassCompoundCreatorWindow(_flowsheet).Show(HostWindow);
         MenuDataRegression.Click += (_, _) =>
         {
-            if (_flowsheet == null) { AppendLog("A simulation isn't loaded."); return; }
+            if (_flowsheet == null) { AppendLog(L10n.T("A simulation isn't loaded.")); return; }
             new DataRegressionWindow(_flowsheet).Show(HostWindow);
         };
 
@@ -2248,7 +2249,7 @@ public partial class FlowsheetView : UserControl
 
         MenuSimSettings.Click += async (_, _) =>
         {
-            if (_flowsheet == null) { AppendLog("A simulation isn't loaded."); return; }
+            if (_flowsheet == null) { AppendLog(L10n.T("A simulation isn't loaded.")); return; }
             var dlg = new SimulationSettingsWindow(_flowsheet, refreshCanvas: () => Canvas?.Refresh());
             await dlg.ShowDialog(HostWindow);
         };
@@ -2296,7 +2297,7 @@ public partial class FlowsheetView : UserControl
                 if (DWSIM.GlobalSettings.Settings.UndoRedoRecalculateFlowsheet)
                     _flowsheet.RequestCalculation();
             }
-            catch (Exception ex) { AppendLog($"Undo error: {ex.Message}"); }
+            catch (Exception ex) { AppendLog(L10n.T("Undo error: {0}", ex.Message)); }
         };
 
         MenuRedo.Click += (_, _) =>
@@ -2310,7 +2311,7 @@ public partial class FlowsheetView : UserControl
                 if (DWSIM.GlobalSettings.Settings.UndoRedoRecalculateFlowsheet)
                     _flowsheet.RequestCalculation();
             }
-            catch (Exception ex) { AppendLog($"Redo error: {ex.Message}"); }
+            catch (Exception ex) { AppendLog(L10n.T("Redo error: {0}", ex.Message)); }
         };
 
         BtnSolve.Click += async (_, _) => await SolveAsync();
@@ -2318,7 +2319,7 @@ public partial class FlowsheetView : UserControl
         {
             DWSIM.GlobalSettings.Settings.CalculatorStopRequested = true;
             SetStatus("Stop requested.");
-            AppendLog("Stop requested.");
+            AppendLog(L10n.T("Stop requested."));
         };
 
         // the list is read when the submenu opens, so it is never stale
@@ -2329,7 +2330,7 @@ public partial class FlowsheetView : UserControl
 
         MenuSave.Click += async (_, _) =>
         {
-            if (_flowsheet == null) { AppendLog("A simulation isn't loaded."); return; }
+            if (_flowsheet == null) { AppendLog(L10n.T("A simulation isn't loaded.")); return; }
             var path = _flowsheet.FilePath;
             if (string.IsNullOrEmpty(path))
                 await SaveAsAsync();
@@ -2349,34 +2350,34 @@ public partial class FlowsheetView : UserControl
         // --- Dynamics menu ---
         MenuDynamicsToggle.Click += (_, _) =>
         {
-            if (_flowsheet == null) { AppendLog("A simulation isn't loaded."); return; }
+            if (_flowsheet == null) { AppendLog(L10n.T("A simulation isn't loaded.")); return; }
             _flowsheet.DynamicMode = !_flowsheet.DynamicMode;
             var state = _flowsheet.DynamicMode ? "enabled" : "disabled";
-            AppendLog($"Dynamic mode {state}.");
+            AppendLog(L10n.T("Dynamic mode {0}.", state));
             Canvas.Refresh();
         };
         MenuDynManager.Click += (_, _) =>
         {
-            if (_flowsheet == null) { AppendLog("A simulation isn't loaded."); return; }
+            if (_flowsheet == null) { AppendLog(L10n.T("A simulation isn't loaded.")); return; }
             // Activate the Dynamics Manager document tab
             if (_dockFactory?.DynamicsManagerDocument != null)
                 _dockFactory.DynamicsManagerDocument.IsActive = true;
         };
         MenuDynIntegrator.Click += (_, _) =>
         {
-            if (_flowsheet == null) { AppendLog("A simulation isn't loaded."); return; }
+            if (_flowsheet == null) { AppendLog(L10n.T("A simulation isn't loaded.")); return; }
             // Activate the Integrator tool tab in the bottom dock
             if (_dockFactory?.IntegratorTool != null)
                 _dockFactory.IntegratorTool.IsActive = true;
         };
         MenuDynPIDTuning.Click += (_, _) =>
         {
-            if (_flowsheet == null) { AppendLog("A simulation isn't loaded."); return; }
+            if (_flowsheet == null) { AppendLog(L10n.T("A simulation isn't loaded.")); return; }
             new PIDTuningWindow(_flowsheet).Show(HostWindow);
         };
         MenuDynWizard.Click += (_, _) =>
         {
-            if (_flowsheet == null) { AppendLog("A simulation isn't loaded."); return; }
+            if (_flowsheet == null) { AppendLog(L10n.T("A simulation isn't loaded.")); return; }
             var wizard = new DynamicsWizard(_flowsheet);
             // The manager builds its lists once; anything the wizard creates needs it to reload.
             wizard.OnApplied = () => DynManagerPanel?.Populate();
@@ -2386,12 +2387,12 @@ public partial class FlowsheetView : UserControl
         // --- Results menu ---
         MenuResultsReport.Click += (_, _) =>
         {
-            if (_flowsheet == null) { AppendLog("A simulation isn't loaded."); return; }
+            if (_flowsheet == null) { AppendLog(L10n.T("A simulation isn't loaded.")); return; }
             new ReportWindow(_flowsheet, SimulationName + " - Report").Show(HostWindow);
         };
         MenuMarkdownReport.Click += (_, _) =>
         {
-            if (_flowsheet == null) { AppendLog("A simulation isn't loaded."); return; }
+            if (_flowsheet == null) { AppendLog(L10n.T("A simulation isn't loaded.")); return; }
             OpenMarkdownReportViewer();
         };
 
@@ -2407,7 +2408,7 @@ public partial class FlowsheetView : UserControl
         // --- UO Extensions Manager ---
         MenuUOExtManager.Click += (_, _) =>
         {
-            if (_flowsheet == null) { AppendLog("A simulation isn't loaded."); return; }
+            if (_flowsheet == null) { AppendLog(L10n.T("A simulation isn't loaded.")); return; }
             new UnitOpExtensionsManagerWindow(_flowsheet).Show(HostWindow);
         };
     }
@@ -2498,9 +2499,9 @@ public partial class FlowsheetView : UserControl
         {
             DWSIM.SharedClasses.SystemClipboard.SetText(_flowsheet.GetObjectsXml(names));
             _clipboard = (obj.ObjectType, obj.X + 30, obj.Y + 30);
-            AppendLog(names.Count == 1 ? $"Copied '{obj.Tag}'." : $"Copied {names.Count} objects.");
+            AppendLog(names.Count == 1 ? L10n.T("Copied '{0}'.", obj.Tag) : L10n.T("Copied {0} objects.", names.Count));
         }
-        catch (Exception ex) { AppendLog($"Copy error: {ex.Message}"); }
+        catch (Exception ex) { AppendLog(L10n.T("Copy error: {0}", ex.Message)); }
     }
 
     private void HandlePaste()
@@ -2514,9 +2515,9 @@ public partial class FlowsheetView : UserControl
             foreach (var o in pasted) o.GraphicObject.PositionLocked = false;
             Canvas.Refresh();
             UpdateResultsPanel();
-            AppendLog(pasted.Count == 1 ? $"Pasted '{pasted[0].GraphicObject.Tag}'." : $"Pasted {pasted.Count} objects.");
+            AppendLog(pasted.Count == 1 ? L10n.T("Pasted '{0}'.", pasted[0].GraphicObject.Tag) : L10n.T("Pasted {0} objects.", pasted.Count));
         }
-        catch (Exception ex) { AppendLog($"Paste error: {ex.Message}"); }
+        catch (Exception ex) { AppendLog(L10n.T("Paste error: {0}", ex.Message)); }
     }
 
     /// <summary>
@@ -2538,9 +2539,9 @@ public partial class FlowsheetView : UserControl
             }
             Canvas.Refresh();
             UpdateResultsPanel();
-            AppendLog(pasted.Count > 0 ? $"Cloned '{tag}' as '{pasted[0].GraphicObject.Tag}'." : $"'{tag}' could not be cloned.");
+            AppendLog(pasted.Count > 0 ? L10n.T("Cloned '{0}' as '{1}'.", tag, pasted[0].GraphicObject.Tag) : L10n.T("'{0}' could not be cloned.", tag));
         }
-        catch (Exception ex) { AppendLog($"Clone error: {ex.Message}"); }
+        catch (Exception ex) { AppendLog(L10n.T("Clone error: {0}", ex.Message)); }
     }
 
     private void HandleDisconnectAll()
@@ -2560,7 +2561,7 @@ public partial class FlowsheetView : UserControl
         }
 
         Canvas.Refresh();
-        AppendLog($"Disconnected all connections from '{obj.Tag}'.");
+        AppendLog(L10n.T("Disconnected all connections from '{0}'.", obj.Tag));
     }
 
     private void HandleDelete()
@@ -2578,7 +2579,7 @@ public partial class FlowsheetView : UserControl
         _flowsheet.DeleteSelectedObject(this, EventArgs.Empty, obj, confirmation: false, triggercalc: false);
         Canvas.Refresh();
         UpdateResultsPanel();
-        AppendLog($"Deleted '{tag}'.");
+        AppendLog(L10n.T("Deleted '{0}'.", tag));
     }
 
     private void HandleConnectClick()
@@ -2595,7 +2596,7 @@ public partial class FlowsheetView : UserControl
         if (_connectSource == null)
         {
             _connectSource = obj;
-            SetStatus($"Connect: now click the target to connect '{obj.Tag}' to");
+            SetStatus(L10n.T("Connect: now click the target to connect '{0}' to", obj.Tag));
         }
         else
         {
@@ -2604,12 +2605,12 @@ public partial class FlowsheetView : UserControl
                 _surface.ConnectObject(
                     (DWSIM.Drawing.SkiaSharp.GraphicObjects.GraphicObject)_connectSource,
                     (DWSIM.Drawing.SkiaSharp.GraphicObjects.GraphicObject)obj);
-                AppendLog($"Connected '{_connectSource.Tag}' to '{obj.Tag}'.");
+                AppendLog(L10n.T("Connected '{0}' to '{1}'.", _connectSource.Tag, obj.Tag));
                 Canvas.Refresh();
             }
             catch (Exception ex)
             {
-                AppendLog($"Connect error: {ex.Message}");
+                AppendLog(L10n.T("Connect error: {0}", ex.Message));
             }
             ExitConnectMode();
         }
@@ -2637,7 +2638,7 @@ public partial class FlowsheetView : UserControl
         if (obj == null) return;
 
         Canvas.Refresh();
-        AppendLog($"Added '{obj.Tag}'.");
+        AppendLog(L10n.T("Added '{0}'.", obj.Tag));
         OpenEditorFor(obj.Name);
     }
 
@@ -2669,14 +2670,14 @@ public partial class FlowsheetView : UserControl
             var image = SkiaSharp.SKImage.FromEncodedData(stream);
             if (image == null)
             {
-                AppendLog("Could not read that file as an image.");
+                AppendLog(L10n.T("Could not read that file as an image."));
                 return;
             }
             AddAnnotationAtCenter(ObjectType.GO_Image, image);
         }
         catch (Exception ex)
         {
-            AppendLog("Could not read that file as an image: " + ex.Message);
+            AppendLog(L10n.T("Could not read that file as an image: {0}", ex.Message));
         }
     }
 
@@ -2718,7 +2719,7 @@ public partial class FlowsheetView : UserControl
         _flowsheet.AddObject(type, cx, cy, name);
         Canvas.Refresh();
         UpdateResultsPanel();
-        AppendLog($"Added '{name}'.");
+        AppendLog(L10n.T("Added '{0}'.", name));
     }
 
     // -------------------------------------------------------------------------
@@ -2806,9 +2807,9 @@ public partial class FlowsheetView : UserControl
                         var tclip = TopLevel.GetTopLevel(this)?.Clipboard;
                         if (tclip != null)
                             await tclip.SetTextAsync(text);
-                        AppendLog("Data copied to clipboard.");
+                        AppendLog(L10n.T("Data copied to clipboard."));
                     }
-                    catch (Exception ex) { AppendLog($"Copy failed: {ex.Message}", DWSIM.Interfaces.IFlowsheet.MessageType.GeneralError); }
+                    catch (Exception ex) { AppendLog(L10n.T("Copy failed: {0}", ex.Message), DWSIM.Interfaces.IFlowsheet.MessageType.GeneralError); }
                     return;
                 }
                 try
@@ -2831,9 +2832,9 @@ public partial class FlowsheetView : UserControl
                     var clip = TopLevel.GetTopLevel(this)?.Clipboard;
                     if (clip != null)
                         await clip.SetTextAsync(sb.ToString());
-                    AppendLog("Data copied to clipboard.");
+                    AppendLog(L10n.T("Data copied to clipboard."));
                 }
-                catch (Exception ex) { AppendLog($"Copy failed: {ex.Message}", DWSIM.Interfaces.IFlowsheet.MessageType.GeneralError); }
+                catch (Exception ex) { AppendLog(L10n.T("Copy failed: {0}", ex.Message), DWSIM.Interfaces.IFlowsheet.MessageType.GeneralError); }
             };
             ctx.Items.Add(copyData);
 
@@ -2844,15 +2845,15 @@ public partial class FlowsheetView : UserControl
             calculate.Click += async (_, _) =>
             {
                 if (_flowsheet == null || simObj == null) return;
-                AppendLog($"Calculating {obj.Tag}...");
+                AppendLog(L10n.T("Calculating {0}...", obj.Tag));
                 try
                 {
                     await Task.Run(() => _flowsheet.RequestCalculation3(simObj, false));
                     Canvas.Refresh();
                     UpdateResultsPanel();
-                    AppendLog($"{obj.Tag} calculated.");
+                    AppendLog(L10n.T("{0} calculated.", obj.Tag));
                 }
-                catch (Exception ex) { AppendLog($"Calculation error: {ex.Message}"); }
+                catch (Exception ex) { AppendLog(L10n.T("Calculation error: {0}", ex.Message)); }
             };
             ctx.Items.Add(calculate);
 
@@ -2882,7 +2883,7 @@ public partial class FlowsheetView : UserControl
                     okPanel.Children.Add(okBtn);
                     var dlg = new Window
                     {
-                        Title = $"Debug Report - {obj.Tag}",
+                        Title = L10n.T("Debug Report - {0}", obj.Tag),
                         Width = 600, Height = 450,
                         WindowStartupLocation = WindowStartupLocation.CenterOwner,
                         Icon = IconHelper.GetWindowIcon(),
@@ -2894,7 +2895,7 @@ public partial class FlowsheetView : UserControl
                             {
                                 new TextBox
                                 {
-                                    Text = report ?? "(there isn't any debug data)",
+                                    Text = report ?? L10n.T("(there isn't any debug data)"),
                                     IsReadOnly = true,
                                     AcceptsReturn = true,
                                     TextWrapping = global::Avalonia.Media.TextWrapping.Wrap,
@@ -2909,7 +2910,7 @@ public partial class FlowsheetView : UserControl
                     okBtn.Click += (_, _) => dlg.Close();
                     await dlg.ShowDialog(HostWindow);
                 }
-                catch (Exception ex) { AppendLog($"Debug error: {ex.Message}"); }
+                catch (Exception ex) { AppendLog(L10n.T("Debug error: {0}", ex.Message)); }
             };
             ctx.Items.Add(debug);
 
@@ -2990,7 +2991,7 @@ public partial class FlowsheetView : UserControl
                         AddPaletteObject(displayName, centerX, centerY);
                         Canvas.Refresh();
                         UpdateResultsPanel();
-                        AppendLog($"Added '{displayName}'.");
+                        AppendLog(L10n.T("Added '{0}'.", displayName));
                     };
                     addObjMenu.Items.Add(mi);
                 }
@@ -3010,7 +3011,7 @@ public partial class FlowsheetView : UserControl
                 };
                 foreach (var (catHeader, items) in categories)
                 {
-                    var catMenu = new MenuItem { Header = catHeader };
+                    var catMenu = new MenuItem { Header = L10n.T(catHeader) };
                     foreach (var itemName in items)
                     {
                         var mi = new MenuItem { Header = itemName };
@@ -3024,7 +3025,7 @@ public partial class FlowsheetView : UserControl
                             _flowsheet.AddObject(type.Value, centerX, centerY, captured);
                             Canvas.Refresh();
                             UpdateResultsPanel();
-                            AppendLog($"Added '{captured}'.");
+                            AppendLog(L10n.T("Added '{0}'.", captured));
                         };
                         catMenu.Items.Add(mi);
                     }
@@ -3060,9 +3061,9 @@ public partial class FlowsheetView : UserControl
                 {
                     _surface?.AutoArrange();
                     Canvas.Refresh();
-                    AppendLog("Auto-layout applied.");
+                    AppendLog(L10n.T("Auto-layout applied."));
                 }
-                catch (Exception ex) { AppendLog($"Auto-layout error: {ex.Message}"); }
+                catch (Exception ex) { AppendLog(L10n.T("Auto-layout error: {0}", ex.Message)); }
             };
             ctx.Items.Add(autoLayout);
 
@@ -3070,7 +3071,7 @@ public partial class FlowsheetView : UserControl
             // wrapped into rows for a drawing between half and twice as wide as it is tall
             foreach (var wrap in new[] { false, true })
             {
-                var ortho = new MenuItem { Header = wrap ? "Orthogonal Layout (Wrapped Rows)" : "Orthogonal Layout", Icon = IconHelper.MIcon("\U0001F4D0") };
+                var ortho = new MenuItem { Header = wrap ? L10n.T("Orthogonal Layout (Wrapped Rows)") : L10n.T("Orthogonal Layout"), Icon = IconHelper.MIcon("\U0001F4D0") };
                 ortho.Click += (_, _) =>
                 {
                     if (LayoutIsLocked()) return;
@@ -3079,9 +3080,9 @@ public partial class FlowsheetView : UserControl
                         _surface?.OrthogonalArrange(wrap);
                         ZoomFit();
                         Canvas.Refresh();
-                        AppendLog("Orthogonal layout applied.");
+                        AppendLog(L10n.T("Orthogonal layout applied."));
                     }
-                    catch (Exception ex) { AppendLog($"Orthogonal layout error: {ex.Message}"); }
+                    catch (Exception ex) { AppendLog(L10n.T("Orthogonal layout error: {0}", ex.Message)); }
                 };
                 ctx.Items.Add(ortho);
             }
@@ -3093,9 +3094,9 @@ public partial class FlowsheetView : UserControl
                 {
                     _surface?.RestoreLayout();
                     Canvas.Refresh();
-                    AppendLog("Layout restored.");
+                    AppendLog(L10n.T("Layout restored."));
                 }
-                catch (Exception ex) { AppendLog($"Restore layout error: {ex.Message}"); }
+                catch (Exception ex) { AppendLog(L10n.T("Restore layout error: {0}", ex.Message)); }
             };
             ctx.Items.Add(restoreLayout);
 
@@ -3133,7 +3134,7 @@ public partial class FlowsheetView : UserControl
             obj.Tag = newName;
             _flowsheet?.UpdateInterface();
             Canvas.Refresh();
-            AppendLog($"Renamed to '{newName}'.");
+            AppendLog(L10n.T("Renamed to '{0}'.", newName));
         }
     }
 
@@ -3378,7 +3379,7 @@ public partial class FlowsheetView : UserControl
             };
             var headerLabel = new TextBlock
             {
-                Text = cat,
+                Text = L10n.T(cat),
                 FontWeight = FontWeight.SemiBold,
                 FontSize = DWSIM.UI.Shared.Avalonia.UiScale.Font(11),
                 VerticalAlignment = VerticalAlignment.Center
@@ -3477,7 +3478,7 @@ public partial class FlowsheetView : UserControl
                     if (_flowsheet == null) return;
                     var (cx, cy) = ViewCenter();
                     AddPaletteObject(name, cx, cy);
-                    AppendLog($"Added '{name}'.");
+                    AppendLog(L10n.T("Added '{0}'.", name));
                 };
 
                 // Wire drag-drop from each cell
@@ -3543,7 +3544,7 @@ public partial class FlowsheetView : UserControl
         {
             var b = new global::Avalonia.Controls.Primitives.ToggleButton
             {
-                Content = ind ?? "All",
+                Content = ind != null ? L10n.T(ind) : L10n.T("All"),
                 Tag = ind,
                 IsChecked = ind == _paletteIndustry,
                 FontSize = DWSIM.UI.Shared.Avalonia.UiScale.Font(10),
@@ -3681,8 +3682,8 @@ public partial class FlowsheetView : UserControl
         });
         badge.Child = row;
         global::Avalonia.Controls.ToolTip.SetTip(badge, locked
-            ? $"Needs a Patreon membership of Level {level} or higher"
-            : $"Patreon Level {level} unit operation, included in your membership");
+            ? L10n.T("Needs a Patreon membership of Level {0} or higher", level)
+            : L10n.T("Patreon Level {0} unit operation, included in your membership", level));
     }
 
     private void RefreshPaletteBadges()
@@ -3837,7 +3838,7 @@ public partial class FlowsheetView : UserControl
     private bool LayoutIsLocked()
     {
         if (_surface?.LockLayout != true) return false;
-        AppendLog("The flowsheet layout is locked. Turn off Lock Layout on the drawing toolbar to arrange the objects.");
+        AppendLog(L10n.T("The flowsheet layout is locked. Turn off Lock Layout on the drawing toolbar to arrange the objects."));
         return true;
     }
 
@@ -3964,25 +3965,25 @@ public partial class FlowsheetView : UserControl
     /// </summary>
     private void WriteIntegratorResultsToSpreadsheet()
     {
-        if (_flowsheet == null) { AppendLog("A simulation isn't loaded."); return; }
-        if (_spreadsheet == null) { AppendLog("The spreadsheet is not available."); return; }
+        if (_flowsheet == null) { AppendLog(L10n.T("A simulation isn't loaded.")); return; }
+        if (_spreadsheet == null) { AppendLog(L10n.T("The spreadsheet is not available.")); return; }
 
         try
         {
             var dm = _flowsheet.DynamicsManager;
             if (!dm.ScheduleList.ContainsKey(dm.CurrentSchedule))
-            { AppendLog("Select a schedule first."); return; }
+            { AppendLog(L10n.T("Select a schedule first.")); return; }
 
             var schedule = dm.ScheduleList[dm.CurrentSchedule];
             if (!dm.IntegratorList.ContainsKey(schedule.CurrentIntegrator))
-            { AppendLog("The selected schedule doesn't have an integrator."); return; }
+            { AppendLog(L10n.T("The selected schedule doesn't have an integrator.")); return; }
 
             var integrator = dm.IntegratorList[schedule.CurrentIntegrator];
 
             if (integrator.MonitoredVariables.Count == 0)
-            { AppendLog("Monitored variables aren't defined for this integrator."); return; }
+            { AppendLog(L10n.T("Monitored variables aren't defined for this integrator.")); return; }
             if (integrator.MonitoredVariableValues.Count == 0)
-            { AppendLog("There aren't any stored results yet. Run the integrator first."); return; }
+            { AppendLog(L10n.T("There aren't any stored results yet. Run the integrator first.")); return; }
 
             var sheet = _spreadsheet.Grid.NewWorksheet("Integrator Results");
             sheet.RowCount = integrator.MonitoredVariableValues.Count + 1;
@@ -4018,11 +4019,11 @@ public partial class FlowsheetView : UserControl
             if (_dockFactory?.SpreadsheetDocument != null)
                 _dockFactory.SpreadsheetDocument.IsActive = true;
 
-            AppendLog($"Integrator results written to the spreadsheet ({row - 1} step(s), {col - 1} variable(s)).");
+            AppendLog(L10n.T("Integrator results written to the spreadsheet ({0} step(s), {1} variable(s)).", row - 1, col - 1));
         }
         catch (Exception ex)
         {
-            AppendLog("Could not write the integrator results: " + ex.Message, DWSIM.Interfaces.IFlowsheet.MessageType.GeneralError);
+            AppendLog(L10n.T("Could not write the integrator results: {0}", ex.Message), DWSIM.Interfaces.IFlowsheet.MessageType.GeneralError);
         }
     }
 
@@ -4039,7 +4040,7 @@ public partial class FlowsheetView : UserControl
     /// </summary>
     private async Task ExportFlowsheetAsync(FlowsheetExportFormat format)
     {
-        if (_flowsheet == null || _surface == null) { AppendLog("A simulation isn't loaded."); return; }
+        if (_flowsheet == null || _surface == null) { AppendLog(L10n.T("A simulation isn't loaded.")); return; }
 
         var (ext, description) = format switch
         {
@@ -4120,18 +4121,18 @@ public partial class FlowsheetView : UserControl
                 _surface.OverlayScale = screenOverlay;
             }
 
-            AppendLog($"Flowsheet exported to {path}.");
+            AppendLog(L10n.T("Flowsheet exported to {0}.", path));
             SetStatus("Flowsheet exported.");
         }
         catch (Exception ex)
         {
-            AppendLog("Export failed: " + ex.Message, DWSIM.Interfaces.IFlowsheet.MessageType.GeneralError);
+            AppendLog(L10n.T("Export failed: {0}", ex.Message), DWSIM.Interfaces.IFlowsheet.MessageType.GeneralError);
         }
     }
 
     private void OpenUtilityWindow(Interfaces.Enums.FlowsheetUtility utility)
     {
-        if (_flowsheet == null) { AppendLog("A simulation isn't loaded."); return; }
+        if (_flowsheet == null) { AppendLog(L10n.T("A simulation isn't loaded.")); return; }
 
         // Pre-select the stream picked on the canvas, if there is one. Every utility
         // window also exposes its own picker, so a non-stream selection is not an error.
@@ -4150,7 +4151,7 @@ public partial class FlowsheetView : UserControl
             };
             window.Show(HostWindow);
         }
-        catch (Exception ex) { AppendLog($"Utility error: {ex.Message}"); }
+        catch (Exception ex) { AppendLog(L10n.T("Utility error: {0}", ex.Message)); }
     }
 
     private void OpenMarkdownReportViewer()
@@ -4438,7 +4439,7 @@ public partial class FlowsheetView : UserControl
         if (OperatingSystem.IsMacOS())
         {
             try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
-            catch (Exception ex) { AppendLog($"Could not open '{title}': {ex.Message}"); }
+            catch (Exception ex) { AppendLog(L10n.T("Could not open '{0}': {1}", title, ex.Message)); }
             return;
         }
 
@@ -4447,10 +4448,9 @@ public partial class FlowsheetView : UserControl
         // ends and the whole window freezes (dwsim10 issue #92), so check for it before embedding.
         if (OperatingSystem.IsLinux() && !LinuxEmbeddedBrowserAvailable())
         {
-            AppendLog($"'{title}' opens in your web browser: the panel needs WebKitGTK 4.0 " +
-                      "(libwebkit2gtk-4.0-37), which is not installed.");
+            AppendLog(L10n.T("{0}(libwebkit2gtk-4.0-37), which is not installed.", $"'{title}' opens in your web browser: the panel needs WebKitGTK 4.0 "));
             try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
-            catch (Exception ex) { AppendLog($"Could not open '{title}': {ex.Message}"); }
+            catch (Exception ex) { AppendLog(L10n.T("Could not open '{0}': {1}", title, ex.Message)); }
             return;
         }
 
@@ -4468,7 +4468,7 @@ public partial class FlowsheetView : UserControl
         }
         catch (Exception ex)
         {
-            AppendLog($"Could not open '{title}' here: {ex.Message}");
+            AppendLog(L10n.T("Could not open '{0}' here: {1}", title, ex.Message));
             try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); } catch { }
         }
     }
@@ -4544,7 +4544,7 @@ public partial class FlowsheetView : UserControl
         button.Click += (_, _) =>
         {
             try { ext.Run(); }
-            catch (Exception ex) { AppendLog($"Error running {ext.DisplayText}: {ex.Message}"); }
+            catch (Exception ex) { AppendLog(L10n.T("Error running {0}: {1}", ext.DisplayText, ex.Message)); }
         };
 
         // collect the button on this flowsheet; the main window puts the active flowsheet's

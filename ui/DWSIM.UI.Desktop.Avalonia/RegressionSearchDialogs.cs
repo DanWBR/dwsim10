@@ -13,6 +13,7 @@ using DWSIM.PhaseEquilibriumData.Core;
 using DWSIM.PhaseEquilibriumData.Index;
 using DWSIM.SharedClasses.DataRegression.Reporting;
 using DWSIM.Thermodynamics.Databases.KDBLink;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -114,7 +115,7 @@ internal sealed class KdbSearchDialog : RegressionSearchDialogBase
         Grid.Columns.Add(Col("Reference", "Reference", 200));
         Grid.ItemsSource = _rows;
 
-        StatusLabel.Text = $"Searching KDB for {_comp1} + {_comp2}...";
+        StatusLabel.Text = L10n.T("Searching KDB for {0} + {1}...", _comp1, _comp2);
         BuildChrome();
 
         BtnSelect.Click += async (_, _) => await LoadSelectedAsync();
@@ -131,14 +132,14 @@ internal sealed class KdbSearchDialog : RegressionSearchDialogBase
         catch (OperationCanceledException) { return; }
         catch (Exception ex)
         {
-            StatusLabel.Text = "Search failed: " + (ex.InnerException?.Message ?? ex.Message);
+            StatusLabel.Text = L10n.T("Search failed: {0}", ex.InnerException?.Message ?? ex.Message);
             return;
         }
 
         foreach (var s in _searchResult.Sets) _rows.Add(new KdbSetRow(s));
         StatusLabel.Text = _rows.Count == 0
-            ? "The search didn't find datasets for this compound pair."
-            : $"{_rows.Count} dataset(s) found. Select one and click Load Selected.";
+            ? L10n.T("The search didn't find datasets for this compound pair.")
+            : L10n.T("{0} dataset(s) found. Select one and click Load Selected.", _rows.Count);
         if (_rows.Count > 0) Grid.SelectedIndex = 0;
     }
 
@@ -148,7 +149,7 @@ internal sealed class KdbSearchDialog : RegressionSearchDialogBase
         if (idx < 0 || _searchResult == null) return;
 
         var info = _searchResult.Sets[idx];
-        StatusLabel.Text = "Fetching dataset " + info.SetID + "...";
+        StatusLabel.Text = L10n.T("Fetching dataset {0}...", info.SetID);
         BtnSelect.IsEnabled = false;
 
         try
@@ -161,7 +162,7 @@ internal sealed class KdbSearchDialog : RegressionSearchDialogBase
         }
         catch (Exception ex)
         {
-            StatusLabel.Text = "Fetch failed: " + (ex.InnerException?.Message ?? ex.Message);
+            StatusLabel.Text = L10n.T("Fetch failed: {0}", ex.InnerException?.Message ?? ex.Message);
             BtnSelect.IsEnabled = true;
         }
     }
@@ -218,7 +219,7 @@ internal sealed class PhaseEqSearchDialog : RegressionSearchDialogBase
         Grid.Columns.Add(Col("Source", "Source", 180));
         Grid.ItemsSource = _rows;
 
-        StatusLabel.Text = $"Searching the local database for {_comp1} + {_comp2}...";
+        StatusLabel.Text = L10n.T("Searching the local database for {0} + {1}...", _comp1, _comp2);
         BuildChrome();
 
         BtnSelect.Click += (_, _) => LoadSelected();
@@ -229,8 +230,7 @@ internal sealed class PhaseEqSearchDialog : RegressionSearchDialogBase
     {
         if (!PhaseEqBundle.IsInstalled())
         {
-            StatusLabel.Text = "The local phase-equilibrium database is not installed at " +
-                               PhaseEqBundle.DefaultDbPath() + ".";
+            StatusLabel.Text = L10n.T("The local phase-equilibrium database is not installed at {0}.", PhaseEqBundle.DefaultDbPath());
             return;
         }
 
@@ -246,14 +246,14 @@ internal sealed class PhaseEqSearchDialog : RegressionSearchDialogBase
         catch (OperationCanceledException) { return; }
         catch (Exception ex)
         {
-            StatusLabel.Text = "Search failed: " + (ex.InnerException?.Message ?? ex.Message);
+            StatusLabel.Text = L10n.T("Search failed: {0}", ex.InnerException?.Message ?? ex.Message);
             return;
         }
 
         foreach (var ds in _results) _rows.Add(new DatasetRow(ds));
         StatusLabel.Text = _rows.Count == 0
-            ? "The search didn't find datasets for these compounds."
-            : $"{_rows.Count} dataset(s) found.";
+            ? L10n.T("The search didn't find datasets for these compounds.")
+            : L10n.T("{0} dataset(s) found.", _rows.Count);
         if (_rows.Count > 0) Grid.SelectedIndex = 0;
     }
 
@@ -313,7 +313,7 @@ internal sealed class PhaseEqDownloadDialog : Window
         IconHelper.ApplyWindowIcon(this);
         _btnCancel.Classes.Add("dialog");
 
-        _statusLabel.Text = "Downloading the bundle from " + PhaseEqBundle.DefaultBundleUrl + "...";
+        _statusLabel.Text = L10n.T("Downloading the bundle from {0}...", PhaseEqBundle.DefaultBundleUrl);
 
         var panel = new StackPanel { Spacing = 8, Margin = new Thickness(14) };
         panel.Children.Add(_statusLabel);
@@ -321,7 +321,7 @@ internal sealed class PhaseEqDownloadDialog : Window
         panel.Children.Add(_bytesLabel);
         panel.Children.Add(new TextBlock
         {
-            Text = "Destination: " + PhaseEqBundle.DefaultDbPath(),
+            Text = L10n.T("Destination: {0}", PhaseEqBundle.DefaultDbPath()),
             FontSize = DWSIM.UI.Shared.Avalonia.UiScale.Font(11), Opacity = 0.8, TextWrapping = TextWrapping.Wrap
         });
 
@@ -369,7 +369,7 @@ internal sealed class PhaseEqDownloadDialog : Window
         }
         catch (Exception ex)
         {
-            _statusLabel.Text = "Download failed: " + (ex.InnerException?.Message ?? ex.Message);
+            _statusLabel.Text = L10n.T("Download failed: {0}", ex.InnerException?.Message ?? ex.Message);
             _progress.IsIndeterminate = false;
             _progress.Value = 0;
             _btnCancel.Content = "Close";
@@ -390,7 +390,7 @@ internal sealed class PhaseEqDownloadDialog : Window
         else
         {
             _progress.IsIndeterminate = true;
-            _bytesLabel.Text = $"{FormatBytes(report.Bytes)} downloaded (total size unknown)";
+            _bytesLabel.Text = L10n.T("{0} downloaded (total size unknown)", FormatBytes(report.Bytes));
         }
     }
 

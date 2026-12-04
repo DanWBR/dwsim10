@@ -11,6 +11,7 @@ using Charts = DWSIM.Drawing.SkiaSharp.GraphicObjects.Charts;
 using Shapes = DWSIM.Drawing.SkiaSharp.GraphicObjects.Shapes;
 using Tables = DWSIM.Drawing.SkiaSharp.GraphicObjects.Tables;
 using Text = DWSIM.Drawing.SkiaSharp.GraphicObjects;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Editors
 {
@@ -89,8 +90,8 @@ namespace DWSIM.UI.Desktop.Editors
             y.IsEnabled = !locked;
             if (locked)
                 panel.CreateAndAddDescriptionRow(layoutLocked
-                    ? "The flowsheet layout is locked (Lock Layout on the flowsheet toolbar), so X and Y cannot be changed."
-                    : "The position is locked. Clear Lock Position in the context menu to move the object.");
+                    ? L10n.T("The flowsheet layout is locked (Lock Layout on the flowsheet toolbar), so X and Y cannot be changed.")
+                    : L10n.T("The position is locked. Clear Lock Position in the context menu to move the object."));
             panel.CreateAndAddNumericEditorRow("Width", obj.Width, 1, 100000, 0,
                 (s, e) => obj.Width = (int)(s.Value ?? 1));
             // the height of a text block follows its text
@@ -151,8 +152,7 @@ namespace DWSIM.UI.Desktop.Editors
         {
             panel.CreateAndAddLabelRow("Property Table");
             panel.CreateAndAddDescriptionRow(
-                "Pick an object, then tick the properties it should show. More than one object can " +
-                "be added to the same table.");
+                L10n.T("Pick an object, then tick the properties it should show. More than one object can be added to the same table."));
 
             panel.CreateAndAddStringEditorRow("Header", table.HeaderText,
                 (s, e) => table.HeaderText = s.Text ?? "");
@@ -209,8 +209,7 @@ namespace DWSIM.UI.Desktop.Editors
         {
             panel.CreateAndAddLabelRow("Master Property Table");
             panel.CreateAndAddDescriptionRow(
-                "One table for every object of the same type: pick the type, then the objects and " +
-                "the properties to show.");
+                L10n.T("One table for every object of the same type: pick the type, then the objects and the properties to show."));
 
             panel.CreateAndAddStringEditorRow("Header", table.HeaderText,
                 (s, e) => table.HeaderText = s.Text ?? "");
@@ -316,8 +315,7 @@ namespace DWSIM.UI.Desktop.Editors
         {
             panel.CreateAndAddLabelRow("Chart");
             panel.CreateAndAddDescriptionRow(
-                "Shows a chart that belongs to an object, to the dynamics integrators, or to the " +
-                "flowsheet's own chart list.");
+                L10n.T("Shows a chart that belongs to an object, to the dynamics integrators, or to the flowsheet's own chart list."));
 
             const string integrators = "Dynamic Mode Integrators";
             const string charts = "Chart Objects";
@@ -393,8 +391,7 @@ namespace DWSIM.UI.Desktop.Editors
         private static void BuildHtmlText(Text.HTMLTextGraphic text, IFlowsheet flowsheet, AvaloniaEditorPanel panel, Action? redraw)
         {
             panel.CreateAndAddLabelRow("HTML Text Block");
-            panel.CreateAndAddDescriptionRow("The flowsheet shows the paragraphs, headings, bold, italic, lists, tables and links of the HTML. " +
-                "If you convert the block to a Markdown block, its text is easier to edit and keeps the same look.");
+            panel.CreateAndAddDescriptionRow(L10n.T("The flowsheet shows the paragraphs, headings, bold, italic, lists, tables and links of the HTML. If you convert the block to a Markdown block, its text is easier to edit and keeps the same look."));
 
             panel.CreateAndAddButtonRow("Convert to a Markdown text block", null, (s, e) =>
             {
@@ -419,8 +416,7 @@ namespace DWSIM.UI.Desktop.Editors
         private static void BuildMarkdownText(Text.MarkdownTextGraphic text, AvaloniaEditorPanel panel)
         {
             panel.CreateAndAddLabelRow("Markdown Text Block");
-            panel.CreateAndAddDescriptionRow("The flowsheet shows the text as you type. {1:V}, {1:U} and {1:N} show the value, " +
-                "units and name of the first Watch panel item, {2:V} those of the second, and so on.");
+            panel.CreateAndAddDescriptionRow(L10n.T("The flowsheet shows the text as you type. {{1:V}}, {{1:U}} and {{1:N}} show the value, units and name of the first Watch panel item, {{2:V}} those of the second, and so on."));
 
             TextBox? box = null;
             var tools = new WrapPanel { Orientation = Orientation.Horizontal };
@@ -517,8 +513,8 @@ namespace DWSIM.UI.Desktop.Editors
             panel.CreateAndAddLabelRow("Image");
             panel.CreateAndAddDescriptionRow(
                 image.Image == null
-                    ? "This object doesn't have a picture yet."
-                    : $"Embedded picture, {image.Image.Width} by {image.Image.Height} pixels.");
+                    ? L10n.T("This object doesn't have a picture yet.")
+                    : L10n.T("Embedded picture, {0} by {1} pixels.", image.Image.Width, image.Image.Height));
         }
 
         // ---------------------------------------------------------------------------------------

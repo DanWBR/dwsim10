@@ -12,6 +12,7 @@ using DWSIM.UI.Shared.Avalonia;
 using Column = DWSIM.UnitOperations.UnitOperations.Column;
 using StreamInformation = DWSIM.UnitOperations.UnitOperations.Auxiliary.SepOps.StreamInformation;
 using cv = DWSIM.SharedClasses.SystemsOfUnits.Converter;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Editors
 {
@@ -406,7 +407,7 @@ namespace DWSIM.UI.Desktop.Editors
                     {
                         if (other.InputConnectors[0].IsAttached)
                         {
-                            flowsheet.ShowMessage("Selected object already connected to another object.",
+                            flowsheet.ShowMessage(L10n.T("Selected object already connected to another object."),
                                 IFlowsheet.MessageType.GeneralError);
                             return;
                         }
@@ -416,7 +417,7 @@ namespace DWSIM.UI.Desktop.Editors
                     {
                         if (other.OutputConnectors[0].IsAttached)
                         {
-                            flowsheet.ShowMessage("Selected object already connected to another object.",
+                            flowsheet.ShowMessage(L10n.T("Selected object already connected to another object."),
                                 IFlowsheet.MessageType.GeneralError);
                             return;
                         }
@@ -427,7 +428,7 @@ namespace DWSIM.UI.Desktop.Editors
                 {
                     if (other.InputConnectors[0].IsAttached)
                     {
-                        flowsheet.ShowMessage("Selected object already connected to another object.",
+                        flowsheet.ShowMessage(L10n.T("Selected object already connected to another object."),
                             IFlowsheet.MessageType.GeneralError);
                         return;
                     }

@@ -9,6 +9,7 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using DWSIM.Automation.DynamicRunner;
 using DWSIM.Interfaces;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -239,7 +240,7 @@ public sealed class DynamicsIntegratorPanel : StackPanel
 
         if (!_flowsheet.DynamicMode)
         {
-            _flowsheet.ShowMessage("Dynamic Mode is inactive. Enable it from the Dynamics menu and try again.",
+            _flowsheet.ShowMessage(L10n.T("Dynamic Mode is inactive. Enable it from the Dynamics menu and try again."),
                 IFlowsheet.MessageType.Warning);
             return;
         }
@@ -302,12 +303,12 @@ public sealed class DynamicsIntegratorPanel : StackPanel
             {
                 var baseex = ex;
                 while (baseex.InnerException != null) baseex = baseex.InnerException;
-                fs.ShowMessage("Integrator error: " + baseex.Message, IFlowsheet.MessageType.GeneralError);
+                fs.ShowMessage(L10n.T("Integrator error: {0}", baseex.Message), IFlowsheet.MessageType.GeneralError);
             }
         }
         else
         {
-            fs.ShowMessage(Abort ? "Integration aborted by the user." : "Integration finished.",
+            fs.ShowMessage(Abort ? L10n.T("Integration aborted by the user.") : L10n.T("Integration finished."),
                 IFlowsheet.MessageType.Information);
         }
     }

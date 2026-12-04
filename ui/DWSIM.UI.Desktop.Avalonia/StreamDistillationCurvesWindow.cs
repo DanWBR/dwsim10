@@ -14,6 +14,7 @@ using DWSIM.Thermodynamics.Streams;
 using DWSIM.Thermodynamics.Utilities.PetroleumProperties;
 using DWSIM.UI.Shared.Avalonia;
 using cv = DWSIM.SharedClasses.SystemsOfUnits.Converter;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -73,7 +74,7 @@ public sealed class StreamDistillationCurvesWindow : Window
             .OrderBy(s => s.Tag, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
 
-        Title = utility != null ? "Distillation Curves - " + utility.Name : "Distillation Curves";
+        Title = utility != null ? L10n.T("Distillation Curves - {0}", utility.Name) : L10n.T("Distillation Curves");
         Width = 1240;
         Height = 820;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
@@ -102,7 +103,7 @@ public sealed class StreamDistillationCurvesWindow : Window
         _copy = new Button { Content = "Copy data", Width = 110, IsEnabled = false };
         _copy.Classes.Add("dialog");
         _copy.Click += async (_, _) => await CopyAsync();
-        _attach = new Button { Content = _utility != null ? "Save to the utility" : "Attach to the stream", Width = 160 };
+        _attach = new Button { Content = _utility != null ? L10n.T("Save to the utility") : L10n.T("Attach to the stream"), Width = 160 };
         _attach.Classes.Add("dialog");
         _attach.Click += (_, _) => Attach();
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(12, 6, 12, 8), Children = { _run, _copy, _attach } };
@@ -172,12 +173,12 @@ public sealed class StreamDistillationCurvesWindow : Window
         p.CreateAndAddStringEditorRow("Percents distilled", Setting(DistillationCurvesUtility.KeyPercents),
             (tb, _) => _settings.SetPropertyValue(DistillationCurvesUtility.KeyPercents, tb.Text ?? ""));
         p.CreateAndAddDescriptionRow("Separated by commas, from 0 (initial boiling point) to 100 (final boiling point). The D86, D1160 and EFV curves are on liquid volume and the D2887 curve on mass, whatever the TBP basis.");
-        p.CreateAndAddTextBoxRow(_nf, "D1160 pressure (" + _su.pressure + ")", cv.ConvertFromSI(_su.pressure, SettingValue(DistillationCurvesUtility.KeyD1160Pressure)),
+        p.CreateAndAddTextBoxRow(_nf, L10n.T("D1160 pressure ({0})", _su.pressure), cv.ConvertFromSI(_su.pressure, SettingValue(DistillationCurvesUtility.KeyD1160Pressure)),
             (tb, _) => { if (UtilityHelpers.TryVal(tb.Text, out var v) && v > 0) _settings.SetPropertyValue(DistillationCurvesUtility.KeyD1160Pressure, cv.ConvertToSI(_su.pressure, v)); });
         p.CreateAndAddDescriptionRow("The D1160 conversion (API figure 3A2.1) works at 10 mmHg; other pressures are reached with the Maxwell-Bonnell relation.");
         p.CreateAndAddDropDownRow("EFV", EfvMethods, (int)SettingValue(DistillationCurvesUtility.KeyEFVMethod),
             (dd, _) => { if (dd.SelectedIndex >= 0) _settings.SetPropertyValue(DistillationCurvesUtility.KeyEFVMethod, dd.SelectedIndex); });
-        p.CreateAndAddTextBoxRow(_nf, "EFV pressure (" + _su.pressure + ")", cv.ConvertFromSI(_su.pressure, SettingValue(DistillationCurvesUtility.KeyEFVPressure)),
+        p.CreateAndAddTextBoxRow(_nf, L10n.T("EFV pressure ({0})", _su.pressure), cv.ConvertFromSI(_su.pressure, SettingValue(DistillationCurvesUtility.KeyEFVPressure)),
             (tb, _) => { if (UtilityHelpers.TryVal(tb.Text, out var v) && v > 0) _settings.SetPropertyValue(DistillationCurvesUtility.KeyEFVPressure, cv.ConvertToSI(_su.pressure, v)); });
         p.CreateAndAddDescriptionRow("By flash, each EFV point is the temperature where the vapour is that share of the stream's standard liquid volume.");
 
@@ -344,12 +345,12 @@ public sealed class StreamDistillationCurvesWindow : Window
             utility.Update();
             if (utility.LastResults != null) ShowResults(utility.LastResults);
             _status.Text = _utility == null
-                ? "Attached to " + ms.GraphicObject.Tag + " as " + utility.Name + ". Its points are now stream properties."
-                : "Saved to " + utility.Name + ".";
+                ? L10n.T("Attached to {0} as {1}. Its points are now stream properties.", ms.GraphicObject.Tag, utility.Name)
+                : L10n.T("Saved to {0}.", utility.Name);
         }
         catch (Exception ex)
         {
-            _status.Text = "Attached, but the update failed: " + (ex.InnerException?.Message ?? ex.Message);
+            _status.Text = L10n.T("Attached, but the update failed: {0}", ex.InnerException?.Message ?? ex.Message);
         }
     }
 }

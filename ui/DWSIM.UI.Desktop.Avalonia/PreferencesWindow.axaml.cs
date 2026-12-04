@@ -10,6 +10,7 @@ using Avalonia.Platform.Storage;
 using Avalonia.Styling;
 using DWSIM.UI.Shared.Avalonia;
 using S = DWSIM.GlobalSettings.Settings;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -21,7 +22,6 @@ namespace DWSIM.UI.Desktop.Avalonia;
 public partial class PreferencesWindow : Window
 {
 
-    private static readonly string[] Cultures = { "en", "pt-BR", "de", "es", "ru", "zh-CN", "fr" };
 
     private static readonly string[] FontSizes =
         { "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16" };
@@ -84,6 +84,7 @@ public partial class PreferencesWindow : Window
     private NumericUpDown _scaling = null!;
     private ComboBox _theme = null!;
     private ComboBox _culture = null!;
+    private readonly List<string> _languageCodes = new();
 
     public PreferencesWindow()
     {
@@ -133,16 +134,13 @@ public partial class PreferencesWindow : Window
 
         _inspector = page.CreateAndAddCheckBoxRow("Enable Inspector Reports", S.InspectorEnabled, null);
         page.CreateAndAddDescriptionRow(
-            "Enabling Inspector Reports will create model description and performance reports " +
-            "on-the-fly as the calculations are requested by the flowsheet solver. Use the " +
-            "Solution Inspector tool to view these reports.");
+            L10n.T("Enabling Inspector Reports will create model description and performance reports on-the-fly as the calculations are requested by the flowsheet solver. Use the Solution Inspector tool to view these reports."));
 
         _clearInspector = page.CreateAndAddCheckBoxRow(
             "Clear Previous Reports on new Flowsheet Calculation Request",
             S.ClearInspectorHistoryOnNewCalculationRequest, null);
         page.CreateAndAddDescriptionRow(
-            "This will erase all previously stored reports when a new flowsheet calculation " +
-            "request is made.");
+            L10n.T("This will erase all previously stored reports when a new flowsheet calculation request is made."));
 
         page.CreateAndAddLabelRow("Solver Options");
 
@@ -153,8 +151,7 @@ public partial class PreferencesWindow : Window
         _parallel = page.CreateAndAddCheckBoxRow("Enable CPU Parallel Processing",
             S.EnableParallelProcessing, null);
         page.CreateAndAddDescriptionRow(
-            "Enables utilization of all CPU cores during flowsheet calculations. The Inspector " +
-            "is turned off while this is on.");
+            L10n.T("Enables utilization of all CPU cores during flowsheet calculations. The Inspector is turned off while this is on."));
 
         _threads = page.CreateAndAddNumericEditorRow("Max Parallel Threads",
             S.MaxDegreeOfParallelism > 0 ? S.MaxDegreeOfParallelism : Environment.ProcessorCount,
@@ -167,8 +164,7 @@ public partial class PreferencesWindow : Window
         _breakOnException = page.CreateAndAddCheckBoxRow("Break on Exception",
             S.SolverBreakOnException, null);
         page.CreateAndAddDescriptionRow(
-            "If activated, the solver will not calculate the rest of the flowsheet when an error " +
-            "occurs during the calculation of an intermediate block.");
+            L10n.T("If activated, the solver will not calculate the rest of the flowsheet when an error occurs during the calculation of an intermediate block."));
 
         // the two cannot be on at the same time, as in the Windows form
         _inspector.IsCheckedChanged += (_, _) =>
@@ -244,8 +240,7 @@ public partial class PreferencesWindow : Window
 
         page.CreateAndAddLabelRow("User Compound Datasets");
         page.CreateAndAddDescriptionRow(
-            "Compound datasets are read when the application starts. XML datasets and single " +
-            "compound JSON files are both accepted.");
+            L10n.T("Compound datasets are read when the application starts. XML datasets and single compound JSON files are both accepted."));
 
         _datasets = new ListBox { Height = 150, FontSize = DWSIM.UI.Shared.Avalonia.UiScale.Font(11) };
         foreach (var db in S.UserDatabases) _datasets.Items.Add(db);
@@ -357,8 +352,7 @@ public partial class PreferencesWindow : Window
         page.CreateAndAddButtonRow("Purge Backup Folder", null, (btn, e) => PurgeBackupFolder());
 
         page.CreateAndAddDescriptionRow(
-            "Backup copies are written while a simulation is open. Purging deletes every file in " +
-            "the folder above.");
+            L10n.T("Backup copies are written while a simulation is open. Purging deletes every file in the folder above."));
 
         return page;
     }
@@ -415,8 +409,7 @@ public partial class PreferencesWindow : Window
 
         page.CreateAndAddLabelRow("Python.NET Interpreter Settings");
         page.CreateAndAddDescriptionRow(
-            "Set the path of the Python 3.x dynamic library to enable integration with DWSIM. " +
-            "Restart DWSIM for the change to take effect.");
+            L10n.T("Set the path of the Python 3.x dynamic library to enable integration with DWSIM. Restart DWSIM for the change to take effect."));
 
         _pythonPath = page.CreateAndAddStringEditorRow("Python Library Path", S.PythonPath ?? "", null);
 
@@ -489,8 +482,7 @@ public partial class PreferencesWindow : Window
         page.CreateAndAddButtonRow("Browse for the SolidCraft Folder...", null,
             async (btn, e) => await BrowseSolidCraftAsync());
         page.CreateAndAddDescriptionRow(
-            "The folder that holds solidcraft-cli, for Tools > Export 3D Plant Model. Leave it empty " +
-            "to look in the usual install folders and on the PATH.");
+            L10n.T("The folder that holds solidcraft-cli, for Tools > Export 3D Plant Model. Leave it empty to look in the usual install folders and on the PATH."));
 
         // what the export draws, kept as one JSON text (the extension's ExportOptions)
         var sc = ReadSolidCraftOptions();
@@ -511,8 +503,7 @@ public partial class PreferencesWindow : Window
         _ccOwner = page.CreateAndAddStringEditorRow("Company in the title block", sc.Value<string>("DrawingOwner") ?? "", null);
         _ccClearance = page.CreateAndAddNumericEditorRow("Line clearance on the PFD and P&ID (mm)", sc.Value<double?>("LineClearance") ?? 4, 1, 15, 1, null);
         page.CreateAndAddDescriptionRow(
-            "Tools > Export Process Flow Diagram draws the flowsheet in CADCraft (installed separately, " +
-            "with SolidCraft in the ArtCraft suite) and saves it as DXF, DWG, PDF and PNG.");
+            L10n.T("Tools > Export Process Flow Diagram draws the flowsheet in CADCraft (installed separately, with SolidCraft in the ArtCraft suite) and saves it as DXF, DWG, PDF and PNG."));
 
         page.CreateAndAddLabelRow("Debug Mode");
 
@@ -562,12 +553,11 @@ public partial class PreferencesWindow : Window
             S.UIScalingFactor > 0 ? S.UIScalingFactor : 1.0, 0.2, 3.0, 2, null);
         _scaling.Increment = 0.05m;
         page.CreateAndAddDescriptionRow(
-            "Scales the whole interface - fonts, controls and menu icons. For example, 1.25 makes " +
-            "everything 25% larger. Takes effect the next time the application starts.");
+            L10n.T("Scales the whole interface - fonts, controls and menu icons. For example, 1.25 makes everything 25% larger. Takes effect the next time the application starts."));
 
         page.CreateAndAddLabelRow("Appearance");
 
-        var themes = new List<string> { "Light", "Dark", "System default" };
+        var themes = new List<string> { L10n.Key("Theme/Light", "Light"), L10n.Key("Theme/Dark", "Dark"), L10n.Key("Theme/SystemDefault", "System default") };
 
         var currentTheme = 2;
         var variant = global::Avalonia.Application.Current?.RequestedThemeVariant;
@@ -577,9 +567,15 @@ public partial class PreferencesWindow : Window
         _theme = page.CreateAndAddDropDownRow("Theme", themes, currentTheme, null);
         page.CreateAndAddDescriptionRow("The theme is applied as soon as the settings are accepted.");
 
-        var cultures = Cultures.ToList();
-        _culture = page.CreateAndAddDropDownRow("Culture / Locale", cultures,
-            Math.Max(0, cultures.IndexOf(S.UILanguage ?? "en")), null);
+        // English and the languages that have a catalog, each in its own name
+        _languageCodes.Clear();
+        _languageCodes.AddRange(L10n.AvailableLanguages());
+        var current = L10n.Normalize(string.IsNullOrWhiteSpace(S.UILanguage) ? L10n.SourceLanguage : S.UILanguage);
+        if (current == L10n.PseudoLanguage && !_languageCodes.Contains(current)) _languageCodes.Add(current);
+        _culture = page.CreateAndAddDropDownRow("Language", _languageCodes.Select(LanguageName).ToList(),
+            Math.Max(0, _languageCodes.IndexOf(current)), null);
+        UiTranslator.SetNoTranslate(_culture, true);
+        page.CreateAndAddDescriptionRow("DWSIM shows the new language after it restarts.");
 
         return page;
     }
@@ -588,7 +584,20 @@ public partial class PreferencesWindow : Window
     // Accept
     // -------------------------------------------------------------------------
 
-    private void OnOK(object? sender, RoutedEventArgs e)
+    /// <summary>The name of a language in that language: "English", "Português (Brasil)".</summary>
+    private static string LanguageName(string code)
+    {
+        if (code == L10n.PseudoLanguage) return "Pseudo-language (qps)";
+        try
+        {
+            var name = System.Globalization.CultureInfo.GetCultureInfo(code).NativeName;
+            if (string.IsNullOrEmpty(name) || name == code) return code;
+            return char.ToUpper(name[0], System.Globalization.CultureInfo.GetCultureInfo(code)) + name.Substring(1);
+        }
+        catch (System.Globalization.CultureNotFoundException) { return code; }
+    }
+
+    private async void OnOK(object? sender, RoutedEventArgs e)
     {
         // solver
         S.InspectorEnabled = _inspector.IsChecked.GetValueOrDefault();
@@ -652,15 +661,67 @@ public partial class PreferencesWindow : Window
 
         ApplyTheme();
 
-        if (_culture.SelectedItem is string culture)
+        var languageChanged = false;
+        if (_culture.SelectedIndex >= 0 && _culture.SelectedIndex < _languageCodes.Count)
         {
-            S.UILanguage = culture;
+            var language = _languageCodes[_culture.SelectedIndex];
+            languageChanged = language != L10n.Language;
+            S.UILanguage = language;
         }
 
         try { S.SaveSettings("dwsim_newui.ini"); }
         catch (Exception) { }
 
+        // the interface takes its language when the program starts
+        if (languageChanged && await AskRestartAsync())
+        {
+            Close();
+            global::Avalonia.Threading.Dispatcher.UIThread.Post(App.RequestRestart);
+            return;
+        }
+
         Close();
+    }
+
+    private async System.Threading.Tasks.Task<bool> AskRestartAsync()
+    {
+        var restart = false;
+        var dlg = new Window
+        {
+            Title = L10n.T("Language"),
+            SizeToContent = SizeToContent.WidthAndHeight,
+            MaxWidth = 460,
+            CanResize = false,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Icon = IconHelper.GetWindowIcon()
+        };
+        var later = new Button { Content = L10n.T("Later"), MinWidth = 80, IsCancel = true };
+        later.Classes.Add("dialog");
+        later.Click += (_, _) => dlg.Close();
+        var now = new Button { Content = L10n.T("Restart Now"), MinWidth = 80, IsDefault = true };
+        now.Classes.Add("dialog");
+        now.Click += (_, _) => { restart = true; dlg.Close(); };
+        var buttons = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            Spacing = 8,
+            Margin = new Thickness(16, 16, 16, 12),
+            Children = { later, now }
+        };
+        var body = new DockPanel();
+        DockPanel.SetDock(buttons, global::Avalonia.Controls.Dock.Bottom);
+        body.Children.Add(buttons);
+        body.Children.Add(new TextBlock
+        {
+            Text = L10n.T("DWSIM shows the new language after it restarts. Open simulations are closed first, and DWSIM asks before it discards unsaved changes. Restart now?"),
+            TextWrapping = global::Avalonia.Media.TextWrapping.Wrap,
+            FontSize = UiScale.Font(13),
+            Margin = new Thickness(20, 20, 20, 0)
+        });
+        dlg.Content = body;
+        await dlg.ShowDialog(this);
+        return restart;
     }
 
     private void ApplyTheme()

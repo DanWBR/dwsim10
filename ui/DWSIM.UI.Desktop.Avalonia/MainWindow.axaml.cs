@@ -12,6 +12,7 @@ using Avalonia.VisualTree;
 using System.Threading.Tasks;
 using DWSIM.Interfaces;
 using DWSIM.Thermodynamics.BaseClasses;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -117,7 +118,7 @@ public partial class MainWindow : Window
             var later = new Button { Content = "Later", IsCancel = true, Width = 90, Margin = new Thickness(6) };
             var action = new Button
             {
-                Content = install ? "Download and Install" : "Open Release Page",
+                Content = install ? L10n.T("Download and Install") : L10n.T("Open Release Page"),
                 IsDefault = true, Width = 180, Margin = new Thickness(6)
             };
             action.Classes.Add("dialog");
@@ -158,8 +159,7 @@ public partial class MainWindow : Window
 
             DWSIM.SharedClasses.UpdateCheck.PendingInstaller = installer;
             if (await ConfirmAsync("Install Update",
-                    DWSIM.SharedClasses.UpdateCheck.InstallDescription() +
-                    "\n\nClose DWSIM now? If you choose No, the update is installed when you close DWSIM."))
+                    L10n.T("{0}\n\nClose DWSIM now? If you choose No, the update is installed when you close DWSIM.", DWSIM.SharedClasses.UpdateCheck.InstallDescription())))
                 Close();
         }
         catch { }
@@ -170,7 +170,7 @@ public partial class MainWindow : Window
     private async Task<string?> DownloadUpdateAsync(DWSIM.SharedClasses.UpdateInfo info)
     {
         var cts = new System.Threading.CancellationTokenSource();
-        var label = new TextBlock { Text = "Downloading " + info.AssetName + "...", TextWrapping = TextWrapping.Wrap };
+        var label = new TextBlock { Text = L10n.T("Downloading {0}...", info.AssetName), TextWrapping = TextWrapping.Wrap };
         var bar = new ProgressBar { Minimum = 0, Maximum = 100, Height = 18, Margin = new Thickness(0, 10, 0, 0) };
         var cancel = new Button { Content = "Cancel", IsCancel = true, Width = 90, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 14, 0, 0) };
         cancel.Classes.Add("dialog");
@@ -204,7 +204,7 @@ public partial class MainWindow : Window
                     global::Avalonia.Threading.Dispatcher.UIThread.Post(() =>
                     {
                         if (total > 0) bar.Value = 100.0 * read / total;
-                        label.Text = string.Format("Downloading {0} ({1:N0} of {2:N0} MB)...", info.AssetName, read / 1048576.0, total / 1048576.0);
+                        label.Text = L10n.T("Downloading {0} ({1:N0} of {2:N0} MB)...", info.AssetName, read / 1048576.0, total / 1048576.0);
                     }), cts.Token));
             }
             catch (OperationCanceledException) { }
@@ -216,8 +216,7 @@ public partial class MainWindow : Window
 
         if (error != null)
         {
-            await ConfirmAsync("Update", "The update couldn't be downloaded: " + error +
-                               "\n\nYou can download it from the release page.", okOnly: true);
+            await ConfirmAsync("Update", L10n.T("The update couldn't be downloaded: {0}\n\nYou can download it from the release page.", error), okOnly: true);
             OpenUrl(info.ReleaseUrl);
         }
         return cts.IsCancellationRequested && !finished ? null : result;
@@ -242,7 +241,11 @@ public partial class MainWindow : Window
 
     private async System.Threading.Tasks.Task ConfirmExitAsync()
     {
-        if (!await ConfirmAsync("Exit DWSIM", "There are open simulations. Are you sure you want to close DWSIM? Unsaved changes will be lost.")) return;
+        if (!await ConfirmAsync("Exit DWSIM", "There are open simulations. Are you sure you want to close DWSIM? Unsaved changes will be lost."))
+        {
+            App.RestartOnExit = false;
+            return;
+        }
         _exitConfirmed = true;
         Close();
     }
@@ -694,7 +697,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            await ConfirmAsync("Error", "Could not download the flowsheet: " + ex.Message, okOnly: true);
+            await ConfirmAsync("Error", L10n.T("Could not download the flowsheet: {0}", ex.Message), okOnly: true);
         }
     }
 
@@ -791,7 +794,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            await ConfirmAsync("Error", "Could not download the case: " + ex.Message, okOnly: true);
+            await ConfirmAsync("Error", L10n.T("Could not download the case: {0}", ex.Message), okOnly: true);
         }
     }
 
@@ -832,7 +835,7 @@ public partial class MainWindow : Window
             buttons.Children.Add(no);
         }
 
-        var ok = new Button { Content = okOnly ? "OK" : "Yes", Width = 80, IsDefault = true };
+        var ok = new Button { Content = okOnly ? L10n.T("OK") : L10n.T("Yes"), Width = 80, IsDefault = true };
         ok.Classes.Add("dialog");
         ok.Click += (_, _) => { result = true; dlg.Close(); };
         buttons.Children.Add(ok);
@@ -1113,7 +1116,7 @@ public partial class MainWindow : Window
         }
 
         MenuHost.Content = view != null ? view.FlowsheetMenu : BaseMenu;
-        Title = view != null ? FormatTitle(view) : "DWSIM";
+        Title = view != null ? FormatTitle(view) : L10n.T("DWSIM");
 
         // the extension buttons follow the active flowsheet: show its set, and none on the welcome
         // screen, so opening and closing simulations does not leave stale buttons on the strip

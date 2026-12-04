@@ -7,6 +7,7 @@ using Avalonia.Media;
 using DWSIM.Extensions.ReactionFinder.Logic;
 using DWSIM.Interfaces;
 using RxnBaseClasses = DWSIM.Thermodynamics.BaseClasses;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia.Reactions
 {
@@ -48,8 +49,7 @@ namespace DWSIM.UI.Desktop.Avalonia.Reactions
 
             var intro = new TextBlock
             {
-                Text = "DWSIM detected the following possible reactions based on the compounds you selected. " +
-                       "Check the ones you want to add to the flowsheet.",
+                Text = L10n.T("DWSIM detected the following possible reactions based on the compounds you selected. Check the ones you want to add to the flowsheet."),
                 TextWrapping = TextWrapping.Wrap,
                 Margin = new Thickness(0, 0, 0, 6)
             };
@@ -97,11 +97,11 @@ namespace DWSIM.UI.Desktop.Avalonia.Reactions
                 _map[cb] = s;
                 _list.Children.Add(cb);
             }
-            _details.Text = _suggestions.Count == 0 ? "The finder didn't suggest any reactions for the current compounds." : "";
+            _details.Text = _suggestions.Count == 0 ? L10n.T("The finder didn't suggest any reactions for the current compounds.") : "";
         }
 
         private void ShowDetails(SuggestedReaction s)
-            => _details.Text = $"{s.DisplayName}\r\nCategory: {s.Category}\r\n\r\n{s.Equation}";
+            => _details.Text = L10n.T("{0}\r\nCategory: {1}\r\n\r\n{2}", s.DisplayName, s.Category, s.Equation);
 
         /// <summary>Adds every checked suggestion to the flowsheet and its first (default) reaction set,
         /// matching the classic ReactionFinderControl.</summary>

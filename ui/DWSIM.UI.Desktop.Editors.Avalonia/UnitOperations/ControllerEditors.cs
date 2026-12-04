@@ -15,6 +15,7 @@ using PythonController = DWSIM.UnitOperations.SpecialOps.PythonController;
 using SpecialOpObjectInfo = DWSIM.UnitOperations.SpecialOps.Helpers.SpecialOpObjectInfo;
 using StepResponseModel = DWSIM.UnitOperations.SpecialOps.StepResponseModel;
 using Thickness = Avalonia.Thickness;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Editors
 {
@@ -64,8 +65,7 @@ namespace DWSIM.UI.Desktop.Editors
             // the measured disturbance of the feedforward (Parameters tab): optional, and only read
             if (pid.DisturbanceObjectData == null)
                 pid.DisturbanceObjectData = new SpecialOpObjectInfo();
-            panel.CreateAndAddDescriptionRow("Feedforward: the measured disturbance the feedforward gain acts on (Parameters tab). " +
-                "Leave it at (none) to run the controller without feedforward.");
+            panel.CreateAndAddDescriptionRow(L10n.T("Feedforward: the measured disturbance the feedforward gain acts on (Parameters tab). Leave it at (none) to run the controller without feedforward."));
             VariablePicker.Add(panel, pid, pid.DisturbanceObjectData,
                 VariablePicker.Role.Disturbance, "Disturbance", writable: false, withUnits: true, optional: true);
 
@@ -191,7 +191,7 @@ namespace DWSIM.UI.Desktop.Editors
             {
                 if (ffWarning == null) return;
                 ffWarning.Text = pid.FeedforwardGain != 0 && !pid.FeedforwardActive
-                    ? "The feedforward gain doesn't act until a measured disturbance is chosen (Linked Objects, Disturbance Object and Property)."
+                    ? L10n.T("The feedforward gain doesn't act until a measured disturbance is chosen (Linked Objects, Disturbance Object and Property).")
                     : "";
             }
 
@@ -465,7 +465,7 @@ namespace DWSIM.UI.Desktop.Editors
             grid.Height = 160;
 
             grid.Columns.Add(Column("Controlled Variable", "ControlledVariable", 1.4));
-            grid.Columns.Add(Column(disturbance ? "Disturbance Variable" : "Manipulated Variable", "ManipulatedVariable", 1.4));
+            grid.Columns.Add(Column(disturbance ? L10n.T("Disturbance Variable") : L10n.T("Manipulated Variable"), "ManipulatedVariable", 1.4));
             grid.Columns.Add(Column("Gain", "Gain", 1.0));
             grid.Columns.Add(Column("Time Constant", "TimeConstant", 1.0));
             grid.Columns.Add(Column("Dead Time", "DeadTime", 1.0));
@@ -660,8 +660,8 @@ namespace DWSIM.UI.Desktop.Editors
             if (mpc.ControlledVariables.Count == 0 || inputs.Count == 0)
             {
                 panel.CreateAndAddDescriptionRow(disturbance
-                    ? "Add at least one controlled and one disturbance variable first."
-                    : "Add at least one controlled and one manipulated variable first.");
+                    ? L10n.T("Add at least one controlled and one disturbance variable first.")
+                    : L10n.T("Add at least one controlled and one manipulated variable first."));
                 window.Show();
                 return;
             }
@@ -672,7 +672,7 @@ namespace DWSIM.UI.Desktop.Editors
                 mpc.ControlledVariables.Select(x => x.Name).ToList(), 0, null);
 
             var manipulated = panel.CreateAndAddDropDownRow(
-                disturbance ? "Disturbance Variable" : "Manipulated Variable",
+                disturbance ? L10n.T("Disturbance Variable") : L10n.T("Manipulated Variable"),
                 inputs.Select(x => x.Name).ToList(), 0, null);
 
             var model = new StepResponseModel();

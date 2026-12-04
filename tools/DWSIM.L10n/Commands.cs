@@ -34,7 +34,7 @@ namespace DWSIM.Tools.L10n
         // ------------------------------------------------------------------------------------
 
         /// <summary>Writes locales/templates/&lt;domain&gt;.pot for each domain.</summary>
-        public static int Extract(Config config, IList<string> onlyDomains, TextWriter output)
+        public static int Extract(Config config, IList<string> onlyDomains, TextWriter output, bool verbose = false)
         {
             var scanner = new SourceScanner(config);
             foreach (var domain in Selected(config, onlyDomains))
@@ -79,6 +79,12 @@ namespace DWSIM.Tools.L10n
                     files++;
                 }
 
+                foreach (var rel in Glob.Files(config.RootPath, domain.LiteralFiles, config.Exclude.Concat(domain.Exclude)))
+                {
+                    foreach (var t in scanner.ScanAllLiterals(rel, File.ReadAllText(Path.Combine(config.RootPath, rel)))) Add(rel, t);
+                    files++;
+                }
+
                 var skipped = 0;
                 foreach (var rel in Glob.Files(config.RootPath, domain.Sources, config.Exclude.Concat(domain.Exclude)))
                 {
@@ -95,6 +101,9 @@ namespace DWSIM.Tools.L10n
                     Glob.Relative(config.RootPath, target),
                     (skipped > 0 ? "  (" + skipped + " texts built at run time were left out)" : "") +
                     (skippedOther > 0 ? "  (" + skippedOther + " texts are in the skipped templates)" : ""));
+                if (verbose)
+                    foreach (var at in scanner.SkippedAt) output.WriteLine("built at run time: " + at);
+                scanner.SkippedAt.Clear();
             }
             return 0;
         }

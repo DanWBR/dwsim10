@@ -1,6 +1,7 @@
 ﻿using System;
 using Avalonia.Threading;
 using DWSIM.Interfaces;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -78,14 +79,14 @@ internal sealed class AvaloniaFlowsheet : DWSIM.FlowsheetBase.FlowsheetBase, IUI
         // Avalonia host has no direct mapping; surface the request via the message channel
         // so it shows up in the log instead of being silently dropped.
         if (form is null) return;
-        ShowMessage($"[engine] DisplayForm requested ({form.GetType().Name}); only available in Classic UI.",
+        ShowMessage(L10n.T("[engine] DisplayForm requested ({0}); only available in Classic UI.", form.GetType().Name),
             IFlowsheet.MessageType.Information);
     }
 
     public override void ShowDebugInfo(string text, int level)
     {
         if (string.IsNullOrEmpty(text)) return;
-        ShowMessage($"[debug:{level}] {text}", IFlowsheet.MessageType.Information);
+        ShowMessage(L10n.T("[debug:{0}] {1}", level, text), IFlowsheet.MessageType.Information);
     }
 
     public override void ShowMessage(string text, IFlowsheet.MessageType mtype, string exceptionID = "")

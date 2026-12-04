@@ -269,6 +269,15 @@ msgstr[1] ""{0} arquivos""
         }
 
         [Test]
+        public void TheCatalogsKnowTheirOwnTranslations()
+        {
+            L10n.SetLanguage("pt-BR");
+            Assert.That(L10n.IsTranslation("Pressão"), Is.True);
+            Assert.That(L10n.IsTranslation("Pressure"), Is.False);
+            Assert.That(L10n.IsTranslation("Flash"), Is.False);
+        }
+
+        [Test]
         public void KeysFindTheirEntryAndFallBackToTheEnglishText()
         {
             L10n.SetLanguage("pt-BR");

@@ -17,6 +17,7 @@ using DWSIM.Thermodynamics.Utilities.PetroleumCharacterization;
 using LightEndsMix = DWSIM.SharedClasses.Utilities.PetroleumCharacterization.Assay.LightEnds;
 using DWSIM.UI.Shared.Avalonia;
 using cv = DWSIM.SharedClasses.SystemsOfUnits.Converter;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -108,7 +109,7 @@ public sealed class PetroleumCharacterizationWindow : Window
             (tb, e) => { if (UtilityHelpers.TryVal(tb.Text, out var v)) _mw = v; });
         p.CreateAndAddTextBoxRow(nf, "Specific Gravity", 0.0,
             (tb, e) => { if (UtilityHelpers.TryVal(tb.Text, out var v)) _sg = v; });
-        p.CreateAndAddTextBoxRow(nf, "Average NBP (" + su.temperature + ")", 0.0,
+        p.CreateAndAddTextBoxRow(nf, L10n.T("Average NBP ({0})", su.temperature), 0.0,
             (tb, e) => { if (UtilityHelpers.TryVal(tb.Text, out var v)) _nbp = cv.ConvertToSI(su.temperature, v); });
 
         p.CreateAndAddLabelRow("Initial Values for Property Distribution");
@@ -118,7 +119,7 @@ public sealed class PetroleumCharacterizationWindow : Window
         p.CreateAndAddTextBoxRow(nf, "Specific Gravity", _sg0,
             (tb, e) => { if (UtilityHelpers.TryVal(tb.Text, out var v)) _sg0 = v; });
         p.CreateAndAddDescriptionRow("Specific gravity of the lightest compound in the assay.");
-        p.CreateAndAddTextBoxRow(nf, "Normal Boiling Point (" + su.temperature + ")",
+        p.CreateAndAddTextBoxRow(nf, L10n.T("Normal Boiling Point ({0})", su.temperature),
             cv.ConvertFromSI(su.temperature, _nbp0),
             (tb, e) => { if (UtilityHelpers.TryVal(tb.Text, out var v)) _nbp0 = cv.ConvertToSI(su.temperature, v); });
         p.CreateAndAddDescriptionRow("Normal boiling point of the lightest compound in the assay.");
@@ -293,7 +294,7 @@ public sealed class PetroleumCharacterizationWindow : Window
         }
         catch (Exception ex)
         {
-            _status.Text = "Error reading the defined composition: " + ex.Message;
+            _status.Text = L10n.T("Error reading the defined composition: {0}", ex.Message);
             return;
         }
 
@@ -309,7 +310,7 @@ public sealed class PetroleumCharacterizationWindow : Window
         }
         catch (Exception ex)
         {
-            _status.Text = "Characterization failed: " + (ex.InnerException?.Message ?? ex.Message);
+            _status.Text = L10n.T("Characterization failed: {0}", ex.InnerException?.Message ?? ex.Message);
             _btnRun.IsEnabled = true;
             return;
         }
@@ -320,7 +321,7 @@ public sealed class PetroleumCharacterizationWindow : Window
         }
         catch (Exception ex)
         {
-            _status.Text = "The defined composition could not be combined with the pseudocompounds: " + ex.Message;
+            _status.Text = L10n.T("The defined composition could not be combined with the pseudocompounds: {0}", ex.Message);
             _btnRun.IsEnabled = true;
             return;
         }
@@ -400,17 +401,15 @@ public sealed class PetroleumCharacterizationWindow : Window
 
             _flowsheet.UpdateInterface();
             _status.Text = _definedMoleFractions.Count == 0
-                ? $"Material stream '{_assayName}' added with {comps.Count} generated compound(s)."
-                : $"Material stream '{_assayName}' added with {comps.Count} generated compound(s) and " +
-                  $"{_definedMoleFractions.Count} defined compound(s) taking " +
-                  $"{_definedMoleFractions.Values.Sum() * 100:N2} mol % of the fluid.";
+                ? L10n.T("Material stream '{0}' added with {1} generated compound(s).", _assayName, comps.Count)
+                : L10n.T("Material stream '{0}' added with {1} generated compound(s) and {2} defined compound(s) taking {3:N2} mol % of the fluid.", _assayName, comps.Count, _definedMoleFractions.Count, _definedMoleFractions.Values.Sum() * 100);
             _flowsheet.ShowMessage(_status.Text, IFlowsheet.MessageType.Information);
 
             await OfferXmlExportAsync(comps);
         }
         catch (Exception ex)
         {
-            _status.Text = "Failed to add the generated compounds: " + ex.Message;
+            _status.Text = L10n.T("Failed to add the generated compounds: {0}", ex.Message);
         }
         finally
         {

@@ -15,6 +15,7 @@ using DWSIM.UI.Shared.Avalonia;
 using unvell.ReoGrid;
 using unvell.ReoGrid.DataFormat;
 using ReoGridFile = unvell.ReoGrid.IO.FileFormat;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -296,7 +297,7 @@ public sealed class SpreadsheetToolbar : DockPanel
         }
         catch (Exception ex)
         {
-            _flowsheet.ShowMessage("Could not write the cell: " + ex.Message,
+            _flowsheet.ShowMessage(L10n.T("Could not write the cell: {0}", ex.Message),
                 IFlowsheet.MessageType.GeneralError);
         }
     }
@@ -354,7 +355,7 @@ public sealed class SpreadsheetToolbar : DockPanel
 
         if (_panel.Grid.Worksheets.Any(x => x.Name == name))
         {
-            _flowsheet.ShowMessage("There is already a worksheet with that name.",
+            _flowsheet.ShowMessage(L10n.T("There is already a worksheet with that name."),
                 IFlowsheet.MessageType.Warning);
             return;
         }
@@ -367,7 +368,7 @@ public sealed class SpreadsheetToolbar : DockPanel
     {
         if (_panel.Grid.Worksheets.Count < 2)
         {
-            _flowsheet.ShowMessage("The spreadsheet needs at least one worksheet.",
+            _flowsheet.ShowMessage(L10n.T("The spreadsheet needs at least one worksheet."),
                 IFlowsheet.MessageType.Warning);
             return;
         }
@@ -525,7 +526,7 @@ public sealed class SpreadsheetToolbar : DockPanel
 
         if (range.Cols < 2 || range.Rows < 2)
         {
-            _flowsheet.ShowMessage("Select at least two columns and two rows to plot.",
+            _flowsheet.ShowMessage(L10n.T("Select at least two columns and two rows to plot."),
                 IFlowsheet.MessageType.Warning);
             return;
         }
@@ -608,13 +609,13 @@ public sealed class SpreadsheetToolbar : DockPanel
             _panel.Loaded = true;
 
             ReloadSheets();
-            _flowsheet.ShowMessage("Spreadsheet loaded from " + Path.GetFileName(path) + ".",
+            _flowsheet.ShowMessage(L10n.T("Spreadsheet loaded from {0}.", Path.GetFileName(path)),
                 IFlowsheet.MessageType.Information);
         }
         catch (Exception ex)
         {
             _panel.Loaded = true;
-            _flowsheet.ShowMessage("Could not load the spreadsheet: " + ex.Message,
+            _flowsheet.ShowMessage(L10n.T("Could not load the spreadsheet: {0}", ex.Message),
                 IFlowsheet.MessageType.GeneralError);
         }
     }
@@ -642,12 +643,12 @@ public sealed class SpreadsheetToolbar : DockPanel
         {
             using (var stream = File.Create(path)) _panel.Grid.Save(stream, ReoGridFile.Excel2007);
 
-            _flowsheet.ShowMessage("Spreadsheet saved to " + Path.GetFileName(path) + ".",
+            _flowsheet.ShowMessage(L10n.T("Spreadsheet saved to {0}.", Path.GetFileName(path)),
                 IFlowsheet.MessageType.Information);
         }
         catch (Exception ex)
         {
-            _flowsheet.ShowMessage("Could not save the spreadsheet: " + ex.Message,
+            _flowsheet.ShowMessage(L10n.T("Could not save the spreadsheet: {0}", ex.Message),
                 IFlowsheet.MessageType.GeneralError);
         }
     }

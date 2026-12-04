@@ -10,6 +10,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using DWSIM.Interfaces;
 using ExceptionList = DWSIM.SharedClasses.ExceptionProcessing.ExceptionList;
+using DWSIM.Localization;
 using ExceptionParser = DWSIM.SharedClasses.ExceptionProcessing.ExceptionParser;
 
 namespace DWSIM.UI.Desktop.Avalonia;
@@ -117,8 +118,8 @@ public sealed class LogPanel : DockPanel
         });
 
         _grid.Columns.Add(Text("#", "Index", 50));
-        _grid.Columns.Add(Text("Date", "Date", 150));
-        _grid.Columns.Add(Text("Type", "Kind", 110));
+        _grid.Columns.Add(Text(L10n.T("Date"), "Date", 150));
+        _grid.Columns.Add(Text(L10n.T("Type"), "Kind", 110));
 
         _grid.Columns.Add(new DataGridTemplateColumn
         {
@@ -255,7 +256,7 @@ public sealed class LogPanel : DockPanel
             Icon = icon,
             Index = _count,
             Date = DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss"),
-            Kind = kind,
+            Kind = L10n.T(kind),
             Message = first,
             Color = color,
             ExceptionId = exceptionId ?? ""

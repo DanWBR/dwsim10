@@ -9,6 +9,7 @@ using DWSIM.UI.Shared.Avalonia;
 using CompoundAmounts = DWSIM.Thermodynamics.Streams.CompoundAmounts;
 using MaterialStream = DWSIM.Thermodynamics.Streams.MaterialStream;
 using Thickness = Avalonia.Thickness;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Editors
 {
@@ -237,7 +238,7 @@ namespace DWSIM.UI.Desktop.Editors
                 var kind = (CompoundPropertyGrid.PropertyKind)propertySelector.SelectedIndex;
                 foreach (var item in compoundPropertyGrids) item.Grid.Property = kind;
                 var units = compoundPropertyGrids.Count > 0 ? compoundPropertyGrids[0].Grid.CurrentUnits : "";
-                propertyUnits.Text = string.IsNullOrEmpty(units) ? "" : "Units: " + units;
+                propertyUnits.Text = string.IsNullOrEmpty(units) ? "" : L10n.T("Units: {0}", units);
             };
 
             var compPropHeader = new StackPanel
@@ -391,7 +392,7 @@ namespace DWSIM.UI.Desktop.Editors
             Action updateTotal = () =>
             {
                 var units = grid.Units;
-                total.Text = "Total: " + grid.Total.ToString(nf) + (string.IsNullOrEmpty(units) ? "" : " " + units);
+                total.Text = L10n.T("Total: {0}", grid.Total.ToString(nf) + (string.IsNullOrEmpty(units) ? "" : " " + units));
             };
 
             grid.Edited += () => updateTotal();
@@ -470,7 +471,7 @@ namespace DWSIM.UI.Desktop.Editors
                 }
                 catch (Exception ex)
                 {
-                    flowsheet.ShowMessage("Could not apply the compound amounts: " + ex.Message,
+                    flowsheet.ShowMessage(L10n.T("Could not apply the compound amounts: {0}", ex.Message),
                         IFlowsheet.MessageType.GeneralError);
                 }
             };
@@ -546,7 +547,7 @@ namespace DWSIM.UI.Desktop.Editors
             {
                 status.Text = !string.IsNullOrEmpty(ms.ErrorMessage)
                     ? ms.ErrorMessage
-                    : (ms.Calculated ? "Calculated" : "Not calculated");
+                    : (ms.Calculated ? L10n.T("Calculated") : L10n.T("Not calculated"));
 
                 // The logical block driving this stream, not its connections - those have their own
                 // tab, and the Windows editor's lblConnectedTo means the spec/adjust. The row is

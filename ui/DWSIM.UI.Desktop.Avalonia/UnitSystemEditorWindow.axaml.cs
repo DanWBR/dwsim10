@@ -7,6 +7,7 @@ using DWSIM.Interfaces;
 using DWSIM.Interfaces.Enums;
 using DWSIM.UI.Shared.Avalonia;
 using Units = DWSIM.SharedClasses.SystemsOfUnits.Units;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -107,7 +108,7 @@ public partial class UnitSystemEditorWindow : Window
             if (ChkActive.IsChecked.GetValueOrDefault())
             {
                 _flowsheet.FlowsheetOptions.SelectedUnitSystem = _current;
-                TbStatus.Text = $"'{_current.Name}' is now the active unit system.";
+                TbStatus.Text = L10n.T("'{0}' is now the active unit system.", _current.Name);
             }
         };
     }

@@ -6,6 +6,7 @@ using System.Runtime.InteropServices;
 using Avalonia.Controls;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -103,7 +104,7 @@ public partial class AboutWindow : Window
             catch (Exception) { }
         }
 
-        LblVersion.Text = "Version " + version;
+        LblVersion.Text = L10n.T("Version {0}", version);
 
         try
         {
@@ -121,21 +122,19 @@ public partial class AboutWindow : Window
 
     private void LoadMachine()
     {
-        LblOS.Text = RuntimeInformation.OSDescription + ", " + RuntimeInformation.OSArchitecture +
-                     " platform";
+        LblOS.Text = L10n.T("{0}, {1} platform", RuntimeInformation.OSDescription, RuntimeInformation.OSArchitecture);
 
-        LblClr.Text = RuntimeInformation.FrameworkDescription + " (CLR v" + Environment.Version + ")";
+        LblClr.Text = L10n.T("{0} (CLR v{1})", RuntimeInformation.FrameworkDescription, Environment.Version);
 
         var cpu = Environment.GetEnvironmentVariable("PROCESSOR_IDENTIFIER");
 
-        LblCpu.Text = (string.IsNullOrEmpty(cpu) ? RuntimeInformation.ProcessArchitecture.ToString() : cpu) +
-                      " / " + Environment.ProcessorCount + " logical processors";
+        LblCpu.Text = L10n.T("{0} / {1} logical processors", (string.IsNullOrEmpty(cpu) ? RuntimeInformation.ProcessArchitecture.ToString() : cpu), Environment.ProcessorCount);
 
         try
         {
             var managed = GC.GetTotalMemory(false) / 1024.0 / 1024.0;
             var total = Process.GetCurrentProcess().WorkingSet64 / 1024.0 / 1024.0;
-            LblMemory.Text = managed.ToString("N0") + " MB managed, " + total.ToString("N0") + " MB total";
+            LblMemory.Text = L10n.T("{0} MB managed, {1} MB total", managed.ToString("N0"), total.ToString("N0"));
         }
         catch (Exception) { }
     }
@@ -168,16 +167,7 @@ public partial class AboutWindow : Window
         }
 
         TbLicense.Text =
-            "DWSIM is free software: you can redistribute it and/or modify it under the terms of " +
-            "the GNU General Public License as published by the Free Software Foundation, either " +
-            "version 3 of the License, or (at your option) any later version." + Environment.NewLine +
-            Environment.NewLine +
-            "DWSIM is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; " +
-            "without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR " +
-            "PURPOSE. See the GNU General Public License for more details." + Environment.NewLine +
-            Environment.NewLine +
-            "You should have received a copy of the GNU General Public License along with DWSIM. " +
-            "If not, see https://www.gnu.org/licenses/.";
+            L10n.T("DWSIM is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.{0}{0}DWSIM is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.{0}{0}You should have received a copy of the GNU General Public License along with DWSIM. If not, see https://www.gnu.org/licenses/.", Environment.NewLine);
     }
 
     private void LoadPatrons()
@@ -194,9 +184,7 @@ public partial class AboutWindow : Window
             Dispatcher.UIThread.Post(() =>
             {
                 TbAcknowledgements.Text =
-                    "A HUGE thank you to the following Patrons/Sponsors who made this release possible:" +
-                    Environment.NewLine + Environment.NewLine + list +
-                    Environment.NewLine + Environment.NewLine + Acknowledgements;
+                    L10n.T("A HUGE thank you to the following Patrons/Sponsors who made this release possible:{0}{0}{1}{0}{0}{2}", Environment.NewLine, list, Acknowledgements);
             });
         });
     }

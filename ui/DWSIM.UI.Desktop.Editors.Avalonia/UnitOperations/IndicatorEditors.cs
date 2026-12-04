@@ -14,6 +14,7 @@ using LevelGauge = DWSIM.UnitOperations.UnitOperations.LevelGauge;
 using SpecialOpObjectInfo = DWSIM.UnitOperations.SpecialOps.Helpers.SpecialOpObjectInfo;
 using Switch = DWSIM.UnitOperations.UnitOperations.Switch;
 using cv = DWSIM.SharedClasses.SystemsOfUnits.Converter;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Editors
 {
@@ -233,7 +234,7 @@ namespace DWSIM.UI.Desktop.Editors
                 panel.CreateAndAddCheckBoxRow(label, enabled(),
                     (cb, e) => setEnabled(cb.IsChecked.GetValueOrDefault()));
 
-                panel.CreateAndAddTextBoxRow(nf, label + " Value", value(),
+                panel.CreateAndAddTextBoxRow(nf, L10n.T("{0} Value", label), value(),
                     (tb, e) => { if (UnitOpEditorRows.TryParse(tb.Text, out var v)) setValue(v); });
             }
 

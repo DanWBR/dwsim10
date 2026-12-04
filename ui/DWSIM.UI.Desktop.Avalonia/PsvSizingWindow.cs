@@ -10,6 +10,7 @@ using DWSIM.Thermodynamics.Streams;
 using DWSIM.UI.Shared.Avalonia;
 using cv = DWSIM.SharedClasses.SystemsOfUnits.Converter;
 using PSV = DWSIM.Thermodynamics.Utilities.PSV;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -178,13 +179,13 @@ public sealed class PsvSizingWindow : Window
         }
         catch (Exception ex)
         {
-            _status.Text = "Sizing failed: " + (ex.InnerException?.Message ?? ex.Message);
+            _status.Text = L10n.T("Sizing failed: {0}", ex.InnerException?.Message ?? ex.Message);
             return;
         }
 
         if (double.IsNaN(Ao) || double.IsInfinity(Ao) || Ao <= 0)
         {
-            _status.Text = warning ?? "The orifice area could not be calculated. Check the relieving conditions and the stream phases.";
+            _status.Text = warning ?? L10n.T("The orifice area could not be calculated. Check the relieving conditions and the stream phases.");
             return;
         }
 
@@ -199,11 +200,11 @@ public sealed class PsvSizingWindow : Window
         foreach (var (label, value) in extra) p.CreateAndAddTwoLabelsRow(label, value);
 
         p.CreateAndAddLabelRow("Results");
-        p.CreateAndAddTwoLabelsRow("Required Orifice Area", Ao.ToString("N3") + " in2 (" + (Ao * 645.16).ToString("N0") + " mm2)");
+        p.CreateAndAddTwoLabelsRow("Required Orifice Area", L10n.T("{0} in2 ({1} mm2)", Ao.ToString("N3"), (Ao * 645.16).ToString("N0")));
         if (orif.Item2 > 0)
         {
             p.CreateAndAddTwoLabelsRow("API Orifice Designation", orif.Item1);
-            p.CreateAndAddTwoLabelsRow("API Orifice Area", orif.Item2.ToString("N3") + " in2 (" + (orif.Item2 * 645.16).ToString("N0") + " mm2)");
+            p.CreateAndAddTwoLabelsRow("API Orifice Area", L10n.T("{0} in2 ({1} mm2)", orif.Item2.ToString("N3"), (orif.Item2 * 645.16).ToString("N0")));
         }
         else
         {
@@ -211,7 +212,7 @@ public sealed class PsvSizingWindow : Window
         }
 
         _results.Children.Add(p);
-        _status.Text = warning ?? "Done.";
+        _status.Text = warning ?? L10n.T("Done.");
     }
 
     /// <summary>

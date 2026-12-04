@@ -10,6 +10,7 @@ using DWSIM.UI.Shared.Avalonia;
 using Column = DWSIM.UnitOperations.UnitOperations.Column;
 using Thickness = Avalonia.Thickness;
 using cv = DWSIM.SharedClasses.SystemsOfUnits.Converter;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Editors
 {
@@ -76,10 +77,10 @@ namespace DWSIM.UI.Desktop.Editors
             var grid = Grid();
             grid.ItemsSource = rows;
             grid.Columns.Add(Column("Stage", "Stage", 1.4));
-            grid.Columns.Add(Column("Temperature (" + su.temperature + ")", "Temperature", 1.0));
-            grid.Columns.Add(Column("Pressure (" + su.pressure + ")", "Pressure", 1.0));
-            grid.Columns.Add(Column("Liquid Flow (" + su.molarflow + ")", "LiquidFlow", 1.0));
-            grid.Columns.Add(Column("Vapor Flow (" + su.molarflow + ")", "VaporFlow", 1.0));
+            grid.Columns.Add(Column(L10n.T("Temperature ({0})", su.temperature), "Temperature", 1.0));
+            grid.Columns.Add(Column(L10n.T("Pressure ({0})", su.pressure), "Pressure", 1.0));
+            grid.Columns.Add(Column(L10n.T("Liquid Flow ({0})", su.molarflow), "LiquidFlow", 1.0));
+            grid.Columns.Add(Column(L10n.T("Vapor Flow ({0})", su.molarflow), "VaporFlow", 1.0));
             return grid;
         }
 

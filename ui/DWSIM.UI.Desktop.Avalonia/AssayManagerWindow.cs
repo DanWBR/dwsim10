@@ -14,6 +14,7 @@ using DWSIM.Interfaces;
 using DWSIM.UI.Shared.Avalonia;
 using Assay = DWSIM.SharedClasses.Utilities.PetroleumCharacterization.Assay.Assay;
 using cv = DWSIM.SharedClasses.SystemsOfUnits.Converter;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -226,7 +227,7 @@ public sealed class AssayManagerWindow : Window
         _current = Assays[row.ID];
         BuildDetail(row);
         LoadCurve();
-        _status.Text = $"Assay '{_current.Name}' selected.";
+        _status.Text = L10n.T("Assay '{0}' selected.", _current.Name);
     }
 
     private void BuildDetail(AssayRow row)
@@ -245,7 +246,7 @@ public sealed class AssayManagerWindow : Window
             a.Name = tb.Text ?? "";
             row.Name = a.Name;
         });
-        p.CreateAndAddTwoLabelsRow("Type", a.IsBulk ? "Bulk properties" : "Distillation curves");
+        p.CreateAndAddTwoLabelsRow("Type", a.IsBulk ? L10n.T("Bulk properties") : L10n.T("Distillation curves"));
 
         if (a.IsBulk)
         {
@@ -289,7 +290,7 @@ public sealed class AssayManagerWindow : Window
         else
         {
             p.CreateAndAddTwoLabelsRow("Basis", a.LightEndsBasis + " (%)");
-            p.CreateAndAddTwoLabelsRow("Included in the curve", a.LightEndsIncludedInCurve ? "Yes" : "No");
+            p.CreateAndAddTwoLabelsRow("Included in the curve", a.LightEndsIncludedInCurve ? L10n.T("Yes") : L10n.T("No"));
             for (var i = 0; i < a.LightEndsCompounds.Count; i++)
             {
                 var fraction = a.LightEndsFractions != null && i < a.LightEndsFractions.Count
@@ -297,7 +298,7 @@ public sealed class AssayManagerWindow : Window
                 p.CreateAndAddTwoLabelsRow(a.LightEndsCompounds[i], (fraction * 100).ToString("N3") + " %");
             }
             p.CreateAndAddTwoLabelsRow("Total",
-                (a.LightEndsFractions.Sum() * 100).ToString("N3") + " % of the crude");
+                L10n.T("{0} % of the crude", (a.LightEndsFractions.Sum() * 100).ToString("N3")));
         }
 
         p.CreateAndAddLabelRow("Contaminants");
@@ -374,7 +375,7 @@ public sealed class AssayManagerWindow : Window
         a.PY_V1 = new System.Collections.ArrayList(_curve.Select(r => (object)cv.ConvertToSI(_su.cinematic_viscosity, r.Viscosity1)).ToList());
         a.PY_V2 = new System.Collections.ArrayList(_curve.Select(r => (object)cv.ConvertToSI(_su.cinematic_viscosity, r.Viscosity2)).ToList());
 
-        _status.Text = $"Curve updated: {_curve.Count} point(s).";
+        _status.Text = L10n.T("Curve updated: {0} point(s).", _curve.Count);
     }
 
     // -------------------------------------------------------------------------
@@ -408,7 +409,7 @@ public sealed class AssayManagerWindow : Window
         Assays.Add(id, clone);
         _rows.Add(new AssayRow { ID = id, Name = clone.Name, Kind = clone.IsBulk ? "Bulk" : "Curves" });
         _gridAssays.SelectedIndex = _rows.Count - 1;
-        _status.Text = $"Assay cloned as '{clone.Name}'.";
+        _status.Text = L10n.T("Assay cloned as '{0}'.", clone.Name);
     }
 
     private void DeleteSelected()
@@ -417,7 +418,7 @@ public sealed class AssayManagerWindow : Window
 
         Assays.Remove(row.ID);
         _rows.Remove(row);
-        _status.Text = $"Assay '{row.Name}' removed.";
+        _status.Text = L10n.T("Assay '{0}' removed.", row.Name);
         if (_rows.Count > 0) _gridAssays.SelectedIndex = 0;
         else { _current = null; _detail.Children.Clear(); _curve.Clear(); }
     }
@@ -459,11 +460,11 @@ public sealed class AssayManagerWindow : Window
             Assays.Add(id, a);
             _rows.Add(new AssayRow { ID = id, Name = a.Name, Kind = a.IsBulk ? "Bulk" : "Curves" });
             _gridAssays.SelectedIndex = _rows.Count - 1;
-            _status.Text = $"Assay '{a.Name}' imported.";
+            _status.Text = L10n.T("Assay '{0}' imported.", a.Name);
         }
         catch (Exception ex)
         {
-            _status.Text = "Import failed: " + ex.Message;
+            _status.Text = L10n.T("Import failed: {0}", ex.Message);
         }
     }
 
@@ -486,11 +487,11 @@ public sealed class AssayManagerWindow : Window
         {
             var doc = new XDocument(new XElement("Assay", _current.SaveData().ToArray()));
             doc.Save(path);
-            _status.Text = "Assay exported to " + path + ".";
+            _status.Text = L10n.T("Assay exported to {0}.", path);
         }
         catch (Exception ex)
         {
-            _status.Text = "Export failed: " + ex.Message;
+            _status.Text = L10n.T("Export failed: {0}", ex.Message);
         }
     }
 }

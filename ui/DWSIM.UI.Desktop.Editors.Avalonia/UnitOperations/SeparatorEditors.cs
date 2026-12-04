@@ -21,6 +21,7 @@ using Thickness = Avalonia.Thickness;
 using StringResources = DWSIM.UI.Shared.Avalonia.StringArrays;
 using Valve = DWSIM.UnitOperations.UnitOperations.Valve;
 using cv = DWSIM.SharedClasses.SystemsOfUnits.Converter;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Editors
 {
@@ -567,9 +568,7 @@ namespace DWSIM.UI.Desktop.Editors
                         (cb, e) => valve.UpdateOutletStream = cb.IsChecked == true);
 
                     panel.CreateAndAddDescriptionRow(
-                        "The inlet stream is the relieving state. With a set pressure, the relieving pressure is the " +
-                        "set pressure plus the overpressure; without one, it is the inlet pressure. With Update Outlet " +
-                        "Stream checked, the outlet gets the inlet flow at the back pressure and the inlet enthalpy.");
+                        L10n.T("The inlet stream is the relieving state. With a set pressure, the relieving pressure is the set pressure plus the overpressure; without one, it is the inlet pressure. With Update Outlet Stream checked, the outlet gets the inlet flow at the back pressure and the inlet enthalpy."));
                 },
                 results: panel =>
                 {
@@ -580,7 +579,7 @@ namespace DWSIM.UI.Desktop.Editors
                     // the text results above the table, the numbers in it
                     panel.CreateAndAddTwoLabelsRow("Flow Regime", valve.ResultFlowRegime);
                     panel.CreateAndAddTwoLabelsRow("Standard Orifice (API 526)", valve.ResultStandardOrifice);
-                    panel.CreateAndAddTwoLabelsRow("Choked Flow", valve.ResultChokedFlow ? "Yes" : "No");
+                    panel.CreateAndAddTwoLabelsRow("Choked Flow", valve.ResultChokedFlow ? L10n.T("Yes") : L10n.T("No"));
 
                     panel.CreateAndAddResultRow(valve, "Relieving Pressure", UnitOfMeasure.pressure,
                         valve.ResultRelievingPressure);

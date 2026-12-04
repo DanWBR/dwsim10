@@ -18,6 +18,7 @@ using Compound = DWSIM.Thermodynamics.BaseClasses.Compound;
 using ConstantProperties = DWSIM.Thermodynamics.BaseClasses.ConstantProperties;
 using MaterialStream = DWSIM.Thermodynamics.Streams.MaterialStream;
 using Units = DWSIM.SharedClasses.SystemsOfUnits.Units;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -246,8 +247,7 @@ public partial class SimulationSettingsWindow : Window
             GridCompounds.ScrollIntoView(_compoundRows[0], null);
         }
 
-        LblCompoundCount.Text = $"{_compoundRows.Count} of {_allCompoundRows.Count} compounds, " +
-                                $"{_flowsheet.SelectedCompounds.Count} in the simulation";
+        LblCompoundCount.Text = L10n.T("{0} of {1} compounds, {2} in the simulation", _compoundRows.Count, _allCompoundRows.Count, _flowsheet.SelectedCompounds.Count);
     }
 
     private void OnCompoundAddedChanged(CompoundRow row, bool added)
@@ -262,9 +262,8 @@ public partial class SimulationSettingsWindow : Window
             _flowsheet.UpdateOpenEditForms();
             _flowsheet.UpdateInterface();
 
-            LblCompoundCount.Text = $"{_compoundRows.Count} of {_allCompoundRows.Count} compounds, " +
-                                    $"{_flowsheet.SelectedCompounds.Count} in the simulation";
-            Status(added ? $"'{row.Name}' added to the simulation." : $"'{row.Name}' removed from the simulation.");
+            LblCompoundCount.Text = L10n.T("{0} of {1} compounds, {2} in the simulation", _compoundRows.Count, _allCompoundRows.Count, _flowsheet.SelectedCompounds.Count);
+            Status(added ? L10n.T("'{0}' added to the simulation.", row.Name) : L10n.T("'{0}' removed from the simulation.", row.Name));
         }
         catch (Exception ex)
         {
@@ -299,7 +298,7 @@ public partial class SimulationSettingsWindow : Window
         if (editor.Saved)
         {
             PopulateCompounds();
-            Status($"'{row.Name}' updated in the simulation. Results need to be recalculated.");
+            Status(L10n.T("'{0}' updated in the simulation. Results need to be recalculated.", row.Name));
         }
     }
 
@@ -343,12 +342,12 @@ public partial class SimulationSettingsWindow : Window
 
             PopulateCompounds();
             Status(wasInSimulation
-                ? $"'{compound.Name}' updated in place from {path}: the streams keep the same compound with the new values. Results need to be recalculated."
-                : $"'{compound.Name}' added to the simulation and linked to {path}.");
+                ? L10n.T("'{0}' updated in place from {1}: the streams keep the same compound with the new values. Results need to be recalculated.", compound.Name, path)
+                : L10n.T("'{0}' added to the simulation and linked to {1}.", compound.Name, path));
         }
         catch (Exception ex)
         {
-            Status("Could not import the compound: " + ex.Message);
+            Status(L10n.T("Could not import the compound: {0}", ex.Message));
         }
     }
 
@@ -386,11 +385,11 @@ public partial class SimulationSettingsWindow : Window
             var pp = (PropertyPackage)_flowsheet.CreateAndAddPropertyPackage(name);
             pp.Tag = pp.ComponentName + " (" + _flowsheet.PropertyPackages.Count + ")";
             RefreshPropertyPackages();
-            Status($"'{pp.Tag}' added.");
+            Status(L10n.T("'{0}' added.", pp.Tag));
         }
         catch (Exception ex)
         {
-            Status($"Could not add '{name}': {ex.Message}");
+            Status(L10n.T("Could not add '{0}': {1}", name, ex.Message));
         }
     }
 
@@ -510,7 +509,7 @@ public partial class SimulationSettingsWindow : Window
 
             var dlg = new Window
             {
-                Title = $"Edit '{pp.Tag}' ({pp.ComponentName})",
+                Title = L10n.T("Edit '{0}' ({1})", pp.Tag, pp.ComponentName),
                 Width = 620,
                 Height = 460,
                 WindowStartupLocation = WindowStartupLocation.CenterOwner,
@@ -538,11 +537,11 @@ public partial class SimulationSettingsWindow : Window
             copy.Flowsheet = _flowsheet;
             _flowsheet.PropertyPackages.Add(copy.UniqueID, copy);
             RefreshPropertyPackages();
-            Status($"'{copy.Tag}' created.");
+            Status(L10n.T("'{0}' created.", copy.Tag));
         }
         catch (Exception ex)
         {
-            Status("Could not copy the property package: " + ex.Message);
+            Status(L10n.T("Could not copy the property package: {0}", ex.Message));
         }
     }
 
@@ -552,7 +551,7 @@ public partial class SimulationSettingsWindow : Window
         _flowsheet.RegisterSnapshot(SnapshotType.PropertyPackages);
         _flowsheet.PropertyPackages.Remove(row.Package.UniqueID);
         RefreshPropertyPackages();
-        Status($"'{row.Name}' removed.");
+        Status(L10n.T("'{0}' removed.", row.Name));
     }
 
     // =========================================================================
@@ -569,7 +568,7 @@ public partial class SimulationSettingsWindow : Window
         {
             ReactionsHost.Content = new TextBlock
             {
-                Text = "The reaction manager could not be loaded: " + ex.Message,
+                Text = L10n.T("The reaction manager could not be loaded: {0}", ex.Message),
                 Margin = new Thickness(12),
                 TextWrapping = global::Avalonia.Media.TextWrapping.Wrap
             };
@@ -673,11 +672,11 @@ public partial class SimulationSettingsWindow : Window
             }
             System.IO.File.WriteAllText(file.Path.LocalPath,
                 Newtonsoft.Json.JsonConvert.SerializeObject(map, Newtonsoft.Json.Formatting.Indented));
-            Status($"'{system.Name}' saved.");
+            Status(L10n.T("'{0}' saved.", system.Name));
         }
         catch (Exception ex)
         {
-            Status("Could not save the unit system: " + ex.Message);
+            Status(L10n.T("Could not save the unit system: {0}", ex.Message));
         }
     }
 
@@ -715,11 +714,11 @@ public partial class SimulationSettingsWindow : Window
 
             UnitSystems.Add(system);
             RefreshUnitSystemList(system.Name);
-            Status($"'{system.Name}' loaded.");
+            Status(L10n.T("'{0}' loaded.", system.Name));
         }
         catch (Exception ex)
         {
-            Status("Could not load the unit system: " + ex.Message);
+            Status(L10n.T("Could not load the unit system: {0}", ex.Message));
         }
     }
 
@@ -768,7 +767,7 @@ public partial class SimulationSettingsWindow : Window
         ChkFloatingTableCompoundAmounts.IsChecked = Options.DisplayFloatingTableCompoundAmounts;
         CbAmountBasis.SelectedIndex = (int)Options.DefaultFloatingTableCompoundAmountBasis;
 
-        TbPropListFontName.Text = Options.DisplayCornerPropertyListFontName ?? "Consolas";
+        TbPropListFontName.Text = Options.DisplayCornerPropertyListFontName ?? L10n.T("Consolas");
         NudPropListFontSize.Value = Options.DisplayCornerPropertyListFontSize;
         NudFloatingTableFontSize.Value = (decimal)Options.FloatingTableFontSize;
         NudPropListPadding.Value = Options.DisplayCornerPropertyListPadding;
@@ -989,7 +988,7 @@ public partial class SimulationSettingsWindow : Window
             LoadUnitSystem(system);
             _flowsheet.UpdateOpenEditForms();
             _flowsheet.UpdateInterface();
-            Status($"'{system.Name}' is now the active system of units.");
+            Status(L10n.T("'{0}' is now the active system of units.", system.Name));
         };
 
         TbUnitSystemName.TextChanged += (_, _) =>
@@ -1021,7 +1020,7 @@ public partial class SimulationSettingsWindow : Window
             CopyUnits(system, copy);
             UnitSystems.Add(copy);
             RefreshUnitSystemList(copy.Name);
-            Status($"'{copy.Name}' created.");
+            Status(L10n.T("'{0}' created.", copy.Name));
         };
 
         BtnUnitsRemove.Click += (_, _) =>
