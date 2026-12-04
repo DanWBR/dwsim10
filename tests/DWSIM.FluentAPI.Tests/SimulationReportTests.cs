@@ -20,6 +20,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using DWSIM.Automation.FluentAPI;
+using DWSIM.Localization;
 using DWSIM.Reports;
 using DWSIM.Reports.Sections;
 using NUnit.Framework;
@@ -703,6 +704,41 @@ namespace DWSIM.FluentAPI.Tests
             var converted = ReportGenerator.Build(fs.Inner, d, out _);
             Assert.That(converted.Blocks.OfType<VectorPicture>().First().Data.Header.Any(h => h.Contains("(" + other.temperature + ")")));
             Assert.That(fs.Inner.FlowsheetOptions.SelectedUnitSystem, Is.SameAs(units));
+        }
+
+        /// <summary>A report in Portuguese while the interface is in English: the texts of the document follow the report, and the interface stays as it is.</summary>
+        [Test]
+        public void AReportIsBuiltInItsOwnLanguage()
+        {
+            var root = Path.Combine(Path.GetTempPath(), "dwsim-report-l10n-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(Path.Combine(root, "pt-BR"));
+            File.WriteAllText(Path.Combine(root, "pt-BR", "reports.po"),
+                "msgid \"Stream Table\"\nmsgstr \"Tabela de Correntes\"\n\n" +
+                "msgid \"Property\"\nmsgstr \"Propriedade\"\n\n" +
+                "msgid \"Contents\"\nmsgstr \"Sumário\"\n\n" +
+                "msgid \"Date\"\nmsgstr \"Data\"\n");
+            var folders = L10n.Folders.ToList();
+            L10n.SetFolders(new[] { root });
+            L10n.SetLanguage("en");
+            try
+            {
+                var fs = Plant();
+                var d = fs.CreateReportDefinition();
+                Assert.That(d.Language, Is.EqualTo("en"), "a new report starts with the language of the interface");
+                d.Language = "pt-BR";
+                var doc = ReportGenerator.Build(fs.Inner, d, out var warnings);
+                Assert.That(warnings, Is.Empty);
+                Assert.That(doc.Blocks.OfType<Heading>().Select(h => h.Text), Does.Contain("Tabela de Correntes").And.Not.Contain("Stream Table"));
+                Assert.That(doc.Blocks.OfType<Table>().Any(t => t.Header.Count > 2 && t.Header[0] == "Propriedade" && t.Header.Contains("S-1")), Is.True);
+                Assert.That(doc.TableOfContentsTitle, Is.EqualTo("Sumário"));
+                Assert.That(doc.Cover.Fields.Select(f => f.Key), Does.Contain("Data"));
+                Assert.That(ReportL10n.T("Contents"), Is.EqualTo("Contents"), "after the build the texts follow the interface again");
+            }
+            finally
+            {
+                L10n.SetFolders(folders);
+                try { Directory.Delete(root, true); } catch { }
+            }
         }
 
         /// <summary>The default report of every sample flowsheet, as it was saved, is built and written in every format.</summary>

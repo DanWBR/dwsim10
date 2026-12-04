@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
 using DWSIM.Interfaces;
+using DWSIM.Localization;
 using DWSIM.Interfaces.Enums.GraphicObjects;
 
 namespace DWSIM.Reports.Sections
@@ -65,7 +66,7 @@ namespace DWSIM.Reports.Sections
             {
                 var obj = all.FirstOrDefault(o => string.Equals(Tag(o), name, StringComparison.OrdinalIgnoreCase))
                     ?? all.FirstOrDefault(o => string.Equals(o.Name, name, StringComparison.OrdinalIgnoreCase));
-                if (obj == null) context.Warnings.Add("The object '" + name + "' was not found in the flowsheet.");
+                if (obj == null) context.Warnings.Add(L10n.T("The object '{0}' was not found in the flowsheet.", name));
                 else if (!chosen.Contains(obj)) chosen.Add(obj);
             }
             return chosen;
@@ -103,7 +104,7 @@ namespace DWSIM.Reports.Sections
                 if (double.IsNaN(number) || double.IsInfinity(number)) return new Cell("");
                 return Cell.Num(number, fraction ? context.FormatFraction(number) : context.Format(number));
             }
-            if (value is bool flag) return new Cell(flag ? "Yes" : "No") { Align = CellAlign.Right };
+            if (value is bool flag) return new Cell(flag ? ReportL10n.T("Yes") : ReportL10n.T("No")) { Align = CellAlign.Right };
             if (value is string text) return new Cell(text) { Align = CellAlign.Right };
             if (value is System.Collections.IEnumerable list)
             {
@@ -129,7 +130,7 @@ namespace DWSIM.Reports.Sections
         public static Table ColumnTable(string first, IEnumerable<string> tags, double nameWidth = 150, double unitWidth = 58, double valueWidth = 66)
         {
             var t = new Table { FixedWidths = true, RepeatColumns = 2, Small = true };
-            t.Column(first, nameWidth).Column("Unit", unitWidth);
+            t.Column(first, nameWidth).Column(ReportL10n.T("Unit"), unitWidth);
             foreach (var tag in tags) t.Column(tag, valueWidth, CellAlign.Right);
             return t;
         }

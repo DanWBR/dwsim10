@@ -24,12 +24,23 @@
       "exclude": [ "**/Properties/Resources.Designer.cs" ],
       // the classes that only return the options of the drop-downs, and the names the windows show
       "literalFiles": [ "ui/DWSIM.UI.Shared.Avalonia/StringArrays.cs", "ui/DWSIM.UI.Desktop.Avalonia/EngineTexts.cs" ]
+    },
+    {
+      // the simulation reports: the texts of the document (ReportL10n.T, in the language of the
+      // report) and the ones of the report window (L10n.T); the sections name themselves with
+      // DisplayName and Description
+      "name": "reports",
+      "sources": [ "engine/DWSIM.Reports/**/*.cs" ],
+      "exclude": [ "engine/DWSIM.Reports/bin/**", "engine/DWSIM.Reports/obj/**" ],
+      "textMembers": [ "DisplayName", "Description" ]
     }
   ],
   "calls": [
     { "name": "L10n.T", "args": [ 0 ] },
     { "name": "L10n.N", "args": [ 0, 1 ], "kind": "plural" },
     { "name": "L10n.Key", "args": [ 0, 1 ], "kind": "key" },
+    { "name": "ReportL10n.T", "args": [ 0 ] },
+    { "name": "ReportL10n.N", "args": [ 0, 1 ], "kind": "plural" },
     { "name": "ToolTip.SetTip", "args": [ 1 ] },
     { "name": "CreateAndAddLabelRow", "args": [ 0 ] },
     { "name": "CreateAndAddLabelRow2", "args": [ 0 ] },

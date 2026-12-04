@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using DWSIM.Interfaces;
+using DWSIM.Localization;
 
 namespace DWSIM.Reports.Sections
 {
@@ -41,10 +42,10 @@ namespace DWSIM.Reports.Sections
             if (m?.IntegratorList != null)
                 foreach (var i in m.IntegratorList.Values.Where(i => i != null))
                     schema.Objects.Add(new ReportChoice(i.Description ?? i.ID, i.Description ?? i.ID, "Integrator"));
-            schema.Options.Add(new ReportOptionInfo("Charts", "Charts of the monitored variables", ReportOptionKind.Flag, "True"));
-            schema.Options.Add(new ReportOptionInfo("Events", "Tables of the events", ReportOptionKind.Flag, "True"));
-            schema.Options.Add(new ReportOptionInfo("Tables", "Table of the monitored variables along the run", ReportOptionKind.Flag, "False"));
-            schema.Options.Add(new ReportOptionInfo("TableRows", "Most rows of that table", ReportOptionKind.Number, "60"));
+            schema.Options.Add(new ReportOptionInfo("Charts", L10n.T("Charts of the monitored variables"), ReportOptionKind.Flag, "True"));
+            schema.Options.Add(new ReportOptionInfo("Events", L10n.T("Tables of the events"), ReportOptionKind.Flag, "True"));
+            schema.Options.Add(new ReportOptionInfo("Tables", L10n.T("Table of the monitored variables along the run"), ReportOptionKind.Flag, "False"));
+            schema.Options.Add(new ReportOptionInfo("TableRows", L10n.T("Most rows of that table"), ReportOptionKind.Number, "60"));
             return schema;
         }
 
@@ -60,7 +61,7 @@ namespace DWSIM.Reports.Sections
             var m = Manager(context.Flowsheet);
             if (m == null)
             {
-                document.Paragraph("The flowsheet does not have a dynamic simulation.", true);
+                document.Paragraph(ReportL10n.T("The flowsheet does not have a dynamic simulation."), true);
                 return;
             }
             var integrators = (m.IntegratorList?.Values.Where(i => i != null) ?? Enumerable.Empty<IDynamicsIntegrator>()).ToList();
@@ -74,31 +75,31 @@ namespace DWSIM.Reports.Sections
 
             if (schedules.Count > 0)
             {
-                var t = new Table { Small = true }.Columns(("Schedule", 2), ("Integrator", 2), ("Event set", 2), ("Initial state", 2), ("Current", 0.8));
+                var t = new Table { Small = true }.Columns((ReportL10n.T("Schedule"), 2), (ReportL10n.T("Integrator"), 2), (ReportL10n.T("Event set"), 2), (ReportL10n.T("Initial state"), 2), (ReportL10n.T("Current"), 0.8));
                 foreach (var s in schedules)
                     t.Row(string.IsNullOrEmpty(s.Description) ? s.ID : s.Description, Name(integrators, i => i.ID, i => i.Description, s.CurrentIntegrator),
                         s.UsesEventList ? Name(eventSets, e => e.ID, e => e.Description, s.CurrentEventList) : "",
                         s.UseCurrentStateAsInitial ? "Current state" : (s.InitialFlowsheetStateID ?? ""), s.ID == m.CurrentSchedule ? "Yes" : "");
-                document.Heading("Schedules", 2).Table(t);
+                document.Heading(ReportL10n.T("Schedules"), 2).Table(t);
             }
 
             if (integrators.Count > 0)
             {
-                var t = new Table { Small = true }.Columns(("Integrator", 2.4), ("Method", 1.6), ("Step", 1.2), ("Duration", 1.2), ("Real time", 0.9), ("Monitored variables", 1.2));
+                var t = new Table { Small = true }.Columns((ReportL10n.T("Integrator"), 2.4), (ReportL10n.T("Method"), 1.6), (ReportL10n.T("Step"), 1.2), (ReportL10n.T("Duration"), 1.2), (ReportL10n.T("Real time"), 0.9), (ReportL10n.T("Monitored variables"), 1.2));
                 foreach (var i in integrators)
-                    t.Row(string.IsNullOrEmpty(i.Description) ? i.ID : i.Description, i.IntegrationMethod.ToString(), Span(i.IntegrationStep), Span(i.Duration), i.RealTime ? "Yes" : "No", (i.MonitoredVariables?.Count ?? 0).ToString());
-                document.Heading("Integrators", 2).Table(t);
+                    t.Row(string.IsNullOrEmpty(i.Description) ? i.ID : i.Description, i.IntegrationMethod.ToString(), Span(i.IntegrationStep), Span(i.Duration), i.RealTime ? ReportL10n.T("Yes") : ReportL10n.T("No"), (i.MonitoredVariables?.Count ?? 0).ToString());
+                document.Heading(ReportL10n.T("Integrators"), 2).Table(t);
             }
 
             if (entry.Flag("Events", true))
             {
                 foreach (var set in eventSets.Where(s => s.Events != null && s.Events.Count > 0))
                 {
-                    var t = new Table { Small = true }.Columns(("Time", 1), ("Event", 2.4), ("Object", 1.6), ("Property", 2.4), ("Value", 1.2), ("Enabled", 0.8));
+                    var t = new Table { Small = true }.Columns((ReportL10n.T("Time"), 1), (ReportL10n.T("Event"), 2.4), (ReportL10n.T("Object"), 1.6), (ReportL10n.T("Property"), 2.4), (ReportL10n.T("Value"), 1.2), (ReportL10n.T("Enabled"), 0.8));
                     foreach (var e in set.Events.Values.Where(e => e != null).OrderBy(e => e.TimeStamp))
                         t.Row(Span(e.TimeStamp - default(DateTime)), e.Description ?? "", ObjectTag(context, e.SimulationObjectID), context.Translate(e.SimulationObjectProperty ?? ""),
                             ((e.SimulationObjectPropertyValue ?? "") + " " + (e.SimulationObjectPropertyUnits ?? "")).Trim(), e.Enabled ? "Yes" : "No");
-                    document.Heading("Events: " + (string.IsNullOrEmpty(set.Description) ? set.ID : set.Description), 2).Table(t);
+                    document.Heading(ReportL10n.T("Events: {0}", string.IsNullOrEmpty(set.Description) ? set.ID : set.Description), 2).Table(t);
                 }
             }
 
@@ -140,12 +141,12 @@ namespace DWSIM.Reports.Sections
                     columns.Add(values);
                 }
 
-                document.Heading("Monitored Variables: " + (string.IsNullOrEmpty(integrator.Description) ? integrator.ID : integrator.Description), 2);
+                document.Heading(ReportL10n.T("Monitored Variables: {0}", string.IsNullOrEmpty(integrator.Description) ? integrator.ID : integrator.Description), 2);
                 if (entry.Flag("Charts", true))
                 {
                     for (var v = 0; v < columns.Count; v++)
                     {
-                        var chart = new Chart { Title = titles[v], XTitle = "Time (" + unit + ")", YTitle = titles[v], Culture = context.Culture };
+                        var chart = new Chart { Title = titles[v], XTitle = ReportL10n.T("Time ({0})", unit), YTitle = titles[v], Culture = context.Culture };
                         chart.Add(titles[v], times, columns[v]);
                         if (chart.HasData) document.Chart(chart, 0.42, 0.85);
                     }
@@ -159,7 +160,7 @@ namespace DWSIM.Reports.Sections
                     {
                         var part = Enumerable.Range(start, Math.Min(7, columns.Count - start)).ToList();
                         var t = new Table { Small = true };
-                        t.Column("Time (" + unit + ")", 1, CellAlign.Right);
+                        t.Column(ReportL10n.T("Time ({0})", unit), 1, CellAlign.Right);
                         foreach (var v in part) t.Column(titles[v], 1.4, CellAlign.Right);
                         foreach (var r in rows)
                         {
@@ -172,7 +173,7 @@ namespace DWSIM.Reports.Sections
                 }
             }
             if (!any && chosen.Any(i => i.MonitoredVariables != null && i.MonitoredVariables.Count > 0))
-                document.Paragraph("The monitored variables do not have a history. It exists after a dynamic run in this session, because it is not saved with the simulation.", true);
+                document.Paragraph(ReportL10n.T("The monitored variables do not have a history. It exists after a dynamic run in this session, because it is not saved with the simulation."), true);
         }
     }
 }

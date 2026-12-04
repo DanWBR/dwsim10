@@ -43,16 +43,18 @@ namespace DWSIM.Reports
         public string NumberFormat = "N4";
         public string FractionNumberFormat = "N4";
         public CultureInfo Culture = CultureInfo.CurrentCulture;
+        /// <summary>The language of the texts of the report (see <see cref="ReportDefinition.Language"/>).</summary>
+        public string Language = "";
         /// <summary>What went wrong while the report was built, for the window to show.</summary>
         public List<string> Warnings = new List<string>();
 
-        /// <summary>The name of a property or the text of a label in the language of the simulation.</summary>
+        /// <summary>The name of a property or the text of a label in the language of the report.</summary>
         public string Translate(string text)
         {
             if (string.IsNullOrEmpty(text) || Flowsheet == null) return text ?? "";
             try
             {
-                var s = Flowsheet.GetTranslatedString(text);
+                var s = string.IsNullOrEmpty(Language) ? Flowsheet.GetTranslatedString(text) : Flowsheet.GetTranslatedString(text, Language);
                 return string.IsNullOrEmpty(s) ? text : s;
             }
             catch { return text; }

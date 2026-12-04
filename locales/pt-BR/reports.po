@@ -1,0 +1,989 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: DWSIM reports\n"
+"Language: pt-BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: engine/DWSIM.Reports/Definition/ReportEditor.cs
+msgid "PDF document (*.pdf)|*.pdf|Word document (*.docx)|*.docx|Excel workbook (*.xlsx)|*.xlsx|Web page (*.html)|*.html|Comma separated values (*.csv)|*.csv|Plain text (*.txt)|*.txt"
+msgstr "Documento PDF (*.pdf)|*.pdf|Documento do Word (*.docx)|*.docx|Pasta de trabalho do Excel (*.xlsx)|*.xlsx|Página da web (*.html)|*.html|Valores separados por vírgula (*.csv)|*.csv|Texto simples (*.txt)|*.txt"
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+#, csharp-format
+msgid "The system of units '{0}' was not found, so the report uses the one of the simulation."
+msgstr "O sistema de unidades '{0}' não foi encontrado, então o relatório usa o da simulação."
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+#, csharp-format
+msgid "The section '{0}' is not available in this installation."
+msgstr "A seção '{0}' não está disponível nesta instalação."
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+#, csharp-format
+msgid "The report format '{0}' is not supported. Use .pdf, .docx, .xlsx, .html, .csv or .txt."
+msgstr "O formato de relatório '{0}' não é suportado. Use .pdf, .docx, .xlsx, .html, .csv ou .txt."
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+msgid "Simulation Report"
+msgstr "Relatório da Simulação"
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+#, csharp-format
+msgid "Rev. {0}"
+msgstr "Rev. {0}"
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+msgid "{title}, page {page} of {pages}"
+msgstr "{title}, página {page} de {pages}"
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+msgid "Contents"
+msgstr "Sumário"
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+msgid "Company"
+msgstr "Empresa"
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+msgid "Project"
+msgstr "Projeto"
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+msgid "Document"
+msgstr "Documento"
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+msgid "Revision"
+msgstr "Revisão"
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Author"
+msgstr "Autor"
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+msgid "Date"
+msgstr "Data"
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+msgid "Simulation file"
+msgstr "Arquivo da simulação"
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+#, csharp-format
+msgid "This section could not be built: {0}"
+msgstr "Não foi possível montar esta seção: {0}"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+msgid "Fixed, 0 decimals"
+msgstr "Fixo, 0 casas decimais"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+msgid "Fixed, 1 decimal"
+msgstr "Fixo, 1 casa decimal"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+msgid "Fixed, 2 decimals"
+msgstr "Fixo, 2 casas decimais"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+msgid "Fixed, 3 decimals"
+msgstr "Fixo, 3 casas decimais"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+msgid "Fixed, 4 decimals"
+msgstr "Fixo, 4 casas decimais"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+msgid "Fixed, 6 decimals"
+msgstr "Fixo, 6 casas decimais"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+msgid "Fixed, 8 decimals"
+msgstr "Fixo, 8 casas decimais"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+msgid "4 significant digits"
+msgstr "4 algarismos significativos"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+msgid "6 significant digits"
+msgstr "6 algarismos significativos"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+msgid "8 significant digits"
+msgstr "8 algarismos significativos"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+msgid "Up to 4 decimals"
+msgstr "Até 4 casas decimais"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+msgid "Up to 6 decimals"
+msgstr "Até 6 casas decimais"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+msgid "Scientific, 2 decimals"
+msgstr "Científico, 2 casas decimais"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+msgid "Scientific, 4 decimals"
+msgstr "Científico, 4 casas decimais"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+#, csharp-format
+msgid "Same as the simulation ({0}): {1}"
+msgstr "Igual à simulação ({0}): {1}"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+#, csharp-format
+msgid "Custom ({0}): {1}"
+msgstr "Personalizado ({0}): {1}"
+
+#: engine/DWSIM.Reports/Definition/ReportTemplates.cs
+msgid "Complete Report"
+msgstr "Relatório Completo"
+
+#: engine/DWSIM.Reports/Definition/ReportTemplates.cs
+msgid "Every section that applies to the simulation."
+msgstr "Todas as seções que se aplicam à simulação."
+
+#: engine/DWSIM.Reports/Definition/ReportTemplates.cs
+msgid "Stream Summary"
+msgstr "Resumo das Correntes"
+
+#: engine/DWSIM.Reports/Definition/ReportTemplates.cs
+msgid "The flowsheet diagram and the stream table."
+msgstr "O diagrama do fluxograma e a tabela de correntes."
+
+#: engine/DWSIM.Reports/Definition/ReportTemplates.cs
+msgid "Heat and Material Balance"
+msgstr "Balanço de Massa e Energia"
+
+#: engine/DWSIM.Reports/Definition/ReportTemplates.cs
+msgid "The diagram, the simulation basis, the stream table and the mass and energy balance."
+msgstr "O diagrama, a base da simulação, a tabela de correntes e o balanço de massa e energia."
+
+#: engine/DWSIM.Reports/Definition/ReportTemplates.cs
+msgid "Equipment Report"
+msgstr "Relatório de Equipamentos"
+
+#: engine/DWSIM.Reports/Definition/ReportTemplates.cs
+msgid "The diagram, every property of each unit operation, its profiles and its utilities."
+msgstr "O diagrama, todas as propriedades de cada operação unitária, seus perfis e seus utilitários."
+
+#: engine/DWSIM.Reports/Definition/ReportTemplates.cs
+msgid "Troubleshooting"
+msgstr "Diagnóstico de Problemas"
+
+#: engine/DWSIM.Reports/Definition/ReportTemplates.cs
+msgid "The diagnostics and the mass and energy balance, without a cover."
+msgstr "Os diagnósticos e o balanço de massa e energia, sem capa."
+
+#: engine/DWSIM.Reports/Definition/ReportTemplates.cs
+msgid "A template that you saved."
+msgstr "Um modelo que você salvou."
+
+#: engine/DWSIM.Reports/Definition/ReportTemplates.cs
+msgid "The template needs a name."
+msgstr "O modelo precisa de um nome."
+
+#: engine/DWSIM.Reports/Model/Chart.cs engine/DWSIM.Reports/Sections/AnalysisSections.cs engine/DWSIM.Reports/Sections/DiagnosticsSection.cs engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Item"
+msgstr "Item"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+#, csharp-format
+msgid "The case '{0}' was not found in the flowsheet."
+msgstr "O caso '{0}' não foi encontrado no fluxograma."
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Charts of the dependent variables"
+msgstr "Gráficos das variáveis dependentes"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Table of the points"
+msgstr "Tabela dos pontos"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Chart of the objective function"
+msgstr "Gráfico da função objetivo"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+#, csharp-format
+msgid "Spreadsheet cell {0}"
+msgstr "Célula {0} da planilha"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "The flowsheet does not have sensitivity analysis cases."
+msgstr "O fluxograma não tem casos de análise de sensibilidade."
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Case"
+msgstr "Caso"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Variable"
+msgstr "Variável"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Object and property"
+msgstr "Objeto e propriedade"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs engine/DWSIM.Reports/Sections/SectionTools.cs engine/DWSIM.Reports/Sections/StreamTableSection.cs engine/DWSIM.Reports/Sections/UtilitiesSection.cs
+msgid "Unit"
+msgstr "Unidade"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Points"
+msgstr "Pontos"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Expression"
+msgstr "Expressão"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "This case does not have results. They are saved with the simulation once the case is run."
+msgstr "Este caso não tem resultados. Eles são salvos com a simulação depois que o caso é executado."
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Independent"
+msgstr "Independente"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Objective"
+msgstr "Objetivo"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Constraint"
+msgstr "Restrição"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Auxiliary"
+msgstr "Auxiliar"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "The flowsheet does not have optimization cases."
+msgstr "O fluxograma não tem casos de otimização."
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs engine/DWSIM.Reports/Sections/DiagnosticsSection.cs engine/DWSIM.Reports/Sections/DynamicsSection.cs engine/DWSIM.Reports/Sections/SimulationBasisSection.cs engine/DWSIM.Reports/Sections/UtilitiesSection.cs
+msgid "Value"
+msgstr "Valor"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Goal"
+msgstr "Meta"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Maximize"
+msgstr "Maximizar"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Minimize"
+msgstr "Minimizar"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Method"
+msgstr "Método"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Maximum iterations"
+msgstr "Número máximo de iterações"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Tolerance"
+msgstr "Tolerância"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Iterations of the last run"
+msgstr "Iterações da última execução"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Objective function at the end"
+msgstr "Função objetivo no final"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Name"
+msgstr "Nome"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Role"
+msgstr "Função"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Lower limit"
+msgstr "Limite inferior"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Upper limit"
+msgstr "Limite superior"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Initial value"
+msgstr "Valor inicial"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Current value"
+msgstr "Valor atual"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Objective function"
+msgstr "Função objetivo"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Iteration"
+msgstr "Iteração"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Sensitivity Analysis"
+msgstr "Análise de Sensibilidade"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "The sensitivity analysis cases with the points of their last run, as tables and charts."
+msgstr "Os casos de análise de sensibilidade com os pontos da última execução, em tabelas e gráficos."
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Optimization"
+msgstr "Otimização"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "The optimization cases with their variables and the objective function along the last run."
+msgstr "Os casos de otimização com suas variáveis e a função objetivo ao longo da última execução."
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Highlight a mass difference above (%)"
+msgstr "Destacar uma diferença de massa acima de (%)"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Balance around each unit operation"
+msgstr "Balanço em torno de cada operação unitária"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Chart of the feeds and the products"
+msgstr "Gráfico das alimentações e dos produtos"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Overall Balance"
+msgstr "Balanço Global"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "The flowsheet does not have feed or product streams."
+msgstr "O fluxograma não tem correntes de alimentação ou de produto."
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Stream"
+msgstr "Corrente"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+#, csharp-format
+msgid "Mass flow ({0})"
+msgstr "Vazão mássica ({0})"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+#, csharp-format
+msgid "Molar flow ({0})"
+msgstr "Vazão molar ({0})"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+#, csharp-format
+msgid "Enthalpy flow ({0})"
+msgstr "Fluxo de entalpia ({0})"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+#, csharp-format
+msgid "Heat of formation ({0})"
+msgstr "Calor de formação ({0})"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Total"
+msgstr "Total"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Feeds"
+msgstr "Alimentações"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Products"
+msgstr "Produtos"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs engine/DWSIM.Reports/Sections/StreamTableSection.cs
+msgid "Energy stream"
+msgstr "Corrente de energia"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+#, csharp-format
+msgid "Power ({0})"
+msgstr "Potência ({0})"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Supplied to the flowsheet"
+msgstr "Fornecida ao fluxograma"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Removed from the flowsheet"
+msgstr "Retirada do fluxograma"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "In"
+msgstr "Entrada"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Out"
+msgstr "Saída"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Difference"
+msgstr "Diferença"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Difference (%)"
+msgstr "Diferença (%)"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+#, csharp-format
+msgid "Mass ({0})"
+msgstr "Massa ({0})"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+#, csharp-format
+msgid "Energy ({0})"
+msgstr "Energia ({0})"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "The energy total is the enthalpy flow of the streams plus their heat of formation, so that it stays closed when there are reactions, plus the energy streams."
+msgstr "O total de energia é o fluxo de entalpia das correntes mais o seu calor de formação, para que o balanço feche quando há reações, mais as correntes de energia."
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+#, csharp-format
+msgid "The mass that enters the flowsheet and the mass that leaves it differ by more than {0} %."
+msgstr "A massa que entra no fluxograma e a massa que sai dele diferem em mais de {0} %."
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Feeds and products"
+msgstr "Alimentações e produtos"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs engine/DWSIM.Reports/Sections/DiagnosticsSection.cs engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Object"
+msgstr "Objeto"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs engine/DWSIM.Reports/Sections/DiagnosticsSection.cs engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Type"
+msgstr "Tipo"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+#, csharp-format
+msgid "Mass in ({0})"
+msgstr "Massa que entra ({0})"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+#, csharp-format
+msgid "Mass out ({0})"
+msgstr "Massa que sai ({0})"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+#, csharp-format
+msgid "Energy difference ({0})"
+msgstr "Diferença de energia ({0})"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Balance by Unit Operation"
+msgstr "Balanço por Operação Unitária"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "The energy difference of an object is what leaves it minus what enters it, with the heat of formation of the streams and the energy streams connected to it."
+msgstr "A diferença de energia de um objeto é o que sai dele menos o que entra, com o calor de formação das correntes e as correntes de energia ligadas a ele."
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+#, csharp-format
+msgid "The mass balance differs by more than {0} % around: {1}."
+msgstr "O balanço de massa difere em mais de {0} % em torno de: {1}."
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Mass and Energy Balance"
+msgstr "Balanço de Massa e Energia"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "The feeds, the products and the energy streams of the flowsheet with their totals, and the balance around each unit operation."
+msgstr "As alimentações, os produtos e as correntes de energia do fluxograma com os seus totais, e o balanço em torno de cada operação unitária."
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Findings to list"
+msgstr "Achados a listar"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Explain each kind of finding"
+msgstr "Explicar cada tipo de achado"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+#, csharp-format
+msgid "The flowsheet check failed: {0}"
+msgstr "A verificação do fluxograma falhou: {0}"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Blocker"
+msgstr "Bloqueio"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Warning"
+msgstr "Aviso"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Info"
+msgstr "Informação"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Objects"
+msgstr "Objetos"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Calculated"
+msgstr "Calculado"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Not calculated"
+msgstr "Não calculado"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "With errors"
+msgstr "Com erros"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Inactive"
+msgstr "Inativo"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "State of the Solution"
+msgstr "Estado da Solução"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "State"
+msgstr "Estado"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Message"
+msgstr "Mensagem"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Error"
+msgstr "Erro"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Every active object is calculated."
+msgstr "Todos os objetos ativos estão calculados."
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Flowsheet Check"
+msgstr "Verificação do Fluxograma"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "The flowsheet check did not find anything to report."
+msgstr "A verificação do fluxograma não encontrou nada a relatar."
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Severity"
+msgstr "Gravidade"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Finding"
+msgstr "Achado"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Suggested fix"
+msgstr "Correção sugerida"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Flowsheet"
+msgstr "Fluxograma"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "What it means"
+msgstr "O que significa"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Why it matters"
+msgstr "Por que importa"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Explanations"
+msgstr "Explicações"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Diagnostics"
+msgstr "Diagnósticos"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "The state of the solution and the findings of the flowsheet check, with the suggested fixes."
+msgstr "O estado da solução e os achados da verificação do fluxograma, com as correções sugeridas."
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Charts of the monitored variables"
+msgstr "Gráficos das variáveis monitoradas"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Tables of the events"
+msgstr "Tabelas dos eventos"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Table of the monitored variables along the run"
+msgstr "Tabela das variáveis monitoradas ao longo da execução"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Most rows of that table"
+msgstr "Número máximo de linhas dessa tabela"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "The flowsheet does not have a dynamic simulation."
+msgstr "O fluxograma não tem uma simulação dinâmica."
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Schedule"
+msgstr "Cronograma"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Integrator"
+msgstr "Integrador"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Event set"
+msgstr "Conjunto de eventos"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Initial state"
+msgstr "Estado inicial"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Current"
+msgstr "Atual"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Schedules"
+msgstr "Cronogramas"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Step"
+msgstr "Passo"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Duration"
+msgstr "Duração"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Real time"
+msgstr "Tempo real"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Monitored variables"
+msgstr "Variáveis monitoradas"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs engine/DWSIM.Reports/Sections/SectionTools.cs
+msgid "Yes"
+msgstr "Sim"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs engine/DWSIM.Reports/Sections/SectionTools.cs
+msgid "No"
+msgstr "Não"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Integrators"
+msgstr "Integradores"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Time"
+msgstr "Tempo"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Event"
+msgstr "Evento"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs engine/DWSIM.Reports/Sections/EquipmentSection.cs engine/DWSIM.Reports/Sections/StreamTableSection.cs engine/DWSIM.Reports/Sections/UtilitiesSection.cs
+msgid "Property"
+msgstr "Propriedade"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Enabled"
+msgstr "Ativado"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+#, csharp-format
+msgid "Events: {0}"
+msgstr "Eventos: {0}"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+#, csharp-format
+msgid "Monitored Variables: {0}"
+msgstr "Variáveis Monitoradas: {0}"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+#, csharp-format
+msgid "Time ({0})"
+msgstr "Tempo ({0})"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "The monitored variables do not have a history. It exists after a dynamic run in this session, because it is not saved with the simulation."
+msgstr "As variáveis monitoradas não têm histórico. O histórico existe depois de uma execução dinâmica nesta sessão, porque ele não é salvo com a simulação."
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Dynamic Simulation"
+msgstr "Simulação Dinâmica"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "The schedules, the integrators and the events of the dynamic mode, and the monitored variables along the last run."
+msgstr "Os cronogramas, os integradores e os eventos do modo dinâmico, e as variáveis monitoradas ao longo da última execução."
+
+#: engine/DWSIM.Reports/Sections/EquipmentSection.cs
+msgid "Every property of each object"
+msgstr "Todas as propriedades de cada objeto"
+
+#: engine/DWSIM.Reports/Sections/EquipmentSection.cs
+msgid "Properties of the dynamic mode"
+msgstr "Propriedades do modo dinâmico"
+
+#: engine/DWSIM.Reports/Sections/EquipmentSection.cs
+msgid "The flowsheet does not have unit operations."
+msgstr "O fluxograma não tem operações unitárias."
+
+#: engine/DWSIM.Reports/Sections/EquipmentSection.cs
+msgid "Equipment Summary"
+msgstr "Resumo dos Equipamentos"
+
+#: engine/DWSIM.Reports/Sections/EquipmentSection.cs
+msgid "The unit operations by kind, with the objects in columns and their properties in rows."
+msgstr "As operações unitárias por tipo, com os objetos em colunas e as suas propriedades em linhas."
+
+#: engine/DWSIM.Reports/Sections/FlowsheetDiagramSection.cs
+msgid "Turn 90 degrees to the left"
+msgstr "Girar 90 graus para a esquerda"
+
+#: engine/DWSIM.Reports/Sections/FlowsheetDiagramSection.cs
+msgid "Caption"
+msgstr "Legenda"
+
+#: engine/DWSIM.Reports/Sections/FlowsheetDiagramSection.cs
+msgid "The flowsheet does not have a drawing surface."
+msgstr "O fluxograma não tem uma área de desenho."
+
+#: engine/DWSIM.Reports/Sections/FlowsheetDiagramSection.cs
+msgid "The flowsheet does not have objects."
+msgstr "O fluxograma não tem objetos."
+
+#: engine/DWSIM.Reports/Sections/FlowsheetDiagramSection.cs
+msgid "Process Flow Diagram"
+msgstr "Diagrama de Fluxo de Processo"
+
+#: engine/DWSIM.Reports/Sections/FlowsheetDiagramSection.cs
+msgid "The picture of the whole flowsheet, fitted to the page and turned 90 degrees to the left when it becomes larger that way."
+msgstr "A imagem de todo o fluxograma, ajustada à página e girada 90 graus para a esquerda quando fica maior assim."
+
+#: engine/DWSIM.Reports/Sections/ProfilesSection.cs
+msgid "Table of the points under each chart"
+msgstr "Tabela dos pontos abaixo de cada gráfico"
+
+#: engine/DWSIM.Reports/Sections/ProfilesSection.cs
+msgid "Chart size"
+msgstr "Tamanho do gráfico"
+
+#: engine/DWSIM.Reports/Sections/ProfilesSection.cs
+#, csharp-format
+msgid "Series {0}"
+msgstr "Série {0}"
+
+#: engine/DWSIM.Reports/Sections/ProfilesSection.cs
+msgid "Time (s)"
+msgstr "Tempo (s)"
+
+#: engine/DWSIM.Reports/Sections/ProfilesSection.cs
+msgid "The flowsheet does not have objects with profiles or curves."
+msgstr "O fluxograma não tem objetos com perfis ou curvas."
+
+#: engine/DWSIM.Reports/Sections/ProfilesSection.cs
+msgid "The objects do not have results to draw yet. Their profiles appear once the flowsheet is solved."
+msgstr "Os objetos ainda não têm resultados para desenhar. Os perfis aparecem depois que o fluxograma é resolvido."
+
+#: engine/DWSIM.Reports/Sections/ProfilesSection.cs
+msgid "Profiles and Curves"
+msgstr "Perfis e Curvas"
+
+#: engine/DWSIM.Reports/Sections/ProfilesSection.cs
+msgid "The charts of the objects: column stages, pipe and reactor profiles, pump and compressor curves."
+msgstr "Os gráficos dos objetos: estágios de colunas, perfis de tubulações e de reatores, curvas de bombas e de compressores."
+
+#: engine/DWSIM.Reports/Sections/SectionTools.cs
+#, csharp-format
+msgid "The object '{0}' was not found in the flowsheet."
+msgstr "O objeto '{0}' não foi encontrado no fluxograma."
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Simulation"
+msgstr "Simulação"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Comments"
+msgstr "Comentários"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "File"
+msgstr "Arquivo"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "System of units"
+msgstr "Sistema de unidades"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Material streams"
+msgstr "Correntes de matéria"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Energy streams"
+msgstr "Correntes de energia"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Unit operations and other objects"
+msgstr "Operações unitárias e outros objetos"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Compound"
+msgstr "Componente"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Formula"
+msgstr "Fórmula"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "CAS number"
+msgstr "Número CAS"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+#, csharp-format
+msgid "Molar weight ({0})"
+msgstr "Massa molar ({0})"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+#, csharp-format
+msgid "Normal boiling point ({0})"
+msgstr "Ponto de ebulição normal ({0})"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+#, csharp-format
+msgid "Critical temperature ({0})"
+msgstr "Temperatura crítica ({0})"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+#, csharp-format
+msgid "Critical pressure ({0})"
+msgstr "Pressão crítica ({0})"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Acentric factor"
+msgstr "Fator acêntrico"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Compounds"
+msgstr "Componentes"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Tag"
+msgstr "Tag"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Model"
+msgstr "Modelo"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "All"
+msgstr "Todos"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Property Packages"
+msgstr "Pacotes de Propriedades"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Reaction"
+msgstr "Reação"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Phase"
+msgstr "Fase"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Base compound"
+msgstr "Componente base"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Equation"
+msgstr "Equação"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Reactions"
+msgstr "Reações"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Reaction set"
+msgstr "Conjunto de reações"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Reaction Sets"
+msgstr "Conjuntos de Reações"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Simulation Basis"
+msgstr "Base da Simulação"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "The identification of the simulation, its compounds, property packages and reactions."
+msgstr "A identificação da simulação, seus componentes, pacotes de propriedades e reações."
+
+#: engine/DWSIM.Reports/Sections/StreamTableSection.cs
+#, csharp-format
+msgid "{0}, per compound"
+msgstr "{0}, por componente"
+
+#: engine/DWSIM.Reports/Sections/StreamTableSection.cs
+msgid "Table of the energy streams"
+msgstr "Tabela das correntes de energia"
+
+#: engine/DWSIM.Reports/Sections/StreamTableSection.cs
+msgid "Width of a stream column (points)"
+msgstr "Largura de uma coluna de corrente (pontos)"
+
+#: engine/DWSIM.Reports/Sections/StreamTableSection.cs
+msgid "Energy Streams"
+msgstr "Correntes de Energia"
+
+#: engine/DWSIM.Reports/Sections/StreamTableSection.cs
+msgid "The flowsheet does not have material streams."
+msgstr "O fluxograma não tem correntes de matéria."
+
+#: engine/DWSIM.Reports/Sections/StreamTableSection.cs
+msgid "Stream Table"
+msgstr "Tabela de Correntes"
+
+#: engine/DWSIM.Reports/Sections/StreamTableSection.cs
+msgid "The material streams in columns, with their properties grouped by phase and their compositions, and the energy streams."
+msgstr "As correntes de matéria em colunas, com as suas propriedades agrupadas por fase e as suas composições, e as correntes de energia."
+
+#: engine/DWSIM.Reports/Sections/UtilitiesSection.cs
+msgid "Tables of the results that are lists of numbers"
+msgstr "Tabelas dos resultados que são listas de números"
+
+#: engine/DWSIM.Reports/Sections/UtilitiesSection.cs
+msgid "Calculate the utilities before the report"
+msgstr "Calcular os utilitários antes do relatório"
+
+#: engine/DWSIM.Reports/Sections/UtilitiesSection.cs
+#, csharp-format
+msgid "The utility '{0}' of {1} failed to calculate: {2}"
+msgstr "O utilitário '{0}' de {1} falhou no cálculo: {2}"
+
+#: engine/DWSIM.Reports/Sections/UtilitiesSection.cs
+msgid "The flowsheet does not have utilities attached to its objects."
+msgstr "O fluxograma não tem utilitários ligados aos seus objetos."
+
+#: engine/DWSIM.Reports/Sections/UtilitiesSection.cs
+msgid "Utilities"
+msgstr "Utilitários"
+
+#: engine/DWSIM.Reports/Sections/UtilitiesSection.cs
+msgid "The utilities attached to the objects, with their settings and results."
+msgstr "Os utilitários ligados aos objetos, com as suas configurações e os seus resultados."

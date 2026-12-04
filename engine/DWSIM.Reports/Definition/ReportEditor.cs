@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using DWSIM.Interfaces;
+using DWSIM.Localization;
 
 namespace DWSIM.Reports
 {
@@ -126,7 +127,9 @@ namespace DWSIM.Reports
         {
             if (entry == null) return "";
             if (!string.IsNullOrEmpty(entry.Title)) return entry.Title;
-            return SectionOf(entry)?.DisplayName ?? entry.Section;
+            // the window lists the sections in the language of the interface
+            var section = SectionOf(entry);
+            return section != null ? L10n.T(section.DisplayName) : entry.Section;
         }
 
         /// <summary>The sections that apply to the flowsheet, for the window to offer.</summary>
@@ -183,7 +186,8 @@ namespace DWSIM.Reports
         public List<ReportPage> Preview()
         {
             var doc = ReportGenerator.Build(Flowsheet, Current, out var warnings);
-            var pages = PageRenderer.Render(doc);
+            List<ReportPage> pages;
+            using (ReportL10n.Use(Current.Language)) pages = PageRenderer.Render(doc);
             ClearPages();
             Pages.AddRange(pages);
             Warnings = warnings;
@@ -197,8 +201,8 @@ namespace DWSIM.Reports
         }
 
         /// <summary>The file filter of a save dialog, in the form "PDF (*.pdf)|*.pdf|...".</summary>
-        public static string FileFilter =>
-            "PDF document (*.pdf)|*.pdf|Word document (*.docx)|*.docx|Excel workbook (*.xlsx)|*.xlsx|Web page (*.html)|*.html|Comma separated values (*.csv)|*.csv|Plain text (*.txt)|*.txt";
+        public static string FileFilter => L10n.T(
+            "PDF document (*.pdf)|*.pdf|Word document (*.docx)|*.docx|Excel workbook (*.xlsx)|*.xlsx|Web page (*.html)|*.html|Comma separated values (*.csv)|*.csv|Plain text (*.txt)|*.txt");
 
         void ClearPages()
         {

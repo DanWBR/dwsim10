@@ -51,6 +51,7 @@ namespace DWSIM.UI.Desktop.Avalonia
         private readonly ComboBox _font = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
         private readonly ComboBox _numberFormat = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
         private readonly ComboBox _fractionFormat = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
+        private readonly ComboBox _language = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
         private const string DefaultFont = "Default (Calibri)";
         private const double TopRowHeight = 36;
         private readonly CheckBox _cover = new() { Content = "Cover page" };
@@ -217,6 +218,7 @@ namespace DWSIM.UI.Desktop.Avalonia
                 Content = Form(
                     ("Name", _name), ("Title", _title), ("Subtitle", _subtitle), ("Page size", _pageSize), ("Orientation", _orientation),
                     ("", _cover), ("", _contents), ("System of units", _units), ("Number format", _numberFormat), ("Fraction format", _fractionFormat),
+                    ("Language", _language),
                     ("Company", _company), ("Project", _project), ("Document number", _docNumber), ("Revision", _revision), ("Author", _author),
                     ("Colour", Row(_accent, _accentSwatch)), ("Font", _font), ("Footer note", _footerNote),
                     ("Logo", Row(btnLogo, _clearLogo, _logoState)), ("", btnDefaultBranding))
@@ -333,7 +335,7 @@ namespace DWSIM.UI.Desktop.Avalonia
             };
             foreach (var box in new[] { _title, _subtitle, _company, _project, _docNumber, _revision, _author, _accent, _footerNote })
                 box.TextChanged += (_, _) => ApplyDocument();
-            foreach (var combo in new[] { _pageSize, _orientation, _units, _font, _numberFormat, _fractionFormat })
+            foreach (var combo in new[] { _pageSize, _orientation, _units, _font, _numberFormat, _fractionFormat, _language })
                 combo.SelectionChanged += (_, _) => ApplyDocument();
             _cover.IsCheckedChanged += (_, _) => ApplyDocument();
             _contents.IsCheckedChanged += (_, _) => ApplyDocument();
@@ -467,6 +469,10 @@ namespace DWSIM.UI.Desktop.Avalonia
             var fractions = R.ReportNumberFormats.List(options.FractionNumberFormat, d.FractionNumberFormat, R.ReportNumberFormats.FractionSample);
             _fractionFormat.ItemsSource = fractions;
             _fractionFormat.SelectedIndex = R.ReportNumberFormats.IndexOf(fractions, d.FractionNumberFormat);
+            // the language of the texts of the report; a report saved before the option existed shows the one of the interface
+            var languages = R.ReportL10n.Languages(d.Language);
+            _language.ItemsSource = languages;
+            _language.SelectedIndex = R.ReportL10n.IndexOf(languages, d.Language);
             _company.Text = d.Branding.Company;
             _project.Text = d.Branding.Project;
             _docNumber.Text = d.Branding.DocumentNumber;
@@ -512,6 +518,7 @@ namespace DWSIM.UI.Desktop.Avalonia
             d.UnitSystem = _units.SelectedIndex <= 0 ? "" : (string)_units.SelectedItem;
             d.NumberFormat = (_numberFormat.SelectedItem as R.ReportNumberFormat)?.Format ?? "";
             d.FractionNumberFormat = (_fractionFormat.SelectedItem as R.ReportNumberFormat)?.Format ?? "";
+            d.Language = (_language.SelectedItem as R.ReportL10n.ReportLanguage)?.Code ?? "";
             d.Branding.Company = _company.Text ?? "";
             d.Branding.Project = _project.Text ?? "";
             d.Branding.DocumentNumber = _docNumber.Text ?? "";
@@ -609,8 +616,8 @@ namespace DWSIM.UI.Desktop.Avalonia
             var menu = new ContextMenu();
             foreach (var section in _editor.AvailableSections())
             {
-                var item = new MenuItem { Header = section.DisplayName };
-                ToolTip.SetTip(item, section.Description);
+                var item = new MenuItem { Header = L10n.T(section.DisplayName) };
+                ToolTip.SetTip(item, L10n.T(section.Description));
                 var id = section.Id;
                 item.Click += (_, _) =>
                 {

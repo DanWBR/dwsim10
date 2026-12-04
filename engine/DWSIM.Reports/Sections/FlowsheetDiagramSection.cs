@@ -1,4 +1,5 @@
 using DWSIM.Interfaces;
+using DWSIM.Localization;
 using SkiaSharp;
 using Surface = DWSIM.Drawing.SkiaSharp.GraphicsSurface;
 
@@ -20,8 +21,8 @@ namespace DWSIM.Reports.Sections
         public ReportSectionSchema Describe(IFlowsheet flowsheet)
         {
             var schema = new ReportSectionSchema();
-            schema.Options.Add(new ReportOptionInfo("Rotation", "Turn 90 degrees to the left", ReportOptionKind.Choice, "auto", "auto", "left", "none"));
-            schema.Options.Add(new ReportOptionInfo("Caption", "Caption", ReportOptionKind.Text, ""));
+            schema.Options.Add(new ReportOptionInfo("Rotation", L10n.T("Turn 90 degrees to the left"), ReportOptionKind.Choice, "auto", "auto", "left", "none"));
+            schema.Options.Add(new ReportOptionInfo("Caption", L10n.T("Caption"), ReportOptionKind.Text, ""));
             return schema;
         }
 
@@ -31,7 +32,7 @@ namespace DWSIM.Reports.Sections
             var surface = fs.GetSurface() as Surface;
             if (surface == null)
             {
-                document.Paragraph("The flowsheet does not have a drawing surface.", true);
+                document.Paragraph(ReportL10n.T("The flowsheet does not have a drawing surface."), true);
                 return;
             }
             // a headless surface does not know its flowsheet, and it draws only when it does
@@ -39,7 +40,7 @@ namespace DWSIM.Reports.Sections
             var bounds = surface.GetContentBounds();
             if (bounds.IsEmpty)
             {
-                document.Paragraph("The flowsheet does not have objects.", true);
+                document.Paragraph(ReportL10n.T("The flowsheet does not have objects."), true);
                 return;
             }
             var aspect = bounds.Height / bounds.Width;

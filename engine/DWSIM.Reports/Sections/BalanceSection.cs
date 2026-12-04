@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using DWSIM.Interfaces;
+using DWSIM.Localization;
 using DWSIM.Interfaces.Enums;
 using DWSIM.Interfaces.Enums.GraphicObjects;
 using DWSIM.SharedClasses.SystemsOfUnits;
@@ -45,9 +46,9 @@ namespace DWSIM.Reports.Sections
         public ReportSectionSchema Describe(IFlowsheet flowsheet)
         {
             var schema = new ReportSectionSchema();
-            schema.Options.Add(new ReportOptionInfo("Tolerance", "Highlight a mass difference above (%)", ReportOptionKind.Number, "0.1"));
-            schema.Options.Add(new ReportOptionInfo("Units", "Balance around each unit operation", ReportOptionKind.Flag, "True"));
-            schema.Options.Add(new ReportOptionInfo("Chart", "Chart of the feeds and the products", ReportOptionKind.Flag, "True"));
+            schema.Options.Add(new ReportOptionInfo("Tolerance", L10n.T("Highlight a mass difference above (%)"), ReportOptionKind.Number, "0.1"));
+            schema.Options.Add(new ReportOptionInfo("Units", L10n.T("Balance around each unit operation"), ReportOptionKind.Flag, "True"));
+            schema.Options.Add(new ReportOptionInfo("Chart", L10n.T("Chart of the feeds and the products"), ReportOptionKind.Flag, "True"));
             return schema;
         }
 
@@ -108,40 +109,40 @@ namespace DWSIM.Reports.Sections
             var supplied = energy.Where(o => !HasInlet(o) && HasOutlet(o)).ToList();
             var removed = energy.Where(o => HasInlet(o) && !HasOutlet(o)).ToList();
 
-            document.Heading("Overall Balance", 2);
+            document.Heading(ReportL10n.T("Overall Balance"), 2);
             if (feeds.Count + products.Count == 0)
             {
-                document.Paragraph("The flowsheet does not have feed or product streams.", true);
+                document.Paragraph(ReportL10n.T("The flowsheet does not have feed or product streams."), true);
             }
             else
             {
                 var t = new Table { Small = true };
-                t.Column("Stream", 2.4).Column("Mass flow (" + mu + ")", 1.5, CellAlign.Right).Column("Molar flow (" + nu + ")", 1.5, CellAlign.Right)
-                    .Column("Enthalpy flow (" + eu + ")", 1.5, CellAlign.Right).Column("Heat of formation (" + eu + ")", 1.5, CellAlign.Right);
+                t.Column(ReportL10n.T("Stream"), 2.4).Column(ReportL10n.T("Mass flow ({0})", mu), 1.5, CellAlign.Right).Column(ReportL10n.T("Molar flow ({0})", nu), 1.5, CellAlign.Right)
+                    .Column(ReportL10n.T("Enthalpy flow ({0})", eu), 1.5, CellAlign.Right).Column(ReportL10n.T("Heat of formation ({0})", eu), 1.5, CellAlign.Right);
                 void Streams(string title, List<ISimulationObject> list)
                 {
                     if (list.Count == 0) return;
                     t.Group(title);
                     foreach (var s in list) t.Row(SectionTools.Tag(s), Flow(mu, Mass(s)), Flow(nu, Moles(s)), Flow(eu, Enthalpy(s)), Flow(eu, Formation(s)));
-                    t.Row(new Cell("Total", null, true), Flow(mu, Sum(list.Select(Mass))), Flow(nu, Sum(list.Select(Moles))), Flow(eu, Sum(list.Select(Enthalpy))), Flow(eu, Sum(list.Select(Formation))));
+                    t.Row(new Cell(ReportL10n.T("Total"), null, true), Flow(mu, Sum(list.Select(Mass))), Flow(nu, Sum(list.Select(Moles))), Flow(eu, Sum(list.Select(Enthalpy))), Flow(eu, Sum(list.Select(Formation))));
                 }
-                Streams("Feeds", feeds);
-                Streams("Products", products);
+                Streams(ReportL10n.T("Feeds"), feeds);
+                Streams(ReportL10n.T("Products"), products);
                 document.Table(t);
 
                 if (supplied.Count + removed.Count > 0)
                 {
                     var e = new Table { Small = true };
-                    e.Column("Energy stream", 2.4).Column("Power (" + eu + ")", 1.5, CellAlign.Right).Column("", 4.5);
+                    e.Column(ReportL10n.T("Energy stream"), 2.4).Column(ReportL10n.T("Power ({0})", eu), 1.5, CellAlign.Right).Column("", 4.5);
                     void Energy(string title, List<ISimulationObject> list)
                     {
                         if (list.Count == 0) return;
                         e.Group(title);
                         foreach (var s in list) e.Row(SectionTools.Tag(s), Flow(eu, Power(s)), "");
-                        e.Row(new Cell("Total", null, true), Flow(eu, Sum(list.Select(Power))), "");
+                        e.Row(new Cell(ReportL10n.T("Total"), null, true), Flow(eu, Sum(list.Select(Power))), "");
                     }
-                    Energy("Supplied to the flowsheet", supplied);
-                    Energy("Removed from the flowsheet", removed);
+                    Energy(ReportL10n.T("Supplied to the flowsheet"), supplied);
+                    Energy(ReportL10n.T("Removed from the flowsheet"), removed);
                     document.Table(e);
                 }
 
@@ -149,27 +150,27 @@ namespace DWSIM.Reports.Sections
                 double energyIn = Sum(feeds.Select(Enthalpy)) + Sum(feeds.Select(Formation)) + Sum(supplied.Select(Power));
                 double energyOut = Sum(products.Select(Enthalpy)) + Sum(products.Select(Formation)) + Sum(removed.Select(Power));
                 var totals = new Table { Small = true };
-                totals.Column("Total", 2.4).Column("In", 1.5, CellAlign.Right).Column("Out", 1.5, CellAlign.Right).Column("Difference", 1.5, CellAlign.Right).Column("Difference (%)", 1.5, CellAlign.Right);
+                totals.Column(ReportL10n.T("Total"), 2.4).Column(ReportL10n.T("In"), 1.5, CellAlign.Right).Column(ReportL10n.T("Out"), 1.5, CellAlign.Right).Column(ReportL10n.T("Difference"), 1.5, CellAlign.Right).Column(ReportL10n.T("Difference (%)"), 1.5, CellAlign.Right);
                 Cell Percent(double a, double b)
                 {
                     var scale = Math.Max(Math.Abs(a), Math.Abs(b));
                     return scale > 0 ? context.Number(Clean(a - b, a, b) / scale * 100.0) : new Cell("");
                 }
                 var massOff = massIn > 0 && Math.Abs(massIn - massOut) / Math.Max(massIn, massOut) * 100.0 > tolerance;
-                totals.Row("Mass (" + mu + ")", Flow(mu, massIn), Flow(mu, massOut), Flow(mu, Clean(massIn - massOut, massIn, massOut)), Percent(massIn, massOut));
-                totals.Row("Energy (" + eu + ")", Flow(eu, energyIn), Flow(eu, energyOut), Flow(eu, Clean(energyIn - energyOut, energyIn, energyOut)), Percent(energyIn, energyOut));
+                totals.Row(ReportL10n.T("Mass ({0})", mu), Flow(mu, massIn), Flow(mu, massOut), Flow(mu, Clean(massIn - massOut, massIn, massOut)), Percent(massIn, massOut));
+                totals.Row(ReportL10n.T("Energy ({0})", eu), Flow(eu, energyIn), Flow(eu, energyOut), Flow(eu, Clean(energyIn - energyOut, energyIn, energyOut)), Percent(energyIn, energyOut));
                 document.Table(totals);
-                document.Paragraph("The energy total is the enthalpy flow of the streams plus their heat of formation, so that it stays closed when there are reactions, plus the energy streams.", true);
+                document.Paragraph(ReportL10n.T("The energy total is the enthalpy flow of the streams plus their heat of formation, so that it stays closed when there are reactions, plus the energy streams."), true);
                 if (massOff)
-                    document.Paragraph("The mass that enters the flowsheet and the mass that leaves it differ by more than " + tolerance.ToString(context.Culture) + " %.");
+                    document.Paragraph(ReportL10n.T("The mass that enters the flowsheet and the mass that leaves it differ by more than {0} %.", tolerance.ToString(context.Culture)));
 
                 if (entry.Flag("Chart", true) && feeds.Count + products.Count <= 24)
                 {
-                    var chart = new Chart { Kind = ChartKind.Bar, Title = "Feeds and products", YTitle = "Mass flow (" + mu + ")", Culture = context.Culture };
+                    var chart = new Chart { Kind = ChartKind.Bar, Title = ReportL10n.T("Feeds and products"), YTitle = ReportL10n.T("Mass flow ({0})", mu), Culture = context.Culture };
                     var all = feeds.Concat(products).ToList();
                     chart.Categories.AddRange(all.Select(SectionTools.Tag));
-                    chart.Add("Feeds", null, all.Select(s => feeds.Contains(s) ? Converter.ConvertFromSI(mu, Mass(s)) : double.NaN));
-                    chart.Add("Products", null, all.Select(s => products.Contains(s) ? Converter.ConvertFromSI(mu, Mass(s)) : double.NaN));
+                    chart.Add(ReportL10n.T("Feeds"), null, all.Select(s => feeds.Contains(s) ? Converter.ConvertFromSI(mu, Mass(s)) : double.NaN));
+                    chart.Add(ReportL10n.T("Products"), null, all.Select(s => products.Contains(s) ? Converter.ConvertFromSI(mu, Mass(s)) : double.NaN));
                     if (chart.HasData) document.Chart(chart, 0.42, 0.9);
                 }
             }
@@ -179,8 +180,8 @@ namespace DWSIM.Reports.Sections
             if (units.Count == 0) return;
 
             var u = new Table { Small = true };
-            u.Column("Object", 2.2).Column("Type", 2.2).Column("Mass in (" + mu + ")", 1.4, CellAlign.Right).Column("Mass out (" + mu + ")", 1.4, CellAlign.Right)
-                .Column("Difference (%)", 1.2, CellAlign.Right).Column("Energy difference (" + eu + ")", 1.5, CellAlign.Right);
+            u.Column(ReportL10n.T("Object"), 2.2).Column(ReportL10n.T("Type"), 2.2).Column(ReportL10n.T("Mass in ({0})", mu), 1.4, CellAlign.Right).Column(ReportL10n.T("Mass out ({0})", mu), 1.4, CellAlign.Right)
+                .Column(ReportL10n.T("Difference (%)"), 1.2, CellAlign.Right).Column(ReportL10n.T("Energy difference ({0})", eu), 1.5, CellAlign.Right);
             var off = new List<string>();
             foreach (var o in units)
             {
@@ -213,10 +214,10 @@ namespace DWSIM.Reports.Sections
                 u.Rows.Add(row);
             }
             if (u.Rows.Count == 0) return;
-            document.Heading("Balance by Unit Operation", 2).Table(u);
-            document.Paragraph("The energy difference of an object is what leaves it minus what enters it, with the heat of formation of the streams and the energy streams connected to it.", true);
+            document.Heading(ReportL10n.T("Balance by Unit Operation"), 2).Table(u);
+            document.Paragraph(ReportL10n.T("The energy difference of an object is what leaves it minus what enters it, with the heat of formation of the streams and the energy streams connected to it."), true);
             if (off.Count > 0)
-                document.Paragraph("The mass balance differs by more than " + tolerance.ToString(context.Culture) + " % around: " + string.Join(", ", off) + ".");
+                document.Paragraph(ReportL10n.T("The mass balance differs by more than {0} % around: {1}.", tolerance.ToString(context.Culture), string.Join(", ", off)));
         }
     }
 }

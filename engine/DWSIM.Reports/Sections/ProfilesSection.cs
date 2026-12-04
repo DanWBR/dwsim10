@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using DWSIM.Interfaces;
+using DWSIM.Localization;
 using DWSIM.Interfaces.Enums.GraphicObjects;
 using OxyPlot;
 using OxyPlot.Axes;
@@ -56,8 +57,8 @@ namespace DWSIM.Reports.Sections
                 foreach (var name in Names(o))
                     if (seen.Add(name)) schema.Properties.Add(new ReportChoice(name, name, Kind(o)));
             }
-            schema.Options.Add(new ReportOptionInfo("Tables", "Table of the points under each chart", ReportOptionKind.Flag, "False"));
-            schema.Options.Add(new ReportOptionInfo("Size", "Chart size", ReportOptionKind.Choice, "Medium", "Small", "Medium", "Large"));
+            schema.Options.Add(new ReportOptionInfo("Tables", L10n.T("Table of the points under each chart"), ReportOptionKind.Flag, "False"));
+            schema.Options.Add(new ReportOptionInfo("Size", L10n.T("Chart size"), ReportOptionKind.Choice, "Medium", "Small", "Medium", "Large"));
             return schema;
         }
 
@@ -98,10 +99,10 @@ namespace DWSIM.Reports.Sections
                     var start = x.Where(v => !double.IsNaN(v)).DefaultIfEmpty(0).Min();
                     x = x.Select(v => (v - start) * 86400.0).ToList();
                 }
-                var name = string.IsNullOrEmpty(series.Title) ? (model.Series.Count > 1 ? "Series " + index : (string.IsNullOrEmpty(chart.YTitle) ? chart.Title : chart.YTitle)) : series.Title;
+                var name = string.IsNullOrEmpty(series.Title) ? (model.Series.Count > 1 ? ReportL10n.T("Series {0}", index) : (string.IsNullOrEmpty(chart.YTitle) ? chart.Title : chart.YTitle)) : series.Title;
                 chart.Add(name, x, y, series is ScatterSeries || x.Count <= 40);
             }
-            if (seconds && string.IsNullOrEmpty(chart.XTitle)) chart.XTitle = "Time (s)";
+            if (seconds && string.IsNullOrEmpty(chart.XTitle)) chart.XTitle = ReportL10n.T("Time (s)");
             return chart.HasData ? chart : null;
         }
 
@@ -110,7 +111,7 @@ namespace DWSIM.Reports.Sections
             var objects = SectionTools.Objects(context, entry, HasCharts);
             if (objects.Count == 0)
             {
-                document.Paragraph("The flowsheet does not have objects with profiles or curves.", true);
+                document.Paragraph(ReportL10n.T("The flowsheet does not have objects with profiles or curves."), true);
                 return;
             }
             var tables = entry.Flag("Tables");
@@ -157,7 +158,7 @@ namespace DWSIM.Reports.Sections
             {
                 if (swap) options.SelectedUnitSystem = simulationUnits;
             }
-            if (drawn == 0) document.Paragraph("The objects do not have results to draw yet. Their profiles appear once the flowsheet is solved.", true);
+            if (drawn == 0) document.Paragraph(ReportL10n.T("The objects do not have results to draw yet. Their profiles appear once the flowsheet is solved."), true);
         }
     }
 }

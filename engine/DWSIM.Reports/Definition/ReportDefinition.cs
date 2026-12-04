@@ -30,6 +30,12 @@ namespace DWSIM.Reports
         /// <summary>The number formats. When they are empty, the report uses the ones of the simulation.</summary>
         public string NumberFormat = "";
         public string FractionNumberFormat = "";
+        /// <summary>
+        /// The language of the texts of the report ("en", "pt-BR"). A new report starts with the
+        /// language of the interface. When it is empty (a report saved before the option existed),
+        /// the report follows the interface.
+        /// </summary>
+        public string Language = "";
 
         public ReportBranding Branding = new ReportBranding();
         public List<ReportSectionEntry> Sections = new List<ReportSectionEntry>();

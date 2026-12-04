@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using DWSIM.Localization;
 
 namespace DWSIM.Reports
 {
@@ -24,22 +25,23 @@ namespace DWSIM.Reports
         /// <summary>The value that the examples of the fractions show.</summary>
         public const double FractionSample = 0.0123456789;
 
+        // in the language of the interface: the table is built the first time a list is asked for, after the host has set it
         static readonly (string Format, string Style)[] Styles =
         {
-            ("N0", "Fixed, 0 decimals"),
-            ("N1", "Fixed, 1 decimal"),
-            ("N2", "Fixed, 2 decimals"),
-            ("N3", "Fixed, 3 decimals"),
-            ("N4", "Fixed, 4 decimals"),
-            ("N6", "Fixed, 6 decimals"),
-            ("N8", "Fixed, 8 decimals"),
-            ("G4", "4 significant digits"),
-            ("G6", "6 significant digits"),
-            ("G8", "8 significant digits"),
-            ("0.####", "Up to 4 decimals"),
-            ("0.######", "Up to 6 decimals"),
-            ("E2", "Scientific, 2 decimals"),
-            ("E4", "Scientific, 4 decimals"),
+            ("N0", L10n.T("Fixed, 0 decimals")),
+            ("N1", L10n.T("Fixed, 1 decimal")),
+            ("N2", L10n.T("Fixed, 2 decimals")),
+            ("N3", L10n.T("Fixed, 3 decimals")),
+            ("N4", L10n.T("Fixed, 4 decimals")),
+            ("N6", L10n.T("Fixed, 6 decimals")),
+            ("N8", L10n.T("Fixed, 8 decimals")),
+            ("G4", L10n.T("4 significant digits")),
+            ("G6", L10n.T("6 significant digits")),
+            ("G8", L10n.T("8 significant digits")),
+            ("0.####", L10n.T("Up to 4 decimals")),
+            ("0.######", L10n.T("Up to 6 decimals")),
+            ("E2", L10n.T("Scientific, 2 decimals")),
+            ("E4", L10n.T("Scientific, 4 decimals")),
         };
 
         /// <summary>
@@ -52,13 +54,13 @@ namespace DWSIM.Reports
             if (string.IsNullOrEmpty(simulationFormat)) simulationFormat = "N4";
             var list = new List<ReportNumberFormat>
             {
-                new ReportNumberFormat { Format = "", Label = "Same as the simulation (" + simulationFormat + "): " + Example(simulationFormat, sample, culture) }
+                new ReportNumberFormat { Format = "", Label = L10n.T("Same as the simulation ({0}): {1}", simulationFormat, Example(simulationFormat, sample, culture)) }
             };
             foreach (var s in Styles)
-                list.Add(new ReportNumberFormat { Format = s.Format, Label = s.Style + " (" + s.Format + "): " + Example(s.Format, sample, culture) });
+                list.Add(new ReportNumberFormat { Format = s.Format, Label = L10n.T("{0} ({1}): {2}", s.Style, s.Format, Example(s.Format, sample, culture)) });
             current = (current ?? "").Trim();
             if (current.Length > 0 && !list.Any(f => f.Format == current))
-                list.Add(new ReportNumberFormat { Format = current, Label = "Custom (" + current + "): " + Example(current, sample, culture) });
+                list.Add(new ReportNumberFormat { Format = current, Label = L10n.T("Custom ({0}): {1}", current, Example(current, sample, culture)) });
             return list;
         }
 

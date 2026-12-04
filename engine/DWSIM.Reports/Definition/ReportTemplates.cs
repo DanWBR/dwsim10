@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using DWSIM.Interfaces;
 using Newtonsoft.Json;
+using DWSIM.Localization;
 
 namespace DWSIM.Reports
 {
@@ -47,11 +48,11 @@ namespace DWSIM.Reports
 
         static readonly List<ReportTemplate> Own = new List<ReportTemplate>
         {
-            new ReportTemplate { Id = Complete, Name = "Complete Report", Description = "Every section that applies to the simulation." },
-            new ReportTemplate { Id = StreamSummary, Name = "Stream Summary", Description = "The flowsheet diagram and the stream table." },
-            new ReportTemplate { Id = HeatAndMaterialBalance, Name = "Heat and Material Balance", Description = "The diagram, the simulation basis, the stream table and the mass and energy balance." },
-            new ReportTemplate { Id = Equipment, Name = "Equipment Report", Description = "The diagram, every property of each unit operation, its profiles and its utilities." },
-            new ReportTemplate { Id = Troubleshooting, Name = "Troubleshooting", Description = "The diagnostics and the mass and energy balance, without a cover." }
+            new ReportTemplate { Id = Complete, Name = L10n.T("Complete Report"), Description = L10n.T("Every section that applies to the simulation.") },
+            new ReportTemplate { Id = StreamSummary, Name = L10n.T("Stream Summary"), Description = L10n.T("The flowsheet diagram and the stream table.") },
+            new ReportTemplate { Id = HeatAndMaterialBalance, Name = L10n.T("Heat and Material Balance"), Description = L10n.T("The diagram, the simulation basis, the stream table and the mass and energy balance.") },
+            new ReportTemplate { Id = Equipment, Name = L10n.T("Equipment Report"), Description = L10n.T("The diagram, every property of each unit operation, its profiles and its utilities.") },
+            new ReportTemplate { Id = Troubleshooting, Name = L10n.T("Troubleshooting"), Description = L10n.T("The diagnostics and the mass and energy balance, without a cover.") }
         };
 
         /// <summary>The templates of the program and then the ones in the folder of the user, by name.</summary>
@@ -62,7 +63,7 @@ namespace DWSIM.Reports
             {
                 if (Directory.Exists(UserFolder))
                     foreach (var file in Directory.GetFiles(UserFolder, "*" + Extension).OrderBy(f => f, StringComparer.OrdinalIgnoreCase))
-                        list.Add(new ReportTemplate { Id = file, Name = System.IO.Path.GetFileNameWithoutExtension(file), Description = "A template that you saved.", Path = file });
+                        list.Add(new ReportTemplate { Id = file, Name = System.IO.Path.GetFileNameWithoutExtension(file), Description = L10n.T("A template that you saved."), Path = file });
             }
             catch { }
             return list;
@@ -139,7 +140,7 @@ namespace DWSIM.Reports
         public static string SaveUserTemplate(ReportDefinition definition, string name)
         {
             name = string.Concat((name ?? "").Trim().Select(c => System.IO.Path.GetInvalidFileNameChars().Contains(c) ? '_' : c));
-            if (name.Length == 0) throw new ArgumentException("The template needs a name.", nameof(name));
+            if (name.Length == 0) throw new ArgumentException(L10n.T("The template needs a name."), nameof(name));
             Directory.CreateDirectory(UserFolder);
             var copy = definition.Clone();
             copy.Name = name;

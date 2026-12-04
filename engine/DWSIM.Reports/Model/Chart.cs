@@ -301,7 +301,7 @@ namespace DWSIM.Reports
             var t = new Table { Small = true };
             if (Kind == ChartKind.Bar)
             {
-                t.Column(string.IsNullOrEmpty(XTitle) ? "Item" : XTitle, 2);
+                t.Column(string.IsNullOrEmpty(XTitle) ? ReportL10n.T("Item") : XTitle, 2);
                 foreach (var s in Series) t.Column(string.IsNullOrEmpty(s.Name) ? YTitle : s.Name, 1.4, CellAlign.Right);
                 for (var i = 0; i < Categories.Count; i++)
                 {

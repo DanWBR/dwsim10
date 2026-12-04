@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using DWSIM.Interfaces;
+using DWSIM.Localization;
 using DWSIM.Interfaces.Enums.GraphicObjects;
 
 namespace DWSIM.Reports.Sections
@@ -85,6 +86,7 @@ namespace DWSIM.Reports.Sections
         {
             switch (phase)
             {
+                // the caller translates: the document in the language of the report, the window in the one of the interface
                 case StreamPhase.Vapor: return "Vapor Phase";
                 case StreamPhase.OverallLiquid: return "Overall Liquid Phase";
                 case StreamPhase.Liquid1: return "Liquid Phase 1";
@@ -157,10 +159,10 @@ namespace DWSIM.Reports.Sections
                 try { name = flowsheet.GetTranslatedString(id); } catch { name = id; }
                 // a number without a name is not a property of the stream
                 if (string.IsNullOrEmpty(name) || name == id) continue;
-                schema.Properties.Add(new ReportChoice(id, StreamProperties.IsPerCompound(n) ? name + ", per compound" : name, StreamProperties.Title(StreamProperties.PhaseOf(n))));
+                schema.Properties.Add(new ReportChoice(id, StreamProperties.IsPerCompound(n) ? L10n.T("{0}, per compound", name) : name, L10n.T(StreamProperties.Title(StreamProperties.PhaseOf(n)))));
             }
-            schema.Options.Add(new ReportOptionInfo("EnergyStreams", "Table of the energy streams", ReportOptionKind.Flag, "True"));
-            schema.Options.Add(new ReportOptionInfo("ColumnWidth", "Width of a stream column (points)", ReportOptionKind.Number, "66"));
+            schema.Options.Add(new ReportOptionInfo("EnergyStreams", L10n.T("Table of the energy streams"), ReportOptionKind.Flag, "True"));
+            schema.Options.Add(new ReportOptionInfo("ColumnWidth", L10n.T("Width of a stream column (points)"), ReportOptionKind.Number, "66"));
             return schema;
         }
 
@@ -176,13 +178,13 @@ namespace DWSIM.Reports.Sections
                 {
                     const string id = "PROP_ES_0";
                     var t = new Table();
-                    t.Column("Energy stream", 3).Column(context.Translate(id), 2, CellAlign.Right).Column("Unit", 1);
+                    t.Column(ReportL10n.T("Energy stream"), 3).Column(context.Translate(id), 2, CellAlign.Right).Column(ReportL10n.T("Unit"), 1);
                     foreach (var e in energy) t.Row(SectionTools.Tag(e), SectionTools.ValueCell(context, SectionTools.Value(e, id, context.Units)), SectionTools.Unit(e, id, context.Units));
-                    if (streams.Count > 0) document.Heading("Energy Streams", 2);
+                    if (streams.Count > 0) document.Heading(ReportL10n.T("Energy Streams"), 2);
                     document.Table(t);
                 }
             }
-            else if (streams.Count == 0) document.Paragraph("The flowsheet does not have material streams.", true);
+            else if (streams.Count == 0) document.Paragraph(ReportL10n.T("The flowsheet does not have material streams."), true);
         }
 
         static Table MaterialTable(ReportContext context, ReportSectionEntry entry, List<ISimulationObject> streams)
@@ -191,7 +193,7 @@ namespace DWSIM.Reports.Sections
             var ids = entry.Properties != null && entry.Properties.Count > 0 ? entry.Properties : StreamProperties.Default();
             var compounds = context.Flowsheet.SelectedCompounds?.Keys.ToList() ?? new List<string>();
             var width = double.TryParse(entry.Option("ColumnWidth"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var cw) && cw >= 30 ? cw : 66;
-            var table = SectionTools.ColumnTable("Property", streams.Select(SectionTools.Tag), 150, 58, width);
+            var table = SectionTools.ColumnTable(ReportL10n.T("Property"), streams.Select(SectionTools.Tag), 150, 58, width);
 
             // a phase that a stream does not have leaves its cells empty
             var present = new Dictionary<StreamPhase, bool[]>();
@@ -238,7 +240,7 @@ namespace DWSIM.Reports.Sections
 
                 if (plain.Count > 0)
                 {
-                    table.Group(StreamProperties.Title(phase));
+                    table.Group(ReportL10n.T(StreamProperties.Title(phase)));
                     table.Rows.AddRange(plain);
                 }
                 foreach (var g in perCompound)

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using DWSIM.Interfaces;
+using DWSIM.Localization;
 using DWSIM.Interfaces.Enums;
 using DWSIM.Interfaces.Enums.GraphicObjects;
 
@@ -35,8 +36,8 @@ namespace DWSIM.Reports.Sections
             var schema = new ReportSectionSchema();
             foreach (var o in flowsheet.SimulationObjects.Values.Where(o => o != null && o.GraphicObject != null && IsEquipment(o)).OrderBy(Kind, SectionTools.NaturalOrder).ThenBy(SectionTools.Tag, SectionTools.NaturalOrder))
                 schema.Objects.Add(new ReportChoice(SectionTools.Tag(o), SectionTools.Tag(o), Kind(o)));
-            schema.Options.Add(new ReportOptionInfo("AllProperties", "Every property of each object", ReportOptionKind.Flag, "False"));
-            schema.Options.Add(new ReportOptionInfo("DynamicProperties", "Properties of the dynamic mode", ReportOptionKind.Flag, "False"));
+            schema.Options.Add(new ReportOptionInfo("AllProperties", L10n.T("Every property of each object"), ReportOptionKind.Flag, "False"));
+            schema.Options.Add(new ReportOptionInfo("DynamicProperties", L10n.T("Properties of the dynamic mode"), ReportOptionKind.Flag, "False"));
             return schema;
         }
 
@@ -83,7 +84,7 @@ namespace DWSIM.Reports.Sections
             var objects = SectionTools.Objects(context, entry, IsEquipment);
             if (objects.Count == 0)
             {
-                document.Paragraph("The flowsheet does not have unit operations.", true);
+                document.Paragraph(ReportL10n.T("The flowsheet does not have unit operations."), true);
                 return;
             }
             var all = entry.Flag("AllProperties");
@@ -99,7 +100,7 @@ namespace DWSIM.Reports.Sections
                         if (!ids.Contains(p)) ids.Add(p);
                 if (entry.Properties != null && entry.Properties.Count > 0) ids = entry.Properties.Where(ids.Contains).ToList();
 
-                var table = SectionTools.ColumnTable("Property", items.Select(SectionTools.Tag), 170, 58, 76);
+                var table = SectionTools.ColumnTable(ReportL10n.T("Property"), items.Select(SectionTools.Tag), 170, 58, 76);
                 foreach (var id in ids)
                 {
                     var owner = items.First(o => own[o].Contains(id));
