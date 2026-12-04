@@ -47,7 +47,7 @@ Version 11.0.0
 - [NEW] DWSIM 3D in dynamic mode: liquid levels, valve openings, running machines and burner glow on the equipment, and with a digital twin the plant and model values of each object with their residuals
 - [NEW] Plant View, Plant Designer and Flare in 3D (Plus): the pipe network shown and drawn on the plant in 3D, and the flare stack at its real size in the DWSIM 3D window with its flame and the radiation over the plant
 - [NEW] Field operator in the Operator Training Simulator (Plus): a second trainee walks the plant in the DWSIM 3D window, turns hand valves, reads local gauges and talks to the board operator on a radio
-- [NEW] Digital Twin (Plus): a dynamic flowsheet that follows a running plant over OPC UA, with equipment health, a historian, forecasts and writes within limits, and a service that serves read-only 3D screens to the control room
+- [NEW] Digital Twin (Plus): a dynamic flowsheet that follows a running plant over OPC UA, with equipment health, data reconciliation that finds a faulty instrument, real-time optimization in advisory mode, a historian, forecasts and writes within limits, and a service that serves read-only 3D screens to the control room
 - [NEW] Process Safety menu (Plus): a HAZOP study that takes its nodes, causes and safeguards from the flowsheet, and a Preliminary Hazard Analysis of releases, fires, explosions and clouds shown over the plant in the DWSIM 3D window
 - [NEW] Export 3D Plant Model: a general arrangement drawing (plan and two elevations, item tags, title block) is drawn in SolidCraft and saved as PDF
 - [NEW] Export 3D Plant Model: optional glTF model of the plant (.glb)
