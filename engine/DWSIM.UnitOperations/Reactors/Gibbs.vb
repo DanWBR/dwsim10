@@ -2392,6 +2392,7 @@ Namespace Reactors
 
                 Dim nsolv As New MathOps.MathEx.Optimization.NewtonSolver
                 nsolv.MaxIterations = MaximumInternalIterations
+                nsolv.UseShamanskii = True
                 nsolv.Tolerance = InternalTolerance
 
                 Dim s2 As New Simplex
