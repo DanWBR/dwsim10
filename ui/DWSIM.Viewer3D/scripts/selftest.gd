@@ -79,6 +79,8 @@ func _ready() -> void:
 		_run_search()
 	elif item_id == "theme":
 		_run_theme()
+	elif item_id.begins_with("docs:"):
+		_run_docs(item_id.substr(5))
 	elif item_id.begins_with("review:"):
 		_run_review(item_id.substr(7))
 	else:
@@ -2758,6 +2760,132 @@ func _shot_redrawn(name: String) -> void:
 	await _shot(name, false)
 
 
+## The pictures of the user guide and of the tutorials ("--selftest-item=docs:<set>"), in the language
+## of the run (--lang): "plant" on a flowsheet from DWSIM (the window in edit mode with a compressor
+## selected, the Equipment and Site menus, the user's objects, the search, the hidden labels and the
+## help of the keys), "twin" on the offline twin (the work order framed on its exchanger) and "field"
+## on a scene with field information (the walk out of the control room, then the field test). It
+## writes selftest_docs_<name>.png and selftest_docs.json.
+func _run_docs(which: String) -> void:
+	OS.low_processor_usage_mode = false
+	for i in 600:
+		if not main.entries.is_empty():
+			break
+		await _wait(0.1)
+	await _wait(2.0)
+	_key(KEY_ESCAPE)
+	await _wait(0.3)
+	var info := {"set": which, "locale": TranslationServer.get_locale()}
+	if which == "plant":
+		await _docs_plant(info)
+	elif which == "twin":
+		await _twin_maint(main.twin3d, info)
+		main.twin3d.maint_panel.visible = false
+		var e101: Dictionary = main.entries.get("RESF-e5544736-1b23-4aec-b545-d025a928f9eb", {})
+		if not e101.is_empty():
+			main._set_selection([], false)
+			main.rig.target = (e101["node"] as Node3D).global_position + Vector3(0, 1.0, 0)
+			main.rig.view_size = 22.0
+		await _wait(1.5)
+		await _shot("docs_twin_maint", false)
+	elif which == "field":
+		_key(KEY_F2)
+		await _wait(1.5)
+		# out of the door with the kit on, a few steps on the plant
+		main.field_mode.ppe.go()
+		_key_hold(KEY_W, true)
+		await _wait(1.5)
+		_key_hold(KEY_W, false)
+		await _wait(1.0)
+		await _grab("docs_field_walk")
+		main.field_mode.leave()
+		await _wait(1.0)
+		_save_json("selftest_docs.json", info)
+		await _run_field()
+		return
+	_save_json("selftest_docs.json", info)
+	get_tree().quit()
+
+
+func _docs_plant(info: Dictionary) -> void:
+	var d = main.dock
+	# the window in edit mode, with the compressor selected: its properties and the Place panel
+	main.set_edit_mode(true)
+	var comp := ""
+	for id in main.entries.keys():
+		var e: Dictionary = main.entries[id]
+		if e["kind"] == "item" and str(e["data"].get("type", "")).contains("Compressor"):
+			comp = id
+			break
+	info["compressor"] = comp
+	if comp != "":
+		main._set_selection([comp], false)
+	await _wait(1.0)
+	await _shot_redrawn("docs_window")
+	main._set_selection([], false)
+	# the Equipment menu on its exchangers
+	d.open_row("equipment", "Exchangers")
+	d.refresh()
+	await _wait(0.8)
+	await _shot_redrawn("docs_equipment")
+	d.close()
+	await _wait(0.3)
+	# the Site menu on its buildings (the pictures of the tiles are made in the window, a few a frame)
+	var sb: SiteBuilder = main.site_builder
+	await _site_category("Buildings")
+	await _wait(2.5)
+	await _shot_redrawn("docs_site")
+	d.close()
+	await _wait(0.3)
+	# an object of the user's own: a tree imported into the library, then the My objects tiles
+	var tree := ProjectSettings.globalize_path("res://assets/models/kenney/nature/tree_default.glb")
+	sb._send({"type": "prop.import", "path": tree})
+	var have := false
+	for i in 300:
+		have = sb._catalog.any(func(x): return bool(x.get("user", false)) and not bool(x.get("missing", false)))
+		if have:
+			break
+		await _wait(0.1)
+	info["prop_imported"] = have
+	await _wait(1.0)
+	await _site_category("My objects")
+	await _wait(2.5)
+	# the import notice is DWSIM text: the picture shows the tile
+	main.toast.visible = false
+	await _shot_redrawn("docs_my_objects")
+	d.close()
+	main.set_edit_mode(false)
+	await _wait(0.3)
+	# the search
+	main.command_search.open()
+	main.command_search.field.text = "exch"
+	main.command_search.field.text_changed.emit("exch")
+	await _wait(0.4)
+	await _shot_redrawn("docs_search")
+	main.command_search.close()
+	await _wait(0.3)
+	# the values on the plant from far: the labels that do not find room, and their menu
+	_key(KEY_V)
+	main.rig.view_size = main.rig.view_size * 1.6
+	await _wait(2.0)
+	main.declutter_soon()
+	await _wait(1.0)
+	info["hidden_labels"] = main.hidden_label_rows().size()
+	d.refresh()
+	if d.is_open("hidden") == false and main.hidden_label_rows().size() > 0:
+		d.open("hidden")
+	await _wait(0.6)
+	await _shot_redrawn("docs_hidden")
+	d.close()
+	_key(KEY_V)
+	await _wait(0.3)
+	# the help of the keys
+	d.open("help")
+	await _wait(0.5)
+	await _shot_redrawn("docs_keys")
+	d.close()
+
+
 ## The self-test of the theme and the language ("--selftest-item=theme"): it says which language the
 ## window speaks, opens the Place panel of two items in edit mode, and checks at 100 % and 150 % that
 ## every plain button of the panels whose text has an icon shows it, that the controls of each row of
@@ -2830,6 +2958,16 @@ func _run_theme() -> void:
 	main.dock.open_row("equipment", "Exchangers")
 	await _wait(0.6)
 	await _shot_redrawn("theme_equipment")
+	main.dock.close()
+	# the pictures of the tiles of the Site menu keep their size (the theme holds only its own icons)
+	await _site_category("Buildings")
+	var tile_w := -1
+	for t in main.site_builder._grid.get_children():
+		if t is Button and (t as Button).icon != null:
+			tile_w = (t as Button).get_theme_constant("icon_max_width")
+			break
+	info["tile_icon_max_width"] = tile_w
+	checks["the pictures of the site tiles are not held to the size of a button icon"] = tile_w == 0
 	main.dock.close()
 	main.set_edit_mode(false)
 	main.command_search.open()

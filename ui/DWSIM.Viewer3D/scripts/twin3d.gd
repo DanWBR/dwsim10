@@ -819,6 +819,7 @@ func _time_icons(on: bool) -> void:
 		var icon_name: String = UiTheme.BUTTON_ICONS.get(str(b.text), "")
 		b.set_meta("auto_icon", icon_name)
 		b.icon = UiTheme.icon(icon_name) if on and icon_name != "" else null
+		b.add_theme_constant_override("icon_max_width", UiTheme.BUTTON_ICON)
 
 
 func _update_time_bar() -> void:

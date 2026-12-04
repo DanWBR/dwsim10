@@ -146,7 +146,6 @@ static func theme() -> Theme:
 	for c in ["icon_hover_color", "icon_hover_pressed_color"]:
 		t.set_color(c, "Button", BLUE)
 	t.set_color("icon_disabled_color", "Button", Color(DARK, 0.35))
-	t.set_constant("icon_max_width", "Button", BUTTON_ICON)
 	t.set_constant("h_separation", "Button", 6)
 	# the arrows of a number field are white in Godot's own theme, and the panels are light
 	for c in ["up_icon_modulate", "up_hover_icon_modulate", "up_pressed_icon_modulate", "down_icon_modulate", "down_hover_icon_modulate", "down_pressed_icon_modulate"]:
@@ -210,6 +209,10 @@ static func decorate(b: Button) -> void:
 		if b.get_meta("auto_icon", "") != name:
 			b.icon = icon(name)
 			b.set_meta("auto_icon", name)
+			# only the icons the theme puts are held to the size of the text: the pictures of the
+			# tiles of the menus keep their own size
+			b.add_theme_constant_override("icon_max_width", BUTTON_ICON)
 	elif b.has_meta("auto_icon"):
 		b.icon = null
 		b.remove_meta("auto_icon")
+		b.remove_theme_constant_override("icon_max_width")

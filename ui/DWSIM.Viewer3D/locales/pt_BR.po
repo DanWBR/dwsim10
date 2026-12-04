@@ -377,6 +377,10 @@ msgstr "Diâmetro"
 msgid "Length"
 msgstr "Comprimento"
 
+#: scripts/layout_editor.gd
+msgid "Width"
+msgstr "Largura"
+
 #: scripts/cloud_bridge.gd
 msgid "Orientation"
 msgstr "Orientação"

@@ -3227,3 +3227,7 @@ msgstr ""
 #: scripts/main.gd
 msgid "closed"
 msgstr ""
+
+#: scripts/layout_editor.gd
+msgid "Width"
+msgstr ""

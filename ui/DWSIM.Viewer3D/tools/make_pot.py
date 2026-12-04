@@ -76,6 +76,8 @@ EXTRA = [
     # the state of the connection to DWSIM, on the status line (main.gd, tr(state))
     ('offline', 'scripts/main.gd'), ('connecting', 'scripts/main.gd'), ('failed', 'scripts/main.gd'),
     ('closed', 'scripts/main.gd'),
+    # the size rows of the Place panel take their names from a list chosen by the shape (layout_editor.gd)
+    ('Width', 'scripts/layout_editor.gd'),
 ]
 
 KEYS = re.compile(r'^(?:Esc|Enter|Tab|Space|Del|Delete|Backspace|PgUp|PgDn|Home|End|F\d{1,2}|'
