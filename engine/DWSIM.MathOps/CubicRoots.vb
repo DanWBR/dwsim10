@@ -23,7 +23,24 @@ Namespace MathEx
 
     Public Class PolySolve
 
+        ''' <summary>
+        ''' The real roots of the cubic Coeff(3) z^3 + Coeff(2) z^2 + Coeff(1) z + Coeff(0), in CalcRoots' layout: a 3 x 2
+        ''' array of (value, 0), ascending, a cubic with one real root giving it in every row - as three Newton starts that all
+        ''' reach it did. From the closed forms of RealCubicRoots: the three Newton starts of CalcRoots circle the cubic's
+        ''' local minimum when it has a single real root, and spent most of their work there (1000 iterations a start).
+        ''' </summary>
         Shared Function Poly_Roots(ByVal Coeff As Double()) As Double(,)
+
+            Dim real = RealCubicRoots(Coeff)
+            If real.Count > 0 Then
+                real.Sort()
+                Dim roots(2, 1) As Double
+                For i = 0 To 2
+                    roots(i, 0) = real(Math.Min(i, real.Count - 1))
+                    roots(i, 1) = 0.0#
+                Next
+                Return roots
+            End If
 
             Return CalcRoots(Coeff(3), Coeff(2), Coeff(1), Coeff(0))
 
