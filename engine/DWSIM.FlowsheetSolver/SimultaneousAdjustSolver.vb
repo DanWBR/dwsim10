@@ -1,4 +1,4 @@
-'    The simultaneous adjust solver's Newton iteration: full steps under a backtracking line search, the Jacobian by
+﻿'    The simultaneous adjust solver's Newton iteration: full steps under a backtracking line search, the Jacobian by
 '    central differences once and then updated by Broyden's rule, and a step cap that holds for negative manipulated
 '    variables too.
 '
@@ -37,9 +37,10 @@ Public NotInheritable Class SimultaneousAdjustSolver
     ''' <param name="report">Called at each iteration with its number and the sum of squared errors.</param>
     ''' <param name="maxIterations">Iterations allowed.</param>
     ''' <param name="maxIterationsMessage">The message of the exception thrown when they run out.</param>
+    ''' <param name="tags">The adjusts' tags, named in the messages of a solve that stops short of the targets.</param>
     Public Shared Function Solve(x0 As Double(), tols As Double(), F As Func(Of Double(), Double()),
                                  report As Action(Of Integer, Double), maxIterations As Integer,
-                                 maxIterationsMessage As String) As Double()
+                                 maxIterationsMessage As String, Optional tags As String = "") As Double()
 
         Dim n = x0.Length
         Dim x = CType(x0.Clone(), Double())
@@ -58,7 +59,7 @@ Public NotInheritable Class SimultaneousAdjustSolver
 
             Dim dx = SolveLinear(J, fx.Select(Function(v) -v).ToArray())
             If dx Is Nothing OrElse dx.Any(Function(v) Double.IsNaN(v) OrElse Double.IsInfinity(v)) Then
-                If fresh Then Throw New Exception("The simultaneous adjust solver found a singular Jacobian: the manipulated variables don't change the controlled ones. Check that each target can be reached within the range of its manipulated variable.")
+                If fresh Then Throw New Exception(String.Format("The simultaneous adjust solver found a singular Jacobian for {0}: the manipulated variables don't change the controlled ones. Check that each target can be reached within the range of its manipulated variable.", tags))
                 fx = F(x)
                 J = Gradient(F, x)
                 fresh = True
@@ -83,8 +84,16 @@ Public NotInheritable Class SimultaneousAdjustSolver
                 For i = 0 To n - 1
                     xt(i) = x(i) + t * dx(i)
                 Next
-                ft = F(xt)
-                If SumSq(ft) < err Then
+                ' a trial point the flowsheet cannot be solved at (a split fraction above 1, a negative flow) is a step
+                ' that did not lower the errors: halved, like any other
+                Try
+                    ft = F(xt)
+                Catch oex As OperationCanceledException
+                    Throw
+                Catch exf As Exception
+                    ft = Nothing
+                End Try
+                If ft IsNot Nothing AndAlso SumSq(ft) < err Then
                     accepted = True
                     Exit For
                 End If
@@ -92,7 +101,7 @@ Public NotInheritable Class SimultaneousAdjustSolver
             Next
 
             If Not accepted Then
-                If fresh Then Throw New Exception(String.Format("The simultaneous adjust solver stopped without meeting the targets (sum of squared errors {0:G4}): no step along the Newton direction lowers the errors. Check that each target can be reached within the range of its manipulated variable.", err))
+                If fresh Then Throw New Exception(String.Format("The simultaneous adjust solver stopped without meeting the targets of {0} (sum of squared errors {1:G4}): no step along the Newton direction lowers the errors. Check that each target can be reached within the range of its manipulated variable.", tags, err))
                 ' a Broyden Jacobian that no longer points downhill: the real one at x (the flowsheet is at the last
                 ' trial point, so F is evaluated at x again first)
                 fx = F(x)

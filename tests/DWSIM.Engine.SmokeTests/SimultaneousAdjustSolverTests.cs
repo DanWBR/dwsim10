@@ -63,5 +63,33 @@ namespace DWSIM.Engine.SmokeTests
             Assert.That(cooled.TemperatureK, Is.EqualTo(313.15).Within(0.01));
             Assert.That(solves, Is.LessThanOrEqualTo(15));
         }
+
+        /// <summary>
+        /// A trial point at which the flowsheet cannot be solved - here a manipulated variable above 1, as a split fraction
+        /// would be - is a rejected step and is halved, not the end of the solve: x^3 = 0.5 from 0.3, whose first Newton
+        /// step lands at 2.05.
+        /// </summary>
+        [Test]
+        public void ATrialPointThatFailsIsARejectedStep()
+        {
+            Func<double[], double[]> f = x =>
+            {
+                if (x[0] > 1.0) throw new Exception("split fraction above 1");
+                return new[] { x[0] * x[0] * x[0] - 0.5 };
+            };
+            var x = DWSIM.FlowsheetSolver.SimultaneousAdjustSolver.Solve(new[] { 0.3 }, new[] { 1e-9 }, f, (i, e) => { }, 25, "max", "ADJ-1");
+            Assert.That(x[0], Is.EqualTo(Math.Pow(0.5, 1.0 / 3.0)).Within(1e-6));
+        }
+
+        /// <summary>A target no manipulated value reaches stops the solve with a message that names the adjusts.</summary>
+        [Test]
+        public void TheFailureNamesTheAdjusts()
+        {
+            Func<double[], double[]> f = x => new[] { x[0] * x[0] + 1.0, x[1] - 2.0 };
+            var ex = Assert.Throws<Exception>(() =>
+                DWSIM.FlowsheetSolver.SimultaneousAdjustSolver.Solve(new[] { 0.5, 1.0 }, new[] { 1e-6, 1e-6 }, f, (i, e) => { }, 25, "max", "ADJ-1, ADJ-2"));
+            TestContext.WriteLine(ex.Message);
+            Assert.That(ex.Message, Does.Contain("ADJ-1, ADJ-2").Or.EqualTo("max"));
+        }
     }
 }

@@ -2261,7 +2261,8 @@ Public Delegate Sub CustomEvent2(ByVal objinfo As CalculationArgs)
                     fgui.ShowMessage(fgui.GetTranslatedString("SimultaneousAdjust") & ": Iteration #" & itn & ", NSSE: " & e, IFlowsheet.MessageType.Information)
                     fs.CheckStatus()
                     fgui.UpdateInterface()
-                End Sub, 25, fgui.GetTranslatedString("SADJMaxIterationsReached"))
+                End Sub, 25, fgui.GetTranslatedString("SADJMaxIterationsReached"),
+                String.Join(", ", fbag.SimulationObjects.Values.Where(Function(o) TypeOf o Is IAdjust AndAlso DirectCast(o, IAdjust).SimultaneousAdjust AndAlso o.GraphicObject.Active).Select(Function(o) o.GraphicObject.Tag)))
 
         End If
 
