@@ -1,4 +1,4 @@
-Imports DWSIM.Interfaces
+﻿Imports DWSIM.Interfaces
 Imports DWSIM.Interfaces.Enums
 
 ''' <summary>
@@ -135,6 +135,13 @@ Public Class GlobalTearConvergence
                     _SwitchedAtStep = m_steps
                     m_restart = True
                     m_broydenSteps = 0
+                    ' Broyden starts over from the starting state, and the recycles' iteration counts start over with
+                    ' it: counted on from Anderson's passes, a flowsheet that Global Broyden alone solves in 35-40 passes
+                    ' would reach the default limit of 50 under Automatic
+                    For Each rec In mine
+                        Dim counter = rec.GetType().GetProperty("IterationCount")
+                        If counter IsNot Nothing AndAlso counter.CanWrite Then counter.SetValue(rec, 0)
+                    Next
                     For i As Integer = 0 To n - 1
                         For j As Integer = 0 To n - 1
                             m_hess(i, j) = If(i = j, 1.0, 0.0)
