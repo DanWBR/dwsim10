@@ -40,7 +40,7 @@ namespace DWSIM.Extensions.SolidCraft
         public string Description => "3D plant model and drawings of the flowsheet with SolidCraft and CADCraft";
 
         /// <summary>A collection filed under NewItem gets a top-level menu with this name in both interfaces.</summary>
-        public string DisplayText => "CAD Tools";
+        public string DisplayText => L10n.Key("Menu/CAD Tools", "CAD Tools");
 
         public ExtenderCategory Category => ExtenderCategory.NewItem;
 

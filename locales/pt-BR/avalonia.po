@@ -5476,7 +5476,7 @@ msgstr "C_omparação de Pacotes de Propriedades..."
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml
 msgid "Flowsheet _Analysis"
-msgstr "_Análise do Fluxograma"
+msgstr "_Análise"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml
 msgid "_Sensitivity Analysis..."

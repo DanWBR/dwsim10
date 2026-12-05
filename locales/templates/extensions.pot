@@ -668,6 +668,11 @@ msgstr ""
 msgid "3D plant model: the layout was reset, but the last design could not be set aside ({0}); close it in SolidCraft before the next export."
 msgstr ""
 
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgctxt "Menu/CAD Tools"
+msgid "CAD Tools"
+msgstr ""
+
 #. the title block of the drawing, which stays in English like the rest of the drawing
 #: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
 msgid "GENERAL ARRANGEMENT"
@@ -685,10 +690,6 @@ msgstr ""
 
 #: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
 msgid "3D plant model and drawings of the flowsheet with SolidCraft and CADCraft"
-msgstr ""
-
-#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolProgress.Designer.cs
-msgid "CAD Tools"
 msgstr ""
 
 #: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
@@ -1474,6 +1475,10 @@ msgstr ""
 
 #: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
 msgid "Files will be replaced"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolProgress.Designer.cs
+msgid "CAD Tools"
 msgstr ""
 
 #: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolProgress.Designer.cs

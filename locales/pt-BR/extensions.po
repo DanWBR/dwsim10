@@ -669,6 +669,11 @@ msgstr "Exportação DEXPI do P&ID: não foi possível gravar o modelo: {0}"
 msgid "3D plant model: the layout was reset, but the last design could not be set aside ({0}); close it in SolidCraft before the next export."
 msgstr "Modelo 3D da planta: o arranjo foi redefinido, mas não foi possível pôr de lado o último projeto ({0}); feche-o no SolidCraft antes da próxima exportação."
 
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgctxt "Menu/CAD Tools"
+msgid "CAD Tools"
+msgstr "CAD"
+
 #. the title block of the drawing, which stays in English like the rest of the drawing
 #: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
 msgid "GENERAL ARRANGEMENT"
@@ -687,10 +692,6 @@ msgstr "PLOT PLAN"
 #: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
 msgid "3D plant model and drawings of the flowsheet with SolidCraft and CADCraft"
 msgstr "Modelo 3D da planta e desenhos do fluxograma com o SolidCraft e o CADCraft"
-
-#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolProgress.Designer.cs
-msgid "CAD Tools"
-msgstr "Ferramentas CAD"
 
 #: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
 msgid "Export 3D Plant Model (SolidCraft)..."
@@ -1478,6 +1479,10 @@ msgstr "Desenhos a fazer"
 #: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
 msgid "Files will be replaced"
 msgstr "Os arquivos serão substituídos"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolProgress.Designer.cs
+msgid "CAD Tools"
+msgstr "Ferramentas CAD"
 
 #: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolProgress.Designer.cs
 msgid "Elapsed: 0 s"
