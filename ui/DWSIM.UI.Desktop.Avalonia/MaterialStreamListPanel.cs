@@ -461,12 +461,12 @@ public sealed class MaterialStreamListPanel : DockPanel
         try
         {
             File.WriteAllText(path, BuildTable(','), Encoding.UTF8);
-            _flowsheet?.ShowMessage("Material streams exported to " + Path.GetFileName(path) + ".",
+            _flowsheet?.ShowMessage(L10n.T("Material streams exported to {0}.", Path.GetFileName(path)),
                 IFlowsheet.MessageType.Information);
         }
         catch (Exception ex)
         {
-            _flowsheet?.ShowMessage("Could not export the table: " + ex.Message,
+            _flowsheet?.ShowMessage(L10n.T("Could not export the table: {0}", ex.Message),
                 IFlowsheet.MessageType.GeneralError);
         }
     }

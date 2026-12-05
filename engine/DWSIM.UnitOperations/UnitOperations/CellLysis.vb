@@ -18,6 +18,7 @@ Imports DWSIM.Thermodynamics
 Imports DWSIM.UnitOperations.Streams
 Imports System.Collections.Generic
 Imports DWSIM.UI.Shared.Avalonia
+Imports DWSIM.Localization
 
 Namespace UnitOperations
 
@@ -177,11 +178,11 @@ Namespace UnitOperations
         Public Overrides Sub Calculate(Optional ByVal args As Object = Nothing)
 
             If Not Me.GraphicObject.InputConnectors(0).IsAttached Then _
-                Throw New Exception("CellLysis: Feed not connected.")
+                Throw New Exception(L10n.T("CellLysis: Feed not connected."))
             If Me.GraphicObject.OutputConnectors.Count < 2 OrElse
                Not Me.GraphicObject.OutputConnectors(0).IsAttached OrElse
                Not Me.GraphicObject.OutputConnectors(1).IsAttached Then
-                Throw New Exception("CellLysis: Both Lysate and Debris outlets must be connected.")
+                Throw New Exception(L10n.T("CellLysis: Both Lysate and Debris outlets must be connected."))
             End If
 
             Dim feed As MaterialStream =
@@ -279,12 +280,12 @@ Namespace UnitOperations
         ''' <summary>Returns the localized description string for this unit operation type.</summary>
         ''' <returns>A translated description string identifying this unit operation type.</returns>
         Public Overrides Function GetDisplayDescription() As String
-            Return "Cell Lysis / High-Pressure Homogenizer"
+            Return L10n.T("Cell Lysis / High-Pressure Homogenizer")
         End Function
         ''' <summary>Returns the localized display name for this unit operation type.</summary>
         ''' <returns>A translated name string for this unit operation type.</returns>
         Public Overrides Function GetDisplayName() As String
-            Return "Cell Lysis"
+            Return L10n.T("Cell Lysis")
         End Function
 
         ''' <summary>Generates a plain-text results report for this unit operation.</summary>
@@ -297,19 +298,19 @@ Namespace UnitOperations
             s.AppendLine("CellLysis: " & Me.GraphicObject.Tag)
             s.AppendLine("Technology:     " & Technology.ToString())
             If Technology = LysisTechnology.Ultrasound Then
-                s.AppendLine("Power density:  " & Ultrasound_PowerDensity_WmL.ToString(numberformat, ci) & " W/mL")
+                s.AppendLine(L10n.T("Power density:  {0} W/mL", Ultrasound_PowerDensity_WmL.ToString(numberformat, ci)))
                 s.AppendLine("Sonication:     " & Ultrasound_Time_s.ToString(numberformat, ci) & " s")
                 s.AppendLine("Ultrasound R:   " & (UltrasoundRelease() * 100).ToString(numberformat, ci) & " %")
             Else
                 s.AppendLine("Passes:         " & Passes.ToString())
-                s.AppendLine("Pressure:       " & Pressure_MPa.ToString(numberformat, ci) & " MPa")
+                s.AppendLine(L10n.T("Pressure:       {0} MPa", Pressure_MPa.ToString(numberformat, ci)))
                 s.AppendLine("Hetherington R: " & (HetheringtonRelease() * 100).ToString(numberformat, ci) & " %")
             End If
             s.AppendLine()
-            s.AppendLine("Feed:           " & Result_FeedMass_kgs.ToString(numberformat, ci) & " kg/s")
-            s.AppendLine("Lysate:         " & Result_LysateMass_kgs.ToString(numberformat, ci) & " kg/s")
-            s.AppendLine("Debris:         " & Result_DebrisMass_kgs.ToString(numberformat, ci) & " kg/s")
-            s.AppendLine("Overall release (MW > 5 kDa): " & (Result_OverallRelease * 100).ToString(numberformat, ci) & " %")
+            s.AppendLine(L10n.T("Feed:           {0} kg/s", Result_FeedMass_kgs.ToString(numberformat, ci)))
+            s.AppendLine(L10n.T("Lysate:         {0} kg/s", Result_LysateMass_kgs.ToString(numberformat, ci)))
+            s.AppendLine(L10n.T("Debris:         {0} kg/s", Result_DebrisMass_kgs.ToString(numberformat, ci)))
+            s.AppendLine(L10n.T("Overall release (MW > 5 kDa): {0} %", (Result_OverallRelease * 100).ToString(numberformat, ci)))
             Return s.ToString()
         End Function
 

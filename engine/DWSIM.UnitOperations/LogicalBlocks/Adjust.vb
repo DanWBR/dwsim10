@@ -24,6 +24,7 @@ Imports DWSIM.UnitOperations.UnitOperations.Auxiliary
 Imports DWSIM.Thermodynamics.BaseClasses
 Imports DWSIM.Interfaces.Enums
 Imports cv = DWSIM.SharedClasses.SystemsOfUnits.Converter
+Imports DWSIM.Localization
 
 Namespace SpecialOps
 
@@ -417,11 +418,11 @@ Namespace SpecialOps
         ''' <summary>Readable names for the property identifiers, which are the .NET property names.</summary>
         Public Overrides Function GetPropertyDescription(prop As String) As String
             Select Case prop
-                Case "MinVal" : Return "Manipulated Variable Minimum"
-                Case "MaxVal" : Return "Manipulated Variable Maximum"
+                Case "MinVal" : Return L10n.T("Manipulated Variable Minimum")
+                Case "MaxVal" : Return L10n.T("Manipulated Variable Maximum")
                 Case "Tolerance" : Return "Tolerance (Maximum Error)"
-                Case "StepSize" : Return "Initial Step Size"
-                Case "MaximumIterations" : Return "Maximum Iterations"
+                Case "StepSize" : Return L10n.T("Initial Step Size")
+                Case "MaximumIterations" : Return L10n.T("Maximum Iterations")
                 Case Else : Return MyBase.GetPropertyDescription(prop)
             End Select
         End Function

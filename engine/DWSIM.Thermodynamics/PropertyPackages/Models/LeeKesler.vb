@@ -1,3 +1,4 @@
+Imports DWSIM.Localization
 '    Peng-Robinson Lee-Kesler Property Package 
 '    Copyright 2008 Daniel Wagner O. de Medeiros
 '
@@ -162,7 +163,7 @@ Namespace PropertyPackages.Auxiliary
             'Dim DHres = R * Tcm * Me.Hlk(T / Tcm, P / Pcm, wm)
             Dim DHres = R * Tcm * Me.H_LK(TIPO, T / Tcm, P / Pcm, wm)
 
-            If DHres = 0 Then Throw New Exception("Erro no calculo da entalpia [LK].")
+            If DHres = 0 Then Throw New Exception(L10n.T("Erro no calculo da entalpia [LK]."))
 
             If MathEx.Common.Sum(Vz) = 0.0# Then
                 H_LK_MIX = 0.0#

@@ -11,6 +11,7 @@
 Imports System.Math
 Imports DWSIM.Thermodynamics.PropertyPackages.Auxiliary
 Imports props1 = DWSIM.Thermodynamics.PetroleumCharacterization.Methods.PropertyMethods
+Imports DWSIM.Localization
 
 Namespace Utilities.BlackOil
 
@@ -74,9 +75,9 @@ Namespace Utilities.BlackOil
                                       Optional pbMult As Double = 1.0, Optional oilViscMult As Double = 1.0) As Dictionary(Of String, Object)
 
             If String.IsNullOrWhiteSpace(name) Then name = "BlackOil_Custom"
-            If sgo <= 0.0 Then Throw New ArgumentException("Oil specific gravity must be positive.")
+            If sgo <= 0.0 Then Throw New ArgumentException(L10n.T("Oil specific gravity must be positive."))
             If sgg <= 0.0 Then sgg = 0.7
-            If bsw < 0.0 OrElse bsw > 100.0 Then Throw New ArgumentException("BSW (water cut) must be between 0 and 100 %.")
+            If bsw < 0.0 OrElse bsw > 100.0 Then Throw New ArgumentException(L10n.T("BSW (water cut) must be between 0 and 100 %."))
 
             Dim bop As New BlackOilProperties()
             ' overall (gas + oil + water) molar weight, matching BlackOilPropertyPackage.CalcBOFluid so a

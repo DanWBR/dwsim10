@@ -30,16 +30,16 @@ public sealed class ItemOrderWindow : Window
         _list = new ListBox { ItemsSource = _items };
         if (_items.Count > 0) _list.SelectedIndex = 0;
 
-        var btnUp = new Button { Content = "Move Up", Width = 100 };
-        var btnDown = new Button { Content = "Move Down", Width = 100 };
+        var btnUp = new Button { Content = "Move Up", MinWidth = 100 };
+        var btnDown = new Button { Content = "Move Down", MinWidth = 100 };
         btnUp.Click += (_, _) => Move(-1);
         btnDown.Click += (_, _) => Move(+1);
         var order = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Margin = new Thickness(0, 6, 0, 0) };
         order.Children.Add(btnUp);
         order.Children.Add(btnDown);
 
-        var btnOK = new Button { Content = "OK", Width = 90, IsDefault = true };
-        var btnCancel = new Button { Content = "Cancel", Width = 90, IsCancel = true };
+        var btnOK = new Button { Content = "OK", MinWidth = 90, IsDefault = true };
+        var btnCancel = new Button { Content = "Cancel", MinWidth = 90, IsCancel = true };
         btnOK.Click += (_, _) => Close(_items.ToList());
         btnCancel.Click += (_, _) => Close(null);
         var actions = new StackPanel

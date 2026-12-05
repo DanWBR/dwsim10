@@ -23,6 +23,7 @@ Imports DWSIM.Thermodynamics.Streams
 Imports DWSIM.SharedClasses
 Imports DWSIM.Interfaces.Enums
 Imports DWSIM.UnitOperations.UnitOperations.Auxiliary.Pipe
+Imports DWSIM.Localization
 
 Namespace UnitOperations
 
@@ -239,43 +240,43 @@ Namespace UnitOperations
         ''' </summary>
         Public Overrides Sub CreateDynamicProperties()
 
-            AddDynamicProperty("Vessel Orientation", "Vertical or Horizontal (V = 0, H = 1)", 0, UnitOfMeasure.none, 1.0.GetType())
-            AddDynamicProperty("Operating Pressure", "Current Vessel Operating Pressure", 0, UnitOfMeasure.pressure, 1.0.GetType())
-            AddDynamicProperty("Liquid Level", "Current Liquid Level", 0, UnitOfMeasure.distance, 1.0.GetType())
-            AddDynamicProperty("Get Volume from Dimensions", "Calculate volume from dimensions (Diameter, Height and Head Type)", False, UnitOfMeasure.none, True.GetType())
-            AddDynamicProperty("Volume", "Vessel Volume (define if dimensions aren't set)", 1, UnitOfMeasure.volume, 1.0.GetType())
-            AddDynamicProperty("Get Height from Dimensions", "Use Height from Dimensions", False, UnitOfMeasure.none, True.GetType())
-            AddDynamicProperty("Height", "Available height for liquid (define if dimensions aren't set)", 2, UnitOfMeasure.distance, 1.0.GetType())
-            AddDynamicProperty("Minimum Pressure", "Minimum dynamic pressure", 101325, UnitOfMeasure.pressure, 1.0.GetType())
-            AddDynamicProperty("Initialize using Inlet Stream", "Initializes the vessel content with information from the inlet stream, if the vessel content is null", True, UnitOfMeasure.none, True.GetType())
-            AddDynamicProperty("Reset Content", "Discards the current holdup at the next run step and builds it again as on a first run (see Initialize using Inlet Stream).", False, UnitOfMeasure.none, True.GetType())
-            AddDynamicProperty("Liquid Outlet Nozzle Elevation", "Height of the liquid outlet nozzle above the vessel bottom. When the liquid level falls below it, gas leaves through the liquid outlet (gas blow-by)", 0, UnitOfMeasure.distance, 1.0.GetType())
-            AddDynamicProperty("Gas Outlet Nozzle Elevation", "Height of the gas outlet nozzle above the vessel bottom (0 = at the top). When the liquid level reaches it, liquid leaves through the gas outlet (liquid carry-over, liquid-full blowdown)", 0, UnitOfMeasure.distance, 1.0.GetType())
-            AddDynamicProperty("Gas Outlet Transition Height", "Height band below the gas nozzle over which the gas outlet changes from all gas to all liquid, so the integration does not see a step", 0.01, UnitOfMeasure.distance, 1.0.GetType())
-            AddDynamicProperty("Gas Outlet Homogeneous", "The gas outlet carries the homogeneous two-phase mixture (the bulk quality of the content) while both phases exist, instead of the phase at the nozzle. The blowdown of a pipe through a hole at its end, where the flow sweeps the liquid along", False, UnitOfMeasure.none, True.GetType())
-            AddDynamicProperty("Gas Outlet Liquid Fraction", "Mass fraction of liquid in the gas outlet (read-only)", 0.0, UnitOfMeasure.none, 1.0.GetType())
-            AddDynamicProperty("Liquid Outlet Transition Height", "Height band above the nozzle over which the liquid outlet changes from all liquid to all gas, so the integration does not see a step", 0.01, UnitOfMeasure.distance, 1.0.GetType())
-            AddDynamicProperty("Liquid Outlet Gas Fraction", "Mass fraction of gas in the liquid outlet stream: 0 = liquid, 1 = gas blow-by (read-only)", 0, UnitOfMeasure.none, 1.0.GetType())
-            AddDynamicProperty("Rigorous Energy Balance (UV)", "Solve the content with an internal-energy balance and a volume-energy flash, so expansion cools it and compression heats it. Off: the legacy isothermal model (temperature only moves with external heat)", False, UnitOfMeasure.none, True.GetType())
-            AddDynamicProperty("Split Wall (Wetted/Dry)", "Track the wetted and the dry wall as two metal segments with their own temperatures (rigorous heat balance only). Needed for a depressurization or a fire case", False, UnitOfMeasure.none, True.GetType())
-            AddDynamicProperty("Internal Heat Transfer Factor", "Multiplier on the estimated wall-to-fluid film coefficients (natural convection). 1 = the correlation as is; use it to bracket the uncertainty of a cold blowdown (0.5 to 2)", 1.0, UnitOfMeasure.none, 1.0.GetType())
-            AddDynamicProperty("Fire Case (API 521)", "Pool fire around the vessel: heat to the liquid Q = C F A^0.82 on the wetted area within 7.6 m of grade (API 521), plus the flux below on the dry wall", False, UnitOfMeasure.none, True.GetType())
-            AddDynamicProperty("Fire Environment Factor", "API 521 environment factor F: 1.0 bare vessel, 0.3 to 0.03 with insulation credit, 0 for earth-covered", 1.0, UnitOfMeasure.none, 1.0.GetType())
-            AddDynamicProperty("Fire Adequate Drainage", "True: adequate drainage and prompt firefighting, C = 43200 W/m2 basis. False: C = 70900", True, UnitOfMeasure.none, True.GetType())
-            AddDynamicProperty("Fire Dry Wall Heat Flux", "Fire heat absorbed by the unwetted wall, W/m2 (0 = none). The dry metal heats up and passes heat to the vapour", 0.0, UnitOfMeasure.none, 1.0.GetType())
-            AddDynamicProperty("Vessel Bottom Elevation", "Height of the vessel bottom above grade; only wetted area below 7.6 m of grade counts for the fire heat", 0.0, UnitOfMeasure.distance, 1.0.GetType())
-            AddDynamicProperty("Wetted Area", "Wall area in contact with liquid (read-only)", 0.0, UnitOfMeasure.area, 1.0.GetType())
-            AddDynamicProperty("Fire Heat Input", "Heat from the fire absorbed by the liquid (read-only)", 0.0, UnitOfMeasure.heatflow, 1.0.GetType())
-            AddDynamicProperty("Wetted Wall Heat Transfer Coefficient", "Liquid-side film coefficient used on the wetted wall (read-only)", 0.0, UnitOfMeasure.heat_transf_coeff, 1.0.GetType())
-            AddDynamicProperty("Dry Wall Heat Transfer Coefficient", "Vapour-side film coefficient used on the dry wall (read-only)", 0.0, UnitOfMeasure.heat_transf_coeff, 1.0.GetType())
-            AddDynamicProperty("Wetted Wall Temperature", "Temperature of the wetted wall segment (read-only)", 298.15, UnitOfMeasure.temperature, 1.0.GetType())
-            AddDynamicProperty("Dry Wall Temperature", "Temperature of the dry wall segment (read-only)", 298.15, UnitOfMeasure.temperature, 1.0.GetType())
-            AddDynamicProperty("Minimum Fluid Temperature", "Lowest content temperature seen since the content was (re)initialized (read-only)", 0.0, UnitOfMeasure.temperature, 1.0.GetType())
-            AddDynamicProperty("Minimum Wetted Wall Temperature", "Lowest wetted-wall temperature since the content was (re)initialized (read-only)", 0.0, UnitOfMeasure.temperature, 1.0.GetType())
-            AddDynamicProperty("Minimum Dry Wall Temperature", "Lowest dry-wall temperature since the content was (re)initialized (read-only)", 0.0, UnitOfMeasure.temperature, 1.0.GetType())
-            AddDynamicProperty("Maximum Dry Wall Temperature", "Highest dry-wall temperature since the content was (re)initialized; the fire-case metal check (read-only)", 0.0, UnitOfMeasure.temperature, 1.0.GetType())
-            AddDynamicProperty("Interface Level", "Height of the heavy liquid layer above the vessel bottom when a third outlet draws it (read-only)", 0.0, UnitOfMeasure.distance, 1.0.GetType())
-            AddDynamicProperty("Initialize at Liquid Level", "With Initialize using Inlet Stream, build the first content with the inlet liquid up to the Liquid Level and its vapour above it (an all-liquid inlet gets a blanket of the vapour it would first give off, at the inlet pressure), instead of the inlet mixture filling the volume", False, UnitOfMeasure.none, True.GetType())
+            AddDynamicProperty("Vessel Orientation", L10n.T("Vertical or Horizontal (V = 0, H = 1)"), 0, UnitOfMeasure.none, 1.0.GetType())
+            AddDynamicProperty("Operating Pressure", L10n.T("Current Vessel Operating Pressure"), 0, UnitOfMeasure.pressure, 1.0.GetType())
+            AddDynamicProperty("Liquid Level", L10n.T("Current Liquid Level"), 0, UnitOfMeasure.distance, 1.0.GetType())
+            AddDynamicProperty("Get Volume from Dimensions", L10n.T("Calculate volume from dimensions (Diameter, Height and Head Type)"), False, UnitOfMeasure.none, True.GetType())
+            AddDynamicProperty("Volume", L10n.T("Vessel Volume (define if dimensions aren't set)"), 1, UnitOfMeasure.volume, 1.0.GetType())
+            AddDynamicProperty("Get Height from Dimensions", L10n.T("Use Height from Dimensions"), False, UnitOfMeasure.none, True.GetType())
+            AddDynamicProperty("Height", L10n.T("Available height for liquid (define if dimensions aren't set)"), 2, UnitOfMeasure.distance, 1.0.GetType())
+            AddDynamicProperty("Minimum Pressure", L10n.T("Minimum dynamic pressure"), 101325, UnitOfMeasure.pressure, 1.0.GetType())
+            AddDynamicProperty("Initialize using Inlet Stream", L10n.T("Initializes the vessel content with information from the inlet stream, if the vessel content is null"), True, UnitOfMeasure.none, True.GetType())
+            AddDynamicProperty("Reset Content", L10n.T("Discards the current holdup at the next run step and builds it again as on a first run (see Initialize using Inlet Stream)."), False, UnitOfMeasure.none, True.GetType())
+            AddDynamicProperty("Liquid Outlet Nozzle Elevation", L10n.T("Height of the liquid outlet nozzle above the vessel bottom. When the liquid level falls below it, gas leaves through the liquid outlet (gas blow-by)"), 0, UnitOfMeasure.distance, 1.0.GetType())
+            AddDynamicProperty("Gas Outlet Nozzle Elevation", L10n.T("Height of the gas outlet nozzle above the vessel bottom (0 = at the top). When the liquid level reaches it, liquid leaves through the gas outlet (liquid carry-over, liquid-full blowdown)"), 0, UnitOfMeasure.distance, 1.0.GetType())
+            AddDynamicProperty("Gas Outlet Transition Height", L10n.T("Height band below the gas nozzle over which the gas outlet changes from all gas to all liquid, so the integration does not see a step"), 0.01, UnitOfMeasure.distance, 1.0.GetType())
+            AddDynamicProperty("Gas Outlet Homogeneous", L10n.T("The gas outlet carries the homogeneous two-phase mixture (the bulk quality of the content) while both phases exist, instead of the phase at the nozzle. The blowdown of a pipe through a hole at its end, where the flow sweeps the liquid along"), False, UnitOfMeasure.none, True.GetType())
+            AddDynamicProperty("Gas Outlet Liquid Fraction", L10n.T("Mass fraction of liquid in the gas outlet (read-only)"), 0.0, UnitOfMeasure.none, 1.0.GetType())
+            AddDynamicProperty("Liquid Outlet Transition Height", L10n.T("Height band above the nozzle over which the liquid outlet changes from all liquid to all gas, so the integration does not see a step"), 0.01, UnitOfMeasure.distance, 1.0.GetType())
+            AddDynamicProperty("Liquid Outlet Gas Fraction", L10n.T("Mass fraction of gas in the liquid outlet stream: 0 = liquid, 1 = gas blow-by (read-only)"), 0, UnitOfMeasure.none, 1.0.GetType())
+            AddDynamicProperty("Rigorous Energy Balance (UV)", L10n.T("Solve the content with an internal-energy balance and a volume-energy flash, so expansion cools it and compression heats it. Off: the legacy isothermal model (temperature only moves with external heat)"), False, UnitOfMeasure.none, True.GetType())
+            AddDynamicProperty("Split Wall (Wetted/Dry)", L10n.T("Track the wetted and the dry wall as two metal segments with their own temperatures (rigorous heat balance only). Needed for a depressurization or a fire case"), False, UnitOfMeasure.none, True.GetType())
+            AddDynamicProperty("Internal Heat Transfer Factor", L10n.T("Multiplier on the estimated wall-to-fluid film coefficients (natural convection). 1 = the correlation as is; use it to bracket the uncertainty of a cold blowdown (0.5 to 2)"), 1.0, UnitOfMeasure.none, 1.0.GetType())
+            AddDynamicProperty("Fire Case (API 521)", L10n.T("Pool fire around the vessel: heat to the liquid Q = C F A^0.82 on the wetted area within 7.6 m of grade (API 521), plus the flux below on the dry wall"), False, UnitOfMeasure.none, True.GetType())
+            AddDynamicProperty("Fire Environment Factor", L10n.T("API 521 environment factor F: 1.0 bare vessel, 0.3 to 0.03 with insulation credit, 0 for earth-covered"), 1.0, UnitOfMeasure.none, 1.0.GetType())
+            AddDynamicProperty("Fire Adequate Drainage", L10n.T("True: adequate drainage and prompt firefighting, C = 43200 W/m2 basis. False: C = 70900"), True, UnitOfMeasure.none, True.GetType())
+            AddDynamicProperty("Fire Dry Wall Heat Flux", L10n.T("Fire heat absorbed by the unwetted wall, W/m2 (0 = none). The dry metal heats up and passes heat to the vapour"), 0.0, UnitOfMeasure.none, 1.0.GetType())
+            AddDynamicProperty("Vessel Bottom Elevation", L10n.T("Height of the vessel bottom above grade; only wetted area below 7.6 m of grade counts for the fire heat"), 0.0, UnitOfMeasure.distance, 1.0.GetType())
+            AddDynamicProperty("Wetted Area", L10n.T("Wall area in contact with liquid (read-only)"), 0.0, UnitOfMeasure.area, 1.0.GetType())
+            AddDynamicProperty("Fire Heat Input", L10n.T("Heat from the fire absorbed by the liquid (read-only)"), 0.0, UnitOfMeasure.heatflow, 1.0.GetType())
+            AddDynamicProperty("Wetted Wall Heat Transfer Coefficient", L10n.T("Liquid-side film coefficient used on the wetted wall (read-only)"), 0.0, UnitOfMeasure.heat_transf_coeff, 1.0.GetType())
+            AddDynamicProperty("Dry Wall Heat Transfer Coefficient", L10n.T("Vapour-side film coefficient used on the dry wall (read-only)"), 0.0, UnitOfMeasure.heat_transf_coeff, 1.0.GetType())
+            AddDynamicProperty("Wetted Wall Temperature", L10n.T("Temperature of the wetted wall segment (read-only)"), 298.15, UnitOfMeasure.temperature, 1.0.GetType())
+            AddDynamicProperty("Dry Wall Temperature", L10n.T("Temperature of the dry wall segment (read-only)"), 298.15, UnitOfMeasure.temperature, 1.0.GetType())
+            AddDynamicProperty("Minimum Fluid Temperature", L10n.T("Lowest content temperature seen since the content was (re)initialized (read-only)"), 0.0, UnitOfMeasure.temperature, 1.0.GetType())
+            AddDynamicProperty("Minimum Wetted Wall Temperature", L10n.T("Lowest wetted-wall temperature since the content was (re)initialized (read-only)"), 0.0, UnitOfMeasure.temperature, 1.0.GetType())
+            AddDynamicProperty("Minimum Dry Wall Temperature", L10n.T("Lowest dry-wall temperature since the content was (re)initialized (read-only)"), 0.0, UnitOfMeasure.temperature, 1.0.GetType())
+            AddDynamicProperty("Maximum Dry Wall Temperature", L10n.T("Highest dry-wall temperature since the content was (re)initialized; the fire-case metal check (read-only)"), 0.0, UnitOfMeasure.temperature, 1.0.GetType())
+            AddDynamicProperty("Interface Level", L10n.T("Height of the heavy liquid layer above the vessel bottom when a third outlet draws it (read-only)"), 0.0, UnitOfMeasure.distance, 1.0.GetType())
+            AddDynamicProperty("Initialize at Liquid Level", L10n.T("With Initialize using Inlet Stream, build the first content with the inlet liquid up to the Liquid Level and its vapour above it (an all-liquid inlet gets a blanket of the vapour it would first give off, at the inlet pressure), instead of the inlet mixture filling the volume"), False, UnitOfMeasure.none, True.GetType())
 
         End Sub
 
@@ -399,7 +400,7 @@ Namespace UnitOperations
             Dim omsr As MaterialStream = GetOutletMaterialStream(3)
 
             If CalculationMode > 1 Then
-                Throw New Exception("Only Adiabatic and Legacy mode are supported in dynamic mode.")
+                Throw New Exception(L10n.T("Only Adiabatic and Legacy mode are supported in dynamic mode."))
             End If
 
             Dim imsmix As MaterialStream = Nothing
@@ -580,7 +581,7 @@ Namespace UnitOperations
 
                 If es IsNot Nothing Then
 
-                    Throw New Exception("Please disconnect the energy stream to calculate the rigorous heat balance.")
+                    Throw New Exception(L10n.T("Please disconnect the energy stream to calculate the rigorous heat balance."))
 
                 End If
 
@@ -1611,7 +1612,7 @@ Namespace UnitOperations
 
                 If es IsNot Nothing Then
 
-                    FlowSheet.ShowMessage(GraphicObject.Tag + ": the Heat-In energy stream will be ignored in this calculation mode.", IFlowsheet.MessageType.Warning)
+                    FlowSheet.ShowMessage(L10n.T("{0}: the Heat-In energy stream will be ignored in this calculation mode.", GraphicObject.Tag), IFlowsheet.MessageType.Warning)
 
                 End If
 
@@ -1721,8 +1722,8 @@ Namespace UnitOperations
 
                 Case CalculationModes.Adiabatic
 
-                    If es IsNot Nothing Then FlowSheet.ShowMessage(GraphicObject.Tag + ": the Heat-In energy stream will be ignored in this calculation mode.", IFlowsheet.MessageType.Warning)
-                    If esout IsNot Nothing Then FlowSheet.ShowMessage(GraphicObject.Tag + ": the Heat-Out energy stream will be ignored in this calculation mode.", IFlowsheet.MessageType.Warning)
+                    If es IsNot Nothing Then FlowSheet.ShowMessage(L10n.T("{0}: the Heat-In energy stream will be ignored in this calculation mode.", GraphicObject.Tag), IFlowsheet.MessageType.Warning)
+                    If esout IsNot Nothing Then FlowSheet.ShowMessage(L10n.T("{0}: the Heat-Out energy stream will be ignored in this calculation mode.", GraphicObject.Tag), IFlowsheet.MessageType.Warning)
 
                     W = MixedStream.Phases(0).Properties.massflow.GetValueOrDefault
 
@@ -1814,7 +1815,7 @@ Namespace UnitOperations
                         DQ = es.EnergyFlow.GetValueOrDefault()
                     ElseIf HeatingCoolingAmount.GetValueOrDefault() < 0 Then
                         DQ = HeatingCoolingAmount
-                        If esout Is Nothing Then Throw New Exception("Heat-Out energy stream needs to be connected.")
+                        If esout Is Nothing Then Throw New Exception(L10n.T("Heat-Out energy stream needs to be connected."))
                         es.EnergyFlow = -DQ
                     End If
 
@@ -1858,7 +1859,7 @@ Namespace UnitOperations
                         DQ = es.EnergyFlow.GetValueOrDefault()
                     ElseIf HeatingCoolingAmount.GetValueOrDefault() < 0 Then
                         DQ = HeatingCoolingAmount
-                        If esout Is Nothing Then Throw New Exception("Heat-Out energy stream needs to be connected.")
+                        If esout Is Nothing Then Throw New Exception(L10n.T("Heat-Out energy stream needs to be connected."))
                         es.EnergyFlow = -DQ
                     End If
 
@@ -2758,44 +2759,44 @@ Namespace UnitOperations
             istr = Me.GetInletMaterialStream(0)
             istr.PropertyPackage.CurrentMaterialStream = istr
 
-            str.AppendLine("Gas/Liquid Separator: " & Me.GraphicObject.Tag)
-            str.AppendLine("Property Package: " & Me.PropertyPackage.ComponentName)
+            str.AppendLine(L10n.T("Gas/Liquid Separator: {0}", Me.GraphicObject.Tag))
+            str.AppendLine(L10n.T("Property Package: {0}", Me.PropertyPackage.ComponentName))
             str.AppendLine()
-            str.AppendLine("Inlet conditions (First Stream)")
+            str.AppendLine(L10n.T("Inlet conditions (First Stream)"))
             str.AppendLine()
             str.AppendLine("    Temperature: " & SystemsOfUnits.Converter.ConvertFromSI(su.temperature, istr.Phases(0).Properties.temperature.GetValueOrDefault).ToString(numberformat, ci) & " " & su.temperature)
             str.AppendLine("    Pressure: " & SystemsOfUnits.Converter.ConvertFromSI(su.pressure, istr.Phases(0).Properties.pressure.GetValueOrDefault).ToString(numberformat, ci) & " " & su.pressure)
-            str.AppendLine("    Total mass flow: " & SystemsOfUnits.Converter.ConvertFromSI(su.massflow, istr.Phases(0).Properties.massflow.GetValueOrDefault).ToString(numberformat, ci) & " " & su.massflow)
-            str.AppendLine("    Total volumetric flow: " & SystemsOfUnits.Converter.ConvertFromSI(su.volumetricFlow, istr.Phases(0).Properties.volumetric_flow.GetValueOrDefault).ToString(numberformat, ci) & " " & su.volumetricFlow)
-            str.AppendLine("    Vapor fraction: " & istr.Phases(2).Properties.molarfraction.GetValueOrDefault.ToString(numberformat, ci))
-            str.AppendLine("    Vapor mass flow: " & SystemsOfUnits.Converter.ConvertFromSI(su.massflow, istr.Phases(1).Properties.massflow.GetValueOrDefault).ToString(numberformat, ci) & " " & su.massflow)
-            str.AppendLine("    Vapor volumetric flow: " & SystemsOfUnits.Converter.ConvertFromSI(su.volumetricFlow, istr.Phases(1).Properties.volumetric_flow.GetValueOrDefault).ToString(numberformat, ci) & " " & su.volumetricFlow)
-            str.AppendLine("    Liquid mass flow: " & SystemsOfUnits.Converter.ConvertFromSI(su.massflow, istr.Phases(2).Properties.massflow.GetValueOrDefault).ToString(numberformat, ci) & " " & su.massflow)
-            str.AppendLine("    Liquid volumetric flow: " & SystemsOfUnits.Converter.ConvertFromSI(su.volumetricFlow, istr.Phases(2).Properties.volumetric_flow.GetValueOrDefault).ToString(numberformat, ci) & " " & su.volumetricFlow)
+            str.AppendLine(("    " & L10n.T("Total mass flow: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.massflow, istr.Phases(0).Properties.massflow.GetValueOrDefault).ToString(numberformat, ci), su.massflow)))
+            str.AppendLine(("    " & L10n.T("Total volumetric flow: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.volumetricFlow, istr.Phases(0).Properties.volumetric_flow.GetValueOrDefault).ToString(numberformat, ci), su.volumetricFlow)))
+            str.AppendLine(("    " & L10n.T("Vapor fraction: {0}", istr.Phases(2).Properties.molarfraction.GetValueOrDefault.ToString(numberformat, ci))))
+            str.AppendLine(("    " & L10n.T("Vapor mass flow: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.massflow, istr.Phases(1).Properties.massflow.GetValueOrDefault).ToString(numberformat, ci), su.massflow)))
+            str.AppendLine(("    " & L10n.T("Vapor volumetric flow: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.volumetricFlow, istr.Phases(1).Properties.volumetric_flow.GetValueOrDefault).ToString(numberformat, ci), su.volumetricFlow)))
+            str.AppendLine(("    " & L10n.T("Liquid mass flow: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.massflow, istr.Phases(2).Properties.massflow.GetValueOrDefault).ToString(numberformat, ci), su.massflow)))
+            str.AppendLine(("    " & L10n.T("Liquid volumetric flow: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.volumetricFlow, istr.Phases(2).Properties.volumetric_flow.GetValueOrDefault).ToString(numberformat, ci), su.volumetricFlow)))
             str.AppendLine("    Compounds: " & istr.PropertyPackage.RET_VNAMES.ToArrayString)
-            str.AppendLine("    Molar composition: " & istr.PropertyPackage.RET_VMOL(PropertyPackages.Phase.Mixture).ToArrayString(ci))
+            str.AppendLine(("    " & L10n.T("Molar composition: {0}", istr.PropertyPackage.RET_VMOL(PropertyPackages.Phase.Mixture).ToArrayString(ci))))
             str.AppendLine()
-            str.AppendLine("Sizing parameters")
+            str.AppendLine(L10n.T("Sizing parameters"))
             str.AppendLine()
             str.AppendLine("    L/D ratio: " & DimensionRatio.ToString(numberformat, ci))
-            str.AppendLine("    Liquid residence time: " & SystemsOfUnits.Converter.ConvertFromSI(su.time, ResidenceTime * 60).ToString(numberformat, ci) & " " & su.time)
-            str.AppendLine("    Surge factor: " & SurgeFactor.ToString(numberformat, ci))
+            str.AppendLine(("    " & L10n.T("Liquid residence time: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.time, ResidenceTime * 60).ToString(numberformat, ci), su.time)))
+            str.AppendLine(("    " & L10n.T("Surge factor: {0}", SurgeFactor.ToString(numberformat, ci))))
             str.AppendLine()
-            str.AppendLine("Sizing results - vertical separator")
+            str.AppendLine(L10n.T("Sizing results - vertical separator"))
             str.AppendLine()
-            str.AppendLine("    Inlet noozle diameter: " & SystemsOfUnits.Converter.ConvertFromSI(su.diameter, BeV).ToString(numberformat, ci) & " " & su.diameter)
-            str.AppendLine("    Outlet gas noozle diameter: " & SystemsOfUnits.Converter.ConvertFromSI(su.diameter, BSGV).ToString(numberformat, ci) & " " & su.diameter)
-            str.AppendLine("    Outlet liquid noozle diameter: " & SystemsOfUnits.Converter.ConvertFromSI(su.diameter, BSLV).ToString(numberformat, ci) & " " & su.diameter)
-            str.AppendLine("    Separator diameter: " & SystemsOfUnits.Converter.ConvertFromSI(su.diameter, DV).ToString(numberformat, ci) & " " & su.diameter)
-            str.AppendLine("    Separator height: " & SystemsOfUnits.Converter.ConvertFromSI(su.diameter, AV).ToString(numberformat, ci) & " " & su.diameter)
+            str.AppendLine(("    " & L10n.T("Inlet noozle diameter: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.diameter, BeV).ToString(numberformat, ci), su.diameter)))
+            str.AppendLine(("    " & L10n.T("Outlet gas noozle diameter: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.diameter, BSGV).ToString(numberformat, ci), su.diameter)))
+            str.AppendLine(("    " & L10n.T("Outlet liquid noozle diameter: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.diameter, BSLV).ToString(numberformat, ci), su.diameter)))
+            str.AppendLine(("    " & L10n.T("Separator diameter: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.diameter, DV).ToString(numberformat, ci), su.diameter)))
+            str.AppendLine(("    " & L10n.T("Separator height: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.diameter, AV).ToString(numberformat, ci), su.diameter)))
             str.AppendLine()
-            str.AppendLine("Sizing results - horizontal separator")
+            str.AppendLine(L10n.T("Sizing results - horizontal separator"))
             str.AppendLine()
-            str.AppendLine("    Inlet noozle diameter: " & SystemsOfUnits.Converter.ConvertFromSI(su.diameter, BeH).ToString(numberformat, ci) & " " & su.diameter)
-            str.AppendLine("    Outlet gas noozle diameter: " & SystemsOfUnits.Converter.ConvertFromSI(su.diameter, BSGH).ToString(numberformat, ci) & " " & su.diameter)
-            str.AppendLine("    Outlet liquid noozle diameter: " & SystemsOfUnits.Converter.ConvertFromSI(su.diameter, BSLH).ToString(numberformat, ci) & " " & su.diameter)
-            str.AppendLine("    Separator diameter: " & SystemsOfUnits.Converter.ConvertFromSI(su.diameter, DH).ToString(numberformat, ci) & " " & su.diameter)
-            str.AppendLine("    Separator length: " & SystemsOfUnits.Converter.ConvertFromSI(su.diameter, AH).ToString(numberformat, ci) & " " & su.diameter)
+            str.AppendLine(("    " & L10n.T("Inlet noozle diameter: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.diameter, BeH).ToString(numberformat, ci), su.diameter)))
+            str.AppendLine(("    " & L10n.T("Outlet gas noozle diameter: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.diameter, BSGH).ToString(numberformat, ci), su.diameter)))
+            str.AppendLine(("    " & L10n.T("Outlet liquid noozle diameter: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.diameter, BSLH).ToString(numberformat, ci), su.diameter)))
+            str.AppendLine(("    " & L10n.T("Separator diameter: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.diameter, DH).ToString(numberformat, ci), su.diameter)))
+            str.AppendLine(("    " & L10n.T("Separator length: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.diameter, AH).ToString(numberformat, ci), su.diameter)))
 
             Return str.ToString
 
@@ -2804,13 +2805,13 @@ Namespace UnitOperations
         ''' <summary>Returns a human-readable description of the specified property.</summary>
         Public Overrides Function GetPropertyDescription(p As String) As String
             If p.Equals("Override Separation Pressure") Then
-                Return "[Legacy mode only] Overrides the separation pressure. Enabling this setting requires an energy stream connected to the separator."
+                Return L10n.T("[Legacy mode only] Overrides the separation pressure. Enabling this setting requires an energy stream connected to the separator.")
             ElseIf p.Equals("Separation Pressure") Then
-                Return "[Legacy mode only] If the separation pressure is overriden, enter the desired value."
+                Return L10n.T("[Legacy mode only] If the separation pressure is overriden, enter the desired value.")
             ElseIf p.Equals("Override Separation Temperature") Then
-                Return "[Legacy mode only] Overrides the separation temperature. Enabling this setting requires an energy stream connected to the separator."
+                Return L10n.T("[Legacy mode only] Overrides the separation temperature. Enabling this setting requires an energy stream connected to the separator.")
             ElseIf p.Equals("Separation Temperature") Then
-                Return "[Legacy mode only] If the separation temperature is overriden, enter the desired value."
+                Return L10n.T("[Legacy mode only] If the separation temperature is overriden, enter the desired value.")
             Else
                 Return p
             End If

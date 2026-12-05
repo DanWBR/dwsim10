@@ -25,6 +25,7 @@ Imports DWSIM.Thermodynamics
 Imports Org.XmlUnit
 Imports Org.XmlUnit.Builder
 Imports System.Buffers
+Imports DWSIM.Localization
 
 ''' <summary>
 ''' Contains the base classes and core unit operation implementations for DWSIM process simulation,
@@ -151,7 +152,7 @@ Namespace UnitOperations
                     Try
                         ext.Run(Me)
                     Catch ex As Exception
-                        FlowSheet?.ShowMessage(String.Format("{0}: failed to run extension '{1}': {2}", GraphicObject?.Tag, ext.Name, ex.Message), IFlowsheet.MessageType.Warning)
+                        FlowSheet?.ShowMessage(L10n.T("{0}: failed to run extension '{1}': {2}", GraphicObject?.Tag, ext.Name, ex.Message), IFlowsheet.MessageType.Warning)
                     End Try
                 End Sub)
 

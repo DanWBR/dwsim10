@@ -29,6 +29,7 @@ Imports DWSIM.Interfaces
 Imports DWSIM.Interfaces.Enums
 Imports DWSIM.SharedClasses.UnitOperations
 Imports DWSIM.SharedClasses
+Imports DWSIM.Localization
 
 ''' <summary>
 ''' Contains the energy stream class representing power or heat flow connections between unit operations in a flowsheet.
@@ -358,7 +359,7 @@ Namespace Streams
                     Return m_tUp
                 Case Else
                     ' an unknown item used to come back as "work", so a temperature written to it became the duty
-                    Throw New CapeOpen.CapeInvalidArgumentException("Energy stream " & Me.ComponentName & " doesn't have a parameter " & index.ToString(), New ArgumentException(), 0)
+                    Throw New CapeOpen.CapeInvalidArgumentException(L10n.T("Energy stream {0} doesn't have a parameter {1}", Me.ComponentName, index.ToString()), New ArgumentException(), 0)
             End Select
         End Function
 
@@ -437,9 +438,9 @@ Namespace Streams
 
             Dim str As New Text.StringBuilder
 
-            str.AppendLine("Energy Stream : " & Me.GraphicObject.Tag)
+            str.AppendLine(L10n.T("Energy Stream : {0}", Me.GraphicObject.Tag))
             str.AppendLine()
-            str.AppendLine("Heat Flow: " & SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, Me.EnergyFlow.GetValueOrDefault).ToString(numberformat, ci) & " " & su.heatflow)
+            str.AppendLine(L10n.T("Heat Flow: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, Me.EnergyFlow.GetValueOrDefault).ToString(numberformat, ci), su.heatflow))
 
             Return str.ToString
 
@@ -456,11 +457,11 @@ Namespace Streams
 
             Dim list As New List(Of Tuple(Of ReportItemType, String()))
 
-            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {"Results Report for Energy Stream '" & Me.GraphicObject.Tag + "'"}))
-            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.SingleColumn, New String() {"Calculated successfully on " & LastUpdated.ToString}))
+            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {L10n.T("Results Report for Energy Stream '{0}'", Me.GraphicObject.Tag)}))
+            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.SingleColumn, New String() {L10n.T("Calculated successfully on {0}", LastUpdated.ToString)}))
 
             list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Energy Flow",
+                            New String() {L10n.T("Energy Flow"),
                             EnergyFlow.GetValueOrDefault.ConvertFromSI(su.heatflow).ToString(nf),
                             su.heatflow}))
 
@@ -474,7 +475,7 @@ Namespace Streams
         ''' <param name="p">The property identifier string.</param>
         ''' <returns>A description string for the property.</returns>
         Public Overrides Function GetPropertyDescription(p As String) As String
-            Return "Amount of heat flow carried by this stream."
+            Return L10n.T("Amount of heat flow carried by this stream.")
         End Function
 
 #Region "    CAPE-OPEN Error Interfaces"

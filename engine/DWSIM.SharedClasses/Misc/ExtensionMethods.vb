@@ -1,4 +1,5 @@
-﻿
+﻿Imports DWSIM.Localization
+
 Module Extensions
 
     <System.Runtime.CompilerServices.Extension()> _
@@ -113,7 +114,7 @@ Module Extensions
         If d.IsValid() Then
             If d > 0.0# Then Return True Else Return False
         Else
-            Throw New ArgumentException("invalid double")
+            Throw New ArgumentException(L10n.T("invalid double"))
         End If
     End Function
 
@@ -122,7 +123,7 @@ Module Extensions
         If d.GetValueOrDefault.IsValid() Then
             If d.GetValueOrDefault > 0.0# Then Return True Else Return False
         Else
-            Throw New ArgumentException("invalid double")
+            Throw New ArgumentException(L10n.T("invalid double"))
         End If
     End Function
 
@@ -131,7 +132,7 @@ Module Extensions
         If d.IsValid() Then
             If d < 0.0# Then Return True Else Return False
         Else
-            Throw New ArgumentException("invalid double")
+            Throw New ArgumentException(L10n.T("invalid double"))
         End If
     End Function
 
@@ -140,7 +141,7 @@ Module Extensions
         If d.GetValueOrDefault.IsValid() Then
             If d.GetValueOrDefault < 0.0# Then Return True Else Return False
         Else
-            Throw New ArgumentException("invalid double")
+            Throw New ArgumentException(L10n.T("invalid double"))
         End If
     End Function
 

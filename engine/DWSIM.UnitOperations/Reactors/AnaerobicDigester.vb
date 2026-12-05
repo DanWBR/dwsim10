@@ -23,6 +23,7 @@ Imports DWSIM.Thermodynamics
 Imports DWSIM.UnitOperations.Streams
 Imports System.Collections.Generic
 Imports DWSIM.UI.Shared.Avalonia
+Imports DWSIM.Localization
 
 Namespace Reactors
 
@@ -670,16 +671,16 @@ Namespace Reactors
             End If
 
             If String.IsNullOrEmpty(SubstrateCompound) Then
-                Throw New Exception("AnaerobicDigester: Organic Substrate compound not selected.")
+                Throw New Exception(L10n.T("AnaerobicDigester: Organic Substrate compound not selected."))
             End If
             If Not Me.GraphicObject.InputConnectors(0).IsAttached Then
-                Throw New Exception("AnaerobicDigester: Feed stream not connected.")
+                Throw New Exception(L10n.T("AnaerobicDigester: Feed stream not connected."))
             End If
             If Not Me.GraphicObject.OutputConnectors(0).IsAttached Then
-                Throw New Exception("AnaerobicDigester: Effluent stream not connected.")
+                Throw New Exception(L10n.T("AnaerobicDigester: Effluent stream not connected."))
             End If
             If Volume <= 0.0 Then
-                Throw New Exception("AnaerobicDigester: Working volume must be positive.")
+                Throw New Exception(L10n.T("AnaerobicDigester: Working volume must be positive."))
             End If
 
             Dim ims As MaterialStream =
@@ -697,7 +698,7 @@ Namespace Reactors
             Dim compounds = ims.Phases(0).Compounds
 
             If Not compounds.ContainsKey(SubstrateCompound) Then _
-                Throw New Exception("AnaerobicDigester: Substrate '" & SubstrateCompound & "' not present in stream.")
+                Throw New Exception(L10n.T("AnaerobicDigester: Substrate '{0}' not present in stream.", SubstrateCompound))
 
             Dim sub_ = compounds(SubstrateCompound)
             Dim ch4 As Compound = Nothing
@@ -716,9 +717,9 @@ Namespace Reactors
             If Not String.IsNullOrEmpty(H2SCompound) AndAlso compounds.ContainsKey(H2SCompound) Then h2s = compounds(H2SCompound)
 
             If ch4 Is Nothing Then _
-                Throw New Exception("AnaerobicDigester: Methane compound '" & MethaneCompound & "' not present in stream.")
+                Throw New Exception(L10n.T("AnaerobicDigester: Methane compound '{0}' not present in stream.", MethaneCompound))
             If co2 Is Nothing Then _
-                Throw New Exception("AnaerobicDigester: CO2 compound '" & CO2Compound & "' not present in stream.")
+                Throw New Exception(L10n.T("AnaerobicDigester: CO2 compound '{0}' not present in stream.", CO2Compound))
 
             ' Substrate formula
             Dim cpSub = sub_.ConstantProperties
@@ -730,12 +731,12 @@ Namespace Reactors
                 If cpSub.Elements.Contains("N") Then d = Convert.ToDouble(cpSub.Elements("N"))
             End If
             Dim eSulfur As Double = SulfurAtoms(cpSub)
-            If a <= 0 Then Throw New Exception("AnaerobicDigester: Substrate compound doesn't have an elemental formula - cannot build Buswell stoichiometry.")
+            If a <= 0 Then Throw New Exception(L10n.T("AnaerobicDigester: Substrate compound doesn't have an elemental formula - cannot build Buswell stoichiometry."))
             Dim MW_S As Double = cpSub.Molar_Weight
 
             ' Theoretical COD of the substrate (g COD / g substrate)
             Dim codFactor = TheoreticalCOD(cpSub)
-            If codFactor <= 0 Then Throw New Exception("AnaerobicDigester: Theoretical COD of substrate is non-positive.")
+            If codFactor <= 0 Then Throw New Exception(L10n.T("AnaerobicDigester: Theoretical COD of substrate is non-positive."))
 
             ' Feed COD and COD removed
             Dim m_S_in = sub_.MassFlow.GetValueOrDefault ' kg/s
@@ -1083,9 +1084,7 @@ Namespace Reactors
             If Volume > 0 AndAlso Q_liquid_m3s > 0 Then
                 tau_s = Volume / Q_liquid_m3s
                 If HRT_s > 0 AndAlso Abs(tau_s - HRT_s) / Max(tau_s, 1.0) > 0.05 Then
-                    FlowSheet?.ShowMessage(String.Format(
-                        "AnaerobicDigester '{0}': HRT ({1:F1} d) differs from V/Q ({2:F1} d) by >{3}%. Using V/Q for CSTR consistency.",
-                        Me.GraphicObject.Tag, HRT_s / 86400.0, tau_s / 86400.0, 5), IFlowsheet.MessageType.Warning)
+                    FlowSheet?.ShowMessage(L10n.T("AnaerobicDigester '{0}': HRT ({1:F1} d) differs from V/Q ({2:F1} d) by >{3}%. Using V/Q for CSTR consistency.", Me.GraphicObject.Tag, HRT_s / 86400.0, tau_s / 86400.0, 5), IFlowsheet.MessageType.Warning)
                 End If
             ElseIf HRT_s > 0 Then
                 tau_s = HRT_s
@@ -1101,15 +1100,15 @@ Namespace Reactors
         Private Sub CalculateADM1Lite()
 
             If String.IsNullOrEmpty(SubstrateCompound) Then
-                Throw New Exception("AnaerobicDigester (ADM1-Lite): Organic Substrate compound not selected.")
+                Throw New Exception(L10n.T("AnaerobicDigester (ADM1-Lite): Organic Substrate compound not selected."))
             End If
             If Not Me.GraphicObject.InputConnectors(0).IsAttached Then
-                Throw New Exception("AnaerobicDigester (ADM1-Lite): Feed stream not connected.")
+                Throw New Exception(L10n.T("AnaerobicDigester (ADM1-Lite): Feed stream not connected."))
             End If
             If Me.GraphicObject.OutputConnectors.Count < 2 OrElse
                Not Me.GraphicObject.OutputConnectors(0).IsAttached OrElse
                Not Me.GraphicObject.OutputConnectors(1).IsAttached Then
-                Throw New Exception("AnaerobicDigester (ADM1-Lite): Both Effluent and Biogas outlets must be connected.")
+                Throw New Exception(L10n.T("AnaerobicDigester (ADM1-Lite): Both Effluent and Biogas outlets must be connected."))
             End If
 
             Dim ims As MaterialStream =
@@ -1132,11 +1131,11 @@ Namespace Reactors
             Dim compounds = ims.Phases(0).Compounds
 
             If Not compounds.ContainsKey(SubstrateCompound) Then _
-                Throw New Exception("AnaerobicDigester (ADM1-Lite): Substrate '" & SubstrateCompound & "' not in stream.")
+                Throw New Exception(L10n.T("AnaerobicDigester (ADM1-Lite): Substrate '{0}' not in stream.", SubstrateCompound))
 
             Dim sub_ = compounds(SubstrateCompound)
             Dim cpSub = sub_.ConstantProperties
-            If cpSub Is Nothing Then Throw New Exception("AnaerobicDigester (ADM1-Lite): Substrate compound doesn't have ConstantProperties.")
+            If cpSub Is Nothing Then Throw New Exception(L10n.T("AnaerobicDigester (ADM1-Lite): Substrate compound doesn't have ConstantProperties."))
 
             ' Substrate elemental formula (used for carbon balance on CO2 after COD allocation)
             Dim aSub As Double = 0, bSub As Double = 0, cSub As Double = 0, dSub As Double = 0
@@ -1166,7 +1165,7 @@ Namespace Reactors
 
             ' Feed COD flux (kg COD/s) using the shared theoretical-COD formula
             Dim codFactor = TheoreticalCOD(cpSub) + codFactorExtra
-            If codFactor <= 0 Then Throw New Exception("AnaerobicDigester (ADM1-Lite): Theoretical COD of substrate is non-positive.")
+            If codFactor <= 0 Then Throw New Exception(L10n.T("AnaerobicDigester (ADM1-Lite): Theoretical COD of substrate is non-positive."))
             Dim CODin_kgs = m_sub_in * codFactor
 
             ' Inlet substrate COD concentration (g COD/L), net of the electrons the sulfide carries.
@@ -1413,8 +1412,8 @@ Namespace Reactors
             If Not String.IsNullOrEmpty(BiomassCompound) AndAlso compounds.ContainsKey(BiomassCompound) Then biom = compounds(BiomassCompound)
             If Not String.IsNullOrEmpty(NH3Compound) AndAlso compounds.ContainsKey(NH3Compound) Then nh3 = compounds(NH3Compound)
 
-            If ch4 Is Nothing Then Throw New Exception("AnaerobicDigester (ADM1-Lite): Methane compound not present in stream.")
-            If co2 Is Nothing Then Throw New Exception("AnaerobicDigester (ADM1-Lite): CO2 compound not present in stream.")
+            If ch4 Is Nothing Then Throw New Exception(L10n.T("AnaerobicDigester (ADM1-Lite): Methane compound not present in stream."))
+            If co2 Is Nothing Then Throw New Exception(L10n.T("AnaerobicDigester (ADM1-Lite): CO2 compound not present in stream."))
 
             Dim effMass As New Dictionary(Of String, Double)
             Dim gasMass As New Dictionary(Of String, Double)
@@ -1569,15 +1568,15 @@ Namespace Reactors
             End If
 
             If String.IsNullOrEmpty(SubstrateCompound) Then
-                Throw New Exception("AnaerobicDigester (ADM1-Full): Organic Substrate compound not selected.")
+                Throw New Exception(L10n.T("AnaerobicDigester (ADM1-Full): Organic Substrate compound not selected."))
             End If
             If Not Me.GraphicObject.InputConnectors(0).IsAttached Then
-                Throw New Exception("AnaerobicDigester (ADM1-Full): Feed stream not connected.")
+                Throw New Exception(L10n.T("AnaerobicDigester (ADM1-Full): Feed stream not connected."))
             End If
             If Me.GraphicObject.OutputConnectors.Count < 2 OrElse
                Not Me.GraphicObject.OutputConnectors(0).IsAttached OrElse
                Not Me.GraphicObject.OutputConnectors(1).IsAttached Then
-                Throw New Exception("AnaerobicDigester (ADM1-Full): Both Effluent and Biogas outlets must be connected.")
+                Throw New Exception(L10n.T("AnaerobicDigester (ADM1-Full): Both Effluent and Biogas outlets must be connected."))
             End If
 
             Dim ims As MaterialStream =
@@ -1600,7 +1599,7 @@ Namespace Reactors
             Dim compounds = ims.Phases(0).Compounds
 
             If Not compounds.ContainsKey(SubstrateCompound) Then _
-                Throw New Exception("AnaerobicDigester (ADM1-Full): Substrate '" & SubstrateCompound & "' not in stream.")
+                Throw New Exception(L10n.T("AnaerobicDigester (ADM1-Full): Substrate '{0}' not in stream.", SubstrateCompound))
 
             Dim sub_ = compounds(SubstrateCompound)
             Dim cpSub = sub_.ConstantProperties
@@ -1620,7 +1619,7 @@ Namespace Reactors
             End If
 
             Dim codFactor = TheoreticalCOD(cpSub) + codFactorExtra
-            If codFactor <= 0 Then Throw New Exception("AnaerobicDigester (ADM1-Full): Theoretical COD of substrate is non-positive.")
+            If codFactor <= 0 Then Throw New Exception(L10n.T("AnaerobicDigester (ADM1-Full): Theoretical COD of substrate is non-positive."))
 
             Dim CODin_kgs = m_sub_in * codFactor
 
@@ -1767,7 +1766,7 @@ Namespace Reactors
             ' result below - pH, biogas, H2S, COD removal - would be read as a steady state. Refuse
             ' to publish it rather than let it out looking like a converged answer.
             If Not traj.Converged Then
-                Throw New Exception("AnaerobicDigester (ADM1-Full): " & traj.StopReason)
+                Throw New Exception(L10n.T("AnaerobicDigester (ADM1-Full): {0}", traj.StopReason))
             End If
             If Not String.IsNullOrEmpty(traj.StopReason) Then
                 FlowSheet?.ShowMessage(Me.GraphicObject.Tag & ": " & traj.StopReason,
@@ -1830,8 +1829,8 @@ Namespace Reactors
             If Not String.IsNullOrEmpty(NH3Compound) AndAlso compounds.ContainsKey(NH3Compound) Then nh3 = compounds(NH3Compound)
             If Not String.IsNullOrEmpty(H2SCompound) AndAlso compounds.ContainsKey(H2SCompound) Then h2s = compounds(H2SCompound)
 
-            If ch4 Is Nothing Then Throw New Exception("AnaerobicDigester (ADM1-Full): Methane compound not present in stream.")
-            If co2 Is Nothing Then Throw New Exception("AnaerobicDigester (ADM1-Full): CO2 compound not present in stream.")
+            If ch4 Is Nothing Then Throw New Exception(L10n.T("AnaerobicDigester (ADM1-Full): Methane compound not present in stream."))
+            If co2 Is Nothing Then Throw New Exception(L10n.T("AnaerobicDigester (ADM1-Full): CO2 compound not present in stream."))
 
             Dim effMass As New Dictionary(Of String, Double)
             Dim gasMass As New Dictionary(Of String, Double)
@@ -2174,13 +2173,13 @@ Namespace Reactors
         ''' <summary>Returns the description string for this reactor type.</summary>
         ''' <returns>A description string identifying this reactor type.</returns>
         Public Overrides Function GetDisplayDescription() As String
-            Return "Anaerobic Digester (black-box Buswell + COD removal)"
+            Return L10n.T("Anaerobic Digester (black-box Buswell + COD removal)")
         End Function
 
         ''' <summary>Returns the display name for this reactor type.</summary>
         ''' <returns>The name string for this reactor type.</returns>
         Public Overrides Function GetDisplayName() As String
-            Return "Anaerobic Digester"
+            Return L10n.T("Anaerobic Digester")
         End Function
 
         ''' <summary>Gets a value indicating whether this reactor is compatible with mobile interfaces. Always <c>False</c>.</summary>
@@ -2199,47 +2198,47 @@ Namespace Reactors
 
             Dim str As New Text.StringBuilder
             str.AppendLine("AnaerobicDigester:  " & Me.GraphicObject.Tag)
-            str.AppendLine("Property Package: " & Me.PropertyPackage.ComponentName)
+            str.AppendLine(L10n.T("Property Package: {0}", Me.PropertyPackage.ComponentName))
             str.AppendLine()
             str.AppendLine("Configuration")
             str.AppendLine("    Volume:              " & Volume.ToString(numberformat, ci) & " m3")
             str.AppendLine("    HRT:                 " & (HRT_s / 3600.0).ToString(numberformat, ci) & " h")
             str.AppendLine("    Substrate:           " & SubstrateCompound)
-            str.AppendLine("    Methane compound:    " & MethaneCompound)
-            str.AppendLine("    CO2 compound:        " & CO2Compound)
-            If BiomassCompound <> "" Then str.AppendLine("    Biomass compound:    " & BiomassCompound)
+            str.AppendLine(("    " & L10n.T("Methane compound:    {0}", MethaneCompound)))
+            str.AppendLine(("    " & L10n.T("CO2 compound:        {0}", CO2Compound)))
+            If BiomassCompound <> "" Then str.AppendLine(("    " & L10n.T("Biomass compound:    {0}", BiomassCompound)))
             str.AppendLine()
             str.AppendLine("Parameters")
-            str.AppendLine("    COD Removal:         " & (CODRemovalEfficiency * 100.0).ToString(numberformat, ci) & " %")
-            str.AppendLine("    Biomass Yield:       " & BiomassYield_gVSSpergCOD.ToString(numberformat, ci) & " g VSS/g COD")
-            str.AppendLine("    CH4 Fraction (ovr):  " & MethaneFractionOverride.ToString(numberformat, ci))
+            str.AppendLine(("    " & L10n.T("COD Removal:         {0} %", (CODRemovalEfficiency * 100.0).ToString(numberformat, ci))))
+            str.AppendLine(("    " & L10n.T("Biomass Yield:       {0} g VSS/g COD", BiomassYield_gVSSpergCOD.ToString(numberformat, ci))))
+            str.AppendLine(("    " & L10n.T("CH4 Fraction (ovr):  {0}", MethaneFractionOverride.ToString(numberformat, ci))))
             str.AppendLine()
             str.AppendLine("Results")
-            str.AppendLine("    Feed COD:            " & Result_CODin_kgs.ToString(numberformat, ci) & " kg/s")
-            str.AppendLine("    COD Removed:         " & Result_CODremoved_kgs.ToString(numberformat, ci) & " kg/s")
-            str.AppendLine("    Substrate Consumed:  " & Result_SubstrateConsumed_kgs.ToString(numberformat, ci) & " kg/s")
-            str.AppendLine("    Biogas Flow:         " & Result_BiogasFlow_mols.ToString(numberformat, ci) & " mol/s")
-            str.AppendLine("    CH4 Flow:            " & Result_CH4_kgs.ToString(numberformat, ci) & " kg/s")
-            str.AppendLine("    CO2 Flow:            " & Result_CO2_kgs.ToString(numberformat, ci) & " kg/s")
-            str.AppendLine("    CH4 Fraction:        " & (Result_CH4MoleFraction * 100.0).ToString(numberformat, ci) & " %")
-            str.AppendLine("    Specific CH4 Yield:  " & Result_SpecificCH4Yield_Nm3kgCOD.ToString(numberformat, ci) & " Nm3/kg COD")
-            str.AppendLine("    Sludge Production:   " & Result_Sludge_kgs.ToString(numberformat, ci) & " kg/s")
+            str.AppendLine(("    " & L10n.T("Feed COD:            {0} kg/s", Result_CODin_kgs.ToString(numberformat, ci))))
+            str.AppendLine(("    " & L10n.T("COD Removed:         {0} kg/s", Result_CODremoved_kgs.ToString(numberformat, ci))))
+            str.AppendLine(("    " & L10n.T("Substrate Consumed:  {0} kg/s", Result_SubstrateConsumed_kgs.ToString(numberformat, ci))))
+            str.AppendLine(("    " & L10n.T("Biogas Flow:         {0} mol/s", Result_BiogasFlow_mols.ToString(numberformat, ci))))
+            str.AppendLine(("    " & L10n.T("CH4 Flow:            {0} kg/s", Result_CH4_kgs.ToString(numberformat, ci))))
+            str.AppendLine(("    " & L10n.T("CO2 Flow:            {0} kg/s", Result_CO2_kgs.ToString(numberformat, ci))))
+            str.AppendLine(("    " & L10n.T("CH4 Fraction:        {0} %", (Result_CH4MoleFraction * 100.0).ToString(numberformat, ci))))
+            str.AppendLine(("    " & L10n.T("Specific CH4 Yield:  {0} Nm3/kg COD", Result_SpecificCH4Yield_Nm3kgCOD.ToString(numberformat, ci))))
+            str.AppendLine(("    " & L10n.T("Sludge Production:   {0} kg/s", Result_Sludge_kgs.ToString(numberformat, ci))))
             str.AppendLine()
             str.AppendLine("Sulfur")
-            str.AppendLine("    H2S in biogas:       " & Result_H2S_ppmv.ToString(numberformat, ci) & " ppmv")
-            str.AppendLine("    H2S flow:            " & Result_H2S_kgs.ToString(numberformat, ci) & " kg/s")
-            str.AppendLine("    Dissolved sulfide:   " & Result_DissolvedSulfide_kgSm3.ToString(numberformat, ci) & " kg S/m3")
+            str.AppendLine(("    " & L10n.T("H2S in biogas:       {0} ppmv", Result_H2S_ppmv.ToString(numberformat, ci))))
+            str.AppendLine(("    " & L10n.T("H2S flow:            {0} kg/s", Result_H2S_kgs.ToString(numberformat, ci))))
+            str.AppendLine(("    " & L10n.T("Dissolved sulfide:   {0} kg S/m3", Result_DissolvedSulfide_kgSm3.ToString(numberformat, ci))))
             If Model = DigesterModel.ADM1Sulfate Then
-                str.AppendLine("    Residual sulfate:    " & Result_ResidualSulfate_kgSm3.ToString(numberformat, ci) & " kg S/m3")
-                str.AppendLine("    Sulfate reduced:     " & (Result_SulfateReduction * 100.0).ToString(numberformat, ci) & " %")
-                str.AppendLine("    SRB biomass:         " & Result_SRBBiomass_kgCODm3.ToString(numberformat, ci) & " kg COD/m3")
+                str.AppendLine(("    " & L10n.T("Residual sulfate:    {0} kg S/m3", Result_ResidualSulfate_kgSm3.ToString(numberformat, ci))))
+                str.AppendLine(("    " & L10n.T("Sulfate reduced:     {0} %", (Result_SulfateReduction * 100.0).ToString(numberformat, ci))))
+                str.AppendLine(("    " & L10n.T("SRB biomass:         {0} kg COD/m3", Result_SRBBiomass_kgCODm3.ToString(numberformat, ci))))
             End If
             str.AppendLine()
-            str.AppendLine("Thermal Balance")
+            str.AppendLine(L10n.T("Thermal Balance"))
             str.AppendLine("    Mode:               " & ThermalMode.ToString)
-            str.AppendLine("    Metabolic heat:     " & Result_Q_metabolic_kW.ToString(numberformat, ci) & " kW")
-            str.AppendLine("    Net heat duty:      " & Result_Q_duty_kW.ToString(numberformat, ci) & " kW  (+ heating / - cooling)")
-            str.AppendLine("    Outlet temperature: " & Result_OutletTemperature_K.ToString(numberformat, ci) & " K")
+            str.AppendLine(("    " & L10n.T("Metabolic heat:     {0} kW", Result_Q_metabolic_kW.ToString(numberformat, ci))))
+            str.AppendLine(("    " & L10n.T("Net heat duty:      {0} kW  (+ heating / - cooling)", Result_Q_duty_kW.ToString(numberformat, ci))))
+            str.AppendLine(("    " & L10n.T("Outlet temperature: {0} K", Result_OutletTemperature_K.ToString(numberformat, ci))))
             Return str.ToString()
 
         End Function
@@ -2883,7 +2882,7 @@ Namespace Reactors
                         ADM1Params = ADM1.ADM1Parameters.FromJSON(IO.File.ReadAllText(path))
                         reopen()
                     Catch ex As Exception
-                        FlowSheet?.ShowMessage(Me.GraphicObject.Tag & ": the ADM1 parameters couldn't be loaded from " & path & ": " & ex.Message,
+                        FlowSheet?.ShowMessage(L10n.T("{0}: the ADM1 parameters couldn't be loaded from {1}: {2}", Me.GraphicObject.Tag, path, ex.Message),
                                                IFlowsheet.MessageType.GeneralError)
                     End Try
                 End Sub)
@@ -2894,7 +2893,7 @@ Namespace Reactors
                     Try
                         IO.File.WriteAllText(path, ADM1Params.ToJSON())
                     Catch ex As Exception
-                        FlowSheet?.ShowMessage(Me.GraphicObject.Tag & ": the ADM1 parameters couldn't be saved to " & path & ": " & ex.Message,
+                        FlowSheet?.ShowMessage(L10n.T("{0}: the ADM1 parameters couldn't be saved to {1}: {2}", Me.GraphicObject.Tag, path, ex.Message),
                                                IFlowsheet.MessageType.GeneralError)
                     End Try
                 End Sub)

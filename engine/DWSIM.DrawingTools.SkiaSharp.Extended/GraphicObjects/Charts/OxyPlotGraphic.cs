@@ -7,6 +7,7 @@ using DWSIM.Drawing.SkiaSharp.GraphicObjects;
 using OxyPlot;
 using OxyPlot.Series;
 using SkiaSharp;
+using DWSIM.Localization;
 
 namespace DWSIM.Drawing.SkiaSharp.GraphicObjects.Charts
 {
@@ -129,7 +130,7 @@ namespace DWSIM.Drawing.SkiaSharp.GraphicObjects.Charts
                         }
                         catch
                         {
-                            PaintInstructions(canvas, "Chart not ready, please solve the flowsheet");
+                            PaintInstructions(canvas, L10n.T("Chart not ready, please solve the flowsheet"));
                             return;
                         }
                     }
@@ -143,7 +144,7 @@ namespace DWSIM.Drawing.SkiaSharp.GraphicObjects.Charts
                         }
                         catch
                         {
-                            PaintInstructions(canvas, "Chart not ready, please solve the flowsheet");
+                            PaintInstructions(canvas, L10n.T("Chart not ready, please solve the flowsheet"));
                             return;
                         }
                     }
@@ -157,13 +158,13 @@ namespace DWSIM.Drawing.SkiaSharp.GraphicObjects.Charts
                         }
                         catch
                         {
-                            PaintInstructions(canvas, "Chart not ready, please solve the flowsheet");
+                            PaintInstructions(canvas, L10n.T("Chart not ready, please solve the flowsheet"));
                             return;
                         }
                     }
                     else
                     {
-                        PaintInstructions(canvas, "Referenced object not found.");
+                        PaintInstructions(canvas, L10n.T("Referenced object not found."));
                         return;
                     }
 
@@ -192,12 +193,12 @@ namespace DWSIM.Drawing.SkiaSharp.GraphicObjects.Charts
                         }
                         catch (Exception ex)
                         {
-                            PaintInstructions(canvas, "Error drawing chart: " + ex.Message.ToString());
+                            PaintInstructions(canvas, L10n.T("Error drawing chart: {0}", ex.Message.ToString()));
                         }
                     }
                     else
                     {
-                        PaintInstructions(canvas, "Chart not ready, please solve the flowsheet");
+                        PaintInstructions(canvas, L10n.T("Chart not ready, please solve the flowsheet"));
                         return;
                     }
 
@@ -205,7 +206,7 @@ namespace DWSIM.Drawing.SkiaSharp.GraphicObjects.Charts
             }
             else
             {
-                PaintInstructions(canvas, "Flowsheet not defined.");
+                PaintInstructions(canvas, L10n.T("Flowsheet not defined."));
                 return;
             }
         }

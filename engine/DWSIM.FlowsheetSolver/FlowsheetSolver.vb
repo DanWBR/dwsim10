@@ -25,6 +25,7 @@ Imports DWSIM.GlobalSettings
 Imports DWSIM.ExtensionMethods
 Imports cv = DWSIM.SharedClasses.SystemsOfUnits.Converter
 Imports DWSIM.SharedClasses
+Imports DWSIM.Localization
 
 'custom event handler declaration
 Public Delegate Sub CustomEvent(ByVal sender As Object, ByVal e As System.EventArgs, ByVal extrainfo As Object)
@@ -628,10 +629,10 @@ Public Delegate Sub CustomEvent2(ByVal objinfo As CalculationArgs)
 
     Private Shared Sub CheckExceptionForAdditionalInfo(ex As Exception)
         If Not ex.Data.Contains("DetailedDescription") Then
-            ex.Data.Add("DetailedDescription", "This error was raised during the calculation of a Unit Operation or Material Stream.")
+            ex.Data.Add("DetailedDescription", L10n.T("This error was raised during the calculation of a Unit Operation or Material Stream."))
         End If
         If Not ex.Data.Contains("UserAction") Then
-            ex.Data.Add("UserAction", "Check input parameters. If this error keeps occurring, try another Property Package and/or Flash Algorithm.")
+            ex.Data.Add("UserAction", L10n.T("Check input parameters. If this error keeps occurring, try another Property Package and/or Flash Algorithm."))
         End If
     End Sub
 
@@ -998,7 +999,7 @@ Public Delegate Sub CustomEvent2(ByVal objinfo As CalculationArgs)
                     End If
                     Settings.TaskCancellationTokenSource.Token.ThrowIfCancellationRequested()
                 Else
-                    Throw New Exception("Calculation Aborted")
+                    Throw New Exception(L10n.T("Calculation Aborted"))
                 End If
             End If
             Settings.TaskCancellationTokenSource?.Token.ThrowIfCancellationRequested()
@@ -1115,7 +1116,7 @@ Public Delegate Sub CustomEvent2(ByVal objinfo As CalculationArgs)
                     If lists.Count > 10000 Then
                         lists.Clear()
                         GlobalSettings.Settings.CalculatorBusy = False
-                        Throw New Exception("Infinite loop detected while obtaining flowsheet object calculation order. Please insert recycle blocks where needed.")
+                        Throw New Exception(L10n.T("Infinite loop detected while obtaining flowsheet object calculation order. Please insert recycle blocks where needed."))
                     End If
                 Loop
 
@@ -1191,7 +1192,7 @@ Public Delegate Sub CustomEvent2(ByVal objinfo As CalculationArgs)
                                             lists(listidx).Add(c.AttachedConnector.AttachedFrom.Name)
                                             totalobjs += 1
                                             If totalobjs > 10000 Then
-                                                Throw New Exception("Infinite loop detected while obtaining flowsheet object calculation order. Please insert recycle blocks where needed.")
+                                                Throw New Exception(L10n.T("Infinite loop detected while obtaining flowsheet object calculation order. Please insert recycle blocks where needed."))
                                             End If
                                         End If
                                     End If
@@ -1534,13 +1535,13 @@ Public Delegate Sub CustomEvent2(ByVal objinfo As CalculationArgs)
                                                   If Not Adjusting AndAlso Not fbag.DynamicMode Then
                                                       Dim fsolver = ResolveFlowsheetSolver(fs)
                                                       If fsolver IsNot Nothing Then
-                                                          fgui.ShowMessage(String.Format("Solving with {0}...", fsolver.DisplayText), IFlowsheet.MessageType.Information)
+                                                          fgui.ShowMessage(L10n.T("Solving with {0}...", fsolver.DisplayText), IFlowsheet.MessageType.Information)
                                                           Dim fsex = fsolver.SolveFlowsheet(fs)
                                                           If fsex IsNot Nothing Then
                                                               exlist = fsex
                                                               converged = True
                                                           Else
-                                                              fgui.ShowMessage(String.Format("{0} handed the flowsheet back; running the sequential solver.", fsolver.DisplayText), IFlowsheet.MessageType.Warning)
+                                                              fgui.ShowMessage(L10n.T("{0} handed the flowsheet back; running the sequential solver.", fsolver.DisplayText), IFlowsheet.MessageType.Warning)
                                                           End If
                                                       End If
                                                   End If
@@ -1698,7 +1699,7 @@ Public Delegate Sub CustomEvent2(ByVal objinfo As CalculationArgs)
 
                                                           fgui.ClearLog()
 
-                                                          fgui.ShowMessage("Recycle loop #" & (icount + 1) & ", average recycle error: " & Format(avgerr, "N") & "%", IFlowsheet.MessageType.Information)
+                                                          fgui.ShowMessage(L10n.T("Recycle loop #{0}, average recycle error: {1}%", icount + 1, Format(avgerr, "N")), IFlowsheet.MessageType.Information)
 
                                                           fgui.UpdateInterface()
 
@@ -1748,7 +1749,7 @@ Public Delegate Sub CustomEvent2(ByVal objinfo As CalculationArgs)
                             maintask.Wait(500)
                             fgui.UpdateInterface()
                             If Settings.TaskCancellationTokenSource.IsCancellationRequested Then
-                                Throw New OperationCanceledException("Flowsheet solving stopped by the user.")
+                                Throw New OperationCanceledException(L10n.T("Flowsheet solving stopped by the user."))
                             End If
                             If maintask.Status = TaskStatus.RanToCompletion Then Exit While
                         End While
@@ -2124,7 +2125,7 @@ Public Delegate Sub CustomEvent2(ByVal objinfo As CalculationArgs)
                         End If
                     Next
 
-                    fgui.ShowMessage(fgui.GetTranslatedString("SimultaneousAdjust") & ": Iteration #" & ic + 1 & ", NSSE: " & il_err, IFlowsheet.MessageType.Information)
+                    fgui.ShowMessage(L10n.T("{0}: Iteration #{1}, NSSE: {2}", fgui.GetTranslatedString("SimultaneousAdjust"), ic + 1, il_err), IFlowsheet.MessageType.Information)
 
                     If converged Then Exit Do
 
@@ -2166,7 +2167,7 @@ Public Delegate Sub CustomEvent2(ByVal objinfo As CalculationArgs)
                     'the step vanished before the targets were met: the manipulated variables no longer move the
                     'controlled ones, so the targets cannot be reached from here
                     Dim tags = String.Join(", ", fbag.SimulationObjects.Values.Where(Function(a) TypeOf a Is IAdjust AndAlso DirectCast(a, IAdjust).SimultaneousAdjust AndAlso a.GraphicObject.Active).Select(Function(a) a.GraphicObject.Tag))
-                    Throw New Exception(String.Format("The simultaneous adjust solver stopped without meeting the targets of {0} (sum of squared errors {1:G4}). The manipulated variables don't change the controlled ones anymore: check that each target can be reached within the range of its manipulated variable.", tags, il_err))
+                    Throw New Exception(L10n.T("The simultaneous adjust solver stopped without meeting the targets of {0} (sum of squared errors {1:G4}). The manipulated variables don't change the controlled ones anymore: check that each target can be reached within the range of its manipulated variable.", tags, il_err))
                 End If
 
             End If
@@ -2236,7 +2237,7 @@ Public Delegate Sub CustomEvent2(ByVal objinfo As CalculationArgs)
                     End If
                 Next
 
-                fgui.ShowMessage(fgui.GetTranslatedString("SimultaneousAdjust") & ": Iteration #" & ic + 1 & ", NSSE: " & il_err, IFlowsheet.MessageType.Information)
+                fgui.ShowMessage(L10n.T("{0}: Iteration #{1}, NSSE: {2}", fgui.GetTranslatedString("SimultaneousAdjust"), ic + 1, il_err), IFlowsheet.MessageType.Information)
 
                 If converged Then Exit Do
 
@@ -2278,7 +2279,7 @@ Public Delegate Sub CustomEvent2(ByVal objinfo As CalculationArgs)
                 'the step vanished before the targets were met: the manipulated variables no longer move the
                 'controlled ones, so the targets cannot be reached from here
                 Dim tags = String.Join(", ", fbag.SimulationObjects.Values.Where(Function(a) TypeOf a Is IAdjust AndAlso DirectCast(a, IAdjust).SimultaneousAdjust AndAlso a.GraphicObject.Active).Select(Function(a) a.GraphicObject.Tag))
-                Throw New Exception(String.Format("The simultaneous adjust solver stopped without meeting the targets of {0} (sum of squared errors {1:G4}). The manipulated variables don't change the controlled ones anymore: check that each target can be reached within the range of its manipulated variable.", tags, il_err))
+                Throw New Exception(L10n.T("The simultaneous adjust solver stopped without meeting the targets of {0} (sum of squared errors {1:G4}). The manipulated variables don't change the controlled ones anymore: check that each target can be reached within the range of its manipulated variable.", tags, il_err))
             End If
 
         End If

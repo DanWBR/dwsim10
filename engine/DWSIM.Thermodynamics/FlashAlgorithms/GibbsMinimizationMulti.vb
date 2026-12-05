@@ -21,6 +21,7 @@ Imports Cureos.Numerics
 Imports DWSIM.Interfaces
 Imports DWSIM.Interfaces.Enums
 Imports DWSIM.SharedClasses
+Imports DWSIM.Localization
 
 Namespace PropertyPackages.Auxiliary.FlashAlgorithms
 
@@ -506,7 +507,7 @@ Namespace PropertyPackages.Auxiliary.FlashAlgorithms
                     problem = Nothing
                 End Try
 
-                If IPOPT_Failure Then Throw New Exception("Failed to load IPOPT library: " + ex0.Message)
+                If IPOPT_Failure Then Throw New Exception(L10n.T("Failed to load IPOPT library: {0}", ex0.Message))
 
                 Select Case status
                     Case IpoptReturnCode.Infeasible_Problem_Detected,
@@ -523,7 +524,7 @@ Namespace PropertyPackages.Auxiliary.FlashAlgorithms
                           IpoptReturnCode.Invalid_Option,
                           IpoptReturnCode.NonIpopt_Exception_Thrown,
                           IpoptReturnCode.Unrecoverable_Exception
-                        Throw New Exception("PT Flash: IPOPT failed to converge.")
+                        Throw New Exception(L10n.T("PT Flash: IPOPT failed to converge."))
                 End Select
 
             Else
@@ -542,7 +543,7 @@ Namespace PropertyPackages.Auxiliary.FlashAlgorithms
             Dim mbr As Double = MassBalanceResidual()
 
             If mbr > 0.01 * n Then
-                Throw New Exception("PT Flash: Invalid solution.")
+                Throw New Exception(L10n.T("PT Flash: Invalid solution."))
             End If
 
             If Gz > Gz0 Then

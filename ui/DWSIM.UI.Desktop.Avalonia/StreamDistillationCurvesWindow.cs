@@ -97,10 +97,10 @@ public sealed class StreamDistillationCurvesWindow : Window
     {
         var left = new ScrollViewer { Content = BuildInputPanel(), Padding = new Thickness(10, 8, 10, 8), AllowAutoHide = false };
 
-        _run = new Button { Content = "Calculate", Width = 110, IsDefault = true };
+        _run = new Button { Content = "Calculate", MinWidth = 110, IsDefault = true };
         _run.Classes.Add("dialog");
         _run.Click += async (_, _) => await RunAsync();
-        _copy = new Button { Content = "Copy data", Width = 110, IsEnabled = false };
+        _copy = new Button { Content = "Copy data", MinWidth = 110, IsEnabled = false };
         _copy.Classes.Add("dialog");
         _copy.Click += async (_, _) => await CopyAsync();
         _attach = new Button { Content = _utility != null ? L10n.T("Save to the utility") : L10n.T("Attach to the stream"), Width = 160 };

@@ -5,6 +5,7 @@ Imports System.Runtime.InteropServices
 Imports System.Security.Cryptography
 Imports System.Threading
 Imports Newtonsoft.Json.Linq
+Imports DWSIM.Localization
 
 ''' <summary>A release on GitHub that is newer than the running version.</summary>
 Public Class UpdateInfo
@@ -188,11 +189,11 @@ Public Class UpdateCheck
 
         If info.AssetSize > 0 AndAlso New FileInfo(partFile).Length <> info.AssetSize Then
             File.Delete(partFile)
-            Throw New IOException("The download of " & info.AssetName & " is incomplete.")
+            Throw New IOException(L10n.T("The download of {0} is incomplete.", info.AssetName))
         End If
         If Not HashMatches(partFile, info.AssetSha256) Then
             File.Delete(partFile)
-            Throw New IOException("The checksum of " & info.AssetName & " doesn't match the one published on GitHub.")
+            Throw New IOException(L10n.T("The checksum of {0} doesn't match the one published on GitHub.", info.AssetName))
         End If
 
         If File.Exists(target) Then File.Delete(target)

@@ -11,6 +11,7 @@ Imports Microsoft.Msagl.Core.Layout
 Imports Microsoft.Msagl.Layout.Initial
 Imports Microsoft.Msagl.Layout.Incremental
 Imports System.Security.Cryptography
+Imports DWSIM.Localization
 
 Public Delegate Sub DrawingEvent(ByVal canvas As SKCanvas)
 
@@ -1595,36 +1596,36 @@ Public Class GraphicsSurface
                 If Not gObjTo Is Nothing Then
                     If gObjFrom.ObjectType = ObjectType.MaterialStream AndAlso gObjFrom.InputConnectors(0).IsAttached Then
                         If gObjTo.Name = gObjFrom.InputConnectors(0).AttachedConnector.AttachedFrom.Name Then
-                            Throw New Exception("This connection is not allowed.")
+                            Throw New Exception(L10n.T("This connection is not allowed."))
                         End If
                     End If
                     If gObjFrom.ObjectType = ObjectType.EnergyStream AndAlso gObjFrom.InputConnectors(0).IsAttached Then
                         If gObjTo.Name = gObjFrom.InputConnectors(0).AttachedConnector.AttachedFrom.Name Then
-                            Throw New Exception("This connection is not allowed.")
+                            Throw New Exception(L10n.T("This connection is not allowed."))
                         End If
                     End If
                     If gObjTo.ObjectType = ObjectType.MaterialStream AndAlso gObjTo.OutputConnectors(0).IsAttached Then
                         If gObjFrom.Name = gObjTo.OutputConnectors(0).AttachedConnector.AttachedTo.Name Then
-                            Throw New Exception("This connection is not allowed.")
+                            Throw New Exception(L10n.T("This connection is not allowed."))
                         End If
                     End If
                     If gObjTo.ObjectType = ObjectType.EnergyStream AndAlso gObjTo.OutputConnectors(0).IsAttached Then
                         If gObjFrom.Name = gObjTo.OutputConnectors(0).AttachedConnector.AttachedTo.Name Then
-                            Throw New Exception("This connection is not allowed.")
+                            Throw New Exception(L10n.T("This connection is not allowed."))
                         End If
                     End If
                     If gObjFrom.ObjectType = ObjectType.MaterialStream And gObjTo.ObjectType = ObjectType.MaterialStream Then
-                        Throw New Exception("This connection is not allowed.")
+                        Throw New Exception(L10n.T("This connection is not allowed."))
                     ElseIf gObjFrom.ObjectType = ObjectType.EnergyStream And gObjTo.ObjectType = ObjectType.EnergyStream Then
-                        Throw New Exception("This connection is not allowed.")
+                        Throw New Exception(L10n.T("This connection is not allowed."))
                     ElseIf Not gObjFrom.ObjectType = ObjectType.MaterialStream And Not gObjFrom.ObjectType = ObjectType.EnergyStream Then
                         If Not gObjTo.ObjectType = ObjectType.EnergyStream And Not gObjTo.ObjectType = ObjectType.MaterialStream Then
-                            Throw New Exception("This connection is not allowed.")
+                            Throw New Exception(L10n.T("This connection is not allowed."))
                         End If
                     ElseIf gObjFrom.ObjectType = ObjectType.MaterialStream And gObjTo.ObjectType = ObjectType.EnergyStream Then
-                        Throw New Exception("This connection is not allowed.")
+                        Throw New Exception(L10n.T("This connection is not allowed."))
                     ElseIf gObjFrom.ObjectType = ObjectType.EnergyStream And gObjTo.ObjectType = ObjectType.MaterialStream Then
-                        Throw New Exception("This connection is not allowed.")
+                        Throw New Exception(L10n.T("This connection is not allowed."))
                     End If
                     If gObjTo.IsEnergyStream = False Then
                         If Not gObjFrom.IsEnergyStream Then
@@ -1668,7 +1669,7 @@ Public Class GraphicsSurface
                                 End If
                             End If
                             If Not con2OK Then
-                                Throw New Exception("This connection is not allowed.")
+                                Throw New Exception(L10n.T("This connection is not allowed."))
                                 Exit Sub
                             End If
                         End If
@@ -1699,7 +1700,7 @@ Public Class GraphicsSurface
                             ObjectType.Filter, ObjectType.CustomUO, ObjectType.CapeOpenUO, ObjectType.FlowsheetUO, ObjectType.External, ObjectType.RCT_Conversion, ObjectType.Vessel
                                 GoTo 100
                             Case Else
-                                Throw New Exception("This connection is not allowed.")
+                                Throw New Exception(L10n.T("This connection is not allowed."))
                         End Select
 100:                    If gObjFrom.ObjectType = ObjectType.External Then
                             useEnergyConnector = ExternalUsesEnergyConnector(gObjFrom, fidx)
@@ -1806,7 +1807,7 @@ Public Class GraphicsSurface
                 End With
                 RaiseEvent ObjectsConnected(Me, New ObjectConnectionChangedArgs(gObjFrom, gObjTo))
             Else
-                Throw New Exception("The requested connection between the given objects cannot be done.")
+                Throw New Exception(L10n.T("The requested connection between the given objects cannot be done."))
             End If
 
         Else

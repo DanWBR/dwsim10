@@ -1,6 +1,7 @@
 ﻿Imports System.IO
 Imports DWSIM.UnitOperations.UnitOperations
 Imports Python.Runtime
+Imports DWSIM.Localization
 
 Namespace UnitOperations
 
@@ -17,12 +18,12 @@ Namespace UnitOperations
 
         ''' <summary>Returns the display name for this unit operation.</summary>
         Public Overrides Function GetDisplayName() As String
-            Return "PEM Fuel Cell (Larminie-Dicks)"
+            Return L10n.T("PEM Fuel Cell (Larminie-Dicks)")
         End Function
 
         ''' <summary>Returns the display description for this unit operation.</summary>
         Public Overrides Function GetDisplayDescription() As String
-            Return "PEM Fuel Cell (OPEM Larminie-Dicks Static Model)"
+            Return L10n.T("PEM Fuel Cell (OPEM Larminie-Dicks Static Model)")
         End Function
 
         ''' <summary>Initializes a new default instance with Larminie–Dicks model input parameters.</summary>

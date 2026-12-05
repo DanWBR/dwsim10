@@ -26,6 +26,7 @@ Imports DWSIM.UnitOperations.UnitOperations.Auxiliary.SepOps
 Imports DWSIM.UnitOperations.UnitOperations.Auxiliary.SepOps.SolvingMethods
 Imports DWSIM.UnitOperations.UnitOperations.Column
 Imports System.Math
+Imports DWSIM.Localization
 
 Namespace UnitOperations.Auxiliary.SepOps.SolvingMethods
 
@@ -85,12 +86,12 @@ Namespace UnitOperations.Auxiliary.SepOps.SolvingMethods
             Dim result = DirectCast(pp.FlashBase.Flash_PH(z, pressure, massEnthalpy, temperatureEstimate, pp), Object())
             Dim fraction = CDbl(result(1))
             If Double.IsNaN(fraction) OrElse Double.IsInfinity(fraction) OrElse fraction < 0.0 OrElse fraction > 1.0 Then
-                Throw New InvalidOperationException("Invalid bottom-feed vapour fraction from PH flash.")
+                Throw New InvalidOperationException(L10n.T("Invalid bottom-feed vapour fraction from PH flash."))
             End If
             If fraction = 0.0 Then Return Nothing
             Dim y = DirectCast(result(3), Double())
             If y.Length <> z.Length OrElse y.Any(Function(v) Double.IsNaN(v) OrElse Double.IsInfinity(v) OrElse v < 0.0) OrElse y.Sum() <= 0.0 Then
-                Throw New InvalidOperationException("Invalid bottom-feed vapour composition from PH flash.")
+                Throw New InvalidOperationException(L10n.T("Invalid bottom-feed vapour composition from PH flash."))
             End If
             Return y.NormalizeY()
         End Function
@@ -957,7 +958,7 @@ Namespace UnitOperations.Auxiliary.SepOps.SolvingMethods
             IObj?.Close()
 
             If Double.IsNaN(ersum) Or Double.IsInfinity(ersum) Then
-                Throw New Exception("Error evaluating error functions.")
+                Throw New Exception(L10n.T("Error evaluating error functions."))
             End If
 
             If _analyticJac AndAlso Not _jacCacheActive Then
@@ -2093,7 +2094,7 @@ Namespace UnitOperations.Auxiliary.SepOps.SolvingMethods
 
             il_err = FunctionValue(xvar)
 
-            pp.CurrentMaterialStream.Flowsheet.ShowMessage(dc.GraphicObject.Tag + ": [NR Solver] final objective function (error) value = " & il_err.AbsSqrSumY, IFlowsheet.MessageType.Information)
+            pp.CurrentMaterialStream.Flowsheet.ShowMessage(L10n.T("{0}: [NR Solver] final objective function (error) value = {1}", dc.GraphicObject.Tag, il_err.AbsSqrSumY), IFlowsheet.MessageType.Information)
 
             Dim il_err_sum = il_err.AbsSqrSumY()
 
@@ -2219,7 +2220,7 @@ Namespace UnitOperations.Auxiliary.SepOps.SolvingMethods
                 For Each Ki In _Kval
                     If pp.AUX_CheckTrivial(Ki) Then
                         IObj?.Paragraphs.Add("Invalid result - converged to the trivial solution.")
-                        Throw New Exception("Invalid result - converged to the trivial solution.")
+                        Throw New Exception(L10n.T("Invalid result - converged to the trivial solution."))
                     End If
                 Next
             End If

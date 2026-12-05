@@ -7,6 +7,10 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 #: engine/DWSIM.Reports/Definition/ReportEditor.cs
+msgid "Report"
+msgstr ""
+
+#: engine/DWSIM.Reports/Definition/ReportEditor.cs
 msgid "PDF document (*.pdf)|*.pdf|Word document (*.docx)|*.docx|Excel workbook (*.xlsx)|*.xlsx|Web page (*.html)|*.html|Comma separated values (*.csv)|*.csv|Plain text (*.txt)|*.txt"
 msgstr ""
 

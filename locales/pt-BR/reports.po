@@ -8,6 +8,10 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
 #: engine/DWSIM.Reports/Definition/ReportEditor.cs
+msgid "Report"
+msgstr "Relatório"
+
+#: engine/DWSIM.Reports/Definition/ReportEditor.cs
 msgid "PDF document (*.pdf)|*.pdf|Word document (*.docx)|*.docx|Excel workbook (*.xlsx)|*.xlsx|Web page (*.html)|*.html|Comma separated values (*.csv)|*.csv|Plain text (*.txt)|*.txt"
 msgstr "Documento PDF (*.pdf)|*.pdf|Documento do Word (*.docx)|*.docx|Pasta de trabalho do Excel (*.xlsx)|*.xlsx|Página da web (*.html)|*.html|Valores separados por vírgula (*.csv)|*.csv|Texto simples (*.txt)|*.txt"
 

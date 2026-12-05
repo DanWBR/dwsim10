@@ -25,6 +25,7 @@ Imports Microsoft.Scripting.Hosting
 Imports OxyPlot
 Imports OxyPlot.Axes
 Imports OxyPlot.Series
+Imports DWSIM.Localization
 
 Namespace SpecialOps
 
@@ -291,9 +292,9 @@ Namespace SpecialOps
         ''' <summary>Readable names for the property identifiers, which are the .NET property names.</summary>
         Public Overrides Function GetPropertyDescription(prop As String) As String
             Select Case prop
-                Case "Active" : Return "Active"
-                Case "SetPoint" : Return "Set Point"
-                Case "Output" : Return "Controller Output"
+                Case "Active" : Return L10n.T("Active")
+                Case "SetPoint" : Return L10n.T("Set Point")
+                Case "Output" : Return L10n.T("Controller Output")
                 Case Else : Return MyBase.GetPropertyDescription(prop)
             End Select
         End Function
@@ -365,13 +366,13 @@ Namespace SpecialOps
         ''' <summary>Returns the description string for this controller type.</summary>
         ''' <returns>The description "IronPython Script Custom Controller".</returns>
         Public Overrides Function GetDisplayDescription() As String
-            Return "IronPython Script Custom Controller"
+            Return L10n.T("IronPython Script Custom Controller")
         End Function
 
         ''' <summary>Returns the display name for this controller type.</summary>
         ''' <returns>The name "Python Controller".</returns>
         Public Overrides Function GetDisplayName() As String
-            Return "Python Controller"
+            Return L10n.T("Python Controller")
         End Function
 
         ''' <summary>Gets a value indicating whether this controller is compatible with mobile interfaces.</summary>

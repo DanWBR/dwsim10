@@ -7,6 +7,7 @@ using System.Reflection;
 using DWSIM.Interfaces;
 using DWSIM.Interfaces.Enums;
 using DWSIM.Interfaces.Enums.GraphicObjects;
+using DWSIM.Localization;
 
 namespace DWSIM.Automation.FluentAPI.Diagnostics
 {
@@ -96,23 +97,23 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
             if (flowsheet.SimulationObjects.Count == 0)
             {
                 findings.Add(new Finding(FlowsheetCodes.EmptyFlowsheet, DiagnosticSeverity.Blocker, "",
-                    "The flowsheet doesn't have any objects.",
-                    "Add streams and unit operations before solving."));
+                    L10n.T("The flowsheet doesn't have any objects."),
+                    L10n.T("Add streams and unit operations before solving.")));
                 return;
             }
 
             if (flowsheet.SelectedCompounds.Count == 0)
             {
                 findings.Add(new Finding(FlowsheetCodes.NoCompounds, DiagnosticSeverity.Blocker, "",
-                    "The flowsheet doesn't have any compounds, so the streams can't carry anything.",
-                    "Add compounds before setting any composition."));
+                    L10n.T("The flowsheet doesn't have any compounds, so the streams can't carry anything."),
+                    L10n.T("Add compounds before setting any composition.")));
             }
 
             if (flowsheet.PropertyPackages.Count == 0)
             {
                 findings.Add(new Finding(FlowsheetCodes.NoPropertyPackage, DiagnosticSeverity.Blocker, "",
-                    "The flowsheet doesn't have a property package, so streams can't be flashed.",
-                    "Add one, chosen for the compounds and the pressure range in play."));
+                    L10n.T("The flowsheet doesn't have a property package, so streams can't be flashed."),
+                    L10n.T("Add one, chosen for the compounds and the pressure range in play.")));
             }
 
             var tags = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
@@ -127,8 +128,8 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
             foreach (var duplicate in tags.Where(t => t.Value > 1))
             {
                 findings.Add(new Finding(FlowsheetCodes.DuplicateTag, DiagnosticSeverity.Warning, duplicate.Key,
-                    duplicate.Value + " objects share this tag, so addressing one of them by tag is ambiguous.",
-                    "Rename all but one."));
+                    L10n.T("{0} objects share this tag, so addressing one of them by tag is ambiguous.", duplicate.Value),
+                    L10n.T("Rename all but one.")));
             }
         }
 
@@ -155,8 +156,8 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
                 if (package == null || string.IsNullOrEmpty(solvedWith) || solvedWith == package.UniqueID) continue;
 
                 findings.Add(new Finding(FlowsheetCodes.PropertyPackageChanged, DiagnosticSeverity.Warning, TagOf(obj),
-                    "Its results were computed with a property package that has since been replaced by " + package.Tag + ".",
-                    "Solve the flowsheet again before reading them."));
+                    L10n.T("Its results were computed with a property package that has since been replaced by {0}.", package.Tag),
+                    L10n.T("Solve the flowsheet again before reading them.")));
             }
         }
 
@@ -205,7 +206,7 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
                     for (int i = 0; i < Math.Min(inlets.Count, outlets.Count); i++)
                     {
                         var members = new List<ISimulationObject> { (ISimulationObject)inlets[i], (ISimulationObject)outlets[i] };
-                        ReportMixedPackages(members, tag, "the inlet and the outlet of one side", findings);
+                        ReportMixedPackages(members, tag, L10n.T("the inlet and the outlet of one side"), findings);
                     }
                     continue;
                 }
@@ -215,7 +216,7 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
                 var around = new List<ISimulationObject> { obj };
                 around.AddRange(AttachedStreams(flowsheet, graphic.InputConnectors, ConType.ConIn).Cast<ISimulationObject>());
                 around.AddRange(AttachedStreams(flowsheet, graphic.OutputConnectors, ConType.ConOut).Cast<ISimulationObject>());
-                ReportMixedPackages(around, tag, "this unit and its streams", findings);
+                ReportMixedPackages(around, tag, L10n.T("this unit and its streams"), findings);
             }
         }
 
@@ -231,9 +232,8 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
 
             var detail = string.Join(", ", packages.Select(p => p.Key + " on " + p.Value.Tag));
             findings.Add(new Finding(FlowsheetCodes.PropertyPackagesMixed, DiagnosticSeverity.Warning, tag,
-                "The property package changes between " + scope + " (" + detail + "). Each package measures enthalpy " +
-                "from its own reference, so energy appears or disappears where it changes.",
-                "Assign one property package to every stream of this fluid and to the unit, then solve again."));
+                L10n.T("The property package changes between {0} ({1}). Each package measures enthalpy from its own reference, so energy appears or disappears where it changes.", scope, detail),
+                L10n.T("Assign one property package to every stream of this fluid and to the unit, then solve again.")));
         }
 
         private static IPropertyPackage PackageOf(ISimulationObject obj)
@@ -267,8 +267,8 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
                     if (!attachedIn && !attachedOut)
                     {
                         findings.Add(new Finding(FlowsheetCodes.StreamDangling, DiagnosticSeverity.Blocker, tag,
-                            "This stream isn't connected to anything at either end.",
-                            "Connect it to a unit operation, or remove it."));
+                            L10n.T("This stream isn't connected to anything at either end."),
+                            L10n.T("Connect it to a unit operation, or remove it.")));
                     }
                     continue;
                 }
@@ -281,20 +281,20 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
                 if (materialIn == 0 && materialOut == 0)
                 {
                     findings.Add(new Finding(FlowsheetCodes.UnitUnconnected, DiagnosticSeverity.Blocker, tag,
-                        "This unit operation doesn't have anything connected to it.",
-                        "Connect a feed and a product, or remove it."));
+                        L10n.T("This unit operation doesn't have anything connected to it."),
+                        L10n.T("Connect a feed and a product, or remove it.")));
                 }
                 else if (materialIn == 0)
                 {
                     findings.Add(new Finding(FlowsheetCodes.UnitNoFeed, DiagnosticSeverity.Blocker, tag,
-                        "This unit operation doesn't have a feed, so it doesn't have anything to process.",
-                        "Connect a material stream to one of its inlet ports."));
+                        L10n.T("This unit operation doesn't have a feed, so it doesn't have anything to process."),
+                        L10n.T("Connect a material stream to one of its inlet ports.")));
                 }
                 else if (materialOut == 0)
                 {
                     findings.Add(new Finding(FlowsheetCodes.UnitNoProduct, DiagnosticSeverity.Blocker, tag,
-                        "This unit operation doesn't have a product, so its result can't go anywhere.",
-                        "Connect a material stream to one of its outlet ports."));
+                        L10n.T("This unit operation doesn't have a product, so its result can't go anywhere."),
+                        L10n.T("Connect a material stream to one of its outlet ports.")));
                 }
             }
         }
@@ -349,15 +349,15 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
             if (needsPressure && (pressure <= 0.0 || double.IsNaN(pressure)))
             {
                 findings.Add(new Finding(FlowsheetCodes.FeedNoPressure, DiagnosticSeverity.Blocker, tag,
-                    "This feed doesn't have a pressure, so it cannot be flashed.",
-                    "Set its pressure."));
+                    L10n.T("This feed doesn't have a pressure, so it cannot be flashed."),
+                    L10n.T("Set its pressure.")));
             }
 
             if (needsTemperature && (temperature <= 0.0 || double.IsNaN(temperature)))
             {
                 findings.Add(new Finding(FlowsheetCodes.FeedNoTemperature, DiagnosticSeverity.Blocker, tag,
-                    "This feed doesn't have a temperature, so it cannot be flashed.",
-                    "Set its temperature, or specify a vapour fraction instead."));
+                    L10n.T("This feed doesn't have a temperature, so it cannot be flashed."),
+                    L10n.T("Set its temperature, or specify a vapour fraction instead.")));
             }
 
             if (spec == StreamSpec.Pressure_and_VaporFraction || spec == StreamSpec.Temperature_and_VaporFraction)
@@ -367,17 +367,16 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
                 if (vf.HasValue && (vf.Value < 0.0 || vf.Value > 1.0))
                 {
                     findings.Add(new Finding(FlowsheetCodes.VaporFractionOutOfRange, DiagnosticSeverity.Blocker, tag,
-                        "This feed is specified by a vapour fraction of " +
-                        vf.Value.ToString("G4", CultureInfo.InvariantCulture) + ", which is outside 0 to 1.",
-                        "A vapour fraction is a mole fraction: 0 for a saturated liquid, 1 for a saturated vapour."));
+                        L10n.T("This feed is specified by a vapour fraction of {0}, which is outside 0 to 1.", vf.Value.ToString("G4", CultureInfo.InvariantCulture)),
+                        L10n.T("A vapour fraction is a mole fraction: 0 for a saturated liquid, 1 for a saturated vapour.")));
                 }
             }
 
             if (massFlow <= 0.0 && molarFlow <= 0.0)
             {
                 findings.Add(new Finding(FlowsheetCodes.FeedNoFlow, DiagnosticSeverity.Warning, tag,
-                    "This feed doesn't carry any flow, so everything downstream of it will be empty.",
-                    "Set a mass or a molar flow."));
+                    L10n.T("This feed doesn't carry any flow, so everything downstream of it will be empty."),
+                    L10n.T("Set a mass or a molar flow.")));
             }
         }
 
@@ -396,15 +395,14 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
             if (total <= 0.0)
             {
                 findings.Add(new Finding(FlowsheetCodes.FeedNoComposition, DiagnosticSeverity.Blocker, tag,
-                    "Every compound in this feed is at zero, so it doesn't carry anything.",
-                    "Set its composition."));
+                    L10n.T("Every compound in this feed is at zero, so it doesn't carry anything."),
+                    L10n.T("Set its composition.")));
             }
             else if (Math.Abs(total - 1.0) > 1e-4)
             {
                 findings.Add(new Finding(FlowsheetCodes.FeedCompositionNotNormalised, DiagnosticSeverity.Warning, tag,
-                    "The mole fractions of this feed sum to " +
-                    total.ToString("G6", CultureInfo.InvariantCulture) + ", not 1.",
-                    "Set the composition again; the fractions are normalised on the way in."));
+                    L10n.T("The mole fractions of this feed sum to {0}, not 1.", total.ToString("G6", CultureInfo.InvariantCulture)),
+                    L10n.T("Set the composition again; the fractions are normalised on the way in.")));
             }
         }
 
@@ -441,10 +439,10 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
                 var missing = dof.Missing.Where(s => s.Property != "ReactionSetID").Select(s => s.Name).ToList();
                 if (missing.Count == 0) continue;
 
-                var mode = string.IsNullOrEmpty(dof.Mode) ? "" : " in mode " + dof.Mode;
+                var mode = string.IsNullOrEmpty(dof.Mode) ? "" : L10n.T(" in mode {0}", dof.Mode);
                 findings.Add(new Finding(FlowsheetCodes.SpecMissing, DiagnosticSeverity.Warning, tag,
-                    "This " + dof.ObjectType + mode + " doesn't have a value for: " + string.Join(", ", missing) + ".",
-                    "Open its editor and fill those in, or switch to a calculation mode whose specifications you have."));
+                    L10n.T("This {0}{1} doesn't have a value for: {2}.", dof.ObjectType, mode, string.Join(", ", missing)),
+                    L10n.T("Open its editor and fill those in, or switch to a calculation mode whose specifications you have.")));
             }
         }
 
@@ -477,14 +475,14 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
                 {
                     // Nobody builds a machine at half a percent; 0.75 is 75 % typed as a fraction.
                     findings.Add(new Finding(FlowsheetCodes.EfficiencyOutOfRange, DiagnosticSeverity.Warning, tag,
-                        "The efficiency of this " + type + " is " + shown + " %, which looks like a fraction typed where a percentage was expected.",
-                        "Efficiencies are entered in percent: 75 means 75 %, not 0.75."));
+                        L10n.T("The efficiency of this {0} is {1} %, which looks like a fraction typed where a percentage was expected.", type, shown),
+                        L10n.T("Efficiencies are entered in percent: 75 means 75 %, not 0.75.")));
                     continue;
                 }
 
                 findings.Add(new Finding(FlowsheetCodes.EfficiencyOutOfRange, DiagnosticSeverity.Warning, tag,
-                    "The efficiency of this " + type + " is " + shown + " %, outside 0 to 100 %.",
-                    "Efficiencies are entered in percent, above 0 and at most 100. Zero would divide the duty by zero."));
+                    L10n.T("The efficiency of this {0} is {1} %, outside 0 to 100 %.", type, shown),
+                    L10n.T("Efficiencies are entered in percent, above 0 and at most 100. Zero would divide the duty by zero.")));
             }
         }
 
@@ -509,9 +507,8 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
             if (Math.Abs(sum - 1.0) < 1e-6 && ratios.Take(outlets).All(r => r >= 0.0)) return;
 
             findings.Add(new Finding(FlowsheetCodes.SplitterRatiosNotNormalised, DiagnosticSeverity.Warning, tag,
-                "The split ratios of the " + outlets + " connected outlet(s) sum to " +
-                sum.ToString("G4", CultureInfo.InvariantCulture) + ", not 1.",
-                "Set one ratio per outlet, between 0 and 1, adding up to 1; the outlet flows are the feed times each ratio."));
+                L10n.T("The split ratios of the {0} connected outlet(s) sum to {1}, not 1.", outlets, sum.ToString("G4", CultureInfo.InvariantCulture)),
+                L10n.T("Set one ratio per outlet, between 0 and 1, adding up to 1; the outlet flows are the feed times each ratio.")));
         }
 
         private static void CheckReactor(IFlowsheet flowsheet, ISimulationObject obj, string tag, ObjectType type, List<Finding> findings)
@@ -540,8 +537,8 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
             if (active > 0) return;
 
             findings.Add(new Finding(FlowsheetCodes.ReactorNoReactions, DiagnosticSeverity.Blocker, tag,
-                "This reactor doesn't have an active reaction to compute, so it can only pass its feed through.",
-                "Create the reactions in the reaction manager, put them in a reaction set, and select that set on the reactor."));
+                L10n.T("This reactor doesn't have an active reaction to compute, so it can only pass its feed through."),
+                L10n.T("Create the reactions in the reaction manager, put them in a reaction set, and select that set on the reactor.")));
         }
 
         private static void CheckLogicalObjects(IFlowsheet flowsheet, List<Finding> findings)
@@ -582,8 +579,8 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
             if (flow <= 0.0)
             {
                 findings.Add(new Finding(FlowsheetCodes.RecycleNoEstimate, DiagnosticSeverity.Info, tag,
-                    "This recycle starts from a zero estimate, which converges slowly on a tight loop.",
-                    "Set the outlet stream of the recycle to a rough guess of the converged values."));
+                    L10n.T("This recycle starts from a zero estimate, which converges slowly on a tight loop."),
+                    L10n.T("Set the outlet stream of the recycle to a rough guess of the converged values.")));
             }
         }
 
@@ -595,8 +592,8 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
             if (ObjectInfoIsSet(Prop(obj, sourceProperty)) && ObjectInfoIsSet(Prop(obj, targetProperty))) return;
 
             findings.Add(new Finding(FlowsheetCodes.LogicalTargetMissing, DiagnosticSeverity.Warning, tag,
-                "This " + what + " does not name both the object it reads and the one it writes, so it doesn't do anything.",
-                "Set its source and target objects and properties."));
+                L10n.T("This {0} does not name both the object it reads and the one it writes, so it doesn't do anything.", what),
+                L10n.T("Set its source and target objects and properties.")));
         }
 
         private static bool ObjectInfoIsSet(object info)
@@ -615,27 +612,30 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
 
                 // The solver reports a cycle it could not order as an infinite loop. That is a
                 // topology fault rather than a numerical one, and the fix is a different one.
-                if (message.IndexOf("Infinite loop", StringComparison.OrdinalIgnoreCase) >= 0)
+                // the solver throws its message in the language of the interface
+                if (message.IndexOf("Infinite loop", StringComparison.OrdinalIgnoreCase) >= 0
+                    || message.Contains(L10n.T("Infinite loop detected while obtaining flowsheet object calculation order. Please insert recycle blocks where needed.")))
                 {
                     findings.Add(new Finding(FlowsheetCodes.InfiniteLoop, DiagnosticSeverity.Blocker, "",
-                        "The solver found a cycle it cannot order, which means a loop without a recycle to tear it.",
-                        "Put a Recycle block on one stream of the loop."));
+                        L10n.T("The solver found a cycle it cannot order, which means a loop without a recycle to tear it."),
+                        L10n.T("Put a Recycle block on one stream of the loop.")));
                     continue;
                 }
 
                 // The pump refuses a feed with no liquid in it. That is a process fault with a
                 // remedy of its own, so it gets its own code.
-                if (message.IndexOf("nothing for a pump to move", StringComparison.OrdinalIgnoreCase) >= 0)
+                if (message.IndexOf("doesn't have anything to move", StringComparison.OrdinalIgnoreCase) >= 0
+                    || message.Contains(L10n.T("The inlet stream doesn't carry any liquid, so the pump doesn't have anything to move. Cool or pressurise the feed until it condenses, or use a compressor if it is a gas.")))
                 {
                     findings.Add(new Finding(FlowsheetCodes.PumpVaporInlet, DiagnosticSeverity.Blocker,
                         OwnerOf(flowsheet, error), message,
-                        "Feed the pump from a liquid stream, or use a compressor for a gas."));
+                        L10n.T("Feed the pump from a liquid stream, or use a compressor for a gas.")));
                     continue;
                 }
 
                 findings.Add(new Finding(FlowsheetCodes.SolverException, DiagnosticSeverity.Blocker,
                     OwnerOf(flowsheet, error), message,
-                    "Check that object's specification, and its feed."));
+                    L10n.T("Check that object's specification, and its feed.")));
             }
         }
 
@@ -653,11 +653,11 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
 
                 var tag = TagOf(obj);
                 var reason = string.IsNullOrEmpty(obj.ErrorMessage)
-                    ? "This unit operation was never solved."
+                    ? L10n.T("This unit operation was never solved.")
                     : obj.ErrorMessage;
 
                 findings.Add(new Finding(FlowsheetCodes.NotConverged, DiagnosticSeverity.Blocker, tag, reason,
-                    "Check its specification, and that everything upstream of it solved."));
+                    L10n.T("Check its specification, and that everything upstream of it solved.")));
             }
         }
 
@@ -713,11 +713,8 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
 
                 findings.Add(new Finding(FlowsheetCodes.UnitHadNoEffect, DiagnosticSeverity.Warning,
                     TagOf(obj),
-                    "This " + graphic.ObjectType + " left its outlet at the same temperature and pressure " +
-                    "as its inlet, so it didn't do anything.",
-                    "Its calculation mode probably does not read the specification you set: a cooler " +
-                    "given an outlet temperature still needs CalcMode = OutletTemperature. Check the " +
-                    "mode, then the value."));
+                    L10n.T("This {0} left its outlet at the same temperature and pressure as its inlet, so it didn't do anything.", graphic.ObjectType),
+                    L10n.T("Its calculation mode probably does not read the specification you set: a cooler given an outlet temperature still needs CalcMode = OutletTemperature. Check the mode, then the value.")));
             }
         }
 
@@ -792,16 +789,14 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
             if (heater)
             {
                 findings.Add(new Finding(FlowsheetCodes.HeaterCooled, DiagnosticSeverity.Warning, tag,
-                    "This heater lowered the temperature of its stream by " + change.TrimStart('-') + " K.",
-                    "A heater adds heat, so its duty is positive and its outlet temperature is above its inlet. " +
-                    "A negative duty, or an outlet temperature below the inlet, calls for a cooler."));
+                    L10n.T("This heater lowered the temperature of its stream by {0} K.", change.TrimStart('-')),
+                    L10n.T("A heater adds heat, so its duty is positive and its outlet temperature is above its inlet. A negative duty, or an outlet temperature below the inlet, calls for a cooler.")));
             }
             else
             {
                 findings.Add(new Finding(FlowsheetCodes.CoolerHeated, DiagnosticSeverity.Warning, tag,
-                    "This cooler raised the temperature of its stream by " + change + " K.",
-                    "A cooler removes heat, so its duty is positive and its outlet temperature is below its inlet. " +
-                    "An outlet temperature above the inlet calls for a heater."));
+                    L10n.T("This cooler raised the temperature of its stream by {0} K.", change),
+                    L10n.T("A cooler removes heat, so its duty is positive and its outlet temperature is below its inlet. An outlet temperature above the inlet calls for a heater.")));
             }
         }
 
@@ -820,8 +815,8 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
             if (double.IsNaN(vapour) || vapour <= 0.001) return;
 
             findings.Add(new Finding(FlowsheetCodes.PumpVaporInlet, DiagnosticSeverity.Warning, tag,
-                "Its feed is " + (vapour * 100.0).ToString("0.#") + " mol% vapour; the head and the power were computed from the liquid part alone.",
-                "Cool or pressurise the feed until it is all liquid, or take the pump feed from the liquid product of a separator."));
+                L10n.T("Its feed is {0} mol% vapour; the head and the power were computed from the liquid part alone.", (vapour * 100.0).ToString("0.#")),
+                L10n.T("Cool or pressurise the feed until it is all liquid, or take the pump feed from the liquid product of a separator.")));
         }
 
         private static void CheckPressureDirection(IFlowsheet flowsheet, ISimulationObject obj, string tag, ObjectType type, List<Finding> findings)
@@ -842,14 +837,12 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
 
             var what = type.ToString().ToLowerInvariant();
             var fix = raises
-                ? "A " + what + " raises the pressure; its outlet pressure or pressure increase must be above the inlet pressure. " +
-                  "To lower a pressure, use a valve or an expander."
+                ? L10n.T("A {0} raises the pressure; its outlet pressure or pressure increase must be above the inlet pressure. To lower a pressure, use a valve or an expander.", what)
                 : "A " + (type == ObjectType.Valve ? "valve" : "expander") + " lowers the pressure; its outlet pressure or pressure drop " +
                   "must leave the outlet below the inlet. To raise a pressure, use a pump or a compressor.";
 
             findings.Add(new Finding(FlowsheetCodes.PressureWrongDirection, DiagnosticSeverity.Warning, tag,
-                "This " + what + " took the pressure from " + pIn.ToString("G5", CultureInfo.InvariantCulture) + " Pa to " +
-                pOut.ToString("G5", CultureInfo.InvariantCulture) + " Pa, the wrong way for this equipment.",
+                L10n.T("This {0} took the pressure from {1} Pa to {2} Pa, the wrong way for this equipment.", what, pIn.ToString("G5", CultureInfo.InvariantCulture), pOut.ToString("G5", CultureInfo.InvariantCulture)),
                 fix));
         }
 
@@ -880,21 +873,16 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
             if (hotOut > hotIn + tolerance || coldOut < coldIn - tolerance)
             {
                 findings.Add(new Finding(FlowsheetCodes.HeatExchangerHeatFlowReversed, DiagnosticSeverity.Warning, tag,
-                    "The hot side left hotter than it came in, or the cold side left colder: heat flowed from the cold side to the hot side.",
-                    "Heat flows from hot to cold on its own. Check which outlet temperature you specified and on which side; " +
-                    "a specified duty must be positive."));
+                    L10n.T("The hot side left hotter than it came in, or the cold side left colder: heat flowed from the cold side to the hot side."),
+                    L10n.T("Heat flows from hot to cold on its own. Check which outlet temperature you specified and on which side; a specified duty must be positive.")));
                 return;
             }
 
             if (hotOut < coldIn - tolerance || coldOut > hotIn + tolerance)
             {
                 findings.Add(new Finding(FlowsheetCodes.HeatExchangerTemperatureCross, DiagnosticSeverity.Warning, tag,
-                    "An outlet crossed the other side's inlet: hot outlet " + hotOut.ToString("G5", CultureInfo.InvariantCulture) +
-                    " K against cold inlet " + coldIn.ToString("G5", CultureInfo.InvariantCulture) + " K, cold outlet " +
-                    coldOut.ToString("G5", CultureInfo.InvariantCulture) + " K against hot inlet " +
-                    hotIn.ToString("G5", CultureInfo.InvariantCulture) + " K.",
-                    "An exchanger can't cool the hot side below the cold inlet, or heat the cold side above the hot inlet. " +
-                    "Relax the specified outlet temperature or the duty, or check the flow rates."));
+                    L10n.T("An outlet crossed the other side's inlet: hot outlet {0} K against cold inlet {1} K, cold outlet {2} K against hot inlet {3} K.", hotOut.ToString("G5", CultureInfo.InvariantCulture), coldIn.ToString("G5", CultureInfo.InvariantCulture), coldOut.ToString("G5", CultureInfo.InvariantCulture), hotIn.ToString("G5", CultureInfo.InvariantCulture)),
+                    L10n.T("An exchanger can't cool the hot side below the cold inlet, or heat the cold side above the hot inlet. Relax the specified outlet temperature or the duty, or check the flow rates.")));
             }
         }
 
@@ -907,9 +895,8 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
             if (r.Value >= rMin.Value) return;
 
             findings.Add(new Finding(FlowsheetCodes.ColumnRefluxBelowMinimum, DiagnosticSeverity.Warning, tag,
-                "The reflux ratio " + r.Value.ToString("G4", CultureInfo.InvariantCulture) + " is below the minimum of " +
-                rMin.Value.ToString("G4", CultureInfo.InvariantCulture) + " that Underwood computes for this separation.",
-                "Below the minimum reflux the separation is impossible with any number of stages. Use 1.2 to 1.5 times the minimum."));
+                L10n.T("The reflux ratio {0} is below the minimum of {1} that Underwood computes for this separation.", r.Value.ToString("G4", CultureInfo.InvariantCulture), rMin.Value.ToString("G4", CultureInfo.InvariantCulture)),
+                L10n.T("Below the minimum reflux the separation is impossible with any number of stages. Use 1.2 to 1.5 times the minimum.")));
         }
 
         private static void CheckMixerPressures(IFlowsheet flowsheet, ISimulationObject obj, string tag, List<Finding> findings)
@@ -928,11 +915,8 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
             if ((max - min) / max < 0.10) return;
 
             findings.Add(new Finding(FlowsheetCodes.MixerPressureMismatch, DiagnosticSeverity.Info, tag,
-                "The inlets arrive between " + min.ToString("G5", CultureInfo.InvariantCulture) + " Pa and " +
-                max.ToString("G5", CultureInfo.InvariantCulture) + " Pa; the outlet takes the " +
-                Text(obj, "PressureCalculation").ToLowerInvariant() + ".",
-                "Streams mix at one pressure. If the drop surprises you, put a valve on the high-pressure inlet " +
-                "or a pump on the low-pressure one, so the mixing pressure is a decision and not an accident."));
+                L10n.T("The inlets arrive between {0} Pa and {1} Pa; the outlet takes the {2}.", min.ToString("G5", CultureInfo.InvariantCulture), max.ToString("G5", CultureInfo.InvariantCulture), Text(obj, "PressureCalculation").ToLowerInvariant()),
+                L10n.T("Streams mix at one pressure. If the drop surprises you, put a valve on the high-pressure inlet or a pump on the low-pressure one, so the mixing pressure is a decision and not an accident.")));
         }
 
         private static void CheckFreezing(IMaterialStream stream, string tag, List<Finding> findings)
@@ -971,10 +955,8 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
             if (t > fusion - 1.0) return;
 
             findings.Add(new Finding(FlowsheetCodes.TemperatureBelowFreezing, DiagnosticSeverity.Info, tag,
-                "This liquid is at " + t.ToString("G5", CultureInfo.InvariantCulture) + " K, below the melting point of " +
-                main.ConstantProperties.Name + " (" + fusion.ToString("G5", CultureInfo.InvariantCulture) + " K).",
-                "The property package does not model solids, so it reports a supercooled liquid where ice or a solid would form. " +
-                "Check the temperature, or expect a solid there."));
+                L10n.T("This liquid is at {0} K, below the melting point of {1} ({2} K).", t.ToString("G5", CultureInfo.InvariantCulture), main.ConstantProperties.Name, fusion.ToString("G5", CultureInfo.InvariantCulture)),
+                L10n.T("The property package does not model solids, so it reports a supercooled liquid where ice or a solid would form. Check the temperature, or expect a solid there.")));
         }
 
         /// <summary>Whether the vapour fraction moved between the two streams.</summary>
@@ -1041,8 +1023,8 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
                 if (double.IsNaN(massFlow) || double.IsInfinity(massFlow))
                 {
                     findings.Add(new Finding(FlowsheetCodes.StreamNotFinite, DiagnosticSeverity.Blocker, tag,
-                        "This stream carries a flow that is not a finite number.",
-                        "Something upstream produced an invalid result; start at the first unconverged unit."));
+                        L10n.T("This stream carries a flow that is not a finite number."),
+                        L10n.T("Something upstream produced an invalid result; start at the first unconverged unit.")));
                     continue;
                 }
 
@@ -1051,9 +1033,8 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
                     // Mass cannot flow backwards. A negative rate means a specification is taking
                     // more out of a unit than goes into it.
                     findings.Add(new Finding(FlowsheetCodes.NegativeFlow, DiagnosticSeverity.Warning, tag,
-                        "This stream carries a negative flow of " +
-                        massFlow.ToString("G4", CultureInfo.InvariantCulture) + " kg/s.",
-                        "A split ratio or a component recovery upstream is taking out more than comes in."));
+                        L10n.T("This stream carries a negative flow of {0} kg/s.", massFlow.ToString("G4", CultureInfo.InvariantCulture)),
+                        L10n.T("A split ratio or a component recovery upstream is taking out more than comes in.")));
                     continue;
                 }
 
@@ -1066,10 +1047,8 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
                 if (t <= 0.0 || p <= 0.0 || double.IsNaN(t) || double.IsNaN(p))
                 {
                     findings.Add(new Finding(FlowsheetCodes.StateNotPhysical, DiagnosticSeverity.Blocker, tag,
-                        "This stream was solved to " + t.ToString("G5", CultureInfo.InvariantCulture) + " K and " +
-                        p.ToString("G5", CultureInfo.InvariantCulture) + " Pa.",
-                        "Absolute temperature and pressure are positive. A pressure drop larger than the inlet pressure, " +
-                        "or a duty the stream cannot absorb, drives the state below zero; check the unit upstream."));
+                        L10n.T("This stream was solved to {0} K and {1} Pa.", t.ToString("G5", CultureInfo.InvariantCulture), p.ToString("G5", CultureInfo.InvariantCulture)),
+                        L10n.T("Absolute temperature and pressure are positive. A pressure drop larger than the inlet pressure, or a duty the stream cannot absorb, drives the state below zero; check the unit upstream.")));
                 }
             }
         }

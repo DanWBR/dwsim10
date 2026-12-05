@@ -727,7 +727,7 @@ public partial class DynamicsWizard : Window
 
         if (done > 0)
         {
-            _flowsheet.ShowMessage("Dynamics Wizard applied " + done + " change" + (done == 1 ? "" : "s") + ".",
+            _flowsheet.ShowMessage(L10n.N("Dynamics Wizard applied {0} change.", "Dynamics Wizard applied {0} changes.", done, done),
                 IFlowsheet.MessageType.Information);
         }
 

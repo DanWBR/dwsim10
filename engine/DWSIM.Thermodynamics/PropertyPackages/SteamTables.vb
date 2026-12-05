@@ -19,6 +19,7 @@
 Imports DWSIM.Thermodynamics.PropertyPackages.Auxiliary
 Imports DWSIM.MathOps.MathEx
 Imports DWSIM.Interfaces.Enums
+Imports DWSIM.Localization
 
 Namespace PropertyPackages
 
@@ -70,7 +71,7 @@ Namespace PropertyPackages
         Public Overrides Sub RunPostMaterialStreamSetRoutine()
 
             If Not CurrentMaterialStream.Phases(0).Compounds.Keys.Contains("Water") Then
-                Throw New Exception("Steam Tables Property Package is meant to be used with Water streams only.")
+                Throw New Exception(L10n.T("Steam Tables Property Package is meant to be used with Water streams only."))
             End If
 
         End Sub
@@ -78,7 +79,7 @@ Namespace PropertyPackages
         Private Sub CheckStream()
 
             If Not CurrentMaterialStream.Phases(0).Compounds.Keys.Contains("Water") Then
-                Throw New Exception("Steam Tables Property Package is meant to be used with Water streams only.")
+                Throw New Exception(L10n.T("Steam Tables Property Package is meant to be used with Water streams only."))
             Else
                 'compare water against the sum of the fractions instead of gating on the overall
                 'phase molar fraction: a stream built by an unit operation gets flashed before that
@@ -89,7 +90,7 @@ Namespace PropertyPackages
                 Next
                 If xtotal > 0.0 AndAlso
                     CurrentMaterialStream.Phases(0).Compounds("Water").MoleFraction.GetValueOrDefault() / xtotal < 0.99 Then
-                    Throw New Exception("Stream has Water but it is not the only compound with a significant amount.")
+                    Throw New Exception(L10n.T("Stream has Water but it is not the only compound with a significant amount."))
                 End If
             End If
 
@@ -146,7 +147,7 @@ Namespace PropertyPackages
             Dim water As Interfaces.ICompound = (From subst As Interfaces.ICompound In Me.CurrentMaterialStream.Phases(0).Compounds.Values Select subst Where subst.ConstantProperties.CAS_Number = "7732-18-5").SingleOrDefault
 
             If water Is Nothing Then
-                Throw New Exception("Water compound not found. Please setup your simulation accordingly.")
+                Throw New Exception(L10n.T("Water compound not found. Please setup your simulation accordingly."))
             End If
 
             Dim wkey As String = water.Name
@@ -527,7 +528,7 @@ FINAL:
             Dim water As Interfaces.ICompound = (From subst As Interfaces.ICompound In Me.CurrentMaterialStream.Phases(0).Compounds.Values Select subst Where subst.ConstantProperties.CAS_Number = "7732-18-5").SingleOrDefault
 
             If water Is Nothing Then
-                Throw New Exception("Water compound not found. Please setup your simulation accordingly.")
+                Throw New Exception(L10n.T("Water compound not found. Please setup your simulation accordingly."))
             End If
 
             Dim result As Double = 0.0#
@@ -939,7 +940,7 @@ FINAL:
                     End If
                 Case State.Vapor
                     If T > Tbound Then
-                        CurrentMaterialStream.Flowsheet.ShowMessage(String.Format("Steam Tables Enthalpy Calculation: Temperature outside valid range ({0} > {1}), extrapolating calculated values...", T, Tbound), Interfaces.IFlowsheet.MessageType.Warning)
+                        CurrentMaterialStream.Flowsheet.ShowMessage(L10n.T("Steam Tables Enthalpy Calculation: Temperature outside valid range ({0} > {1}), extrapolating calculated values...", T, Tbound), Interfaces.IFlowsheet.MessageType.Warning)
                         Dim x1, x2, x3, x4, x5, p1, p2, p3, p4, p5 As Double
                         x1 = Tcrit + (Tbound - Tcrit) * 0.2
                         x2 = Tcrit + (Tbound - Tcrit) * 0.4
@@ -1062,7 +1063,7 @@ FINAL:
                     End If
                 Case State.Vapor
                     If T > Tbound Then
-                        CurrentMaterialStream.Flowsheet.ShowMessage(String.Format("Steam Tables Entropy Calculation: Temperature outside valid range ({0} > {1}), extrapolating calculated values...", T, Tbound), Interfaces.IFlowsheet.MessageType.Warning)
+                        CurrentMaterialStream.Flowsheet.ShowMessage(L10n.T("Steam Tables Entropy Calculation: Temperature outside valid range ({0} > {1}), extrapolating calculated values...", T, Tbound), Interfaces.IFlowsheet.MessageType.Warning)
                         Dim x1, x2, x3, x4, x5, p1, p2, p3, p4, p5 As Double
                         x1 = Tcrit + (Tbound - Tcrit) * 0.2
                         x2 = Tcrit + (Tbound - Tcrit) * 0.4

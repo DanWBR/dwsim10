@@ -19,6 +19,11 @@ msgid "Starting the DWSIM Assistant..."
 msgstr ""
 
 #: extensions/DWSIM.Extensions.AI.Assistant/Extension.vb
+#, csharp-format
+msgid "The assistant could not reach the simulation: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.AI.Assistant/Extension.vb
 msgid "The DWSIM Assistant server did not start. Check that AIAssistantFiles sits next to the extension."
 msgstr ""
 
@@ -441,6 +446,21 @@ msgstr ""
 
 #: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
 #, csharp-format
+msgid "3D plant model: line {0} passes through {1} ({2:0.##} m inside)."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: lines {0} and {1} meet (they cut {2:0} mm into each other)."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: {0} and {1} overlap ({2:0} mm)."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
 msgid "3D plant model: {0} more clashes, listed in {1} - clashes.csv."
 msgstr ""
 
@@ -507,7 +527,21 @@ msgid "3D plant model: the current flow asks for another size on {0} lines: {1}.
 msgstr ""
 
 #: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "the labels keep the values the model was exported with: export it again to have labels that follow the data"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
 msgid "Sending the data to SolidCraft"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: the operating data of {0} items and lines were sent to the model open in SolidCraft"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "({0} not in the model: export it again)"
 msgstr ""
 
 #: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
@@ -522,6 +556,11 @@ msgstr ""
 
 #: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
 msgid "SolidCraft: writing the data into the saved design"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: {0}; the data were written into the saved model ({1}.sc)"
 msgstr ""
 
 #: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
@@ -546,7 +585,27 @@ msgstr ""
 
 #: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
 #, csharp-format
+msgid "CADCraft could not draw the P&ID: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "CADCraft could not draw the process flow diagram: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
 msgid "{0}: {1} items and {2} lines on an {3} sheet ({4}), saved to {5} (DXF{6}{7}{8})."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "{0}: the drawing is lettered in osifont, the free ISO 3098 font for CAD, which isn't installed on this computer, so CADCraft used its own lettering."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "Install {0} to see it in CADCraft and in other CAD programs, then export again."
 msgstr ""
 
 #: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
@@ -665,8 +724,31 @@ msgstr ""
 
 #: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
 #, csharp-format
+msgid "3D plant model: the layout follows the flowsheet drawing again; the last design was kept as {0}. Save the simulation to keep the change."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "3D plant model: the layout follows the flowsheet drawing again. Save the simulation to keep the change."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
 msgid "3D plant model: the layout was reset, but the last design could not be set aside ({0}); close it in SolidCraft before the next export."
 msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "{0} label shows the new values"
+msgid_plural "{0} labels show the new values"
+msgstr[0] ""
+msgstr[1] ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "{0} item not in it"
+msgid_plural "{0} items not in it"
+msgstr[0] ""
+msgstr[1] ""
 
 #: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
 msgctxt "Menu/CAD Tools"
@@ -1692,10 +1774,6 @@ msgstr ""
 
 #: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
 msgid "The checks against the bill of materials and the elevations, and the sections the pipe segment gets. Choose the pipe segment and make its hydraulic profile."
-msgstr ""
-
-#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
-msgid "Line"
 msgstr ""
 
 #: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs

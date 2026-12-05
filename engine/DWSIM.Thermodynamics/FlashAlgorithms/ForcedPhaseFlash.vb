@@ -24,6 +24,7 @@ Imports DWSIM.MathOps.MathEx.Interpolation
 Imports DWSIM.SharedClasses
 Imports IronPython.Runtime.Operations
 Imports MathNet.Numerics
+Imports DWSIM.Localization
 
 Namespace PropertyPackages.Auxiliary.FlashAlgorithms
 
@@ -151,9 +152,9 @@ Namespace PropertyPackages.Auxiliary.FlashAlgorithms
                     dfdx = (fx2 - fx1) / (2 * epsilon(j))
 
                     If Double.IsNaN(fx) Then
-                        Dim ex As New Exception("PH Flash [NL]: Invalid result: Temperature did not converge." & String.Format(" (T = {0} K, P = {1} Pa, MoleFracs = {2})", T.ToString("N2"), P.ToString("N2"), Vz.ToArrayString()))
-                        ex.Data.Add("DetailedDescription", "The Flash Algorithm was unable to converge to a solution.")
-                        ex.Data.Add("UserAction", "Try another Property Package and/or Flash Algorithm.")
+                        Dim ex As New Exception(L10n.T("PH Flash [NL]: Invalid result: Temperature did not converge.{0}", String.Format(" (T = {0} K, P = {1} Pa, MoleFracs = {2})", T.ToString("N2"), P.ToString("N2"), Vz.ToArrayString())))
+                        ex.Data.Add("DetailedDescription", L10n.T("The Flash Algorithm was unable to converge to a solution."))
+                        ex.Data.Add("UserAction", L10n.T("Try another Property Package and/or Flash Algorithm."))
                         Throw ex
                     End If
 
@@ -305,9 +306,9 @@ Namespace PropertyPackages.Auxiliary.FlashAlgorithms
 
 
                     If Double.IsNaN(fx) Then
-                        Dim ex As New Exception("PS Flash [NL]: Invalid result: Temperature did not converge." & String.Format(" (T = {0} K, P = {1} Pa, MoleFracs = {2})", T.ToString("N2"), P.ToString("N2"), Vz.ToArrayString()))
-                        ex.Data.Add("DetailedDescription", "The Flash Algorithm was unable to converge to a solution.")
-                        ex.Data.Add("UserAction", "Try another Property Package and/or Flash Algorithm.")
+                        Dim ex As New Exception(L10n.T("PS Flash [NL]: Invalid result: Temperature did not converge.{0}", String.Format(" (T = {0} K, P = {1} Pa, MoleFracs = {2})", T.ToString("N2"), P.ToString("N2"), Vz.ToArrayString())))
+                        ex.Data.Add("DetailedDescription", L10n.T("The Flash Algorithm was unable to converge to a solution."))
+                        ex.Data.Add("UserAction", L10n.T("Try another Property Package and/or Flash Algorithm."))
                         Throw ex
                     End If
 
@@ -343,7 +344,7 @@ Namespace PropertyPackages.Auxiliary.FlashAlgorithms
                     End If
 
                     If x1 < 0 Then
-                        Throw New Exception("PS Flash [NL]: Invalid result: Temperature did not converge." & String.Format(" (T = {0} K, P = {1} Pa, MoleFracs = {2})", T.ToString("N2"), P.ToString("N2"), Vz.ToArrayString()))
+                        Throw New Exception(L10n.T("PS Flash [NL]: Invalid result: Temperature did not converge.{0}", String.Format(" (T = {0} K, P = {1} Pa, MoleFracs = {2})", T.ToString("N2"), P.ToString("N2"), Vz.ToArrayString())))
                     End If
 
                     IObj2?.Paragraphs.Add(String.Format("Updated Temperature estimate: {0} K", x1))
@@ -363,9 +364,9 @@ Namespace PropertyPackages.Auxiliary.FlashAlgorithms
             Next
 
             If Double.IsNaN(T) Or T <= Tmin Or T >= Tmax Then
-                Dim ex As New Exception("PS Flash [NL]: Invalid result: Temperature did not converge." & String.Format(" (T = {0} K, P = {1} Pa, MoleFracs = {2})", T.ToString("N2"), P.ToString("N2"), Vz.ToArrayString()))
-                ex.Data.Add("DetailedDescription", "The Flash Algorithm was unable to converge to a solution.")
-                ex.Data.Add("UserAction", "Try another Property Package and/or Flash Algorithm.")
+                Dim ex As New Exception(L10n.T("PS Flash [NL]: Invalid result: Temperature did not converge.{0}", String.Format(" (T = {0} K, P = {1} Pa, MoleFracs = {2})", T.ToString("N2"), P.ToString("N2"), Vz.ToArrayString())))
+                ex.Data.Add("DetailedDescription", L10n.T("The Flash Algorithm was unable to converge to a solution."))
+                ex.Data.Add("UserAction", L10n.T("Try another Property Package and/or Flash Algorithm."))
                 Throw ex
             End If
 
@@ -386,13 +387,13 @@ Namespace PropertyPackages.Auxiliary.FlashAlgorithms
 
         Public Overrides Function Flash_TV(ByVal Vz As Double(), ByVal T As Double, ByVal V As Double, ByVal Pref As Double, ByVal PP As PropertyPackages.PropertyPackage, Optional ByVal ReuseKI As Boolean = False, Optional ByVal PrevKi As Double() = Nothing) As Object
 
-            Throw New Exception("Unsupported Flash Specification (TVF) for Material Streams with a Forced Phase/State.")
+            Throw New Exception(L10n.T("Unsupported Flash Specification (TVF) for Material Streams with a Forced Phase/State."))
 
         End Function
 
         Public Overrides Function Flash_PV(ByVal Vz As Double(), ByVal P As Double, ByVal V As Double, ByVal Tref As Double, ByVal PP As PropertyPackages.PropertyPackage, Optional ByVal ReuseKI As Boolean = False, Optional ByVal PrevKi As Double() = Nothing) As Object
 
-            Throw New Exception("Unsupported Flash Specification (PVF) for Material Streams with a Forced Phase/State.")
+            Throw New Exception(L10n.T("Unsupported Flash Specification (PVF) for Material Streams with a Forced Phase/State."))
 
         End Function
 

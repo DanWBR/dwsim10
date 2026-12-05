@@ -10,6 +10,7 @@ Imports DWSIM.SharedClasses.SystemsOfUnits
 Imports DWSIM.ExtensionMethods
 Imports System.Linq
 Imports DWSIM.DrawingTools
+Imports DWSIM.Localization
 
 ''' <summary>
 ''' Contains utility classes used by shortcut thermodynamic methods for property envelopes,
@@ -187,9 +188,9 @@ Namespace ShortcutUtilities
                         Else
 
                             If results.Language.Equals("pt-BR") Then
-                                Throw New Exception("Modelo inválido.")
+                                Throw New Exception(L10n.T("Modelo inválido."))
                             Else
-                                Throw New Exception("The Critical Point utility works with PR or SRK Property Package only.")
+                                Throw New Exception(L10n.T("The Critical Point utility works with PR or SRK Property Package only."))
                             End If
 
                         End If

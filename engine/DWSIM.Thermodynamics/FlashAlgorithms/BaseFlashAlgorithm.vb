@@ -27,6 +27,7 @@ Imports System.Runtime.Serialization
 Imports IronPython.Runtime.Operations
 Imports DWSIM.SharedClasses
 Imports DWSIM.Interfaces
+Imports DWSIM.Localization
 
 ''' <summary>
 ''' Implements phase equilibrium flash algorithms including nested loops, Gibbs minimization,
@@ -332,7 +333,7 @@ Namespace PropertyPackages.Auxiliary.FlashAlgorithms
                         .IterationsTaken = Convert.ToInt32(result(5))
                     End With
                 ElseIf spec1 = FlashSpec.T And spec2 = FlashSpec.SF Then
-                    Throw New NotImplementedException("Flash specification set not supported.")
+                    Throw New NotImplementedException(L10n.T("Flash specification set not supported."))
                 ElseIf spec1 = FlashSpec.V And spec2 = FlashSpec.T Then
                     Return Flash_VT(mixmolefrac, val1, val2, initialestimate, pp, useestimates, initialKval)
                 ElseIf spec1 = FlashSpec.V And spec2 = FlashSpec.P Then
@@ -342,7 +343,7 @@ Namespace PropertyPackages.Auxiliary.FlashAlgorithms
                 ElseIf spec1 = FlashSpec.V And spec2 = FlashSpec.S Then
                     Return Flash_VS(mixmolefrac, val1, val2, 101325, initialestimate, pp, useestimates, initialKval)
                 Else
-                    Throw New NotImplementedException("Flash specification set not supported.")
+                    Throw New NotImplementedException(L10n.T("Flash specification set not supported."))
                 End If
 
                 d2 = Date.Now
@@ -746,7 +747,7 @@ Namespace PropertyPackages.Auxiliary.FlashAlgorithms
         Private Function BrentRoot(f As Func(Of Double, Double), a As Double, b As Double, fa As Double, fb As Double, xtol As Double, ftol As Double, maxit As Integer) As Double
             If Math.Abs(fa) <= ftol Then Return a
             If Math.Abs(fb) <= ftol Then Return b
-            If fa * fb > 0.0 Then Throw New Exception("Volume flash: the root is not bracketed.")
+            If fa * fb > 0.0 Then Throw New Exception(L10n.T("Volume flash: the root is not bracketed."))
             If Math.Abs(fa) < Math.Abs(fb) Then
                 Dim tmp = a : a = b : b = tmp
                 tmp = fa : fa = fb : fb = tmp
@@ -1059,7 +1060,7 @@ Namespace PropertyPackages.Auxiliary.FlashAlgorithms
                 End If
                 stepFraction = Math.Min(stepFraction * 2.0, 0.5)
             Next
-            If Not found Then Throw New Exception("Volume flash: the root is not bracketed.")
+            If Not found Then Throw New Exception(L10n.T("Volume flash: the root is not bracketed."))
 
             Dim T0 = BrentRoot(f, a, b, fa, fb, 1.0E-6 * Tref, 1.0E-6, 100)
             If flashresult Is Nothing OrElse Math.Abs(Convert.ToDouble(flashresult.CalculatedTemperature) - T0) > 1.0E-9 * Tref Then f(T0)

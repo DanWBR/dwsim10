@@ -27,6 +27,7 @@ Imports DWSIM.UnitOperations.UnitOperations.Auxiliary.SepOps
 Imports DWSIM.UnitOperations.UnitOperations.Auxiliary.SepOps.SolvingMethods
 Imports DWSIM.UnitOperations.UnitOperations.Column
 Imports System.Math
+Imports DWSIM.Localization
 
 Namespace UnitOperations.Auxiliary.SepOps.SolvingMethods
 
@@ -2242,7 +2243,7 @@ Namespace UnitOperations.Auxiliary.SepOps.SolvingMethods
                     reporter?.AppendLine()
                     reporter?.AppendLine("Could not converge to a valid solution. Please check the column specs")
                     If rc.CreateSolverConvergengeReport Then rc.ColumnSolverConvergenceReport = reporter.ToString()
-                    Throw New Exception("Could not converge to a valid solution. Please check the column specs")
+                    Throw New Exception(L10n.T("Could not converge to a valid solution. Please check the column specs"))
                 End If
             Next
 

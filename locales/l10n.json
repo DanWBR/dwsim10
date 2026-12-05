@@ -4,8 +4,21 @@
   "locales": "locales",
   "domains": [
     {
-      // the strings the engine reads by key: log messages, object and property names
+      // the strings the engine reads by key (log messages, object and property names), and the texts
+      // its code passes to L10n.T: the log, the exceptions, the descriptions, the text reports and
+      // the Flowsheet Check
       "name": "engine",
+      "sources": [
+        "engine/DWSIM.Thermodynamics/**/*.vb",
+        "engine/DWSIM.UnitOperations/**/*.vb",
+        "engine/DWSIM.FlowsheetBase/**/*.vb",
+        "engine/DWSIM.FlowsheetSolver/**/*.vb",
+        "engine/DWSIM.SharedClasses/**/*.vb",
+        "engine/DWSIM.Drawing.SkiaSharp/**/*.vb",
+        "engine/DWSIM.SharedClassesCSharp/**/*.cs",
+        "engine/DWSIM.DrawingTools.SkiaSharp.Extended/**/*.cs"
+      ],
+      "exclude": [ "engine/*/bin/**", "engine/*/obj/**", "**/*.Designer.vb", "**/*.Designer.cs" ],
       "resx": [
         { "path": "engine/DWSIM.FlowsheetBase/Strings/Strings.resx", "prefix": "Strings" },
         { "path": "engine/DWSIM.FlowsheetBase/Strings/Properties.resx", "prefix": "Properties" },

@@ -20,6 +20,7 @@
 Imports System.Math
 Imports DWSIM.MathOps.MathEx
 Imports DWSIM.SharedClasses
+Imports DWSIM.Localization
 
 Namespace PropertyPackages.Auxiliary.FlashAlgorithms
 
@@ -1694,12 +1695,12 @@ alt:            T = bo.BrentOpt(Tinf, Tsup, 10, tolEXT, maxitEXT, {P, Vz, PP})
 
                 If ecount > maxit_e AndAlso Not conv Then
                     Dim ex As New Exception(Calculator.GetLocalString("PropPack_FlashMaxIt2") & String.Format(" (T = {0} K, P = {1} Pa, MoleFracs = {2})", T.ToString("N2"), P.ToString("G6"), Vz.ToArrayString()))
-                    ex.Data.Add("DetailedDescription", "The Flash Algorithm was unable to converge to a solution.")
-                    ex.Data.Add("UserAction", "Try another Property Package and/or Flash Algorithm.")
+                    ex.Data.Add("DetailedDescription", L10n.T("The Flash Algorithm was unable to converge to a solution."))
+                    ex.Data.Add("UserAction", L10n.T("Try another Property Package and/or Flash Algorithm."))
                     Throw ex
                 End If
                 If conv AndAlso PP.AUX_CheckTrivial(Ki, 0.05, Vz) Then
-                    Throw New Exception(String.Format("TV Flash [SimpleLLE]: Invalid result: converged to the trivial solution (T = {0} K, P = {1} Pa, MoleFracs = {2})", T.ToString("N2"), P.ToString("G6"), Vz.ToArrayString()))
+                    Throw New Exception(L10n.T("TV Flash [SimpleLLE]: Invalid result: converged to the trivial solution (T = {0} K, P = {1} Pa, MoleFracs = {2})", T.ToString("N2"), P.ToString("G6"), Vz.ToArrayString()))
                 End If
 
             Else
@@ -1808,8 +1809,8 @@ alt:            T = bo.BrentOpt(Tinf, Tsup, 10, tolEXT, maxitEXT, {P, Vz, PP})
 
                 If ecount > maxit_e AndAlso Not Math.Abs(fval) < etol Then
                     Dim ex As New Exception(Calculator.GetLocalString("PropPack_FlashMaxIt2") & String.Format(" (T = {0} K, P = {1} Pa, MoleFracs = {2})", T.ToString("N2"), P.ToString("G6"), Vz.ToArrayString()))
-                    ex.Data.Add("DetailedDescription", "The Flash Algorithm was unable to converge to a solution.")
-                    ex.Data.Add("UserAction", "Try another Property Package and/or Flash Algorithm.")
+                    ex.Data.Add("DetailedDescription", L10n.T("The Flash Algorithm was unable to converge to a solution."))
+                    ex.Data.Add("UserAction", L10n.T("Try another Property Package and/or Flash Algorithm."))
                     Throw ex
                 End If
 
@@ -2060,15 +2061,15 @@ alt:            T = bo.BrentOpt(Tinf, Tsup, 10, tolEXT, maxitEXT, {P, Vz, PP})
                 ' with the temperature sitting on the limit): neither is a saturation temperature
                 If ecount > maxit_e AndAlso Not Math.Abs(T - Tant) < 0.1 Then
                     Dim ex As New Exception(Calculator.GetLocalString("PropPack_FlashMaxIt2") & String.Format(" (T = {0} K, P = {1} Pa, MoleFracs = {2})", T.ToString("N2"), P.ToString("N2"), Vz.ToArrayString()))
-                    ex.Data.Add("DetailedDescription", "The Flash Algorithm was unable to converge to a solution.")
-                    ex.Data.Add("UserAction", "Try another Property Package and/or Flash Algorithm.")
+                    ex.Data.Add("DetailedDescription", L10n.T("The Flash Algorithm was unable to converge to a solution."))
+                    ex.Data.Add("UserAction", L10n.T("Try another Property Package and/or Flash Algorithm."))
                     Throw ex
                 End If
                 If Math.Abs(T - Tant) < 0.1 AndAlso (T = Tmin OrElse T = Tmax) Then
-                    Throw New Exception(String.Format("PV Flash [SimpleLLE]: the temperature stopped on the search limit without converging (T = {0} K, P = {1} Pa, MoleFracs = {2})", T.ToString("N2"), P.ToString("N2"), Vz.ToArrayString()))
+                    Throw New Exception(L10n.T("PV Flash [SimpleLLE]: the temperature stopped on the search limit without converging (T = {0} K, P = {1} Pa, MoleFracs = {2})", T.ToString("N2"), P.ToString("N2"), Vz.ToArrayString()))
                 End If
                 If trivial Then
-                    Throw New Exception(String.Format("PV Flash [SimpleLLE]: Invalid result: converged to the trivial solution (T = {0} K, P = {1} Pa, MoleFracs = {2})", T.ToString("N2"), P.ToString("N2"), Vz.ToArrayString()))
+                    Throw New Exception(L10n.T("PV Flash [SimpleLLE]: Invalid result: converged to the trivial solution (T = {0} K, P = {1} Pa, MoleFracs = {2})", T.ToString("N2"), P.ToString("N2"), Vz.ToArrayString()))
                 End If
 
             Else
@@ -2175,8 +2176,8 @@ alt:            T = bo.BrentOpt(Tinf, Tsup, 10, tolEXT, maxitEXT, {P, Vz, PP})
 
                 If ecount > maxit_e AndAlso Not Math.Abs(fval) < etol Then
                     Dim ex As New Exception(Calculator.GetLocalString("PropPack_FlashMaxIt2") & String.Format(" (T = {0} K, P = {1} Pa, MoleFracs = {2})", T.ToString("N2"), P.ToString("N2"), Vz.ToArrayString()))
-                    ex.Data.Add("DetailedDescription", "The Flash Algorithm was unable to converge to a solution.")
-                    ex.Data.Add("UserAction", "Try another Property Package and/or Flash Algorithm.")
+                    ex.Data.Add("DetailedDescription", L10n.T("The Flash Algorithm was unable to converge to a solution."))
+                    ex.Data.Add("UserAction", L10n.T("Try another Property Package and/or Flash Algorithm."))
                     Throw ex
                 End If
 

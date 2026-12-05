@@ -18,6 +18,7 @@ Imports DWSIM.Thermodynamics
 Imports DWSIM.UnitOperations.Streams
 Imports System.Collections.Generic
 Imports DWSIM.UI.Shared.Avalonia
+Imports DWSIM.Localization
 
 Namespace UnitOperations
 
@@ -369,14 +370,14 @@ Namespace UnitOperations
             Dim Q = liquid.volumetric_flow.GetValueOrDefault
             If Not Q > 0.0 AndAlso rhoL > 0.0 Then Q = liquid.massflow.GetValueOrDefault / rhoL
             If Not (rhoL > 0.0 AndAlso muL > 0.0 AndAlso Q > 0.0) Then
-                Throw New Exception("Centrifuge (Sigma theory): the feed doesn't have a liquid phase to take the throughput, density and viscosity from.")
+                Throw New Exception(L10n.T("Centrifuge (Sigma theory): the feed doesn't have a liquid phase to take the throughput, density and viscosity from."))
             End If
 
             Dim sigma = SigmaAtBowlSpeed()
             Dim eta = EffectiveSigmaEfficiency()
             Dim sigmaEf = eta * sigma
             If Not sigmaEf > 0.0 Then
-                Throw New Exception("Centrifuge (Sigma theory): Sigma must be positive; set the Sigma factor or the bowl geometry.")
+                Throw New Exception(L10n.T("Centrifuge (Sigma theory): Sigma must be positive; set the Sigma factor or the bowl geometry."))
             End If
 
             Result_Sigma_m2 = sigma
@@ -407,11 +408,11 @@ Namespace UnitOperations
         Public Overrides Sub Calculate(Optional ByVal args As Object = Nothing)
 
             If Not Me.GraphicObject.InputConnectors(0).IsAttached Then _
-                Throw New Exception("Centrifuge: Feed not connected.")
+                Throw New Exception(L10n.T("Centrifuge: Feed not connected."))
             If Me.GraphicObject.OutputConnectors.Count < 2 OrElse
                Not Me.GraphicObject.OutputConnectors(0).IsAttached OrElse
                Not Me.GraphicObject.OutputConnectors(1).IsAttached Then
-                Throw New Exception("Centrifuge: Both Heavy and Light outlets must be connected.")
+                Throw New Exception(L10n.T("Centrifuge: Both Heavy and Light outlets must be connected."))
             End If
 
             Dim feed As MaterialStream =
@@ -532,7 +533,7 @@ Namespace UnitOperations
         ''' <summary>Returns the display name for this unit operation type.</summary>
         ''' <returns>The name string for this unit operation type.</returns>
         Public Overrides Function GetDisplayName() As String
-            Return "Centrifuge"
+            Return L10n.T("Centrifuge")
         End Function
 
         ''' <summary>Generates a plain-text results report for this unit operation.</summary>
@@ -544,30 +545,30 @@ Namespace UnitOperations
             Dim s As New Text.StringBuilder
             s.AppendLine("Centrifuge: " & Me.GraphicObject.Tag)
             s.AppendLine("Technology:    " & Technology.ToString())
-            s.AppendLine("Bowl Speed:    " & BowlSpeed_rpm.ToString(numberformat, ci) & " rpm")
-            s.AppendLine("Sigma factor:  " & SigmaFactor_m2.ToString(numberformat, ci) & " m2")
-            s.AppendLine("Recovery model: " & RecoveryModel.ToString())
+            s.AppendLine(L10n.T("Bowl Speed:    {0} rpm", BowlSpeed_rpm.ToString(numberformat, ci)))
+            s.AppendLine(L10n.T("Sigma factor:  {0} m2", SigmaFactor_m2.ToString(numberformat, ci)))
+            s.AppendLine(L10n.T("Recovery model: {0}", RecoveryModel.ToString()))
             s.AppendLine()
-            s.AppendLine("Feed:     " & Result_FeedMass_kgs.ToString(numberformat, ci) & " kg/s")
-            s.AppendLine("Heavy:    " & Result_HeavyMass_kgs.ToString(numberformat, ci) & " kg/s")
-            s.AppendLine("Light:    " & Result_LightMass_kgs.ToString(numberformat, ci) & " kg/s")
+            s.AppendLine(L10n.T("Feed:     {0} kg/s", Result_FeedMass_kgs.ToString(numberformat, ci)))
+            s.AppendLine(L10n.T("Heavy:    {0} kg/s", Result_HeavyMass_kgs.ToString(numberformat, ci)))
+            s.AppendLine(L10n.T("Light:    {0} kg/s", Result_LightMass_kgs.ToString(numberformat, ci)))
             If RecoveryModel = CentrifugeRecoveryModel.SigmaTheory Then
-                s.AppendLine("Solids recovery (particulate compounds): " & (Result_SolidsRecovery * 100).ToString(numberformat, ci) & " %")
+                s.AppendLine(L10n.T("Solids recovery (particulate compounds): {0} %", (Result_SolidsRecovery * 100).ToString(numberformat, ci)))
                 s.AppendLine()
-                s.AppendLine("Sigma at bowl speed: " & Result_Sigma_m2.ToString(numberformat, ci) & " m2" & If(Result_SigmaFromGeometry, " (from the geometry)", ""))
-                s.AppendLine("Sigma efficiency:    " & Result_SigmaEfficiency.ToString(numberformat, ci))
-                s.AppendLine("Effective Sigma:     " & Result_SigmaEffective_m2.ToString(numberformat, ci) & " m2")
-                s.AppendLine("Liquid flow (Q):     " & Result_LiquidFlow_m3s.ToString(numberformat, ci) & " m3/s")
-                s.AppendLine("Liquid density:      " & Result_LiquidDensity_kgm3.ToString(numberformat, ci) & " kg/m3")
-                s.AppendLine("Liquid viscosity:    " & Result_LiquidViscosity_Pas.ToString(numberformat, ci) & " Pa.s")
+                s.AppendLine("Sigma at bowl speed: " & Result_Sigma_m2.ToString(numberformat, ci) & " m2" & If(Result_SigmaFromGeometry, (" " & L10n.T("(from the geometry)")), ""))
+                s.AppendLine(L10n.T("Sigma efficiency:    {0}", Result_SigmaEfficiency.ToString(numberformat, ci)))
+                s.AppendLine(L10n.T("Effective Sigma:     {0} m2", Result_SigmaEffective_m2.ToString(numberformat, ci)))
+                s.AppendLine(L10n.T("Liquid flow (Q):     {0} m3/s", Result_LiquidFlow_m3s.ToString(numberformat, ci)))
+                s.AppendLine(L10n.T("Liquid density:      {0} kg/m3", Result_LiquidDensity_kgm3.ToString(numberformat, ci)))
+                s.AppendLine(L10n.T("Liquid viscosity:    {0} Pa.s", Result_LiquidViscosity_Pas.ToString(numberformat, ci)))
                 If Result_Recovery IsNot Nothing AndAlso Result_CutSize_um IsNot Nothing Then
                     For Each kv In Result_CutSize_um
                         Dim r = If(Result_Recovery.ContainsKey(kv.Key), Result_Recovery(kv.Key), 0.0)
-                        s.AppendLine(kv.Key & ": cut size d50 " & kv.Value.ToString(numberformat, ci) & " um, recovery " & (r * 100).ToString(numberformat, ci) & " %")
+                        s.AppendLine(L10n.T("{0}: cut size d50 {1} um, recovery {2} %", kv.Key, kv.Value.ToString(numberformat, ci), (r * 100).ToString(numberformat, ci)))
                     Next
                 End If
             Else
-                s.AppendLine("Solids recovery (macro MW>10 kDa): " & (Result_SolidsRecovery * 100).ToString(numberformat, ci) & " %")
+                s.AppendLine(L10n.T("Solids recovery (macro MW>10 kDa): {0} %", (Result_SolidsRecovery * 100).ToString(numberformat, ci)))
             End If
             Return s.ToString()
         End Function

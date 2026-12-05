@@ -23,6 +23,7 @@ Imports DWSIM.Interfaces.Enums
 Imports DotNumerics.Optimization
 Imports DotNumerics.Scaling
 Imports DWSIM.Interfaces
+Imports DWSIM.Localization
 
 Namespace PropertyPackages.Auxiliary.FlashAlgorithms
 
@@ -77,7 +78,7 @@ Namespace PropertyPackages.Auxiliary.FlashAlgorithms
             'Chemical equilibria is calculated using the reactions enabled in the default reaction set.
 
             'currently in testing/alpha stage.
-            proppack.Flowsheet?.ShowMessage("Warning: the electrolyte flash algorithm is currently in alpha/testing stage. Results from electrolyte calculations should not be used in a production environment!", Interfaces.IFlowsheet.MessageType.Warning)
+            proppack.Flowsheet?.ShowMessage(L10n.T("Warning: the electrolyte flash algorithm is currently in alpha/testing stage. Results from electrolyte calculations should not be used in a production environment!"), Interfaces.IFlowsheet.MessageType.Warning)
 
             Dim n As Integer = CompoundProperties.Count - 1
             Dim activcoeff(n) As Double
@@ -208,7 +209,7 @@ Namespace PropertyPackages.Auxiliary.FlashAlgorithms
 
                     If Lerr < 0.001 Then Exit Do
 
-                    If int_count > MaximumIterations Then Throw New Exception("Chemical Equilibrium Solver error: Reached the maximum number of external iterations without converging.")
+                    If int_count > MaximumIterations Then Throw New Exception(L10n.T("Chemical Equilibrium Solver error: Reached the maximum number of external iterations without converging."))
 
                     int_count += 1
 
@@ -465,7 +466,7 @@ Namespace PropertyPackages.Auxiliary.FlashAlgorithms
                                   errval = FunctionValue2N(newx).AbsSqrSumY()
 
                                   If Math.Abs(errval) > Tolerance Or Math.Abs(Pval) > 0.01 Then
-                                      Throw New Exception("Error calculating equilibrium composition.")
+                                      Throw New Exception(L10n.T("Error calculating equilibrium composition."))
                                   End If
 
                                   newx = newx.Select(Function(xi) Scaler.UnScale(Math.Exp(xi), MinVal, MaxVal, 0.0, 1.0)).ToArray
@@ -555,7 +556,7 @@ Namespace PropertyPackages.Auxiliary.FlashAlgorithms
 
         Private Function FunctionValue2N(x() As Double) As Double()
 
-            If Double.IsNaN(x.Sum) Then Throw New Exception("Convergence Error")
+            If Double.IsNaN(x.Sum) Then Throw New Exception(L10n.T("Convergence Error"))
 
             Dim nc = Me.CompoundProperties.Count - 1
 
@@ -788,7 +789,7 @@ Namespace PropertyPackages.Auxiliary.FlashAlgorithms
                 x1 = x1 - dx
 
                 If Double.IsNaN(x1) Or cnt > 25 Then
-                    Throw New Exception("PH Flash [Electrolyte]: Invalid result: Temperature did not converge.")
+                    Throw New Exception(L10n.T("PH Flash [Electrolyte]: Invalid result: Temperature did not converge."))
                 End If
 
                 cnt += 1
@@ -1144,7 +1145,7 @@ Namespace PropertyPackages.Auxiliary.FlashAlgorithms
         End Function
 
         Public Overrides Function Flash_PS(Vz() As Double, P As Double, S As Double, Tref As Double, PP As PropertyPackage, Optional ReuseKI As Boolean = False, Optional PrevKi() As Double = Nothing) As Object
-            Throw New NotImplementedException("Pressure-Entropy Flash Not Implemented")
+            Throw New NotImplementedException(L10n.T("Pressure-Entropy Flash Not Implemented"))
         End Function
 
         Public Overrides Function Flash_PT(Vz() As Double, P As Double, T As Double, PP As PropertyPackage, Optional ReuseKI As Boolean = False, Optional PrevKi() As Double = Nothing) As Object

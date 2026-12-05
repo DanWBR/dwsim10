@@ -55,6 +55,7 @@
     '%           ***********************************************
 
     Imports System.Math
+Imports DWSIM.Localization
 
 Namespace PropertyPackages.Auxiliary
 
@@ -997,8 +998,7 @@ Errortrap:
                 ElseIf (z = x(n)) Then
                     k = n - 1
                 Else
-                    Throw New Exception("ERROR in indx.f : out of range" + Chr(13) + _
-                    "z=" + Str(z) + ", n=" + Str(n) + ", x(1)=" + Str(x(1)) + ", x(n)=" + Str(x(n)))
+                    Throw New Exception(L10n.T("ERROR in indx.f : out of range{0}z={1}, n={2}, x(1)={3}, x(n)={4}", Chr(13), Str(z), Str(n), Str(x(1)), Str(x(n))))
                     'print *, z,n,x
                     'pause
                 End If

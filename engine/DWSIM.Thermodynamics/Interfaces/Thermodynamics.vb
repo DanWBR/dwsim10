@@ -22,6 +22,7 @@ Imports DWSIM.SharedClasses.UnitOperations
 Imports DWSIM.Thermodynamics.BaseClasses
 Imports CAPEOPEN110
 Imports DWSIM.Thermodynamics.PropertyPackages.Auxiliary.FlashAlgorithms
+Imports DWSIM.Localization
 
 ''' <summary>
 ''' Exposes a COM-visible calculator interface that provides thermodynamic property calculations
@@ -2509,15 +2510,15 @@ Namespace CalculatorInterface
                 Case FlashCalculationType.TemperatureVaporFraction
                     results = pp.FlashBase.CalculateEquilibrium(FlashSpec.T, FlashSpec.VAP, val1, val2, pp, molefractions, initialKval, initialestimate)
                 Case FlashCalculationType.TemperatureEnthalpy
-                    results.ResultException = New NotImplementedException("Flash type not yet supported.")
+                    results.ResultException = New NotImplementedException(L10n.T("Flash type not yet supported."))
                 Case FlashCalculationType.TemperatureEntropy
-                    results.ResultException = New NotImplementedException("Flash type not yet supported.")
+                    results.ResultException = New NotImplementedException(L10n.T("Flash type not yet supported."))
                 Case FlashCalculationType.PressureSolidFraction
                     results = pp.FlashBase.CalculateEquilibrium(FlashSpec.P, FlashSpec.SF, val1, val2, pp, molefractions, initialKval, initialestimate)
                 Case FlashCalculationType.TemperatureSolidFraction
-                    results.ResultException = New NotImplementedException("Flash type not yet supported.")
+                    results.ResultException = New NotImplementedException(L10n.T("Flash type not yet supported."))
                 Case Else
-                    results.ResultException = New NotImplementedException("Flash type not yet supported.")
+                    results.ResultException = New NotImplementedException(L10n.T("Flash type not yet supported."))
             End Select
 
             If results.ResultException IsNot Nothing Then Throw results.ResultException

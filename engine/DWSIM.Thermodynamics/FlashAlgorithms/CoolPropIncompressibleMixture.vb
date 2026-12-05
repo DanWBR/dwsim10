@@ -16,6 +16,7 @@
 '    along with DWSIM.  If not, see <http://www.gnu.org/licenses/>.
 
 Imports DWSIM.MathOps.MathEx
+Imports DWSIM.Localization
 
 
 Namespace PropertyPackages.Auxiliary.FlashAlgorithms
@@ -158,7 +159,7 @@ Namespace PropertyPackages.Auxiliary.FlashAlgorithms
                         x = Vxw(si)
                         count += 1
                     Loop Until Math.Abs(vf - vf0) < 0.000001 Or count > 50
-                    If count > 50 Then Throw New Exception("unable to converge vapor fraction")
+                    If count > 50 Then Throw New Exception(L10n.T("unable to converge vapor fraction"))
                     Dim bs As New BrentOpt.BrentMinimize
                     bs.DefineFuncDelegate(Function(tx)
                                               Hl = spp.DW_CalcEnthalpy(Vx, tx, P, State.Liquid)
@@ -278,7 +279,7 @@ Namespace PropertyPackages.Auxiliary.FlashAlgorithms
                         x = Vxw(si)
                         count += 1
                     Loop Until Math.Abs(vf - vf0) < 0.000001 Or count > 50
-                    If count > 50 Then Throw New Exception("unable to converge vapor fraction")
+                    If count > 50 Then Throw New Exception(L10n.T("unable to converge vapor fraction"))
                     Dim bs As New BrentOpt.BrentMinimize
                     bs.DefineFuncDelegate(Function(tx)
                                               Sl = spp.DW_CalcEntropy(Vx, tx, P, State.Liquid)

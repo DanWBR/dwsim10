@@ -21,6 +21,7 @@ Imports DWSIM.Thermodynamics
 Imports DWSIM.Thermodynamics.Streams
 Imports DWSIM.SharedClasses
 Imports DWSIM.Interfaces.Enums
+Imports DWSIM.Localization
 
 Namespace UnitOperations
 
@@ -311,7 +312,7 @@ Namespace UnitOperations
             If OutCount > 0 And GetOutletMaterialStream(0) Is Nothing Or
             (OutCount > 1 And GetOutletMaterialStream(0) Is Nothing) Or
             (OutCount > 1 And GetOutletMaterialStream(1) Is Nothing) Then
-                Throw New Exception("Outlet streams must be connected sequentially (first one to the first port, second one to the second port and so on)")
+                Throw New Exception(L10n.T("Outlet streams must be connected sequentially (first one to the first port, second one to the second port and so on)"))
             End If
 
             Dim ems As Thermodynamics.Streams.MaterialStream = FlowSheet.SimulationObjects(Me.GraphicObject.InputConnectors(0).AttachedConnector.AttachedFrom.Name)
@@ -795,17 +796,17 @@ Namespace UnitOperations
         ''' <returns>A descriptive string explaining the purpose and usage of the property.</returns>
         Public Overrides Function GetPropertyDescription(p As String) As String
             If p.Equals("Specification") Then
-                Return "Define how you will specify this splitter block."
+                Return L10n.T("Define how you will specify this splitter block.")
             ElseIf p.Equals("Split Ratio Stream 1") Then
-                Return "If you chose 'Split Ratios' as the specification mode, enter the fraction of the inlet mass flow that will be directed to the outlet stream 1."
+                Return L10n.T("If you chose 'Split Ratios' as the specification mode, enter the fraction of the inlet mass flow that will be directed to the outlet stream 1.")
             ElseIf p.Equals("Split Ratio Stream 2") Then
-                Return "If you chose 'Split Ratios' as the specification mode, enter the fraction of the inlet mass flow that will be directed to the outlet stream 2."
+                Return L10n.T("If you chose 'Split Ratios' as the specification mode, enter the fraction of the inlet mass flow that will be directed to the outlet stream 2.")
             ElseIf p.Equals("Split Ratio Stream 3") Then
-                Return "If you chose 'Split Ratios' as the specification mode and have 3 outlet streams connected to this splitter, enter the fraction of the inlet mass flow that will be directed to the outlet stream 3."
+                Return L10n.T("If you chose 'Split Ratios' as the specification mode and have 3 outlet streams connected to this splitter, enter the fraction of the inlet mass flow that will be directed to the outlet stream 3.")
             ElseIf p.Equals("Stream 1 Mass/Mole Flow Spec") Then
-                Return "If you chose a Flow Spec as the specification mode, enter the flow amount of the stream 1. If only two outlet streams are connected, you don't need to specify a flow amount for the stream 2 as it will be calculated to close the mass balance."
+                Return L10n.T("If you chose a Flow Spec as the specification mode, enter the flow amount of the stream 1. If only two outlet streams are connected, you don't need to specify a flow amount for the stream 2 as it will be calculated to close the mass balance.")
             ElseIf p.Equals("Stream 2 Mass/Mole Flow Spec") Then
-                Return "If you chose a Flow Spec as the specification mode, enter the flow amount of the stream 2. This is required only if you have 3 outlet streams connected to this splitter."
+                Return L10n.T("If you chose a Flow Spec as the specification mode, enter the flow amount of the stream 2. This is required only if you have 3 outlet streams connected to this splitter.")
             Else
                 Return p
             End If

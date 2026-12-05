@@ -21,6 +21,7 @@ Imports System.Linq
 Imports System.Reflection
 Imports DWSIM.Interfaces.Enums
 Imports DWSIM.MathOps.MathEx
+Imports DWSIM.Localization
 
 Namespace PropertyPackages
 
@@ -173,8 +174,7 @@ Namespace PropertyPackages
                 Return (CoolProp.PropsSI(prop, "P", P, "Q", 1.0, SolventCompound) -
                         CoolProp.PropsSI(prop, "P", P, "Q", 0.0, SolventCompound)) / 1000
             Catch ex As Exception
-                WriteWarningMessage("CoolProp Warning: couldn't get the saturation line for " & SolventCompound &
-                                    " at P = " & P & " Pa. Taking the heat of vaporisation as zero.")
+                WriteWarningMessage(L10n.T("CoolProp Warning: couldn't get the saturation line for {0} at P = {1} Pa. Taking the heat of vaporisation as zero.", SolventCompound, P))
                 Return 0.0
             End Try
         End Function
@@ -280,8 +280,7 @@ Namespace PropertyPackages
             Catch ex As Exception
             End Try
 
-            WriteWarningMessage("CoolProp Warning: couldn't get the vapour pressure for " & fluid & " at T = " & T &
-                                " K. Taking the solution as entirely liquid.")
+            WriteWarningMessage(L10n.T("CoolProp Warning: couldn't get the vapour pressure for {0} at T = {1} K. Taking the solution as entirely liquid.", fluid, T))
 
             Return 0.0
 
@@ -300,7 +299,7 @@ Namespace PropertyPackages
                                       If x < xmax Then
                                           psat = CoolProp.PropsSI("P", "T", t, "Q", 0, GetCoolPropName(x))
                                           If psat = 0.0 Then
-                                              Throw New Exception(String.Format("Error calculating saturation pressure at {0} K for {1} - CoolProp returned Psat = 0 Pa", t, GetCoolPropName(x)))
+                                              Throw New Exception(L10n.T("Error calculating saturation pressure at {0} K for {1} - CoolProp returned Psat = 0 Pa", t, GetCoolPropName(x)))
                                           End If
                                       Else
                                           Dim x1, x2, x3, x4, x5, p1, p2, p3, p4, p5 As Double

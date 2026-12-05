@@ -8,6 +8,7 @@ Imports SkiaSharp
 Imports DWSIM.UI.Shared.Avalonia
 Imports System.Globalization
 Imports DWSIM.SharedClasses
+Imports DWSIM.Localization
 
 Namespace UnitOperations
 
@@ -110,12 +111,12 @@ Namespace UnitOperations
 
         ''' <summary>Returns the display name for this unit operation.</summary>
         Public Overrides Function GetDisplayName() As String
-            Return "Wind Turbine"
+            Return L10n.T("Wind Turbine")
         End Function
 
         ''' <summary>Returns the display description for this unit operation.</summary>
         Public Overrides Function GetDisplayDescription() As String
-            Return "Wind Turbine"
+            Return L10n.T("Wind Turbine")
         End Function
 
         ''' <summary>Initializes a new default instance of the <see cref="WindTurbine"/> class.</summary>
@@ -257,7 +258,7 @@ Namespace UnitOperations
             sb.AppendLine(String.Format("Disk Area: {0} {1}", DiskArea.ConvertFromSI(su.area).ToString(nf), su.area))
             sb.AppendLine(String.Format("Efficiency: {0}", Efficiency.ToString(nf)))
             sb.AppendLine()
-            If UserDefinedAirDensity > 0.0 Then sb.AppendLine("Air density given by the user, not calculated")
+            If UserDefinedAirDensity > 0.0 Then sb.AppendLine(L10n.T("Air density given by the user, not calculated"))
             sb.AppendLine(String.Format("Calculated Air Density: {0} {1}", AirDensity.ConvertFromSI(su.density).ToString(nf), su.density))
             sb.AppendLine(String.Format("Maximum Theoretical Power: {0} {1}", MaximumTheoreticalPower.ConvertFromSI(su.heatflow).ToString(nf), su.heatflow))
             sb.AppendLine(String.Format("Generated Power: {0} {1}", GeneratedPower.ConvertFromSI(su.heatflow).ToString(nf), su.heatflow))

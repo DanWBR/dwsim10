@@ -4,6 +4,7 @@ Imports System.Reflection
 Imports DWSIM.Interfaces.Enums.GraphicObjects
 Imports Newtonsoft.Json
 Imports Newtonsoft.Json.Linq
+Imports DWSIM.Localization
 
 Namespace ProcessCatalog
 
@@ -210,7 +211,7 @@ Namespace ProcessCatalog
         Public Shared Function GetFile(e As ExampleSpec, Optional progress As Action(Of Integer) = Nothing) As String
             If Not e.IsCase Then
                 Dim sp = SamplePath(e.Sample)
-                If sp Is Nothing Then Throw New FileNotFoundException("The sample isn't in the samples folder: " & e.Sample)
+                If sp Is Nothing Then Throw New FileNotFoundException(L10n.T("The sample isn't in the samples folder: {0}", e.Sample))
                 Return sp
             End If
             Dim note As String = Nothing
@@ -718,18 +719,18 @@ Namespace ProcessCatalog
                 Dim s = value.Value(Of String)()
                 If s.StartsWith("@") AndAlso objs IsNot Nothing Then
                     Dim so As ISimulationObject = Nothing
-                    If Not objs.TryGetValue(s.Substring(1), so) Then Throw New ArgumentException("unknown tag " & s)
+                    If Not objs.TryGetValue(s.Substring(1), so) Then Throw New ArgumentException(L10n.T("unknown tag {0}", s))
                     If target.IsInstanceOfType(so) Then Return so
                     If target.IsInstanceOfType(so.GraphicObject) Then Return so.GraphicObject
                     If target Is GetType(String) Then Return so.Name
-                    Throw New ArgumentException("type mismatch for " & s)
+                    Throw New ArgumentException(L10n.T("type mismatch for {0}", s))
                 End If
                 If nt.IsEnum Then Return [Enum].Parse(nt, s, True)
                 If nt Is GetType(String) Then Return s
                 Return Convert.ChangeType(s, nt, CultureInfo.InvariantCulture)
             End If
             ' a number or a flag is never turned into a string, so an overload that takes a number wins
-            If nt Is GetType(String) Then Throw New ArgumentException("a string is expected")
+            If nt Is GetType(String) Then Throw New ArgumentException(L10n.T("a string is expected"))
             If nt.IsEnum Then Return [Enum].ToObject(nt, value.Value(Of Integer)())
             If nt Is GetType(Object) Then Return value.ToObject(Of Object)()
             Return value.ToObject(nt)

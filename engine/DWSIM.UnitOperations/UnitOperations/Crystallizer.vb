@@ -18,6 +18,7 @@ Imports DWSIM.Thermodynamics
 Imports DWSIM.UnitOperations.Streams
 Imports System.Collections.Generic
 Imports DWSIM.UI.Shared.Avalonia
+Imports DWSIM.Localization
 
 Namespace UnitOperations
 
@@ -184,16 +185,16 @@ Namespace UnitOperations
         Public Overrides Sub Calculate(Optional ByVal args As Object = Nothing)
 
             If String.IsNullOrEmpty(SoluteCompound) Then _
-                Throw New Exception("Crystallizer: Solute compound not selected.")
+                Throw New Exception(L10n.T("Crystallizer: Solute compound not selected."))
             Dim fromPackage = (SolubilitySource = CrystallizerSolubilitySource.PropertyPackage)
             If String.IsNullOrEmpty(SolventCompound) AndAlso (Not fromPackage OrElse Mode = CrystallizerMode.Evaporative) Then _
-                Throw New Exception("Crystallizer: Solvent compound not selected.")
+                Throw New Exception(L10n.T("Crystallizer: Solvent compound not selected."))
             If Not Me.GraphicObject.InputConnectors(0).IsAttached Then _
-                Throw New Exception("Crystallizer: Feed not connected.")
+                Throw New Exception(L10n.T("Crystallizer: Feed not connected."))
             If Me.GraphicObject.OutputConnectors.Count < 2 OrElse
                Not Me.GraphicObject.OutputConnectors(0).IsAttached OrElse
                Not Me.GraphicObject.OutputConnectors(1).IsAttached Then
-                Throw New Exception("Crystallizer: Both Crystals and Mother Liquor outlets must be connected.")
+                Throw New Exception(L10n.T("Crystallizer: Both Crystals and Mother Liquor outlets must be connected."))
             End If
 
             Dim feed As MaterialStream =
@@ -274,7 +275,7 @@ Namespace UnitOperations
                 If vaporConnected Then
                     m_vap = m_evap
                 Else
-                    FlowSheet.ShowMessage(Me.GraphicObject.Tag & ": a Vapor outlet isn't connected, the evaporated solvent stays in the Mother Liquor outlet.",
+                    FlowSheet.ShowMessage(L10n.T("{0}: a Vapor outlet isn't connected, the evaporated solvent stays in the Mother Liquor outlet.", Me.GraphicObject.Tag),
                                           IFlowsheet.MessageType.Warning)
                 End If
             End If
@@ -339,7 +340,7 @@ Namespace UnitOperations
                 Result_Duty_kW = H_out - H_in
             Catch ex As Exception
                 Result_Duty_kW = Double.NaN
-                FlowSheet.ShowMessage(Me.GraphicObject.Tag & ": heat duty not calculated (" & ex.Message & ").",
+                FlowSheet.ShowMessage(L10n.T("{0}: heat duty not calculated ({1}).", Me.GraphicObject.Tag, ex.Message),
                                       IFlowsheet.MessageType.Warning)
             End Try
 
@@ -376,22 +377,22 @@ Namespace UnitOperations
             Dim props = pp.DW_GetConstantProperties()
             Dim n = names.Length - 1
             Dim s = Array.IndexOf(names, SoluteCompound)
-            If s < 0 Then Throw New Exception("Crystallizer: the solute '" & SoluteCompound & "' is not a compound of the simulation.")
+            If s < 0 Then Throw New Exception(L10n.T("Crystallizer: the solute '{0}' is not a compound of the simulation.", SoluteCompound))
             'the solid form that crystallizes: one of the forms stored in the compound, or the fusion data of the compound
             Dim forms = PropertyPackages.Auxiliary.SolidForms.GetForms(props(s))
             Dim form As PropertyPackages.Auxiliary.SolidForm = Nothing
             If Not String.IsNullOrWhiteSpace(CrystalForm) Then
                 form = PropertyPackages.Auxiliary.SolidForms.FindForm(props(s), CrystalForm)
-                If form Is Nothing Then Throw New Exception("Crystallizer: '" & SoluteCompound & "' does not have a solid form named '" & CrystalForm & "'.")
+                If form Is Nothing Then Throw New Exception(L10n.T("Crystallizer: '{0}' does not have a solid form named '{1}'.", SoluteCompound, CrystalForm))
             ElseIf props(s).TemperatureOfFusion <= 0.0 OrElse props(s).EnthalpyOfFusionAtTf <= 0.0 Then
-                Throw New Exception("Crystallizer: '" & SoluteCompound & "' does not have a melting point and an enthalpy of fusion, which the solubility from the property package needs.")
+                Throw New Exception(L10n.T("Crystallizer: '{0}' does not have a melting point and an enthalpy of fusion, which the solubility from the property package needs.", SoluteCompound))
             End If
             If forms.Count > 0 Then
                 Dim stable = PropertyPackages.Auxiliary.SolidForms.MostStable(forms, T)
                 Result_StableForm = If(stable Is Nothing, "", stable.Name)
                 Dim used = If(form IsNot Nothing, form.Name, PropertyPackages.Auxiliary.SolidForms.GetActiveFormName(props(s)))
                 If stable IsNot Nothing AndAlso used <> "" AndAlso Not String.Equals(used, stable.Name, StringComparison.OrdinalIgnoreCase) Then
-                    FlowSheet.ShowMessage(Me.GraphicObject.Tag & ": " & used & " of " & SoluteCompound & " is metastable at the operating temperature, the stable form is " & stable.Name & ".",
+                    FlowSheet.ShowMessage(L10n.T("{0}: {1} of {2} is metastable at the operating temperature, the stable form is {3}.", Me.GraphicObject.Tag, used, SoluteCompound, stable.Name),
                                           IFlowsheet.MessageType.Information)
                 End If
             End If
@@ -409,7 +410,7 @@ Namespace UnitOperations
                     othersMass += m
                 End If
             Next
-            If others <= 0.0 Then Throw New Exception("Crystallizer: the feed does not have anything besides the solute.")
+            If others <= 0.0 Then Throw New Exception(L10n.T("Crystallizer: the feed does not have anything besides the solute."))
 
             Dim solvent(n) As Double
             For i = 0 To n
@@ -424,7 +425,7 @@ Namespace UnitOperations
                 'at or above its melting point the solute does not crystallize
                 Result_Csat_gg = Double.PositiveInfinity
                 Result_Supersaturation = 0.0
-                FlowSheet.ShowMessage(Me.GraphicObject.Tag & ": the operating temperature is at or above the melting point of " & SoluteCompound & ", crystals don't form.",
+                FlowSheet.ShowMessage(L10n.T("{0}: the operating temperature is at or above the melting point of {1}, crystals don't form.", Me.GraphicObject.Tag, SoluteCompound),
                                       IFlowsheet.MessageType.Warning)
                 Return Double.MaxValue
             End If
@@ -455,7 +456,7 @@ Namespace UnitOperations
                     If props(i).TemperatureOfFusion > T AndAlso props(i).EnthalpyOfFusionAtTf > 0.0 Then
                         Dim lna = PropertyPackages.Auxiliary.SolidSolubility.LnSaturationActivity(pp, props(i), T)
                         If Log(x(i) * gamma(i)) > lna + 0.0001 Then
-                            FlowSheet.ShowMessage(Me.GraphicObject.Tag & ": " & names(i) & " is above its own solubility in the mother liquor at the operating temperature. The crystallizer only crystallizes " & SoluteCompound & ", so it stays in the liquor.",
+                            FlowSheet.ShowMessage(L10n.T("{0}: {1} is above its own solubility in the mother liquor at the operating temperature. The crystallizer only crystallizes {2}, so it stays in the liquor.", Me.GraphicObject.Tag, names(i), SoluteCompound),
                                                   IFlowsheet.MessageType.Warning)
                         End If
                     End If
@@ -542,7 +543,7 @@ Namespace UnitOperations
         ''' <summary>Returns the localized display name for this unit operation type.</summary>
         ''' <returns>A translated name string for this unit operation type.</returns>
         Public Overrides Function GetDisplayName() As String
-            Return "Crystallizer"
+            Return L10n.T("Crystallizer")
         End Function
 
         ''' <summary>Generates a plain-text results report for this unit operation.</summary>
@@ -557,26 +558,26 @@ Namespace UnitOperations
             s.AppendLine("Solute:      " & SoluteCompound)
             s.AppendLine("Solvent:     " & SolventCompound)
             s.AppendLine("Operating T: " & OperatingT_K.ToString(numberformat, ci) & " K")
-            s.AppendLine("Solubility:  " & If(SolubilitySource = CrystallizerSolubilitySource.PropertyPackage, "from the property package", "from the correlation"))
+            s.AppendLine("Solubility:  " & If(SolubilitySource = CrystallizerSolubilitySource.PropertyPackage, L10n.T("from the property package"), L10n.T("from the correlation")))
             If SolubilitySource = CrystallizerSolubilitySource.PropertyPackage Then
-                If CrystalForm <> "" Then s.AppendLine("Crystal form: " & CrystalForm)
-                If Result_StableForm <> "" Then s.AppendLine("Stable form at the operating T: " & Result_StableForm)
-                s.AppendLine("Csat:        " & Result_Csat_gg.ToString(numberformat, ci) & " g/g solute-free liquor")
+                If CrystalForm <> "" Then s.AppendLine(L10n.T("Crystal form: {0}", CrystalForm))
+                If Result_StableForm <> "" Then s.AppendLine(L10n.T("Stable form at the operating T: {0}", Result_StableForm))
+                s.AppendLine(L10n.T("Csat:        {0} g/g solute-free liquor", Result_Csat_gg.ToString(numberformat, ci)))
                 s.AppendLine("x(sat):      " & Result_SaturationMoleFraction.ToString(numberformat, ci))
-                s.AppendLine("Activity coefficient: " & Result_ActivityCoefficient.ToString(numberformat, ci))
-                s.AppendLine("Saturation T of the liquor: " & Result_SaturationT_K.ToString(numberformat, ci) & " K")
+                s.AppendLine(L10n.T("Activity coefficient: {0}", Result_ActivityCoefficient.ToString(numberformat, ci)))
+                s.AppendLine(L10n.T("Saturation T of the liquor: {0} K", Result_SaturationT_K.ToString(numberformat, ci)))
             Else
-                s.AppendLine("Csat:        " & Result_Csat_gg.ToString(numberformat, ci) & " g/g solvent")
+                s.AppendLine(L10n.T("Csat:        {0} g/g solvent", Result_Csat_gg.ToString(numberformat, ci)))
             End If
-            s.AppendLine("Supersaturation ratio: " & Result_Supersaturation.ToString(numberformat, ci))
+            s.AppendLine(L10n.T("Supersaturation ratio: {0}", Result_Supersaturation.ToString(numberformat, ci)))
             s.AppendLine()
-            s.AppendLine("Solute in feed:      " & Result_SoluteInFeed_kgs.ToString(numberformat, ci) & " kg/s")
-            s.AppendLine("Crystallized:        " & Result_Cryst_kgs.ToString(numberformat, ci) & " kg/s")
-            s.AppendLine("Mother liquor:       " & Result_MotherLiquor_kgs.ToString(numberformat, ci) & " kg/s")
-            s.AppendLine("Vapor:               " & Result_Vapor_kgs.ToString(numberformat, ci) & " kg/s")
-            s.AppendLine("Crystallization yield: " & (Result_Yield * 100).ToString(numberformat, ci) & " %")
-            s.AppendLine("Crystals in the slurry: " & (Result_SolidsInSlurry * 100).ToString(numberformat, ci) & " wt %")
-            s.AppendLine("Heat duty:           " & Result_Duty_kW.ToString(numberformat, ci) & " kW")
+            s.AppendLine(L10n.T("Solute in feed:      {0} kg/s", Result_SoluteInFeed_kgs.ToString(numberformat, ci)))
+            s.AppendLine(L10n.T("Crystallized:        {0} kg/s", Result_Cryst_kgs.ToString(numberformat, ci)))
+            s.AppendLine(L10n.T("Mother liquor:       {0} kg/s", Result_MotherLiquor_kgs.ToString(numberformat, ci)))
+            s.AppendLine(L10n.T("Vapor:               {0} kg/s", Result_Vapor_kgs.ToString(numberformat, ci)))
+            s.AppendLine(L10n.T("Crystallization yield: {0} %", (Result_Yield * 100).ToString(numberformat, ci)))
+            s.AppendLine(L10n.T("Crystals in the slurry: {0} wt %", (Result_SolidsInSlurry * 100).ToString(numberformat, ci)))
+            s.AppendLine(L10n.T("Heat duty:           {0} kW", Result_Duty_kW.ToString(numberformat, ci)))
             Return s.ToString()
         End Function
 

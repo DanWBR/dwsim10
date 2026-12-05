@@ -28,6 +28,7 @@ Imports DWSIM.SharedClasses
 Imports DWSIM.UnitOperations.UnitOperations.Auxiliary
 Imports DWSIM.Thermodynamics.BaseClasses
 Imports DWSIM.Interfaces.Enums
+Imports DWSIM.Localization
 
 Namespace UnitOperations
 
@@ -136,12 +137,12 @@ Namespace UnitOperations
         ''' </summary>
         Public Overrides Sub CreateDynamicProperties()
 
-            AddDynamicProperty("Cake Mass", "Current accumulated cake mass (kg).", 0.0, UnitOfMeasure.mass, 1.0.GetType())
-            AddDynamicProperty("Backwash Interval", "Time between backwash cycles (s). Set to 0 to disable backwash.", 0.0, UnitOfMeasure.time, 1.0.GetType())
-            AddDynamicProperty("Backwash Duration", "Duration of each backwash cycle (s).", 30.0, UnitOfMeasure.time, 1.0.GetType())
-            AddDynamicProperty("Time Since Last Backwash", "Elapsed time since last backwash (s).", 0.0, UnitOfMeasure.time, 1.0.GetType())
-            AddDynamicProperty("Backwash Active", "True when backwash is currently running.", False, UnitOfMeasure.none, True.GetType())
-            AddDynamicProperty("Separation Efficiency", "Fraction of inlet solids captured by the cake (0-1).", 0.95, UnitOfMeasure.none, 1.0.GetType())
+            AddDynamicProperty("Cake Mass", L10n.T("Current accumulated cake mass (kg)."), 0.0, UnitOfMeasure.mass, 1.0.GetType())
+            AddDynamicProperty("Backwash Interval", L10n.T("Time between backwash cycles (s). Set to 0 to disable backwash."), 0.0, UnitOfMeasure.time, 1.0.GetType())
+            AddDynamicProperty("Backwash Duration", L10n.T("Duration of each backwash cycle (s)."), 30.0, UnitOfMeasure.time, 1.0.GetType())
+            AddDynamicProperty("Time Since Last Backwash", L10n.T("Elapsed time since last backwash (s)."), 0.0, UnitOfMeasure.time, 1.0.GetType())
+            AddDynamicProperty("Backwash Active", L10n.T("True when backwash is currently running."), False, UnitOfMeasure.none, True.GetType())
+            AddDynamicProperty("Separation Efficiency", L10n.T("Fraction of inlet solids captured by the cake (0-1)."), 0.95, UnitOfMeasure.none, 1.0.GetType())
 
         End Sub
 
@@ -659,34 +660,34 @@ Namespace UnitOperations
 
             istr.PropertyPackage.CurrentMaterialStream = istr
 
-            str.AppendLine("Solids Filter: " & Me.GraphicObject.Tag)
-            str.AppendLine("Property Package: " & Me.PropertyPackage.ComponentName)
+            str.AppendLine(L10n.T("Solids Filter: {0}", Me.GraphicObject.Tag))
+            str.AppendLine(L10n.T("Property Package: {0}", Me.PropertyPackage.ComponentName))
             str.AppendLine()
-            str.AppendLine("Inlet conditions")
+            str.AppendLine(L10n.T("Inlet conditions"))
             str.AppendLine()
             str.AppendLine("    Temperature: " & SystemsOfUnits.Converter.ConvertFromSI(su.temperature, istr.Phases(0).Properties.temperature.GetValueOrDefault).ToString(numberformat, ci) & " " & su.temperature)
             str.AppendLine("    Pressure: " & SystemsOfUnits.Converter.ConvertFromSI(su.pressure, istr.Phases(0).Properties.pressure.GetValueOrDefault).ToString(numberformat, ci) & " " & su.pressure)
-            str.AppendLine("    Mass flow: " & SystemsOfUnits.Converter.ConvertFromSI(su.massflow, istr.Phases(0).Properties.massflow.GetValueOrDefault).ToString(numberformat, ci) & " " & su.massflow)
-            str.AppendLine("    Mole flow: " & SystemsOfUnits.Converter.ConvertFromSI(su.molarflow, istr.Phases(0).Properties.molarflow.GetValueOrDefault).ToString(numberformat, ci) & " " & su.molarflow)
-            str.AppendLine("    Volumetric flow: " & SystemsOfUnits.Converter.ConvertFromSI(su.volumetricFlow, istr.Phases(0).Properties.volumetric_flow.GetValueOrDefault).ToString(numberformat, ci) & " " & su.volumetricFlow)
-            str.AppendLine("    Vapor fraction: " & istr.Phases(2).Properties.molarfraction.GetValueOrDefault.ToString(numberformat, ci))
+            str.AppendLine(("    " & L10n.T("Mass flow: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.massflow, istr.Phases(0).Properties.massflow.GetValueOrDefault).ToString(numberformat, ci), su.massflow)))
+            str.AppendLine(("    " & L10n.T("Mole flow: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.molarflow, istr.Phases(0).Properties.molarflow.GetValueOrDefault).ToString(numberformat, ci), su.molarflow)))
+            str.AppendLine(("    " & L10n.T("Volumetric flow: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.volumetricFlow, istr.Phases(0).Properties.volumetric_flow.GetValueOrDefault).ToString(numberformat, ci), su.volumetricFlow)))
+            str.AppendLine(("    " & L10n.T("Vapor fraction: {0}", istr.Phases(2).Properties.molarfraction.GetValueOrDefault.ToString(numberformat, ci))))
             str.AppendLine("    Compounds: " & istr.PropertyPackage.RET_VNAMES.ToArrayString)
-            str.AppendLine("    Molar composition: " & istr.PropertyPackage.RET_VMOL(PropertyPackages.Phase.Mixture).ToArrayString(ci))
+            str.AppendLine(("    " & L10n.T("Molar composition: {0}", istr.PropertyPackage.RET_VMOL(PropertyPackages.Phase.Mixture).ToArrayString(ci))))
             str.AppendLine()
             str.AppendLine("Parameters")
             str.AppendLine()
-            str.AppendLine("    Calculation mode: " & CalcMode.ToString)
+            str.AppendLine(("    " & L10n.T("Calculation mode: {0}", CalcMode.ToString)))
             str.AppendLine()
             str.AppendLine("Results")
             str.AppendLine()
-            str.AppendLine("    Energy Balance: " & SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, Me.EnergyImb).ToString(numberformat, ci) & " " & su.heatflow)
-            str.AppendLine("    Total Filter Area: " & SystemsOfUnits.Converter.ConvertFromSI(su.area, Me.TotalFilterArea).ToString(numberformat, ci) & " " & su.area)
-            str.AppendLine("    Cake Relative Humidity (%): " & Me.CakeRelativeHumidity.ToString(numberformat, ci))
-            str.AppendLine("    Cycle Time: " & SystemsOfUnits.Converter.ConvertFromSI(su.time, Me.FilterCycleTime).ToString(numberformat, ci) & " " & su.time)
-            str.AppendLine("    Filter Medium Resistance: " & SystemsOfUnits.Converter.ConvertFromSI(su.mediumresistance, Me.FilterMediumResistance).ToString(numberformat, ci) & " " & su.mediumresistance)
-            str.AppendLine("    Specific Cake Resistance: " & SystemsOfUnits.Converter.ConvertFromSI(su.cakeresistance, Me.SpecificCakeResistance).ToString(numberformat, ci) & " " & su.cakeresistance)
-            str.AppendLine("    Submerged Area Fraction: " & Me.SubmergedAreaFraction.ToString(numberformat, ci))
-            str.AppendLine("    Total Pressure Drop: " & SystemsOfUnits.Converter.ConvertFromSI(su.deltaP, Me.PressureDrop).ToString(numberformat, ci) & " " & su.deltaP)
+            str.AppendLine(("    " & L10n.T("Energy Balance: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, Me.EnergyImb).ToString(numberformat, ci), su.heatflow)))
+            str.AppendLine(("    " & L10n.T("Total Filter Area: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.area, Me.TotalFilterArea).ToString(numberformat, ci), su.area)))
+            str.AppendLine(("    " & L10n.T("Cake Relative Humidity (%): {0}", Me.CakeRelativeHumidity.ToString(numberformat, ci))))
+            str.AppendLine(("    " & L10n.T("Cycle Time: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.time, Me.FilterCycleTime).ToString(numberformat, ci), su.time)))
+            str.AppendLine(("    " & L10n.T("Filter Medium Resistance: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.mediumresistance, Me.FilterMediumResistance).ToString(numberformat, ci), su.mediumresistance)))
+            str.AppendLine(("    " & L10n.T("Specific Cake Resistance: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.cakeresistance, Me.SpecificCakeResistance).ToString(numberformat, ci), su.cakeresistance)))
+            str.AppendLine(("    " & L10n.T("Submerged Area Fraction: {0}", Me.SubmergedAreaFraction.ToString(numberformat, ci))))
+            str.AppendLine(("    " & L10n.T("Total Pressure Drop: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.deltaP, Me.PressureDrop).ToString(numberformat, ci), su.deltaP)))
 
             Return str.ToString
 

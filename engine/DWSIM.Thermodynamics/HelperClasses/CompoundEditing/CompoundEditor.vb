@@ -4,6 +4,7 @@ Imports DWSIM.Interfaces.Enums
 Imports DWSIM.SharedClasses.DWSIM.Flowsheet
 Imports DWSIM.Thermodynamics.BaseClasses
 Imports DWSIM.Thermodynamics.Streams
+Imports DWSIM.Localization
 
 Namespace CompoundEditing
 
@@ -21,7 +22,7 @@ Namespace CompoundEditing
         ''' <summary>An independent copy for an editing session.</summary>
         Public Function BeginEdit(live As ICompoundConstantProperties) As ConstantProperties
             Dim cp = TryCast(live, ConstantProperties)
-            If cp Is Nothing Then Throw New ArgumentException("Only ConstantProperties compounds can be edited.")
+            If cp Is Nothing Then Throw New ArgumentException(L10n.T("Only ConstantProperties compounds can be edited."))
             Return DirectCast(cp.Clone(), ConstantProperties)
         End Function
 
@@ -92,8 +93,8 @@ Namespace CompoundEditing
         Public Sub ApplyInPlace(flowsheet As IFlowsheet, name As String, edited As ICompoundConstantProperties)
 
             Dim live = FindLive(flowsheet, name)
-            If live Is Nothing Then Throw New KeyNotFoundException("The compound '" & name & "' is not in the simulation.")
-            If edited.Name <> name Then Throw New ArgumentException("The edited compound is named '" & edited.Name & "', not '" & name & "'. Renaming is not supported here.")
+            If live Is Nothing Then Throw New KeyNotFoundException(L10n.T("The compound '{0}' is not in the simulation.", name))
+            If edited.Name <> name Then Throw New ArgumentException(L10n.T("The edited compound is named '{0}', not '{1}'. Renaming is not supported here.", edited.Name, name))
 
             flowsheet.RegisterSnapshot(SnapshotType.Compounds)
 
@@ -134,8 +135,8 @@ Namespace CompoundEditing
         Public Function LoadJson(jsonPath As String) As ConstantProperties
             Dim text = File.ReadAllText(jsonPath)
             Dim cp = Newtonsoft.Json.JsonConvert.DeserializeObject(Of ConstantProperties)(text)
-            If cp Is Nothing Then Throw New InvalidDataException("The file does not contain a DWSIM compound.")
-            If String.IsNullOrWhiteSpace(cp.Name) Then Throw New InvalidDataException("The compound in the file doesn't have a name.")
+            If cp Is Nothing Then Throw New InvalidDataException(L10n.T("The file does not contain a DWSIM compound."))
+            If String.IsNullOrWhiteSpace(cp.Name) Then Throw New InvalidDataException(L10n.T("The compound in the file doesn't have a name."))
             If String.IsNullOrWhiteSpace(cp.OriginalDB) Then cp.OriginalDB = "User"
             cp.CurrentDB = "User"
             cp.LinkedJsonFile = System.IO.Path.GetFullPath(jsonPath)

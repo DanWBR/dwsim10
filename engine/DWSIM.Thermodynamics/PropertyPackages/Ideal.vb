@@ -22,6 +22,7 @@ Imports DWSIM.Interfaces.Enums
 Imports DWSIM.Thermodynamics.PropertyPackages
 
 Imports System.Math
+Imports DWSIM.Localization
 
 Namespace PropertyPackages
 
@@ -624,7 +625,7 @@ Namespace PropertyPackages
                         Case 0, 1 'Ideal
                             H = Me.RET_Hid(298.15, T, Vx) - Me.RET_HVAPM(Me.AUX_CONVERT_MOL_TO_MASS(Vx), T) + P / 1000 / Me.AUX_LIQDENS(T, Vx, P)
                         Case 2 'Excess
-                            Throw New Exception("Raoult's Law Property Package: Excess Enthalpy/Entropy/Cp calculation mode is not supported.")
+                            Throw New Exception(L10n.T("Raoult's Law Property Package: Excess Enthalpy/Entropy/Cp calculation mode is not supported."))
                         Case 3 'Experimental Liquid
                             H = AUX_INT_CPDTm_L(298.15, T, Me.AUX_CONVERT_MOL_TO_MASS(Vx)) + P / 1000 / Me.AUX_LIQDENS(T, Vx, P)
                     End Select
@@ -649,7 +650,7 @@ Namespace PropertyPackages
                             Case 0, 1 'Ideal
                                 H = Me.RET_Hid(298.15, T, Vx) + P / 1000 / Me.AUX_LIQDENS(T, Vx, P) - Me.RET_HVAPM(Me.AUX_CONVERT_MOL_TO_MASS(Vx), T) - RET_HFUSM(Me.AUX_CONVERT_MOL_TO_MASS(Vx), T)
                             Case 2
-                                Throw New Exception("Raoult's Law Property Package: Excess Enthalpy/Entropy/Cp calculation mode is not supported.")
+                                Throw New Exception(L10n.T("Raoult's Law Property Package: Excess Enthalpy/Entropy/Cp calculation mode is not supported."))
                             Case 3, 4 'Experimental Liquid
                                 H = AUX_INT_CPDTm_L(298.15, T, Me.AUX_CONVERT_MOL_TO_MASS(Vx)) + P / 1000 / Me.AUX_LIQDENS(T, Vx, P) - RET_HFUSM(Me.AUX_CONVERT_MOL_TO_MASS(Vx), T)
                         End Select
@@ -741,7 +742,7 @@ Namespace PropertyPackages
                         Case 0, 1 'Ideal
                             S = Me.RET_Sid(298.15, T, P, Vx) + Me.RET_Sid_LiquidVaporPressureTerm(Vx, T, P) - Me.RET_HVAPM(Me.AUX_CONVERT_MOL_TO_MASS(Vx), T) / T + P / 1000 / Me.AUX_LIQDENS(T, Vx, P) / T
                         Case 2 'Excess
-                            Throw New Exception("Raoult's Law Property Package: Excess Enthalpy/Entropy/CP calculation mode is not supported.")
+                            Throw New Exception(L10n.T("Raoult's Law Property Package: Excess Enthalpy/Entropy/CP calculation mode is not supported."))
                         Case 3, 4 'Experimental Liquid
                             S = AUX_INT_CPDT_Tm_L(298.15, T, Me.AUX_CONVERT_MOL_TO_MASS(Vx)) + P / 1000 / Me.AUX_LIQDENS(T, Vx, P) / T
                     End Select
@@ -766,7 +767,7 @@ Namespace PropertyPackages
                             Case 0, 1 'Ideal
                                 S = Me.RET_Sid(298.15, T, P, Vx) + Me.RET_Sid_LiquidVaporPressureTerm(Vx, T, P) + P / 1000 / Me.AUX_LIQDENS(T, Vx, P) / T - Me.RET_HVAPM(Me.AUX_CONVERT_MOL_TO_MASS(Vx), T) / T - Me.RET_SFUSM(Me.AUX_CONVERT_MOL_TO_MASS(Vx), T)
                             Case 2 'Excess
-                                Throw New Exception("Raoult's Law Property Package: Excess Enthalpy/Entropy/Cp calculation mode is not supported.")
+                                Throw New Exception(L10n.T("Raoult's Law Property Package: Excess Enthalpy/Entropy/Cp calculation mode is not supported."))
                             Case 3, 4 'Experimental Liquid
                                 S = AUX_INT_CPDT_Tm_L(298.15, T, Me.AUX_CONVERT_MOL_TO_MASS(Vx)) - RET_SFUSM(Me.AUX_CONVERT_MOL_TO_MASS(Vx), T) + P / 1000 / Me.AUX_LIQDENS(T, Vx, P) / T
                         End Select

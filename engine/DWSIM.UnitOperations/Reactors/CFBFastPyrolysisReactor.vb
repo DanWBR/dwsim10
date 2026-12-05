@@ -27,6 +27,7 @@ Imports DWSIM.UnitOperations.Streams
 Imports DWSIM.UnitOperations.Reactors.CFBPyrolysis
 Imports System.Collections.Generic
 Imports DWSIM.UI.Shared.Avalonia
+Imports DWSIM.Localization
 
 Namespace Reactors
 
@@ -245,14 +246,14 @@ Namespace Reactors
         Public Overrides Sub Calculate(Optional ByVal args As Object = Nothing)
 
             If Not Me.GraphicObject.InputConnectors(0).IsAttached Then _
-                Throw New Exception("CFB Fast Pyrolysis: biomass inlet not connected.")
+                Throw New Exception(L10n.T("CFB Fast Pyrolysis: biomass inlet not connected."))
             If Not Me.GraphicObject.OutputConnectors(0).IsAttached Then _
-                Throw New Exception("CFB Fast Pyrolysis: product outlet not connected.")
+                Throw New Exception(L10n.T("CFB Fast Pyrolysis: product outlet not connected."))
 
             If String.IsNullOrEmpty(BiomassCompound) Then _
-                Throw New Exception("CFB Fast Pyrolysis: biomass compound role not set.")
+                Throw New Exception(L10n.T("CFB Fast Pyrolysis: biomass compound role not set."))
             If RiserHeight_m <= 0.0 OrElse RiserDiameter_m <= 0.0 Then _
-                Throw New Exception("CFB Fast Pyrolysis: riser height/diameter must be positive.")
+                Throw New Exception(L10n.T("CFB Fast Pyrolysis: riser height/diameter must be positive."))
             If NumAxialCells < 5 Then NumAxialCells = 5
             If NumAxialCells > 500 Then NumAxialCells = 500
 
@@ -271,16 +272,16 @@ Namespace Reactors
 
             Dim compounds = ims.Phases(0).Compounds
             If Not compounds.ContainsKey(BiomassCompound) Then _
-                Throw New Exception("CFB Fast Pyrolysis: biomass compound '" & BiomassCompound & "' not in stream.")
+                Throw New Exception(L10n.T("CFB Fast Pyrolysis: biomass compound '{0}' not in stream.", BiomassCompound))
             ' every product needs a compound to go to, or its mass would leave the balance
             For Each role In {Tuple.Create("char", CharCompound), Tuple.Create("bio-oil", BioOilCompound), Tuple.Create("gas", GasLumpCompound)}
                 If String.IsNullOrEmpty(role.Item2) OrElse Not compounds.ContainsKey(role.Item2) Then _
-                    Throw New Exception("CFB Fast Pyrolysis: assign the " & role.Item1 & " compound; the pyrolysis products need all three of char, bio-oil and gas.")
+                    Throw New Exception(L10n.T("CFB Fast Pyrolysis: assign the {0} compound; the pyrolysis products need all three of char, bio-oil and gas.", role.Item1))
             Next
 
             Dim m_biomass As Double = compounds(BiomassCompound).MassFlow.GetValueOrDefault  ' kg/s
             If m_biomass <= 0.0 Then _
-                Throw New Exception("CFB Fast Pyrolysis: biomass mass flow at inlet is zero.")
+                Throw New Exception(L10n.T("CFB Fast Pyrolysis: biomass mass flow at inlet is zero."))
 
             ' ----- Normalise composition fractions -----
             Dim sumFrac As Double = CelluloseMassFrac + HemicelluloseMassFrac + LigninMassFrac
@@ -625,13 +626,13 @@ Namespace Reactors
         ''' <summary>Returns the description string for this reactor type.</summary>
         ''' <returns>A description string identifying this reactor type.</returns>
         Public Overrides Function GetDisplayDescription() As String
-            Return "CFB fast pyrolysis reactor (1-D axial PFR, Ranzi multi-step kinetics, optional char combustor)"
+            Return L10n.T("CFB fast pyrolysis reactor (1-D axial PFR, Ranzi multi-step kinetics, optional char combustor)")
         End Function
 
         ''' <summary>Returns the display name for this reactor type.</summary>
         ''' <returns>The name string for this reactor type.</returns>
         Public Overrides Function GetDisplayName() As String
-            Return "CFB Fast Pyrolysis"
+            Return L10n.T("CFB Fast Pyrolysis")
         End Function
 
         ''' <summary>Generates a plain-text results report for this reactor.</summary>
@@ -641,39 +642,39 @@ Namespace Reactors
         ''' <returns>A formatted multi-line string report.</returns>
         Public Overrides Function GetReport(su As IUnitsOfMeasure, ci As Globalization.CultureInfo, numberformat As String) As String
             Dim s As New Text.StringBuilder
-            s.AppendLine("CFB Fast Pyrolysis Reactor: " & Me.GraphicObject.Tag)
+            s.AppendLine(L10n.T("CFB Fast Pyrolysis Reactor: {0}", Me.GraphicObject.Tag))
             s.AppendLine()
             s.AppendLine("Geometry")
-            s.AppendLine("  Riser height:   " & RiserHeight_m.ToString(numberformat, ci) & " m")
-            s.AppendLine("  Riser diameter: " & RiserDiameter_m.ToString(numberformat, ci) & " m")
-            s.AppendLine("  Axial cells:    " & NumAxialCells.ToString())
+            s.AppendLine(("  " & L10n.T("Riser height:   {0} m", RiserHeight_m.ToString(numberformat, ci))))
+            s.AppendLine(("  " & L10n.T("Riser diameter: {0} m", RiserDiameter_m.ToString(numberformat, ci))))
+            s.AppendLine(("  " & L10n.T("Axial cells:    {0}", NumAxialCells.ToString())))
             s.AppendLine()
-            s.AppendLine("Biomass composition (dry)")
+            s.AppendLine(L10n.T("Biomass composition (dry)"))
             s.AppendLine("  Cellulose:     " & (CelluloseMassFrac * 100).ToString(numberformat, ci) & " %")
             s.AppendLine("  Hemicellulose: " & (HemicelluloseMassFrac * 100).ToString(numberformat, ci) & " %")
             s.AppendLine("  Lignin:        " & (LigninMassFrac * 100).ToString(numberformat, ci) & " %")
             s.AppendLine()
-            s.AppendLine("Sand loop")
+            s.AppendLine(L10n.T("Sand loop"))
             s.AppendLine("  Mode:          " & SandMode.ToString())
-            s.AppendLine("  Sand/biomass:  " & SandToBiomassRatio.ToString(numberformat, ci) & " kg/kg")
-            s.AppendLine("  Sand inlet T:  " & SandInletTemperature_K.ToString(numberformat, ci) & " K")
+            s.AppendLine(("  " & L10n.T("Sand/biomass:  {0} kg/kg", SandToBiomassRatio.ToString(numberformat, ci))))
+            s.AppendLine(("  " & L10n.T("Sand inlet T:  {0} K", SandInletTemperature_K.ToString(numberformat, ci))))
             s.AppendLine()
-            s.AppendLine("Outlet yields (mass fraction of dry biomass)")
-            s.AppendLine("  Bio-oil: " & (Result_OilYield_wfrac * 100).ToString(numberformat, ci) & " %")
+            s.AppendLine(L10n.T("Outlet yields (mass fraction of dry biomass)"))
+            s.AppendLine(("  " & L10n.T("Bio-oil: {0} %", (Result_OilYield_wfrac * 100).ToString(numberformat, ci))))
             s.AppendLine("  Gas:     " & (Result_GasYield_wfrac * 100).ToString(numberformat, ci) & " %")
             s.AppendLine("  Char:    " & (Result_CharYield_wfrac * 100).ToString(numberformat, ci) & " %")
             s.AppendLine("  Unreacted: " & (Result_UnreactedSolid_wfrac * 100).ToString(numberformat, ci) & " %")
             s.AppendLine()
             s.AppendLine("  Outlet T:          " & Result_OutletTemperature_K.ToString(numberformat, ci) & " K")
-            s.AppendLine("  Vapor residence:   " & Result_VaporResidenceTime_s.ToString(numberformat, ci) & " s")
-            s.AppendLine("  Sand circulation:  " & Result_SandCirculation_kgps.ToString(numberformat, ci) & " kg/s")
-            s.AppendLine("  Sand outlet T:     " & Result_SandOutletTemperature_K.ToString(numberformat, ci) & " K")
-            s.AppendLine("  Pyrolysis duty:    " & Result_PyrolysisDuty_kW.ToString(numberformat, ci) & " kW")
+            s.AppendLine(("  " & L10n.T("Vapor residence:   {0} s", Result_VaporResidenceTime_s.ToString(numberformat, ci))))
+            s.AppendLine(("  " & L10n.T("Sand circulation:  {0} kg/s", Result_SandCirculation_kgps.ToString(numberformat, ci))))
+            s.AppendLine(("  " & L10n.T("Sand outlet T:     {0} K", Result_SandOutletTemperature_K.ToString(numberformat, ci))))
+            s.AppendLine(("  " & L10n.T("Pyrolysis duty:    {0} kW", Result_PyrolysisDuty_kW.ToString(numberformat, ci))))
             If SandMode = CFBSandMode.InternalCharCombustor Then
                 s.AppendLine()
-                s.AppendLine("Char combustor")
-                s.AppendLine("  Duty:       " & Result_CombustorDuty_kW.ToString(numberformat, ci) & " kW")
-                s.AppendLine("  Air flow:   " & Result_CombustorAirFlow_kgps.ToString(numberformat, ci) & " kg/s")
+                s.AppendLine(L10n.T("Char combustor"))
+                s.AppendLine(("  " & L10n.T("Duty:       {0} kW", Result_CombustorDuty_kW.ToString(numberformat, ci))))
+                s.AppendLine(("  " & L10n.T("Air flow:   {0} kg/s", Result_CombustorAirFlow_kgps.ToString(numberformat, ci))))
                 s.AppendLine("  Flue T:     " & Result_CombustorFlueT_K.ToString(numberformat, ci) & " K")
             End If
             Return s.ToString()

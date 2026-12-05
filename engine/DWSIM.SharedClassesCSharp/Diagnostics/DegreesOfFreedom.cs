@@ -7,6 +7,7 @@ using System.Reflection;
 using DWSIM.Interfaces;
 using DWSIM.Interfaces.Enums;
 using DWSIM.Interfaces.Enums.GraphicObjects;
+using DWSIM.Localization;
 
 namespace DWSIM.Automation.FluentAPI.Diagnostics
 {
@@ -200,14 +201,14 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
                     case ObjectType.OT_Recycle: return Recycle(obj, tag);
                     default:
                         return new ObjectDegreesOfFreedom(tag, type.ToString(), "", false, null,
-                            "The specifications of this type are not catalogued; check its editor.");
+                            L10n.T("The specifications of this type are not catalogued; check its editor."));
                 }
             }
             catch (Exception ex)
             {
                 // An object the reflection cannot read is reported as unknown, never as missing.
                 return new ObjectDegreesOfFreedom(tag, type.ToString(), "", false, null,
-                    "Could not read this object's specifications: " + ex.Message);
+                    L10n.T("Could not read this object's specifications: {0}", ex.Message));
             }
         }
 
@@ -223,7 +224,7 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
             {
                 return new ObjectDegreesOfFreedom(tag, "MaterialStream", "Computed", true,
                     new List<SpecificationSlot>(),
-                    "This stream is the product of a unit operation, so the solver sets every value on it.");
+                    L10n.T("This stream is the product of a unit operation, so the solver sets every value on it."));
             }
 
             var slots = new List<SpecificationSlot>();
@@ -241,15 +242,15 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
             try { vf = stream.Phases[2].Properties.molarfraction; } catch (Exception) { }
 
             var temperature = new SpecificationSlot("Temperature", "Temperature", t, "K", true, t > 0,
-                "Absolute temperature; 0 K means it was never set.");
+                L10n.T("Absolute temperature; 0 K means it was never set."));
             var pressure = new SpecificationSlot("Pressure", "Pressure", p, "Pa", true, p > 0,
-                "Absolute pressure; 0 Pa means it was never set.");
-            var enthalpy = new SpecificationSlot("Mass enthalpy", "Enthalpy", h, "kJ/kg", true, h.HasValue,
-                "Relative to the property package reference state, so negative values are normal.");
-            var entropy = new SpecificationSlot("Mass entropy", "Entropy", s, "kJ/[kg.K]", true, s.HasValue, "");
-            var vapourFraction = new SpecificationSlot("Vapour fraction", "VaporFraction", vf, "", true,
+                L10n.T("Absolute pressure; 0 Pa means it was never set."));
+            var enthalpy = new SpecificationSlot(L10n.T("Mass enthalpy"), "Enthalpy", h, "kJ/kg", true, h.HasValue,
+                L10n.T("Relative to the property package reference state, so negative values are normal."));
+            var entropy = new SpecificationSlot(L10n.T("Mass entropy"), "Entropy", s, "kJ/[kg.K]", true, s.HasValue, "");
+            var vapourFraction = new SpecificationSlot(L10n.T("Vapour fraction"), "VaporFraction", vf, "", true,
                 vf.HasValue && vf.Value >= 0 && vf.Value <= 1,
-                "Molar basis, 0 for a saturated liquid and 1 for a saturated vapour.");
+                L10n.T("Molar basis, 0 for a saturated liquid and 1 for a saturated vapour."));
 
             switch (spec)
             {
@@ -279,13 +280,12 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
             double flow; string flowName, flowUnits;
             switch (stream.DefinedFlow)
             {
-                case FlowSpec.Mole: flow = mole; flowName = "Molar flow"; flowUnits = "mol/s"; break;
-                case FlowSpec.Volumetric: flow = volume; flowName = "Volumetric flow"; flowUnits = "m3/s"; break;
-                default: flow = mass; flowName = "Mass flow"; flowUnits = "kg/s"; break;
+                case FlowSpec.Mole: flow = mole; flowName = L10n.T("Molar flow"); flowUnits = "mol/s"; break;
+                case FlowSpec.Volumetric: flow = volume; flowName = L10n.T("Volumetric flow"); flowUnits = "m3/s"; break;
+                default: flow = mass; flowName = L10n.T("Mass flow"); flowUnits = "kg/s"; break;
             }
 
-            var others = "One basis is enough; the others follow from it. Mass " + Fmt(mass) + " kg/s, molar " +
-                Fmt(mole) + " mol/s, volumetric " + Fmt(volume) + " m3/s.";
+            var others = L10n.T("One basis is enough; the others follow from it. Mass {0} kg/s, molar {1} mol/s, volumetric {2} m3/s.", Fmt(mass), Fmt(mole), Fmt(volume));
 
             double usable;
             var hasFlow = TryDouble(flow, out usable) && usable > 0;
@@ -296,10 +296,10 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
             catch (Exception) { }
 
             slots.Add(new SpecificationSlot("Composition", "Composition", total, "", true, total > 0,
-                "Sum of the overall mole fractions; the fractions are normalised on the way in."));
+                L10n.T("Sum of the overall mole fractions; the fractions are normalised on the way in.")));
 
             return new ObjectDegreesOfFreedom(tag, "MaterialStream", mode, true, slots,
-                "A feed needs two intensive state variables, one flow and a composition.");
+                L10n.T("A feed needs two intensive state variables, one flow and a composition."));
         }
 
         private static ObjectDegreesOfFreedom EnergyStream(ISimulationObject obj, string tag)
@@ -314,7 +314,7 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
             {
                 return new ObjectDegreesOfFreedom(tag, "EnergyStream", "Computed", true,
                     new List<SpecificationSlot>(),
-                    "The unit this stream comes from sets its duty.");
+                    L10n.T("The unit this stream comes from sets its duty."));
             }
 
             double duty = 0;
@@ -322,12 +322,12 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
 
             var slots = new List<SpecificationSlot>
             {
-                new SpecificationSlot("Energy flow", "EnergyFlow", duty, "kW", true, Math.Abs(duty) > 0,
-                    "Read only by a unit whose calculation mode is Energy Stream.")
+                new SpecificationSlot(L10n.T("Energy flow"), "EnergyFlow", duty, "kW", true, Math.Abs(duty) > 0,
+                    L10n.T("Read only by a unit whose calculation mode is Energy Stream."))
             };
 
             return new ObjectDegreesOfFreedom(tag, "EnergyStream", "Specified", true, slots,
-                "An energy stream feeding a unit carries the duty the unit will apply.");
+                L10n.T("An energy stream feeding a unit carries the duty the unit will apply."));
         }
 
         // ── Simple units ──────────────────────────────────────────────────────
@@ -337,11 +337,11 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
             var behaviour = Text(obj, "PressureCalculation");
             var slots = new List<SpecificationSlot>
             {
-                new SpecificationSlot("Outlet pressure rule", "PressureCalculation", null, "", false, true,
-                    "Minimum, maximum or average of the inlet pressures; " + behaviour + " is selected.")
+                new SpecificationSlot(L10n.T("Outlet pressure rule"), "PressureCalculation", null, "", false, true,
+                    L10n.T("Minimum, maximum or average of the inlet pressures; {0} is selected.", behaviour))
             };
             return new ObjectDegreesOfFreedom(tag, "Mixer", behaviour, true, slots,
-                "A mixer is fully determined by its inlets: mass, energy and composition balances fix the outlet.");
+                L10n.T("A mixer is fully determined by its inlets: mass, energy and composition balances fix the outlet."));
         }
 
         private static ObjectDegreesOfFreedom Splitter(ISimulationObject obj, string tag)
@@ -371,30 +371,30 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
                 {
                     var value = i < ratios.Count ? ratios[i] : (double?)null;
                     var independent = i < outlets - 1;
-                    slots.Add(new SpecificationSlot("Split ratio, outlet " + (i + 1), "Ratios[" + i + "]",
+                    slots.Add(new SpecificationSlot(L10n.T("Split ratio, outlet {0}", i + 1), "Ratios[" + i + "]",
                         value, "", independent, independent && normalised && value.HasValue,
-                        independent ? "" : "Follows from the others: the ratios sum to 1."));
+                        independent ? "" : L10n.T("Follows from the others: the ratios sum to 1.")));
                 }
 
-                return new ObjectDegreesOfFreedom(tag, "Splitter", "Split ratios", true, slots,
+                return new ObjectDegreesOfFreedom(tag, "Splitter", L10n.T("Split ratios"), true, slots,
                     outlets > 0
                         ? outlets + " outlet(s) connected, so " + (outlets - 1) + " ratio(s) are independent. They sum to " +
                           sum.ToString("G4", CultureInfo.InvariantCulture) + "."
-                        : "Connect the outlets first.");
+                        : L10n.T("Connect the outlets first."));
             }
 
             var units = mode == "StreamMassFlowSpec" ? "kg/s" : mode == "StreamMoleFlowSpec" ? "mol/s" : "m3/s";
             var first = Num(obj, "StreamFlowSpec");
-            slots.Add(new SpecificationSlot("Flow of outlet 1", "StreamFlowSpec", first, units, true,
+            slots.Add(new SpecificationSlot(L10n.T("Flow of outlet 1"), "StreamFlowSpec", first, units, true,
                 first.HasValue && first.Value > 0, ""));
             if (outlets >= 3)
             {
                 var second = Num(obj, "Stream2FlowSpec");
-                slots.Add(new SpecificationSlot("Flow of outlet 2", "Stream2FlowSpec", second, units, true,
+                slots.Add(new SpecificationSlot(L10n.T("Flow of outlet 2"), "Stream2FlowSpec", second, units, true,
                     second.HasValue && second.Value > 0, ""));
             }
             return new ObjectDegreesOfFreedom(tag, "Splitter", mode, true, slots,
-                "The last outlet takes whatever flow is left.");
+                L10n.T("The last outlet takes whatever flow is left."));
         }
 
         private static ObjectDegreesOfFreedom HeaterOrCooler(ISimulationObject obj, string tag, bool heater)
@@ -412,36 +412,36 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
                 case "HeatAdded":
                 case "HeatRemoved":
                 case "HeatAddedRemoved":
-                    slots.Add(new SpecificationSlot(heater ? "Heat added" : "Heat removed", "DeltaQ", duty, "kW", true,
-                        duty.HasValue && duty.Value != 0, "A duty of zero leaves the stream exactly as it came in."));
+                    slots.Add(new SpecificationSlot(heater ? L10n.T("Heat added") : L10n.T("Heat removed"), "DeltaQ", duty, "kW", true,
+                        duty.HasValue && duty.Value != 0, L10n.T("A duty of zero leaves the stream exactly as it came in.")));
                     break;
                 case "OutletTemperature":
-                    slots.Add(new SpecificationSlot("Outlet temperature", "OutletTemperature", tOut, "K", true,
+                    slots.Add(new SpecificationSlot(L10n.T("Outlet temperature"), "OutletTemperature", tOut, "K", true,
                         tOut.HasValue && tOut.Value > 0, ""));
                     break;
                 case "OutletVaporFraction":
-                    slots.Add(new SpecificationSlot("Outlet vapour fraction", "OutletVaporFraction", vf, "", true,
-                        vf.HasValue && vf.Value >= 0 && vf.Value <= 1, "0 condenses everything, 1 vaporises everything."));
+                    slots.Add(new SpecificationSlot(L10n.T("Outlet vapour fraction"), "OutletVaporFraction", vf, "", true,
+                        vf.HasValue && vf.Value >= 0 && vf.Value <= 1, L10n.T("0 condenses everything, 1 vaporises everything.")));
                     break;
                 case "TemperatureChange":
-                    slots.Add(new SpecificationSlot("Temperature change", "DeltaT", dT, "K", true,
+                    slots.Add(new SpecificationSlot(L10n.T("Temperature change"), "DeltaT", dT, "K", true,
                         dT.HasValue && dT.Value != 0, ""));
                     break;
                 case "EnergyStream":
                     var energy = EnergyInlet(obj);
-                    slots.Add(new SpecificationSlot("Duty from the energy stream", "EnergyStream", energy, "kW", true,
+                    slots.Add(new SpecificationSlot(L10n.T("Duty from the energy stream"), "EnergyStream", energy, "kW", true,
                         energy.HasValue && energy.Value != 0,
-                        "Connect an energy stream to the unit and set its energy flow."));
+                        L10n.T("Connect an energy stream to the unit and set its energy flow.")));
                     break;
                 default:
                     break;
             }
 
-            slots.Add(Optional("Pressure drop", "DeltaP", Num(obj, "DeltaP"), "Pa", "0 by default."));
-            slots.Add(Optional("Efficiency", "Eficiencia", Num(obj, "Eficiencia"), "%", "100 % by default; the duty the stream receives is this fraction of the duty specified."));
+            slots.Add(Optional(L10n.T("Pressure drop"), "DeltaP", Num(obj, "DeltaP"), "Pa", L10n.T("0 by default.")));
+            slots.Add(Optional("Efficiency", "Eficiencia", Num(obj, "Eficiencia"), "%", L10n.T("100 % by default; the duty the stream receives is this fraction of the duty specified.")));
 
             return new ObjectDegreesOfFreedom(tag, heater ? "Heater" : "Cooler", mode, true, slots,
-                "One thermal specification and one pressure specification fix the outlet.");
+                L10n.T("One thermal specification and one pressure specification fix the outlet."));
         }
 
         private static ObjectDegreesOfFreedom Pump(ISimulationObject obj, string tag)
@@ -453,11 +453,11 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
             {
                 case "Delta_P":
                     var dp = Num(obj, "DeltaP");
-                    slots.Add(new SpecificationSlot("Pressure increase", "DeltaP", dp, "Pa", true, dp.HasValue && dp.Value > 0, ""));
+                    slots.Add(new SpecificationSlot(L10n.T("Pressure increase"), "DeltaP", dp, "Pa", true, dp.HasValue && dp.Value > 0, ""));
                     break;
                 case "OutletPressure":
                     var pOut = Num(obj, "Pout");
-                    slots.Add(new SpecificationSlot("Outlet pressure", "Pout", pOut, "Pa", true, pOut.HasValue && pOut.Value > 0, ""));
+                    slots.Add(new SpecificationSlot(L10n.T("Outlet pressure"), "Pout", pOut, "Pa", true, pOut.HasValue && pOut.Value > 0, ""));
                     break;
                 case "Power":
                     var power = Num(obj, "DeltaQ");
@@ -465,19 +465,19 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
                     break;
                 case "EnergyStream":
                     var energy = EnergyInlet(obj);
-                    slots.Add(new SpecificationSlot("Power from the energy stream", "EnergyStream", energy, "kW", true,
-                        energy.HasValue && energy.Value > 0, "Connect an energy stream to the pump and set its energy flow."));
+                    slots.Add(new SpecificationSlot(L10n.T("Power from the energy stream"), "EnergyStream", energy, "kW", true,
+                        energy.HasValue && energy.Value > 0, L10n.T("Connect an energy stream to the pump and set its energy flow.")));
                     break;
                 case "Curves":
-                    slots.Add(new SpecificationSlot("Performance curves", "PumpCurveSet", null, "", true, true,
-                        "Head and efficiency curves are read at solve time; the pump reports an error if they are empty."));
+                    slots.Add(new SpecificationSlot(L10n.T("Performance curves"), "PumpCurveSet", null, "", true, true,
+                        L10n.T("Head and efficiency curves are read at solve time; the pump reports an error if they are empty.")));
                     break;
             }
 
-            slots.Add(Optional("Efficiency", "Eficiencia", Num(obj, "Eficiencia"), "%", "75 % by default."));
+            slots.Add(Optional("Efficiency", "Eficiencia", Num(obj, "Eficiencia"), "%", L10n.T("75 % by default.")));
 
             return new ObjectDegreesOfFreedom(tag, "Pump", mode, true, slots,
-                "One pressure or power specification plus an efficiency fix the outlet.");
+                L10n.T("One pressure or power specification plus an efficiency fix the outlet."));
         }
 
         private static ObjectDegreesOfFreedom CompressorOrExpander(ISimulationObject obj, string tag, bool compressor)
@@ -490,11 +490,11 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
             {
                 case "OutletPressure":
                     var pOut = Num(obj, "POut");
-                    slots.Add(new SpecificationSlot("Outlet pressure", "POut", pOut, "Pa", true, pOut.HasValue && pOut.Value > 0, ""));
+                    slots.Add(new SpecificationSlot(L10n.T("Outlet pressure"), "POut", pOut, "Pa", true, pOut.HasValue && pOut.Value > 0, ""));
                     break;
                 case "Delta_P":
                     var dp = Num(obj, "DeltaP");
-                    slots.Add(new SpecificationSlot(compressor ? "Pressure increase" : "Pressure drop", "DeltaP", dp, "Pa", true,
+                    slots.Add(new SpecificationSlot(compressor ? L10n.T("Pressure increase") : L10n.T("Pressure drop"), "DeltaP", dp, "Pa", true,
                         dp.HasValue && dp.Value > 0, ""));
                     break;
                 case "PowerRequired":
@@ -504,8 +504,8 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
                     break;
                 case "EnergyStream":
                     var energy = EnergyInlet(obj);
-                    slots.Add(new SpecificationSlot("Power from the energy stream", "EnergyStream", energy, "kW", true,
-                        energy.HasValue && energy.Value > 0, "Connect an energy stream and set its energy flow."));
+                    slots.Add(new SpecificationSlot(L10n.T("Power from the energy stream"), "EnergyStream", energy, "kW", true,
+                        energy.HasValue && energy.Value > 0, L10n.T("Connect an energy stream and set its energy flow.")));
                     break;
                 case "Head":
                     var polytropic = path == "Polytropic";
@@ -515,21 +515,21 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
                     break;
                 case "PressureRatio":
                     var ratio = Num(obj, "PressureRatio");
-                    slots.Add(new SpecificationSlot("Pressure ratio", "PressureRatio", ratio, "", true,
-                        ratio.HasValue && ratio.Value > 0, compressor ? "Outlet over inlet, above 1." : "Inlet over outlet, above 1."));
+                    slots.Add(new SpecificationSlot(L10n.T("Pressure ratio"), "PressureRatio", ratio, "", true,
+                        ratio.HasValue && ratio.Value > 0, compressor ? L10n.T("Outlet over inlet, above 1.") : L10n.T("Inlet over outlet, above 1.")));
                     break;
                 case "Curves":
-                    slots.Add(new SpecificationSlot("Performance curves", "Curves", null, "", true, true,
-                        "Read at solve time from the curves database."));
+                    slots.Add(new SpecificationSlot(L10n.T("Performance curves"), "Curves", null, "", true, true,
+                        L10n.T("Read at solve time from the curves database.")));
                     break;
             }
 
             var efficiencyProperty = path == "Polytropic" ? "PolytropicEfficiency" : "AdiabaticEfficiency";
             slots.Add(Optional((path == "Polytropic" ? "Polytropic" : "Adiabatic") + " efficiency", efficiencyProperty,
-                Num(obj, efficiencyProperty), "%", "75 % by default."));
+                Num(obj, efficiencyProperty), "%", L10n.T("75 % by default.")));
 
             return new ObjectDegreesOfFreedom(tag, compressor ? "Compressor" : "Expander", mode + " (" + path + ")", true, slots,
-                "One pressure, power or head specification plus an efficiency fix the outlet.");
+                L10n.T("One pressure, power or head specification plus an efficiency fix the outlet."));
         }
 
         private static ObjectDegreesOfFreedom Valve(ISimulationObject obj, string tag)
@@ -541,25 +541,25 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
             {
                 case "DeltaP":
                     var dp = Num(obj, "DeltaP");
-                    slots.Add(new SpecificationSlot("Pressure drop", "DeltaP", dp, "Pa", true, dp.HasValue && dp.Value >= 0,
-                        "0 Pa is accepted; the valve then doesn't do anything."));
+                    slots.Add(new SpecificationSlot(L10n.T("Pressure drop"), "DeltaP", dp, "Pa", true, dp.HasValue && dp.Value >= 0,
+                        L10n.T("0 Pa is accepted; the valve then doesn't do anything.")));
                     break;
                 case "OutletPressure":
                     var pOut = Num(obj, "OutletPressure");
-                    slots.Add(new SpecificationSlot("Outlet pressure", "OutletPressure", pOut, "Pa", true,
+                    slots.Add(new SpecificationSlot(L10n.T("Outlet pressure"), "OutletPressure", pOut, "Pa", true,
                         pOut.HasValue && pOut.Value > 0, ""));
                     break;
                 default:
                     var kv = Num(obj, "Kv");
                     var opening = Num(obj, "OpeningPct");
-                    slots.Add(new SpecificationSlot("Flow coefficient (Kv)", "Kv", kv, "", true, kv.HasValue && kv.Value > 0, ""));
+                    slots.Add(new SpecificationSlot(L10n.T("Flow coefficient (Kv)"), "Kv", kv, "", true, kv.HasValue && kv.Value > 0, ""));
                     slots.Add(new SpecificationSlot("Opening", "OpeningPct", opening, "%", true,
-                        opening.HasValue && opening.Value > 0, "The outlet pressure follows from the flow, Kv and opening."));
+                        opening.HasValue && opening.Value > 0, L10n.T("The outlet pressure follows from the flow, Kv and opening.")));
                     break;
             }
 
             return new ObjectDegreesOfFreedom(tag, "Valve", mode, true, slots,
-                "A valve is isenthalpic: the pressure specification alone fixes the outlet.");
+                L10n.T("A valve is isenthalpic: the pressure specification alone fixes the outlet."));
         }
 
         private static ObjectDegreesOfFreedom Vessel(ISimulationObject obj, string tag)
@@ -571,14 +571,14 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
             var flashT = Num(obj, "FlashTemperature");
             var flashP = Num(obj, "FlashPressure");
 
-            slots.Add(new SpecificationSlot("Separation temperature", "FlashTemperature", flashT, "K", overrideT,
-                flashT.HasValue && flashT.Value > 0, overrideT ? "" : "Read only when Override Temperature is on."));
-            slots.Add(new SpecificationSlot("Separation pressure", "FlashPressure", flashP, "Pa", overrideP,
-                flashP.HasValue && flashP.Value > 0, overrideP ? "" : "Read only when Override Pressure is on."));
+            slots.Add(new SpecificationSlot(L10n.T("Separation temperature"), "FlashTemperature", flashT, "K", overrideT,
+                flashT.HasValue && flashT.Value > 0, overrideT ? "" : L10n.T("Read only when Override Temperature is on.")));
+            slots.Add(new SpecificationSlot(L10n.T("Separation pressure"), "FlashPressure", flashP, "Pa", overrideP,
+                flashP.HasValue && flashP.Value > 0, overrideP ? "" : L10n.T("Read only when Override Pressure is on.")));
 
-            var mode = overrideT || overrideP ? "Override" : "From the inlet";
+            var mode = overrideT || overrideP ? "Override" : L10n.T("From the inlet");
             return new ObjectDegreesOfFreedom(tag, "Vessel", mode, true, slots,
-                "A separator doesn't need anything from you: it splits the phases the inlet already has, unless you override T or P.");
+                L10n.T("A separator doesn't need anything from you: it splits the phases the inlet already has, unless you override T or P."));
         }
 
         private static ObjectDegreesOfFreedom HeatExchanger(ISimulationObject obj, string tag)
@@ -592,20 +592,20 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
             var u = Num(obj, "OverallCoefficient");
             var area = Num(obj, "Area");
 
-            var hotOutSlot = new SpecificationSlot("Hot side outlet temperature", "HotSideOutletTemperature", hotOut, "K", true,
+            var hotOutSlot = new SpecificationSlot(L10n.T("Hot side outlet temperature"), "HotSideOutletTemperature", hotOut, "K", true,
                 hotOut.HasValue && hotOut.Value > 0, "");
-            var coldOutSlot = new SpecificationSlot("Cold side outlet temperature", "ColdSideOutletTemperature", coldOut, "K", true,
+            var coldOutSlot = new SpecificationSlot(L10n.T("Cold side outlet temperature"), "ColdSideOutletTemperature", coldOut, "K", true,
                 coldOut.HasValue && coldOut.Value > 0, "");
-            var uSlot = new SpecificationSlot("Overall heat transfer coefficient", "OverallCoefficient", u, "W/[m2.K]", true,
+            var uSlot = new SpecificationSlot(L10n.T("Overall heat transfer coefficient"), "OverallCoefficient", u, "W/[m2.K]", true,
                 u.HasValue && u.Value > 0, "");
-            var areaSlot = new SpecificationSlot("Heat transfer area", "Area", area, "m2", true, area.HasValue && area.Value > 0, "");
+            var areaSlot = new SpecificationSlot(L10n.T("Heat transfer area"), "Area", area, "m2", true, area.HasValue && area.Value > 0, "");
 
             switch (mode)
             {
                 case "CalcTempHotOut": slots.Add(coldOutSlot); break;
                 case "CalcTempColdOut": slots.Add(hotOutSlot); break;
                 case "CalcBothTemp":
-                    slots.Add(new SpecificationSlot("Heat exchanged", "Q", q, "kW", true, q.HasValue && q.Value > 0, ""));
+                    slots.Add(new SpecificationSlot(L10n.T("Heat exchanged"), "Q", q, "kW", true, q.HasValue && q.Value > 0, ""));
                     break;
                 case "CalcBothTemp_UA": slots.Add(uSlot); slots.Add(areaSlot); break;
                 case "CalcArea":
@@ -614,35 +614,34 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
                     break;
                 case "PinchPoint":
                     var mita = Num(obj, "MITA");
-                    slots.Add(new SpecificationSlot("Minimum temperature approach", "MITA", mita, "K", true, mita.HasValue && mita.Value > 0, ""));
+                    slots.Add(new SpecificationSlot(L10n.T("Minimum temperature approach"), "MITA", mita, "K", true, mita.HasValue && mita.Value > 0, ""));
                     break;
                 case "ThermalEfficiency":
                     var efficiency = Num(obj, "ThermalEfficiency");
-                    slots.Add(new SpecificationSlot("Thermal efficiency", "ThermalEfficiency", efficiency, "%", true,
-                        efficiency.HasValue && efficiency.Value > 0, "Heat exchanged as a fraction of the maximum possible."));
+                    slots.Add(new SpecificationSlot(L10n.T("Thermal efficiency"), "ThermalEfficiency", efficiency, "%", true,
+                        efficiency.HasValue && efficiency.Value > 0, L10n.T("Heat exchanged as a fraction of the maximum possible.")));
                     break;
                 case "OutletVaporFraction1":
-                    slots.Add(new SpecificationSlot("Outlet vapour fraction, stream 1", "OutletVaporFraction1", Num(obj, "OutletVaporFraction1"), "", true, true, ""));
+                    slots.Add(new SpecificationSlot(L10n.T("Outlet vapour fraction, stream 1"), "OutletVaporFraction1", Num(obj, "OutletVaporFraction1"), "", true, true, ""));
                     break;
                 case "OutletVaporFraction2":
-                    slots.Add(new SpecificationSlot("Outlet vapour fraction, stream 2", "OutletVaporFraction2", Num(obj, "OutletVaporFraction2"), "", true, true, ""));
+                    slots.Add(new SpecificationSlot(L10n.T("Outlet vapour fraction, stream 2"), "OutletVaporFraction2", Num(obj, "OutletVaporFraction2"), "", true, true, ""));
                     break;
                 case "ShellandTube_Rating":
                 case "ShellandTube_CalcFoulingFactor":
-                    slots.Add(new SpecificationSlot("Shell and tube geometry", "STProperties", null, "", true, true,
-                        "Tube count, length, diameters and passes are read from the geometry editor."));
+                    slots.Add(new SpecificationSlot(L10n.T("Shell and tube geometry"), "STProperties", null, "", true, true,
+                        L10n.T("Tube count, length, diameters and passes are read from the geometry editor.")));
                     if (mode == "ShellandTube_CalcFoulingFactor")
                         slots.Add(Text(obj, "DefinedTemperature") == "Hot_Fluid" ? hotOutSlot : coldOutSlot);
                     break;
             }
 
-            slots.Add(Optional("Hot side pressure drop", "HotSidePressureDrop", Num(obj, "HotSidePressureDrop"), "Pa", "0 by default."));
-            slots.Add(Optional("Cold side pressure drop", "ColdSidePressureDrop", Num(obj, "ColdSidePressureDrop"), "Pa", "0 by default."));
-            slots.Add(Optional("Heat loss", "HeatLoss", Num(obj, "HeatLoss"), "kW", "0 by default."));
+            slots.Add(Optional(L10n.T("Hot side pressure drop"), "HotSidePressureDrop", Num(obj, "HotSidePressureDrop"), "Pa", L10n.T("0 by default.")));
+            slots.Add(Optional(L10n.T("Cold side pressure drop"), "ColdSidePressureDrop", Num(obj, "ColdSidePressureDrop"), "Pa", L10n.T("0 by default.")));
+            slots.Add(Optional(L10n.T("Heat loss"), "HeatLoss", Num(obj, "HeatLoss"), "kW", L10n.T("0 by default.")));
 
             return new ObjectDegreesOfFreedom(tag, "HeatExchanger", mode, true, slots,
-                "Two inlets give four unknowns; the energy balance is one equation, so one more specification closes it, " +
-                "or two when the area and U are the unknowns.");
+                L10n.T("Two inlets give four unknowns; the energy balance is one equation, so one more specification closes it, or two when the area and U are the unknowns."));
         }
 
         // ── Columns ───────────────────────────────────────────────────────────
@@ -659,22 +658,22 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
             var pCond = FieldNum(obj, "m_condenserpressure");
             var pReb = FieldNum(obj, "m_boilerpressure");
 
-            slots.Add(new SpecificationSlot("Light key compound", "m_lightkey", null, "", true, !string.IsNullOrEmpty(lightKey),
+            slots.Add(new SpecificationSlot(L10n.T("Light key compound"), "m_lightkey", null, "", true, !string.IsNullOrEmpty(lightKey),
                 string.IsNullOrEmpty(lightKey) ? "" : lightKey));
-            slots.Add(new SpecificationSlot("Heavy key compound", "m_heavykey", null, "", true, !string.IsNullOrEmpty(heavyKey),
+            slots.Add(new SpecificationSlot(L10n.T("Heavy key compound"), "m_heavykey", null, "", true, !string.IsNullOrEmpty(heavyKey),
                 string.IsNullOrEmpty(heavyKey) ? "" : heavyKey));
-            slots.Add(new SpecificationSlot("Light key mole fraction in the bottoms", "m_lightkeymolarfrac", lightFrac, "", true,
+            slots.Add(new SpecificationSlot(L10n.T("Light key mole fraction in the bottoms"), "m_lightkeymolarfrac", lightFrac, "", true,
                 lightFrac.HasValue && lightFrac.Value > 0 && lightFrac.Value < 1, ""));
-            slots.Add(new SpecificationSlot("Heavy key mole fraction in the distillate", "m_heavykeymolarfrac", heavyFrac, "", true,
+            slots.Add(new SpecificationSlot(L10n.T("Heavy key mole fraction in the distillate"), "m_heavykeymolarfrac", heavyFrac, "", true,
                 heavyFrac.HasValue && heavyFrac.Value > 0 && heavyFrac.Value < 1, ""));
-            slots.Add(new SpecificationSlot("Reflux ratio", "m_refluxratio", reflux, "", true, reflux.HasValue && reflux.Value > 0,
-                "Must exceed the minimum reflux ratio Underwood computes."));
-            slots.Add(new SpecificationSlot("Condenser pressure", "m_condenserpressure", pCond, "Pa", true, pCond.HasValue && pCond.Value > 0, ""));
-            slots.Add(new SpecificationSlot("Reboiler pressure", "m_boilerpressure", pReb, "Pa", true, pReb.HasValue && pReb.Value > 0, ""));
-            slots.Add(new SpecificationSlot("Condenser type", "condtype", null, "", false, true, Text(obj, "condtype")));
+            slots.Add(new SpecificationSlot(L10n.T("Reflux ratio"), "m_refluxratio", reflux, "", true, reflux.HasValue && reflux.Value > 0,
+                L10n.T("Must exceed the minimum reflux ratio Underwood computes.")));
+            slots.Add(new SpecificationSlot(L10n.T("Condenser pressure"), "m_condenserpressure", pCond, "Pa", true, pCond.HasValue && pCond.Value > 0, ""));
+            slots.Add(new SpecificationSlot(L10n.T("Reboiler pressure"), "m_boilerpressure", pReb, "Pa", true, pReb.HasValue && pReb.Value > 0, ""));
+            slots.Add(new SpecificationSlot(L10n.T("Condenser type"), "condtype", null, "", false, true, Text(obj, "condtype")));
 
             return new ObjectDegreesOfFreedom(tag, "ShortcutColumn", "Fenske-Underwood-Gilliland", true, slots,
-                "Two key recoveries, a reflux ratio and two pressures fix the column.");
+                L10n.T("Two key recoveries, a reflux ratio and two pressures fix the column."));
         }
 
         private static ObjectDegreesOfFreedom RigorousColumn(ISimulationObject obj, string tag, ObjectType type)
@@ -682,7 +681,7 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
             var slots = new List<SpecificationSlot>();
 
             var stages = Num(obj, "NumberOfStages");
-            slots.Add(new SpecificationSlot("Number of stages", "NumberOfStages", stages, "", true, stages.HasValue && stages.Value > 0, ""));
+            slots.Add(new SpecificationSlot(L10n.T("Number of stages"), "NumberOfStages", stages, "", true, stages.HasValue && stages.Value > 0, ""));
 
             var stageList = Prop(obj, "Stages") as IEnumerable;
             double? pTop = null, pBottom = null;
@@ -693,8 +692,8 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
                 if (first != null) pTop = Num(first, "P");
                 if (last != null) pBottom = Num(last, "P");
             }
-            slots.Add(new SpecificationSlot("Top stage pressure", "Stages[0].P", pTop, "Pa", true, pTop.HasValue && pTop.Value > 0, ""));
-            slots.Add(new SpecificationSlot("Bottom stage pressure", "Stages[N].P", pBottom, "Pa", true, pBottom.HasValue && pBottom.Value > 0, ""));
+            slots.Add(new SpecificationSlot(L10n.T("Top stage pressure"), "Stages[0].P", pTop, "Pa", true, pTop.HasValue && pTop.Value > 0, ""));
+            slots.Add(new SpecificationSlot(L10n.T("Bottom stage pressure"), "Stages[N].P", pBottom, "Pa", true, pBottom.HasValue && pBottom.Value > 0, ""));
 
             var hasCondenser = type == ObjectType.DistillationColumn || type == ObjectType.RefluxedAbsorber;
             var hasReboiler = type == ObjectType.DistillationColumn || type == ObjectType.ReboiledAbsorber;
@@ -704,15 +703,15 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
             if (Prop(obj, "RefluxedAbsorber") is bool noReboiler && noReboiler) hasReboiler = false;
 
             var specs = Prop(obj, "Specs") as IDictionary;
-            if (hasCondenser) slots.Add(ColumnSpec(specs, "C", "Condenser specification"));
-            if (hasReboiler) slots.Add(ColumnSpec(specs, "R", "Reboiler specification"));
+            if (hasCondenser) slots.Add(ColumnSpec(specs, "C", L10n.T("Condenser specification")));
+            if (hasReboiler) slots.Add(ColumnSpec(specs, "R", L10n.T("Reboiler specification")));
 
             if (hasCondenser)
-                slots.Add(new SpecificationSlot("Condenser type", "CondenserType", null, "", false, true, Text(obj, "CondenserType")));
+                slots.Add(new SpecificationSlot(L10n.T("Condenser type"), "CondenserType", null, "", false, true, Text(obj, "CondenserType")));
 
             var note = hasCondenser && hasReboiler
-                ? "Stages, two pressures, one condenser specification and one reboiler specification fix a distillation column."
-                : "An absorber doesn't have a condenser or reboiler, so stages and pressures are all it needs; the feeds do the rest.";
+                ? L10n.T("Stages, two pressures, one condenser specification and one reboiler specification fix a distillation column.")
+                : L10n.T("An absorber doesn't have a condenser or reboiler, so stages and pressures are all it needs; the feeds do the rest.");
 
             return new ObjectDegreesOfFreedom(tag, type.ToString(), Text(obj, "SolvingMethodName"), true, slots, note);
         }
@@ -746,56 +745,56 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
             var active = ActiveReactions(flowsheet, setId);
             var gibbs = type == ObjectType.RCT_Gibbs;
 
-            slots.Add(new SpecificationSlot("Reaction set", "ReactionSetID", active, "", !gibbs, active > 0,
-                gibbs ? "A Gibbs reactor can minimise over the elements alone, without any reactions listed." :
-                        active + " active reaction(s) in the set."));
+            slots.Add(new SpecificationSlot(L10n.T("Reaction set"), "ReactionSetID", active, "", !gibbs, active > 0,
+                gibbs ? L10n.T("A Gibbs reactor can minimise over the elements alone, without any reactions listed.") :
+                        L10n.T("{0} active reaction(s) in the set.", active)));
 
             switch (mode)
             {
                 case "OutletTemperature":
                     var tOut = Num(obj, "OutletTemperature");
-                    slots.Add(new SpecificationSlot("Outlet temperature", "OutletTemperature", tOut, "K", true, tOut.HasValue && tOut.Value > 0, ""));
+                    slots.Add(new SpecificationSlot(L10n.T("Outlet temperature"), "OutletTemperature", tOut, "K", true, tOut.HasValue && tOut.Value > 0, ""));
                     break;
                 case "NonIsothermalNonAdiabatic":
                     var duty = Num(obj, "DeltaQ");
-                    slots.Add(new SpecificationSlot("Heat duty", "DeltaQ", duty, "kW", true, duty.HasValue, "Positive heats the reactor, negative cools it."));
+                    slots.Add(new SpecificationSlot(L10n.T("Heat duty"), "DeltaQ", duty, "kW", true, duty.HasValue, L10n.T("Positive heats the reactor, negative cools it.")));
                     break;
                 case "HeatExchange":
                     var ua = Num(obj, "OverallHeatTransferCoefficient");
                     var tc = Num(obj, "CoolantInletTemperature");
-                    slots.Add(new SpecificationSlot("Overall heat transfer coefficient", "OverallHeatTransferCoefficient", ua, "W/[m2.K]", true, ua.HasValue && ua.Value > 0, ""));
-                    slots.Add(new SpecificationSlot("Coolant inlet temperature", "CoolantInletTemperature", tc, "K", true, tc.HasValue && tc.Value > 0, ""));
+                    slots.Add(new SpecificationSlot(L10n.T("Overall heat transfer coefficient"), "OverallHeatTransferCoefficient", ua, "W/[m2.K]", true, ua.HasValue && ua.Value > 0, ""));
+                    slots.Add(new SpecificationSlot(L10n.T("Coolant inlet temperature"), "CoolantInletTemperature", tc, "K", true, tc.HasValue && tc.Value > 0, ""));
                     break;
                 default:
-                    slots.Add(new SpecificationSlot("Thermal mode", "ReactorOperationMode", null, "", false, true,
-                        mode == "Adiabatic" ? "The duty is zero: the outlet temperature follows from the heat of reaction." :
-                                              "Outlet at the inlet temperature; the duty is computed."));
+                    slots.Add(new SpecificationSlot(L10n.T("Thermal mode"), "ReactorOperationMode", null, "", false, true,
+                        mode == "Adiabatic" ? L10n.T("The duty is zero: the outlet temperature follows from the heat of reaction.") :
+                                              L10n.T("Outlet at the inlet temperature; the duty is computed.")));
                     break;
             }
 
             if (type == ObjectType.RCT_CSTR)
             {
                 var volume = Num(obj, "Volume");
-                slots.Add(new SpecificationSlot("Reactor volume", "Volume", volume, "m3", true, volume.HasValue && volume.Value > 0, ""));
-                slots.Add(Optional("Headspace", "Headspace", Num(obj, "Headspace"), "m3", "Vapour space above the liquid."));
+                slots.Add(new SpecificationSlot(L10n.T("Reactor volume"), "Volume", volume, "m3", true, volume.HasValue && volume.Value > 0, ""));
+                slots.Add(Optional("Headspace", "Headspace", Num(obj, "Headspace"), "m3", L10n.T("Vapour space above the liquid.")));
             }
             else if (type == ObjectType.RCT_PFR)
             {
                 var volume = Num(obj, "Volume");
                 var length = Num(obj, "Length");
-                slots.Add(new SpecificationSlot("Reactor volume", "Volume", volume, "m3", true, volume.HasValue && volume.Value > 0, ""));
-                slots.Add(new SpecificationSlot("Reactor length", "Length", length, "m", true, length.HasValue && length.Value > 0,
-                    "Volume and length together fix the diameter."));
-                slots.Add(Optional("Catalyst loading", "CatalystLoading", Num(obj, "CatalystLoading"), "kg/m3", "Read by heterogeneous kinetics only."));
+                slots.Add(new SpecificationSlot(L10n.T("Reactor volume"), "Volume", volume, "m3", true, volume.HasValue && volume.Value > 0, ""));
+                slots.Add(new SpecificationSlot(L10n.T("Reactor length"), "Length", length, "m", true, length.HasValue && length.Value > 0,
+                    L10n.T("Volume and length together fix the diameter.")));
+                slots.Add(Optional(L10n.T("Catalyst loading"), "CatalystLoading", Num(obj, "CatalystLoading"), "kg/m3", L10n.T("Read by heterogeneous kinetics only.")));
             }
 
-            slots.Add(Optional("Pressure drop", "DeltaP", Num(obj, "DeltaP"), "Pa", "0 by default."));
+            slots.Add(Optional(L10n.T("Pressure drop"), "DeltaP", Num(obj, "DeltaP"), "Pa", L10n.T("0 by default.")));
 
             var kind = type.ToString().Replace("RCT_", "");
-            var note = kind == "Conversion" ? "The conversion of each reaction is set on the reaction itself, in the reaction manager."
-                     : kind == "Equilibrium" ? "The equilibrium constants come from the reactions; the reactor adds only the thermal mode."
-                     : kind == "Gibbs" ? "Minimises Gibbs energy at the outlet temperature and pressure."
-                     : "Kinetic reactor: the rate expressions on the reactions and the volume fix the conversion.";
+            var note = kind == "Conversion" ? L10n.T("The conversion of each reaction is set on the reaction itself, in the reaction manager.")
+                     : kind == "Equilibrium" ? L10n.T("The equilibrium constants come from the reactions; the reactor adds only the thermal mode.")
+                     : kind == "Gibbs" ? L10n.T("Minimises Gibbs energy at the outlet temperature and pressure.")
+                     : L10n.T("Kinetic reactor: the rate expressions on the reactions and the volume fix the conversion.");
 
             return new ObjectDegreesOfFreedom(tag, kind + " reactor", mode, true, slots, note);
         }
@@ -829,18 +828,18 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
                     var value = Num(entry.Value, "SpecValue");
                     var kind = Text(entry.Value, "SepSpec").Replace('_', ' ');
                     var units = Text(entry.Value, "SpecUnit");
-                    slots.Add(new SpecificationSlot(entry.Key + " to the specified outlet", "ComponentSepSpecs[" + entry.Key + "]",
+                    slots.Add(new SpecificationSlot(L10n.T("{0} to the specified outlet", entry.Key), "ComponentSepSpecs[" + entry.Key + "]",
                         value, units, false, true, kind));
                     if (value.HasValue && value.Value > 0) anyNonZero = true;
                     count++;
                 }
             }
 
-            slots.Insert(0, new SpecificationSlot("At least one compound split", "ComponentSepSpecs", count, "", true, anyNonZero,
-                anyNonZero ? "" : "Every split is zero, so everything leaves through the other outlet."));
+            slots.Insert(0, new SpecificationSlot(L10n.T("At least one compound split"), "ComponentSepSpecs", count, "", true, anyNonZero,
+                anyNonZero ? "" : L10n.T("Every split is zero, so everything leaves through the other outlet.")));
 
             return new ObjectDegreesOfFreedom(tag, "ComponentSeparator", "Outlet " + (Num(obj, "SpecifiedStreamIndex") + 1), true, slots,
-                "One split per compound, as a fraction or a flow, to the outlet you chose.");
+                L10n.T("One split per compound, as a fraction or a flow, to the outlet you chose."));
         }
 
         // ── Logical objects ───────────────────────────────────────────────────
@@ -851,14 +850,14 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
             var controlled = PropertyId(obj, "PROP_SP_1");
             var slots = new List<SpecificationSlot>
             {
-                new SpecificationSlot("Manipulated variable", "ManipulatedObjectData", null, "", true, !string.IsNullOrEmpty(manipulated),
-                    "The specification the adjust is allowed to change."),
-                new SpecificationSlot("Controlled variable", "ControlledObjectData", null, "", true, !string.IsNullOrEmpty(controlled),
-                    "The result the adjust drives to the set-point."),
+                new SpecificationSlot(L10n.T("Manipulated variable"), "ManipulatedObjectData", null, "", true, !string.IsNullOrEmpty(manipulated),
+                    L10n.T("The specification the adjust is allowed to change.")),
+                new SpecificationSlot(L10n.T("Controlled variable"), "ControlledObjectData", null, "", true, !string.IsNullOrEmpty(controlled),
+                    L10n.T("The result the adjust drives to the set-point.")),
                 new SpecificationSlot("Set-point", "AdjustValue", Num(obj, "AdjustValue"), "", true, true, "")
             };
             return new ObjectDegreesOfFreedom(tag, "Adjust", "", true, slots,
-                "An adjust frees one specification and imposes one target, so the flowsheet's degrees of freedom do not change.");
+                L10n.T("An adjust frees one specification and imposes one target, so the flowsheet's degrees of freedom do not change."));
         }
 
         private static ObjectDegreesOfFreedom Spec(ISimulationObject obj, string tag)
@@ -867,19 +866,19 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
             var target = PropertyId(obj, "PROP_SP_1");
             var slots = new List<SpecificationSlot>
             {
-                new SpecificationSlot("Source variable", "SourceObjectData", null, "", true, !string.IsNullOrEmpty(source), ""),
-                new SpecificationSlot("Target variable", "TargetObjectData", null, "", true, !string.IsNullOrEmpty(target),
-                    "Receives the source value through the expression."),
+                new SpecificationSlot(L10n.T("Source variable"), "SourceObjectData", null, "", true, !string.IsNullOrEmpty(source), ""),
+                new SpecificationSlot(L10n.T("Target variable"), "TargetObjectData", null, "", true, !string.IsNullOrEmpty(target),
+                    L10n.T("Receives the source value through the expression.")),
                 new SpecificationSlot("Expression", "Expression", null, "", true, true, Text(obj, "Expression"))
             };
             return new ObjectDegreesOfFreedom(tag, "Specification", "", true, slots,
-                "A specification block writes one value from another, replacing a specification you would otherwise type.");
+                L10n.T("A specification block writes one value from another, replacing a specification you would otherwise type."));
         }
 
         private static ObjectDegreesOfFreedom Recycle(ISimulationObject obj, string tag)
         {
             return new ObjectDegreesOfFreedom(tag, "Recycle", "", true, new List<SpecificationSlot>(),
-                "A recycle doesn't need a specification; it tears the loop and iterates until its inlet matches its outlet.");
+                L10n.T("A recycle doesn't need a specification; it tears the loop and iterates until its inlet matches its outlet."));
         }
 
         // ── Helpers ───────────────────────────────────────────────────────────

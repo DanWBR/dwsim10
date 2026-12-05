@@ -18,6 +18,7 @@ Imports DWSIM.Interfaces.Enums.GraphicObjects
 Imports DWSIM.Drawing.SkiaSharp.GraphicObjects.Shapes
 Imports System.Text
 Imports DWSIM.UI.Shared.Avalonia
+Imports DWSIM.Localization
 
 Namespace Reactors
 
@@ -124,7 +125,7 @@ Namespace Reactors
         ''' <returns>The string "Gibbs Reactor (Reaktoro)".</returns>
         Public Overrides Function GetDisplayName() As String
 
-            Return "Gibbs Reactor (Reaktoro)"
+            Return L10n.T("Gibbs Reactor (Reaktoro)")
 
         End Function
 
@@ -132,7 +133,7 @@ Namespace Reactors
         ''' <returns>The string "Gibbs Reactor (Reaktoro)".</returns>
         Public Overrides Function GetDisplayDescription() As String
 
-            Return "Gibbs Reactor (Reaktoro)"
+            Return L10n.T("Gibbs Reactor (Reaktoro)")
 
         End Function
 

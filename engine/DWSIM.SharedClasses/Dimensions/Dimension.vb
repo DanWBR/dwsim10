@@ -1,4 +1,5 @@
 ﻿Imports DWSIM.Interfaces.Enums
+Imports DWSIM.Localization
 
 Public Class Dimension
 
@@ -32,41 +33,41 @@ Public Class Dimension
 
         Select Case Name
             Case DimensionName.Area
-                Return "Area"
+                Return L10n.T("Area")
             Case DimensionName.Diameter
-                Return "Diameter"
+                Return L10n.T("Diameter")
             Case DimensionName.Flow
-                Return "Flow"
+                Return L10n.T("Flow")
             Case DimensionName.Efficiency
-                Return "Efficiency"
+                Return L10n.T("Efficiency")
             Case DimensionName.Head
-                Return "Head"
+                Return L10n.T("Head")
             Case DimensionName.HeatDuty
-                Return "Heat Duty"
+                Return L10n.T("Heat Duty")
             Case DimensionName.Height
-                Return "Height"
+                Return L10n.T("Height")
             Case DimensionName.Length
-                Return "Length"
+                Return L10n.T("Length")
             Case DimensionName.NotDefined
-                Return "Not Defined"
+                Return L10n.T("Not Defined")
             Case DimensionName.NumberOfCells
-                Return "Number of Cells"
+                Return L10n.T("Number of Cells")
             Case DimensionName.NumberofPackings
-                Return "Number of Packings"
+                Return L10n.T("Number of Packings")
             Case DimensionName.NumberOfSections
-                Return "Number of Sections"
+                Return L10n.T("Number of Sections")
             Case DimensionName.NumberOfTrays
-                Return "Number of Trays"
+                Return L10n.T("Number of Trays")
             Case DimensionName.NumberOfTubes
-                Return "Number of Tubes"
+                Return L10n.T("Number of Tubes")
             Case DimensionName.Power
-                Return "Power"
+                Return L10n.T("Power")
             Case DimensionName.Pressure
-                Return "Pressure"
+                Return L10n.T("Pressure")
             Case DimensionName.PressureDifference
-                Return "Pressure Difference"
+                Return L10n.T("Pressure Difference")
             Case DimensionName.Volume
-                Return "Volume"
+                Return L10n.T("Volume")
         End Select
 
     End Function

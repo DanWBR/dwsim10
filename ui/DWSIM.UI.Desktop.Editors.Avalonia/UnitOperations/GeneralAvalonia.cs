@@ -140,7 +140,7 @@ namespace DWSIM.UI.Desktop.Editors
                     }
                     catch (Exception ex)
                     {
-                        rg.FlowSheet?.ShowMessage("Could not rebuild the element matrix: " + ex.Message,
+                        rg.FlowSheet?.ShowMessage(L10n.T("Could not rebuild the element matrix: {0}", ex.Message),
                             IFlowsheet.MessageType.GeneralError);
                     }
                     rebuild();

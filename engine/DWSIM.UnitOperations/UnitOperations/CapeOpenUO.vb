@@ -34,6 +34,7 @@ Imports DWSIM.SharedClasses
 Imports DWSIM.Interfaces.Enums
 Imports DWSIM.Drawing.SkiaSharp.GraphicObjects
 Imports System.Threading
+Imports DWSIM.Localization
 
 Namespace UnitOperations
 
@@ -158,7 +159,7 @@ Namespace UnitOperations
                         End If
                         Instantiate(True)
                     Else
-                        FlowSheet?.ShowMessage("Error creating ChemSep column: ChemSep is not installed or cannot be accessed by DWSIM.", IFlowsheet.MessageType.GeneralError)
+                        FlowSheet?.ShowMessage(L10n.T("Error creating ChemSep column: ChemSep is not installed or cannot be accessed by DWSIM."), IFlowsheet.MessageType.GeneralError)
                     End If
 
                 Else
@@ -168,7 +169,7 @@ Namespace UnitOperations
 
             Else
 
-                FlowSheet.ShowMessage("CAPE-OPEN Unit Operations are not supported on macOS and Linux. They will run in read-only bypass mode on these systems.", IFlowsheet.MessageType.Warning)
+                FlowSheet.ShowMessage(L10n.T("CAPE-OPEN Unit Operations are not supported on macOS and Linux. They will run in read-only bypass mode on these systems."), IFlowsheet.MessageType.Warning)
 
             End If
 
@@ -201,7 +202,7 @@ Namespace UnitOperations
                     CreateConnectors()
                     If chemsep Then Edit()
                 Catch ex As Exception
-                    Me.FlowSheet.ShowMessage("Error creating CAPE-OPEN Unit Operation: " & ex.ToString, IFlowsheet.MessageType.GeneralError)
+                    Me.FlowSheet.ShowMessage(L10n.T("Error creating CAPE-OPEN Unit Operation: {0}", ex.ToString), IFlowsheet.MessageType.GeneralError)
                 End Try
             End If
         End Sub
@@ -264,13 +265,13 @@ Namespace UnitOperations
                     Try
                         If _couo Is Nothing Then _couo = Activator.CreateInstance(t)
                     Catch ex As Exception
-                        FlowSheet?.ShowMessage("Error creating CAPE-OPEN Unit Operation instance: " & ex.ToString, IFlowsheet.MessageType.GeneralError)
+                        FlowSheet?.ShowMessage(L10n.T("Error creating CAPE-OPEN Unit Operation instance: {0}", ex.ToString), IFlowsheet.MessageType.GeneralError)
                     End Try
                 End If
 
             Else
 
-                FlowSheet.ShowMessage("CAPE-OPEN Unit Operations are not supported on macOS and Linux. They will run in read-only bypass mode on these systems.", IFlowsheet.MessageType.Warning)
+                FlowSheet.ShowMessage(L10n.T("CAPE-OPEN Unit Operations are not supported on macOS and Linux. They will run in read-only bypass mode on these systems."), IFlowsheet.MessageType.Warning)
 
             End If
 
@@ -287,7 +288,7 @@ Namespace UnitOperations
                         _restorefromcollections = False
                     Catch ex As Exception
                         'couldn't restore data from IStream. Will restore using port and parameter collections instead.
-                        FlowSheet?.ShowMessage(Me.GraphicObject.Tag + ": Error restoring persisted data from CAPE-OPEN Object - " + ex.Message.ToString(), IFlowsheet.MessageType.GeneralError)
+                        FlowSheet?.ShowMessage(L10n.T("{0}: Error restoring persisted data from CAPE-OPEN Object - {1}", Me.GraphicObject.Tag, ex.Message.ToString()), IFlowsheet.MessageType.GeneralError)
                         _restorefromcollections = True
                     End Try
                 Else
@@ -298,7 +299,7 @@ Namespace UnitOperations
                             myuo2.Load(_istr)
                             _restorefromcollections = False
                         Catch ex As Exception
-                            FlowSheet?.ShowMessage(Me.ComponentName & ": error loading CAPE-OPEN Unit Operation - " & DescribeCapeError(ex, _couo), IFlowsheet.MessageType.GeneralError)
+                            FlowSheet?.ShowMessage(L10n.T("{0}: error loading CAPE-OPEN Unit Operation - {1}", Me.ComponentName, DescribeCapeError(ex, _couo)), IFlowsheet.MessageType.GeneralError)
                             _restorefromcollections = True
                         End Try
                     End If
@@ -346,7 +347,7 @@ Namespace UnitOperations
                             End Using
                         Catch ex As Exception
                             Me.FlowSheet.ShowMessage(Me.ComponentName & ": " & DescribeCapeError(ex, _couo), IFlowsheet.MessageType.GeneralError)
-                            Me.FlowSheet.ShowMessage(Me.GraphicObject.Tag + ": Error saving data from CAPE-OPEN Object - " + ex.Message.ToString(), IFlowsheet.MessageType.GeneralError)
+                            Me.FlowSheet.ShowMessage(L10n.T("{0}: Error saving data from CAPE-OPEN Object - {1}", Me.GraphicObject.Tag, ex.Message.ToString()), IFlowsheet.MessageType.GeneralError)
                         End Try
                     End If
                 Else
@@ -363,7 +364,7 @@ Namespace UnitOperations
                             End Using
                         Catch ex As Exception
                             Me.FlowSheet.ShowMessage(Me.GraphicObject.Tag & ": " & DescribeCapeError(ex, _couo), IFlowsheet.MessageType.GeneralError)
-                            Me.FlowSheet.ShowMessage(Me.GraphicObject.Tag + ": Error saving data from CAPE-OPEN Object - " + ex.Message.ToString(), IFlowsheet.MessageType.GeneralError)
+                            Me.FlowSheet.ShowMessage(L10n.T("{0}: Error saving data from CAPE-OPEN Object - {1}", Me.GraphicObject.Tag, ex.Message.ToString()), IFlowsheet.MessageType.GeneralError)
                         End Try
                     End If
                 End If
@@ -708,8 +709,7 @@ Namespace UnitOperations
                                 End If
                             End If
                         Catch ex As Exception
-                            FlowSheet?.ShowMessage(If(GraphicObject IsNot Nothing, GraphicObject.Tag, ComponentName) & ": the component did not accept the value of parameter '" &
-                                                   CType(myparam, ICapeIdentification).ComponentName & "': " & DescribeCapeError(ex, myuo), IFlowsheet.MessageType.Warning)
+                            FlowSheet?.ShowMessage(L10n.T("{0}: the component did not accept the value of parameter '{1}': {2}", If(GraphicObject IsNot Nothing, GraphicObject.Tag, ComponentName), CType(myparam, ICapeIdentification).ComponentName, DescribeCapeError(ex, myuo)), IFlowsheet.MessageType.Warning)
                         End Try
                     Next
                 End If
@@ -1199,7 +1199,7 @@ Namespace UnitOperations
 
                     Catch ex As Exception
 
-                        Me.FlowSheet.ShowMessage("Error creating CAPE-OPEN Unit Operation: " & ex.ToString, IFlowsheet.MessageType.GeneralError)
+                        Me.FlowSheet.ShowMessage(L10n.T("Error creating CAPE-OPEN Unit Operation: {0}", ex.ToString), IFlowsheet.MessageType.GeneralError)
 
                     End Try
                 End If
@@ -1208,7 +1208,7 @@ Namespace UnitOperations
 
                 If Not _seluo Is Nothing Then
 
-                    FlowSheet.ShowMessage("CAPE-OPEN Unit Operations are not supported on macOS and Linux. They will run in read-only bypass mode on these systems.", IFlowsheet.MessageType.Warning)
+                    FlowSheet.ShowMessage(L10n.T("CAPE-OPEN Unit Operations are not supported on macOS and Linux. They will run in read-only bypass mode on these systems."), IFlowsheet.MessageType.Warning)
 
                 End If
 
@@ -1384,13 +1384,13 @@ Namespace UnitOperations
                     Try
                         myuo.Validate(msg)
                         If Not myuo.ValStatus = CapeValidationStatus.CAPE_VALID Then
-                            Me.FlowSheet.ShowMessage(Me.GraphicObject.Tag + ": CAPE-OPEN Unit Operation not validated. Reason: " + msg, IFlowsheet.MessageType.GeneralError)
+                            Me.FlowSheet.ShowMessage(L10n.T("{0}: CAPE-OPEN Unit Operation not validated. Reason: {1}", Me.GraphicObject.Tag, msg), IFlowsheet.MessageType.GeneralError)
                             For Each c As Interfaces.IConnectionPoint In Me.GraphicObject.OutputConnectors
                                 If c.Type = ConType.ConEn Then
                                     If c.IsAttached Then c.AttachedConnector.AttachedTo.Calculated = False
                                 End If
                             Next
-                            Throw New Exception("CAPE-OPEN Unit Operation not validated. Reason: " + msg)
+                            Throw New Exception(L10n.T("CAPE-OPEN Unit Operation not validated. Reason: {0}", msg))
                         End If
                         ' a failed solve of the unit's own solver process can stop on a message box; the guard
                         ' closes it, as the user's click would, and the text goes to the log
@@ -1399,7 +1399,7 @@ Namespace UnitOperations
                             LastCalculationDialogs = guard.Dialogs
                         End Using
                         For Each d In LastCalculationDialogs
-                            Me.FlowSheet.ShowMessage(Me.GraphicObject.Tag & ": the unit operation's solver showed a message, closed by DWSIM: " & d, IFlowsheet.MessageType.Warning)
+                            Me.FlowSheet.ShowMessage(L10n.T("{0}: the unit operation's solver showed a message, closed by DWSIM: {1}", Me.GraphicObject.Tag, d), IFlowsheet.MessageType.Warning)
                         Next
                         UpdateParams()
                         For Each c As Interfaces.IConnectionPoint In Me.GraphicObject.OutputConnectors
@@ -1542,8 +1542,7 @@ Namespace UnitOperations
                     If mode = CapeParamMode.CAPE_OUTPUT Then
                         ' RestoreParams never sends an output, so storing the value here would only make
                         ' GetPropertyValue report a setting the component does not have
-                        FlowSheet?.ShowMessage(If(GraphicObject IsNot Nothing, GraphicObject.Tag, ComponentName) & ": parameter '" & prop &
-                                               "' is an output of the component; change it in the component's own editor.", IFlowsheet.MessageType.Warning)
+                        FlowSheet?.ShowMessage(L10n.T("{0}: parameter '{1}' is an output of the component; change it in the component's own editor.", If(GraphicObject IsNot Nothing, GraphicObject.Tag, ComponentName), prop), IFlowsheet.MessageType.Warning)
                         Return False
                     End If
                     If TypeOf p Is Auxiliary.CapeOpen.CapeArrayParameter Then

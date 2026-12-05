@@ -31,6 +31,7 @@ Imports SkiaSharp
 Imports System.Text.RegularExpressions
 Imports System.Xml
 Imports DWSIM.ExtensionMethods
+Imports DWSIM.Localization
 
 ''' <summary>
 ''' Abstract base class for all DWSIM flowsheet implementations.
@@ -2789,7 +2790,7 @@ Imports DWSIM.ExtensionMethods
             End If
 
         Catch ex As Exception
-            excs.Add(New Exception("Error Loading Flowsheet Settings", ex))
+            excs.Add(New Exception(L10n.T("Error Loading Flowsheet Settings"), ex))
         End Try
 
         If xdoc.Element("DWSIM_Simulation_Data").Element("DynamicProperties") IsNot Nothing Then
@@ -2827,7 +2828,7 @@ Imports DWSIM.ExtensionMethods
 
             Catch ex As Exception
 
-                excs.Add(New Exception("Error Loading Dynamic Properties", ex))
+                excs.Add(New Exception(L10n.T("Error Loading Dynamic Properties"), ex))
 
             End Try
 
@@ -2851,7 +2852,7 @@ Imports DWSIM.ExtensionMethods
                 Options.SelectedComponents(xel.Element("Name").Value).LoadData(xel.Elements.ToList)
             Next
         Catch ex As Exception
-            excs.Add(New Exception("Error Loading Compound Information", ex))
+            excs.Add(New Exception(L10n.T("Error Loading Compound Information"), ex))
         End Try
 
         data = xdoc.Element("DWSIM_Simulation_Data").Element("PropertyPackages").Elements.ToList
@@ -2866,7 +2867,7 @@ Imports DWSIM.ExtensionMethods
                     If AvailablePropertyPackages.ContainsKey(thermockey) Then
                         obj = AvailablePropertyPackages(thermockey).ReturnInstance(xel.Element("Type").Value)
                     Else
-                        Throw New Exception("The ThermoC bridge library was not found. Please download and install it in order to run this simulation.")
+                        Throw New Exception(L10n.T("The ThermoC bridge library was not found. Please download and install it in order to run this simulation."))
                     End If
                 Else
                     Dim ppkey As String = xel.Element("ComponentName").Value
@@ -2881,7 +2882,7 @@ Imports DWSIM.ExtensionMethods
                         If AvailablePropertyPackages.ContainsKey(ppkey) Then
                             obj = AvailablePropertyPackages(ppkey).ReturnInstance(ptype)
                         Else
-                            Throw New Exception("The " & ppkey & " Property Package library was not found. Please download and install it in order to run this simulation.")
+                            Throw New Exception(L10n.T("The {0} Property Package library was not found. Please download and install it in order to run this simulation.", ppkey))
                         End If
                     End If
                 End If
@@ -2891,7 +2892,7 @@ Imports DWSIM.ExtensionMethods
                 obj.Flowsheet = Me
                 Options.PropertyPackages.Add(obj.UniqueID, obj)
             Catch ex As Exception
-                excs.Add(New Exception("Error Loading Property Package Information", ex))
+                excs.Add(New Exception(L10n.T("Error Loading Property Package Information"), ex))
             End Try
         Next
 
@@ -2942,7 +2943,7 @@ Imports DWSIM.ExtensionMethods
                 End If
                 objlist.Add(obj)
             Catch ex As Exception
-                excs.Add(New Exception("Error Loading Unit Operation Information", ex))
+                excs.Add(New Exception(L10n.T("Error Loading Unit Operation Information"), ex))
             End Try
         Next
 
@@ -2962,7 +2963,7 @@ Imports DWSIM.ExtensionMethods
                 obj.LoadData(xel.Elements.ToList)
                 Options.ReactionSets.Add(obj.ID, obj)
             Catch ex As Exception
-                excs.Add(New Exception("Error Loading Reaction Set Information", ex))
+                excs.Add(New Exception(L10n.T("Error Loading Reaction Set Information"), ex))
             End Try
         Next
 
@@ -2974,7 +2975,7 @@ Imports DWSIM.ExtensionMethods
                 obj.LoadData(xel.Elements.ToList)
                 Options.Reactions.Add(obj.ID, obj)
             Catch ex As Exception
-                excs.Add(New Exception("Error Loading Reaction Information", ex))
+                excs.Add(New Exception(L10n.T("Error Loading Reaction Information"), ex))
             End Try
         Next
 
@@ -3000,7 +3001,7 @@ Imports DWSIM.ExtensionMethods
             Try
                 DirectCast(DynamicsManager, ICustomXMLSerialization).LoadData(data)
             Catch ex As Exception
-                excs.Add(New Exception("Error Loading Dynamics Manager Information", ex))
+                excs.Add(New Exception(L10n.T("Error Loading Dynamics Manager Information"), ex))
             End Try
 
         End If
@@ -3015,7 +3016,7 @@ Imports DWSIM.ExtensionMethods
                     obj.LoadData(xel.Elements.ToList)
                     OptimizationCollection.Add(obj)
                 Catch ex As Exception
-                    excs.Add(New Exception("Error Loading Optimization Case Information", ex))
+                    excs.Add(New Exception(L10n.T("Error Loading Optimization Case Information"), ex))
                 End Try
             Next
 
@@ -3031,7 +3032,7 @@ Imports DWSIM.ExtensionMethods
                     obj.LoadData(xel.Elements.ToList)
                     SensAnalysisCollection.Add(obj)
                 Catch ex As Exception
-                    excs.Add(New Exception("Error Loading Sensitivity Analysis Case Information", ex))
+                    excs.Add(New Exception(L10n.T("Error Loading Sensitivity Analysis Case Information"), ex))
                 End Try
             Next
 
@@ -3054,7 +3055,7 @@ Imports DWSIM.ExtensionMethods
                         FlowsheetOptions.PetroleumAssays.Add(obj.Name, obj)
                     End If
                 Catch ex As Exception
-                    excs.Add(New Exception("Error Loading Petroleum Assay Information", ex))
+                    excs.Add(New Exception(L10n.T("Error Loading Petroleum Assay Information"), ex))
                 End Try
             Next
 
@@ -3073,7 +3074,7 @@ Imports DWSIM.ExtensionMethods
                     obj.LoadData(xel.Elements.ToList)
                     Scripts.Add(obj.ID, obj)
                 Catch ex As Exception
-                    excs.Add(New Exception("Error Loading Script Item Information", ex))
+                    excs.Add(New Exception(L10n.T("Error Loading Script Item Information"), ex))
                 End Try
                 i += 1
             Next
@@ -3093,7 +3094,7 @@ Imports DWSIM.ExtensionMethods
                     obj.LoadData(xel.Elements.ToList)
                     Charts.Add(obj.ID, obj)
                 Catch ex As Exception
-                    excs.Add(New Exception("Error Loading Chart Item Information", ex))
+                    excs.Add(New Exception(L10n.T("Error Loading Chart Item Information"), ex))
                 End Try
                 i += 1
             Next
@@ -3113,7 +3114,7 @@ Imports DWSIM.ExtensionMethods
                     obj.LoadData(xel.Elements.ToList)
                     ParticleSizeDistributions.Add(obj)
                 Catch ex As Exception
-                    excs.Add(New Exception("Error Loading PSD Item Information", ex))
+                    excs.Add(New Exception(L10n.T("Error Loading PSD Item Information"), ex))
                 End Try
                 i += 1
             Next
@@ -3145,13 +3146,13 @@ Imports DWSIM.ExtensionMethods
                 'throw errors
                 Throw New AggregateException(excs)
             Else
-                ShowMessage("Some errors where found while parsing the XML file. The simulation might not work as expected. Please read the subsequent messages for more details.", IFlowsheet.MessageType.GeneralError)
+                ShowMessage(L10n.T("Some errors where found while parsing the XML file. The simulation might not work as expected. Please read the subsequent messages for more details."), IFlowsheet.MessageType.GeneralError)
                 For Each ex As Exception In excs
                     ShowMessage(ex.Message.ToString & ": " & ex.InnerException.ToString, IFlowsheet.MessageType.GeneralError)
                 Next
             End If
         Else
-            ShowMessage("Data loaded successfully.", IFlowsheet.MessageType.Information)
+            ShowMessage(L10n.T("Data loaded successfully."), IFlowsheet.MessageType.Information)
         End If
 
     End Sub
@@ -3492,7 +3493,7 @@ Imports DWSIM.ExtensionMethods
                     End If
                 End If
             Catch ex As Exception
-                excs.Add(New Exception("Error Loading Flowsheet Graphic Objects", ex))
+                excs.Add(New Exception(L10n.T("Error Loading Flowsheet Graphic Objects"), ex))
             End Try
         Next
 
@@ -3529,7 +3530,7 @@ Imports DWSIM.ExtensionMethods
                     End If
                 End If
             Catch ex As Exception
-                excs.Add(New Exception("Error Loading Flowsheet Object Connection Information", ex))
+                excs.Add(New Exception(L10n.T("Error Loading Flowsheet Object Connection Information"), ex))
             End Try
         Next
 
@@ -3575,7 +3576,7 @@ Imports DWSIM.ExtensionMethods
                     End If
                 End If
             Catch ex As Exception
-                excs.Add(New Exception("Error Loading Flowsheet Object Connection Information", ex))
+                excs.Add(New Exception(L10n.T("Error Loading Flowsheet Object Connection Information"), ex))
             End Try
         Next
         For Each kv In portNames
@@ -3624,7 +3625,7 @@ Imports DWSIM.ExtensionMethods
                     End If
                 End If
             Catch ex As Exception
-                excs.Add(New Exception("Error Loading Flowsheet Graphic Objects", ex))
+                excs.Add(New Exception(L10n.T("Error Loading Flowsheet Graphic Objects"), ex))
             End Try
         Next
 
@@ -3637,7 +3638,7 @@ Imports DWSIM.ExtensionMethods
             Try
                 SimulationObjects.Add(obj.Name, obj)
             Catch ex As Exception
-                excs.Add(New Exception("Error Loading Unit Operation Information", ex))
+                excs.Add(New Exception(L10n.T("Error Loading Unit Operation Information"), ex))
             End Try
         Next
 
@@ -3693,7 +3694,7 @@ Imports DWSIM.ExtensionMethods
                     DirectCast(so, CapeOpenUO).UpdatePortsFromConnectors()
                 End If
             Catch ex As Exception
-                excs.Add(New Exception("Error Loading Unit Operation Connection Information", ex))
+                excs.Add(New Exception(L10n.T("Error Loading Unit Operation Connection Information"), ex))
             End Try
         Next
 
@@ -3886,7 +3887,7 @@ Imports DWSIM.ExtensionMethods
         Try
             Process.Start(New ProcessStartInfo(url) With {.UseShellExecute = True})
         Catch ex As Exception
-            ShowMessage(title & ": open " & url, IFlowsheet.MessageType.Information)
+            ShowMessage(L10n.T("{0}: open {1}", title, url), IFlowsheet.MessageType.Information)
         End Try
 
     End Sub
@@ -3974,9 +3975,9 @@ Imports DWSIM.ExtensionMethods
         For Each scr As Script In Scripts.Values
             If scr.Linked And scr.LinkedEventType = sourceevent And scr.LinkedObjectType = sourceobj And scr.LinkedObjectName = sourceobjname Then
                 If scr.LinkedObjectName <> "" Then
-                    ShowMessage("Running script '" & scr.Title & "' for event '" & scr.LinkedEventType.ToString & "', linked to '" & SimulationObjects(scr.LinkedObjectName).GraphicObject.Tag & "'...", IFlowsheet.MessageType.Information)
+                    ShowMessage(L10n.T("Running script '{0}' for event '{1}', linked to '{2}'...", scr.Title, scr.LinkedEventType.ToString, SimulationObjects(scr.LinkedObjectName).GraphicObject.Tag), IFlowsheet.MessageType.Information)
                 Else
-                    ShowMessage("Running script '" & scr.Title & "' for event '" & scr.LinkedEventType.ToString & "'", IFlowsheet.MessageType.Information)
+                    ShowMessage(L10n.T("Running script '{0}' for event '{1}'", scr.Title, scr.LinkedEventType.ToString), IFlowsheet.MessageType.Information)
                 End If
                 If scr.PythonInterpreter = Enums.Scripts.Interpreter.IronPython Then
                     RunScript_IronPython(scr.ScriptText)
@@ -4503,7 +4504,7 @@ Label_00CC:
             source.Execute(scope)
         Catch ex As Exception
             Dim ops As ExceptionOperations = engine.GetService(Of ExceptionOperations)()
-            ShowMessage("Error running script: " & ops.FormatException(ex).ToString, IFlowsheet.MessageType.GeneralError)
+            ShowMessage(L10n.T("Error running script: {0}", ops.FormatException(ex).ToString), IFlowsheet.MessageType.GeneralError)
         Finally
             engine.Runtime.Shutdown()
             engine = Nothing
@@ -4568,7 +4569,7 @@ Label_00CC:
 
                 Catch ex As Exception
 
-                    ShowMessage("Error running script: " & ex.Message.ToString, IFlowsheet.MessageType.GeneralError)
+                    ShowMessage(L10n.T("Error running script: {0}", ex.Message.ToString), IFlowsheet.MessageType.GeneralError)
 
                 Finally
 
@@ -4625,7 +4626,7 @@ Label_00CC:
 
                 Catch ex As Exception
 
-                    ShowMessage("Error running script: " & ex.ToString, IFlowsheet.MessageType.GeneralError)
+                    ShowMessage(L10n.T("Error running script: {0}", ex.ToString), IFlowsheet.MessageType.GeneralError)
 
                 Finally
 
@@ -4755,9 +4756,9 @@ Label_00CC:
         ' the same compound from two databases (same CAS number): the first one loaded
         If matches.Count > 1 AndAlso matches.Select(Function(k) AvailableCompounds(k).CAS_Number).Distinct().Count() = 1 Then Return AvailableCompounds(matches(0))
         If matches.Count > 1 Then
-            Throw New KeyNotFoundException(String.Format("Compound '{0}' matches {1}; give the name exactly as listed.", name, String.Join(", ", matches)))
+            Throw New KeyNotFoundException(L10n.T("Compound '{0}' matches {1}; give the name exactly as listed.", name, String.Join(", ", matches)))
         End If
-        Throw New KeyNotFoundException(String.Format("Compound '{0}' isn't in the compound database.", name))
+        Throw New KeyNotFoundException(L10n.T("Compound '{0}' isn't in the compound database.", name))
     End Function
 
     Public Function GetPropertyPackage(name As String) As IPropertyPackage Implements IFlowsheet.GetPropertyPackage
@@ -5629,7 +5630,7 @@ Label_00CC:
                         Options.LoadData(data)
                         Options.EnabledUndoRedo = False
                     Catch ex As Exception
-                        excs.Add(New Exception("Error Loading Flowsheet Settings", ex))
+                        excs.Add(New Exception(L10n.T("Error Loading Flowsheet Settings"), ex))
                     End Try
 
                 End If
@@ -5698,7 +5699,7 @@ Label_00CC:
                                 FlowsheetSurface.DrawingObjects.Add(obj)
                             End If
                         Catch ex As Exception
-                            excs.Add(New Exception("Error Loading Flowsheet Graphic Objects", ex))
+                            excs.Add(New Exception(L10n.T("Error Loading Flowsheet Graphic Objects"), ex))
                         End Try
                     Next
 
@@ -5725,7 +5726,7 @@ Label_00CC:
                                 End If
                             End If
                         Catch ex As Exception
-                            excs.Add(New Exception("Error Loading Flowsheet Object Connection Information", ex))
+                            excs.Add(New Exception(L10n.T("Error Loading Flowsheet Object Connection Information"), ex))
                         End Try
                     Next
 
@@ -5779,7 +5780,7 @@ Label_00CC:
                                 End If
                             End If
                         Catch ex As Exception
-                            excs.Add(New Exception("Error Loading Flowsheet Object Connection Information", ex))
+                            excs.Add(New Exception(L10n.T("Error Loading Flowsheet Object Connection Information"), ex))
                         End Try
                     Next
                     For Each kv In portNames
@@ -5824,7 +5825,7 @@ Label_00CC:
                                                Try
                                                    Options.SelectedComponents(xel.Element("Name").Value).LoadData(xel.Elements.ToList)
                                                Catch ex As Exception
-                                                   excs.Add(New Exception("Error Loading Compound Information", ex))
+                                                   excs.Add(New Exception(L10n.T("Error Loading Compound Information"), ex))
                                                End Try
                                            End Sub)
 
@@ -5867,7 +5868,7 @@ Label_00CC:
 
                     Catch ex As Exception
 
-                        excs.Add(New Exception("Error Loading Dynamic Properties", ex))
+                        excs.Add(New Exception(L10n.T("Error Loading Dynamic Properties"), ex))
 
                     End Try
 
@@ -5910,7 +5911,7 @@ Label_00CC:
                             obj.Flowsheet = Me
                             Options.PropertyPackages.Add(obj.UniqueID, obj)
                         Catch ex As Exception
-                            excs.Add(New Exception("Error Loading Property Package Information", ex))
+                            excs.Add(New Exception(L10n.T("Error Loading Property Package Information"), ex))
                         End Try
                     Next
 
@@ -5980,7 +5981,7 @@ Label_00CC:
                             End If
                             objlist.Add(obj)
                         Catch ex As Exception
-                            excs.Add(New Exception("Error Loading Unit Operation Information", ex))
+                            excs.Add(New Exception(L10n.T("Error Loading Unit Operation Information"), ex))
                         End Try
                     Next
 
@@ -5991,7 +5992,7 @@ Label_00CC:
                             Dim id = obj.Name
                             SimulationObjects.Add(id, obj)
                         Catch ex As Exception
-                            excs.Add(New Exception("Error Loading Unit Operation Information", ex))
+                            excs.Add(New Exception(L10n.T("Error Loading Unit Operation Information"), ex))
                         End Try
                     Next
 
@@ -6028,7 +6029,7 @@ Label_00CC:
                                 DirectCast(so, CapeOpenUO).UpdatePortsFromConnectors()
                             End If
                         Catch ex As Exception
-                            excs.Add(New Exception("Error Loading Unit Operation Connection Information", ex))
+                            excs.Add(New Exception(L10n.T("Error Loading Unit Operation Connection Information"), ex))
                         End Try
                     Next
 
@@ -6048,7 +6049,7 @@ Label_00CC:
                             obj.LoadData(xel.Elements.ToList)
                             Options.ReactionSets.Add(obj.ID, obj)
                         Catch ex As Exception
-                            excs.Add(New Exception("Error Loading Reaction Set Information", ex))
+                            excs.Add(New Exception(L10n.T("Error Loading Reaction Set Information"), ex))
                         End Try
                     Next
 
@@ -6062,7 +6063,7 @@ Label_00CC:
                             obj.LoadData(xel.Elements.ToList)
                             Options.Reactions.Add(obj.ID, obj)
                         Catch ex As Exception
-                            excs.Add(New Exception("Error Loading Reaction Information", ex))
+                            excs.Add(New Exception(L10n.T("Error Loading Reaction Information"), ex))
                         End Try
                     Next
 
@@ -6075,7 +6076,7 @@ Label_00CC:
                     Try
                         DirectCast(DynamicsManager, ICustomXMLSerialization).LoadData(data)
                     Catch ex As Exception
-                        excs.Add(New Exception("Error Loading Dynamics Manager Information", ex))
+                        excs.Add(New Exception(L10n.T("Error Loading Dynamics Manager Information"), ex))
                     End Try
 
                 End If
@@ -6093,7 +6094,7 @@ Label_00CC:
                             obj.LoadData(xel.Elements.ToList)
                             Scripts.Add(obj.ID, obj)
                         Catch ex As Exception
-                            excs.Add(New Exception("Error Loading Script Item Information", ex))
+                            excs.Add(New Exception(L10n.T("Error Loading Script Item Information"), ex))
                         End Try
                         i += 1
                     Next
@@ -6113,7 +6114,7 @@ Label_00CC:
                             obj.LoadData(xel.Elements.ToList)
                             Charts.Add(obj.ID, obj)
                         Catch ex As Exception
-                            excs.Add(New Exception("Error Loading Chart Item Information", ex))
+                            excs.Add(New Exception(L10n.T("Error Loading Chart Item Information"), ex))
                         End Try
                         i += 1
                     Next
@@ -6592,7 +6593,7 @@ Label_00CC:
                 ppmap(original) = obj.UniqueID
                 If id IsNot Nothing Then ppmap(id) = obj.UniqueID
             Catch ex As Exception
-                excs.Add(New Exception("Error Loading Property Package Information", ex))
+                excs.Add(New Exception(L10n.T("Error Loading Property Package Information"), ex))
             End Try
         Next
 

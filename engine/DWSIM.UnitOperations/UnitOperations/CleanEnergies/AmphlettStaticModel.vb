@@ -1,5 +1,6 @@
 ﻿Imports System.Globalization
 Imports System.Text
+Imports DWSIM.Localization
 
 Namespace UnitOperations.Auxiliary
 
@@ -94,7 +95,7 @@ Namespace UnitOperations.Auxiliary
                 iStart = iEnd
                 iEnd = tmp
             End If
-            If iStep = 0 Then Throw New ArgumentException("The current step must not be zero.")
+            If iStep = 0 Then Throw New ArgumentException(L10n.T("The current step must not be zero."))
             Dim digits As Integer = Decimals(iStep)
 
             Dim res As New Result With {.N = N, .Lambda = lambda}

@@ -29,6 +29,7 @@ Imports DWSIM.SharedClasses
 Imports DWSIM.UnitOperations.UnitOperations.Auxiliary
 Imports DWSIM.Interfaces.Enums
 Imports System.IO
+Imports DWSIM.Localization
 
 Namespace UnitOperations.Auxiliary
 
@@ -236,13 +237,13 @@ Namespace UnitOperations
                 End If
 
                 If Not File.Exists(Filename) Then
-                    Throw New Exception("Definition file '" & Filename & "' :" & FlowSheet.GetTranslatedString("Oarquivonoexisteoufo"))
+                    Throw New Exception(L10n.T("Definition file '{0}' :{1}", Filename, FlowSheet.GetTranslatedString("Oarquivonoexisteoufo")))
                 End If
 
             Else
 
                 If Not FlowSheet.FileDatabaseProvider.CheckIfExists(EmbeddedFileName) Then
-                    Throw New Exception("Definition file '" & EmbeddedFileName & "' :" & FlowSheet.GetTranslatedString("Oarquivonoexisteoufo"))
+                    Throw New Exception(L10n.T("Definition file '{0}' :{1}", EmbeddedFileName, FlowSheet.GetTranslatedString("Oarquivonoexisteoufo")))
                 End If
 
             End If
@@ -437,7 +438,7 @@ Namespace UnitOperations
                                     mybook.Close(saveChanges:=True)
                                     xcl.Quit()
                                     xcl.Dispose()
-                                    Throw New Exception("Flash calculation error")
+                                    Throw New Exception(L10n.T("Flash calculation error"))
                                 End Try
 
                                 Hout += H2 * SMass
@@ -527,7 +528,7 @@ Namespace UnitOperations
 
                     MassBal = 100 * (Wout - Win) / (Win)
                     If Math.Abs(MassBal) > 0.001 Then
-                        FlowSheet.ShowMessage(Me.GraphicObject.Tag & ": " & "Mass balance error: " & MassBal & "%", IFlowsheet.MessageType.GeneralError)
+                        FlowSheet.ShowMessage(L10n.T("{0}: Mass balance error: {1}%", Me.GraphicObject.Tag, MassBal), IFlowsheet.MessageType.GeneralError)
                     End If
 
                     If File.Exists(tmpfile) Then
@@ -563,7 +564,7 @@ Namespace UnitOperations
                     If My.Computer.FileSystem.FileExists(Filename) Then
                         xcl = GS.ExcelFile.Load(Filename)
                     Else
-                        Throw New Exception("Definition file '" & Filename & "' :" & FlowSheet.GetTranslatedString("Oarquivonoexisteoufo"))
+                        Throw New Exception(L10n.T("Definition file '{0}' :{1}", Filename, FlowSheet.GetTranslatedString("Oarquivonoexisteoufo")))
                     End If
                 End If
 
@@ -739,7 +740,7 @@ Namespace UnitOperations
                                 H2 = tmp.CalculatedEnthalpy
                                 .Phases(0).Properties.enthalpy = H2
                             Catch ex As Exception
-                                Throw New Exception("Flash calculation error")
+                                Throw New Exception(L10n.T("Flash calculation error"))
                             End Try
 
                             Hout += H2 * SMass
@@ -799,7 +800,7 @@ Namespace UnitOperations
 
                 MassBal = 100 * (Wout - Win) / (Win)
                 If Math.Abs(MassBal) > 0.001 Then
-                    FlowSheet.ShowMessage(Me.GraphicObject.Tag & ": " & "Mass balance error: " & MassBal & "%", IFlowsheet.MessageType.GeneralError)
+                    FlowSheet.ShowMessage(L10n.T("{0}: Mass balance error: {1}%", Me.GraphicObject.Tag, MassBal), IFlowsheet.MessageType.GeneralError)
                 End If
 
                 If File.Exists(tmpfile) Then
@@ -1299,7 +1300,7 @@ Namespace UnitOperations
                 Dim mysheetOut = pk.Workbook.Worksheets("Output")
 
                 If mysheetIn Is Nothing Or mysheetOut Is Nothing Then
-                    Throw New Exception("The workbook needs an 'Input' and an 'Output' sheet.")
+                    Throw New Exception(L10n.T("The workbook needs an 'Input' and an 'Output' sheet."))
                 End If
 
                 Dim Ti, Pi, Hi, Wi, T2, P2, H2, Hin, Hout, Win, Wout, MassBal As Double
@@ -1358,7 +1359,7 @@ Namespace UnitOperations
                 Try
                     XL.CalculationExtension.Calculate(pk.Workbook)
                 Catch ex As XL.FormulaParsing.Exceptions.CircularReferenceException
-                    Throw New Exception("The workbook has a circular reference, which the internal spreadsheet engine does not iterate. Use Excel or remove the circular reference.", ex)
+                    Throw New Exception(L10n.T("The workbook has a circular reference, which the internal spreadsheet engine does not iterate. Use Excel or remove the circular reference."), ex)
                 End Try
 
                 '======= read results =================================================================
@@ -1401,7 +1402,7 @@ Namespace UnitOperations
                                 H2 = tmp.CalculatedEnthalpy
                                 .Phases(0).Properties.enthalpy = H2
                             Catch ex As Exception
-                                Throw New Exception("Flash calculation error")
+                                Throw New Exception(L10n.T("Flash calculation error"))
                             End Try
 
                             Hout += H2 * SMass
@@ -1443,12 +1444,12 @@ Namespace UnitOperations
                 ParamsLoaded = True
 
                 If failed.Count > 0 Then
-                    FlowSheet.ShowMessage(Me.GraphicObject.Tag & ": " & "parameters that did not evaluate to a number in the internal spreadsheet engine: " & String.Join(", ", failed), IFlowsheet.MessageType.Warning)
+                    FlowSheet.ShowMessage(L10n.T("{0}: parameters that did not evaluate to a number in the internal spreadsheet engine: {1}", Me.GraphicObject.Tag, String.Join(", ", failed)), IFlowsheet.MessageType.Warning)
                 End If
 
                 MassBal = 100 * (Wout - Win) / (Win)
                 If Math.Abs(MassBal) > 0.001 Then
-                    FlowSheet.ShowMessage(Me.GraphicObject.Tag & ": " & "Mass balance error: " & MassBal & "%", IFlowsheet.MessageType.GeneralError)
+                    FlowSheet.ShowMessage(L10n.T("{0}: Mass balance error: {1}%", Me.GraphicObject.Tag, MassBal), IFlowsheet.MessageType.GeneralError)
                 End If
 
             End Using
@@ -1609,20 +1610,20 @@ Namespace UnitOperations
 
             istr.PropertyPackage.CurrentMaterialStream = istr
 
-            str.AppendLine("Spreadsheet Block: " & Me.GraphicObject.Tag)
-            str.AppendLine("Property Package: " & Me.PropertyPackage.ComponentName)
+            str.AppendLine(L10n.T("Spreadsheet Block: {0}", Me.GraphicObject.Tag))
+            str.AppendLine(L10n.T("Property Package: {0}", Me.PropertyPackage.ComponentName))
             str.AppendLine()
-            str.AppendLine("Calculation parameters")
+            str.AppendLine(L10n.T("Calculation parameters"))
             str.AppendLine()
-            str.AppendLine("    Spreadsheet Path: " & Filename)
+            str.AppendLine(("    " & L10n.T("Spreadsheet Path: {0}", Filename)))
             str.AppendLine()
-            str.AppendLine("Input Parameters")
+            str.AppendLine(L10n.T("Input Parameters"))
             str.AppendLine()
             For Each par In InputParams.Values
                 str.AppendLine("    " + par.Name + ": " + par.Value.ToString(numberformat) + " " + par.Unit)
             Next
             str.AppendLine()
-            str.AppendLine("Output Parameters")
+            str.AppendLine(L10n.T("Output Parameters"))
             str.AppendLine()
             For Each par In OutputParams.Values
                 str.AppendLine("    " + par.Name + ": " + par.Value.ToString(numberformat) + " " + par.Unit)

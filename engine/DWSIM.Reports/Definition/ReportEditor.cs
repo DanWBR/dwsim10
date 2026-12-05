@@ -49,10 +49,10 @@ namespace DWSIM.Reports
         }
 
         /// <summary>A new report with every section that applies to the flowsheet.</summary>
-        public ReportDefinition New(string name = "Report")
+        public ReportDefinition New(string name = null)
         {
             var d = Fresh();
-            d.Name = ReportStore.FreeName(Definitions, name);
+            d.Name = ReportStore.FreeName(Definitions, string.IsNullOrWhiteSpace(name) ? L10n.T("Report") : name);
             Definitions.Add(d);
             return Current = d;
         }

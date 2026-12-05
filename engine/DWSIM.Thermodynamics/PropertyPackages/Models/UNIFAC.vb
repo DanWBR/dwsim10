@@ -19,6 +19,7 @@
 Imports Microsoft.VisualBasic.FileIO
 Imports DWSIM.MathOps.MathEx
 Imports System.Linq
+Imports DWSIM.Localization
 
 Namespace PropertyPackages.Auxiliary
 
@@ -461,20 +462,17 @@ Namespace PropertyPackages.Auxiliary
                                 If Not Me.UnifGroups.InteracParam(g1).ContainsKey(g2) Then
                                     If Me.UnifGroups.InteracParam.ContainsKey(g2) Then
                                         If Not Me.UnifGroups.InteracParam(g2).ContainsKey(g1) Then
-                                            Throw New Exception("UNIFAC Error: Could not find interaction parameter for groups " & Me.UnifGroups.Groups(id1).GroupName & " / " &
-                                                            Me.UnifGroups.Groups(id2).GroupName & ". Activity coefficient calculation will give you inconsistent results for this system.")
+                                            Throw New Exception(L10n.T("UNIFAC Error: Could not find interaction parameter for groups {0} / {1}. Activity coefficient calculation will give you inconsistent results for this system.", Me.UnifGroups.Groups(id1).GroupName, Me.UnifGroups.Groups(id2).GroupName))
                                         End If
                                     End If
                                 End If
                             Else
                                 If Me.UnifGroups.InteracParam.ContainsKey(g2) Then
                                     If Not Me.UnifGroups.InteracParam(g2).ContainsKey(g1) Then
-                                        Throw New Exception("UNIFAC Error: Could not find interaction parameter for groups " & Me.UnifGroups.Groups(id1 + 1).GroupName & " / " &
-                                                        Me.UnifGroups.Groups(id2).GroupName & ". Activity coefficient calculation will give you inconsistent results for this system.")
+                                        Throw New Exception(L10n.T("UNIFAC Error: Could not find interaction parameter for groups {0} / {1}. Activity coefficient calculation will give you inconsistent results for this system.", Me.UnifGroups.Groups(id1 + 1).GroupName, Me.UnifGroups.Groups(id2).GroupName))
                                     End If
                                 Else
-                                    Throw New Exception("UNIFAC Error: Could not find interaction parameter for groups " & Me.UnifGroups.Groups(id1 + 1).GroupName & " / " &
-                                                    Me.UnifGroups.Groups(id2).GroupName & ". Activity coefficient calculation will give you inconsistent results for this system.")
+                                    Throw New Exception(L10n.T("UNIFAC Error: Could not find interaction parameter for groups {0} / {1}. Activity coefficient calculation will give you inconsistent results for this system.", Me.UnifGroups.Groups(id1 + 1).GroupName, Me.UnifGroups.Groups(id2).GroupName))
                                 End If
                             End If
                         End If

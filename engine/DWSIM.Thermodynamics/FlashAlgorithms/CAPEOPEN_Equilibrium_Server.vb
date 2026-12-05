@@ -22,6 +22,7 @@ Imports DWSIM.SharedClasses
 Imports CapeOpen
 Imports System.IO
 Imports DWSIM.Interfaces
+Imports DWSIM.Localization
 
 Namespace PropertyPackages.Auxiliary.FlashAlgorithms
 
@@ -332,7 +333,7 @@ Namespace PropertyPackages.Auxiliary.FlashAlgorithms
                 tmppp = Nothing
             Catch ex As Exception
                 Dim ecu As CapeOpen.ECapeUser = _coes
-                PP.CurrentMaterialStream.Flowsheet.ShowMessage(_coes.ComponentName & ": CAPE-OPEN Exception " & ecu.code & " at " & ecu.interfaceName & "." & ecu.scope & ". Reason: " & ecu.description, Interfaces.IFlowsheet.MessageType.GeneralError)
+                PP.CurrentMaterialStream.Flowsheet.ShowMessage(L10n.T("{0}: CAPE-OPEN Exception {1} at {2}.{3}. Reason: {4}", _coes.ComponentName, ecu.code, ecu.interfaceName, ecu.scope, ecu.description), Interfaces.IFlowsheet.MessageType.GeneralError)
                 Throw ex
             End Try
 
@@ -383,7 +384,7 @@ Namespace PropertyPackages.Auxiliary.FlashAlgorithms
                 tmppp = Nothing
             Catch ex As Exception
                 Dim ecu As CapeOpen.ECapeUser = _coes
-                PP.CurrentMaterialStream.Flowsheet.ShowMessage(_coes.ComponentName & ": CAPE-OPEN Exception " & ecu.code & " at " & ecu.interfaceName & "." & ecu.scope & ". Reason: " & ecu.description, Interfaces.IFlowsheet.MessageType.GeneralError)
+                PP.CurrentMaterialStream.Flowsheet.ShowMessage(L10n.T("{0}: CAPE-OPEN Exception {1} at {2}.{3}. Reason: {4}", _coes.ComponentName, ecu.code, ecu.interfaceName, ecu.scope, ecu.description), Interfaces.IFlowsheet.MessageType.GeneralError)
                 Throw ex
             End Try
 
@@ -434,7 +435,7 @@ Namespace PropertyPackages.Auxiliary.FlashAlgorithms
                 tmppp = Nothing
             Catch ex As Exception
                 Dim ecu As CapeOpen.ECapeUser = _coes
-                PP.CurrentMaterialStream.Flowsheet.ShowMessage(_coes.ComponentName & ": CAPE-OPEN Exception " & ecu.code & " at " & ecu.interfaceName & "." & ecu.scope & ". Reason: " & ecu.description, Interfaces.IFlowsheet.MessageType.GeneralError)
+                PP.CurrentMaterialStream.Flowsheet.ShowMessage(L10n.T("{0}: CAPE-OPEN Exception {1} at {2}.{3}. Reason: {4}", _coes.ComponentName, ecu.code, ecu.interfaceName, ecu.scope, ecu.description), Interfaces.IFlowsheet.MessageType.GeneralError)
                 Throw ex
             End Try
 
@@ -485,7 +486,7 @@ Namespace PropertyPackages.Auxiliary.FlashAlgorithms
                 tmppp = Nothing
             Catch ex As Exception
                 Dim ecu As CapeOpen.ECapeUser = _coes
-                PP.CurrentMaterialStream.Flowsheet.ShowMessage(_coes.ComponentName & ": CAPE-OPEN Exception " & ecu.code & " at " & ecu.interfaceName & "." & ecu.scope & ". Reason: " & ecu.description, Interfaces.IFlowsheet.MessageType.GeneralError)
+                PP.CurrentMaterialStream.Flowsheet.ShowMessage(L10n.T("{0}: CAPE-OPEN Exception {1} at {2}.{3}. Reason: {4}", _coes.ComponentName, ecu.code, ecu.interfaceName, ecu.scope, ecu.description), Interfaces.IFlowsheet.MessageType.GeneralError)
                 Throw ex
             End Try
 
@@ -536,7 +537,7 @@ Namespace PropertyPackages.Auxiliary.FlashAlgorithms
                 tmppp = Nothing
             Catch ex As Exception
                 Dim ecu As CapeOpen.ECapeUser = _coes
-                PP.CurrentMaterialStream.Flowsheet.ShowMessage(_coes.ComponentName & ": CAPE-OPEN Exception " & ecu.code & " at " & ecu.interfaceName & "." & ecu.scope & ". Reason: " & ecu.description, Interfaces.IFlowsheet.MessageType.GeneralError)
+                PP.CurrentMaterialStream.Flowsheet.ShowMessage(L10n.T("{0}: CAPE-OPEN Exception {1} at {2}.{3}. Reason: {4}", _coes.ComponentName, ecu.code, ecu.interfaceName, ecu.scope, ecu.description), Interfaces.IFlowsheet.MessageType.GeneralError)
                 Throw ex
             End Try
 

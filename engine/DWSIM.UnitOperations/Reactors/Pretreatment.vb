@@ -18,6 +18,7 @@ Imports DWSIM.Thermodynamics
 Imports DWSIM.UnitOperations.Streams
 Imports System.Collections.Generic
 Imports DWSIM.UI.Shared.Avalonia
+Imports DWSIM.Localization
 
 Namespace Reactors
 
@@ -358,9 +359,9 @@ Namespace Reactors
         Public Overrides Sub Calculate(Optional ByVal args As Object = Nothing)
 
             If Not Me.GraphicObject.InputConnectors(0).IsAttached Then _
-                Throw New Exception("Pretreatment: Biomass slurry inlet not connected.")
+                Throw New Exception(L10n.T("Pretreatment: Biomass slurry inlet not connected."))
             If Not Me.GraphicObject.OutputConnectors(0).IsAttached Then _
-                Throw New Exception("Pretreatment: Pretreated slurry outlet not connected.")
+                Throw New Exception(L10n.T("Pretreatment: Pretreated slurry outlet not connected."))
 
             Dim ims As MaterialStream =
                 DirectCast(FlowSheet.SimulationObjects(Me.GraphicObject.InputConnectors(0).AttachedConnector.AttachedFrom.Name), MaterialStream).Clone
@@ -606,13 +607,13 @@ Namespace Reactors
         ''' <summary>Returns the localized description string for this reactor type.</summary>
         ''' <returns>A translated description string identifying this reactor type.</returns>
         Public Overrides Function GetDisplayDescription() As String
-            Return "Biomass pretreatment reactor (dilute-acid / steam-explosion / alkaline / organosolv)"
+            Return L10n.T("Biomass pretreatment reactor (dilute-acid / steam-explosion / alkaline / organosolv)")
         End Function
 
         ''' <summary>Returns the localized display name for this reactor type.</summary>
         ''' <returns>A translated name string for this reactor type.</returns>
         Public Overrides Function GetDisplayName() As String
-            Return "Pretreatment Reactor"
+            Return L10n.T("Pretreatment Reactor")
         End Function
 
         ''' <summary>Generates a plain-text results report for this reactor.</summary>
@@ -624,40 +625,40 @@ Namespace Reactors
             Dim s As New Text.StringBuilder
             s.AppendLine("Pretreatment: " & Me.GraphicObject.Tag)
             s.AppendLine("Technology:        " & Technology.ToString())
-            s.AppendLine("Conversion mode:   " & ConversionMode.ToString())
+            s.AppendLine(L10n.T("Conversion mode:   {0}", ConversionMode.ToString()))
             s.AppendLine()
             s.AppendLine("Severity:")
             s.AppendLine("  Temperature:             " & Result_SeverityTemperature_K.ToString(numberformat, ci) & " K")
             s.AppendLine("  log R0:                  " & Result_LogR0.ToString(numberformat, ci) &
-                         If(ResidenceTime_s > 0.0, " (from residence time and temperature)", " (input; residence time is zero)"))
-            s.AppendLine("  Feed solids loading:     " & Result_SolidsLoading_wfrac.ToString(numberformat, ci) & " w/w")
-            s.AppendLine("  Acid in liquid:          " & Result_AcidConcentration_molkg.ToString(numberformat, ci) & " mol/kg")
+                         If(ResidenceTime_s > 0.0, (" " & L10n.T("(from residence time and temperature)")), (" " & L10n.T("(input; residence time is zero)"))))
+            s.AppendLine(("  " & L10n.T("Feed solids loading:     {0} w/w", Result_SolidsLoading_wfrac.ToString(numberformat, ci))))
+            s.AppendLine(("  " & L10n.T("Acid in liquid:          {0} mol/kg", Result_AcidConcentration_molkg.ToString(numberformat, ci))))
             s.AppendLine("  pH (25 C):               " & Result_pH.ToString(numberformat, ci))
-            s.AppendLine("  Combined severity (CSF): " & Result_CombinedSeverity.ToString(numberformat, ci))
+            s.AppendLine(("  " & L10n.T("Combined severity (CSF): {0}", Result_CombinedSeverity.ToString(numberformat, ci))))
             If ConversionMode = PretreatmentConversionMode.Severity AndAlso _kBasis > 0.0 Then
                 Dim basis = If(Technology = PretreatmentType.DiluteAcid, "10^CSF", "R0")
-                s.AppendLine("  k cellulose to glucose:  " & (_kCell1 / _kBasis).ToString(numberformat, ci) & " per unit " & basis)
-                s.AppendLine("  k glucose to HMF:        " & (_kCell2 / _kBasis).ToString(numberformat, ci) & " per unit " & basis)
-                s.AppendLine("  k hemicellulose to xyl.: " & (_kHemi1 / _kBasis).ToString(numberformat, ci) & " per unit " & basis)
-                s.AppendLine("  k xylose to furfural:    " & (_kHemi2 / _kBasis).ToString(numberformat, ci) & " per unit " & basis)
+                s.AppendLine(("  " & L10n.T("k cellulose to glucose:  {0} per unit {1}", (_kCell1 / _kBasis).ToString(numberformat, ci), basis)))
+                s.AppendLine(("  " & L10n.T("k glucose to HMF:        {0} per unit {1}", (_kCell2 / _kBasis).ToString(numberformat, ci), basis)))
+                s.AppendLine(("  " & L10n.T("k hemicellulose to xyl.: {0} per unit {1}", (_kHemi1 / _kBasis).ToString(numberformat, ci), basis)))
+                s.AppendLine(("  " & L10n.T("k xylose to furfural:    {0} per unit {1}", (_kHemi2 / _kBasis).ToString(numberformat, ci), basis)))
             End If
             s.AppendLine()
-            s.AppendLine("Applied conversions:")
-            s.AppendLine("  Cellulose to glucose:    " & (Result_CelluloseConversion * 100).ToString(numberformat, ci) & " %")
-            s.AppendLine("  HMF per glucose formed:  " & (Result_GlucoseToHMF * 100).ToString(numberformat, ci) & " %")
-            s.AppendLine("  Hemicellulose to xylose: " & (Result_HemicelluloseConversion * 100).ToString(numberformat, ci) & " %")
-            s.AppendLine("  Furfural per xylose:     " & (Result_XyloseToFurfural * 100).ToString(numberformat, ci) & " %")
-            s.AppendLine("  Lignin solubilization:   " & (LigninSolubilization * 100).ToString(numberformat, ci) & " %")
+            s.AppendLine(L10n.T("Applied conversions:"))
+            s.AppendLine(("  " & L10n.T("Cellulose to glucose:    {0} %", (Result_CelluloseConversion * 100).ToString(numberformat, ci))))
+            s.AppendLine(("  " & L10n.T("HMF per glucose formed:  {0} %", (Result_GlucoseToHMF * 100).ToString(numberformat, ci))))
+            s.AppendLine(("  " & L10n.T("Hemicellulose to xylose: {0} %", (Result_HemicelluloseConversion * 100).ToString(numberformat, ci))))
+            s.AppendLine(("  " & L10n.T("Furfural per xylose:     {0} %", (Result_XyloseToFurfural * 100).ToString(numberformat, ci))))
+            s.AppendLine(("  " & L10n.T("Lignin solubilization:   {0} %", (LigninSolubilization * 100).ToString(numberformat, ci))))
             s.AppendLine()
             s.AppendLine("Results (kg/s):")
-            s.AppendLine("  Cellulose consumed:     " & Result_CelluloseConsumed_kgs.ToString(numberformat, ci))
-            s.AppendLine("  Hemicellulose consumed: " & Result_HemicelluloseConsumed_kgs.ToString(numberformat, ci))
-            s.AppendLine("  Glucose produced:       " & Result_GlucoseProduced_kgs.ToString(numberformat, ci))
-            s.AppendLine("  Xylose produced:        " & Result_XyloseProduced_kgs.ToString(numberformat, ci))
-            s.AppendLine("  HMF produced:           " & Result_HMFProduced_kgs.ToString(numberformat, ci))
-            s.AppendLine("  Furfural produced:      " & Result_FurfuralProduced_kgs.ToString(numberformat, ci))
-            s.AppendLine("  Acetic acid produced:   " & Result_AceticAcidProduced_kgs.ToString(numberformat, ci))
-            s.AppendLine("  Lignin solubilized:     " & Result_LigninSolubilized_kgs.ToString(numberformat, ci))
+            s.AppendLine(("  " & L10n.T("Cellulose consumed:     {0}", Result_CelluloseConsumed_kgs.ToString(numberformat, ci))))
+            s.AppendLine(("  " & L10n.T("Hemicellulose consumed: {0}", Result_HemicelluloseConsumed_kgs.ToString(numberformat, ci))))
+            s.AppendLine(("  " & L10n.T("Glucose produced:       {0}", Result_GlucoseProduced_kgs.ToString(numberformat, ci))))
+            s.AppendLine(("  " & L10n.T("Xylose produced:        {0}", Result_XyloseProduced_kgs.ToString(numberformat, ci))))
+            s.AppendLine(("  " & L10n.T("HMF produced:           {0}", Result_HMFProduced_kgs.ToString(numberformat, ci))))
+            s.AppendLine(("  " & L10n.T("Furfural produced:      {0}", Result_FurfuralProduced_kgs.ToString(numberformat, ci))))
+            s.AppendLine(("  " & L10n.T("Acetic acid produced:   {0}", Result_AceticAcidProduced_kgs.ToString(numberformat, ci))))
+            s.AppendLine(("  " & L10n.T("Lignin solubilized:     {0}", Result_LigninSolubilized_kgs.ToString(numberformat, ci))))
             Return s.ToString()
         End Function
 

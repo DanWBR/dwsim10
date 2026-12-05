@@ -23,6 +23,7 @@ Imports DWSIM.SharedClasses
 Imports DWSIM.UnitOperations.UnitOperations.Auxiliary
 Imports DWSIM.Thermodynamics.BaseClasses
 Imports DWSIM.Interfaces.Enums
+Imports DWSIM.Localization
 
 ''' <summary>
 ''' Contains auxiliary helper classes, enumerations, and data structures that support unit operation implementations.
@@ -185,10 +186,10 @@ Namespace UnitOperations
         ''' </summary>
         Public Overrides Sub CreateDynamicProperties()
 
-            AddDynamicProperty("Volume", "Internal holdup volume (m3).", 0.1, UnitOfMeasure.volume, 1.0.GetType())
-            AddDynamicProperty("Minimum Pressure", "Minimum dynamic pressure.", 101325.0, UnitOfMeasure.pressure, 1.0.GetType())
-            AddDynamicProperty("Initialize using Inlet Stream", "Initializes volume content from the inlet stream.", True, UnitOfMeasure.none, True.GetType())
-            AddDynamicProperty("Reset Content", "Discards the current holdup at the next run step and builds it again as on a first run (see Initialize using Inlet Stream).", False, UnitOfMeasure.none, True.GetType())
+            AddDynamicProperty("Volume", L10n.T("Internal holdup volume (m3)."), 0.1, UnitOfMeasure.volume, 1.0.GetType())
+            AddDynamicProperty("Minimum Pressure", L10n.T("Minimum dynamic pressure."), 101325.0, UnitOfMeasure.pressure, 1.0.GetType())
+            AddDynamicProperty("Initialize using Inlet Stream", L10n.T("Initializes volume content from the inlet stream."), True, UnitOfMeasure.none, True.GetType())
+            AddDynamicProperty("Reset Content", L10n.T("Discards the current holdup at the next run step and builds it again as on a first run (see Initialize using Inlet Stream)."), False, UnitOfMeasure.none, True.GetType())
 
         End Sub
 
@@ -424,13 +425,13 @@ Namespace UnitOperations
                     With otherstr.Phases(0).Compounds(cs.ComponentID)
                         .MassFlow = instr.Phases(0).Compounds(cs.ComponentID).MassFlow.GetValueOrDefault - specstr.Phases(0).Compounds(cs.ComponentID).MassFlow.GetValueOrDefault
                         If .MassFlow < -0.000001 Then
-                            Throw New Exception(String.Format("Calculated negative mass flow for stream {0}, compound {1} [{2} kg/s].", otherstr.GraphicObject.Tag, cs.ComponentID, .MassFlow))
+                            Throw New Exception(L10n.T("Calculated negative mass flow for stream {0}, compound {1} [{2} kg/s].", otherstr.GraphicObject.Tag, cs.ComponentID, .MassFlow))
                         ElseIf .MassFlow < 0.0 Then
                             .MassFlow = 0.0
                         End If
                         .MolarFlow = instr.Phases(0).Compounds(cs.ComponentID).MolarFlow.GetValueOrDefault - specstr.Phases(0).Compounds(cs.ComponentID).MolarFlow.GetValueOrDefault
                         If .MolarFlow < -0.000001 Then
-                            Throw New Exception(String.Format("Calculated negative molar flow for stream {0}, compound {1} [{2} mol/s].", otherstr.GraphicObject.Tag, cs.ComponentID, .MolarFlow))
+                            Throw New Exception(L10n.T("Calculated negative molar flow for stream {0}, compound {1} [{2} mol/s].", otherstr.GraphicObject.Tag, cs.ComponentID, .MolarFlow))
                         ElseIf .MolarFlow < 0.0 Then
                             .MolarFlow = 0.0
                         End If
@@ -762,7 +763,7 @@ Namespace UnitOperations
         ''' <summary>Returns a human-readable description of the specified property.</summary>
         Public Overrides Function GetPropertyDescription(p As String) As String
             If p.Equals("Specified Stream") Then
-                Return "Select the outlet stream to which the specified separation values will be applied to."
+                Return L10n.T("Select the outlet stream to which the specified separation values will be applied to.")
             Else
                 Return p
             End If

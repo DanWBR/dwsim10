@@ -28,6 +28,7 @@ Imports System.Reflection
 Imports System.Threading.Tasks
 Imports System.Math
 Imports DWSIM.UnitOperations.UnitOperations.Auxiliary.HeatExchanger
+Imports DWSIM.Localization
 
 Namespace UnitOperations
 
@@ -573,21 +574,21 @@ Namespace UnitOperations
         ''' <summary>Creates additional properties for dynamic simulation mode.</summary>
         Public Overrides Sub CreateDynamicProperties()
 
-            AddDynamicProperty("Cold Fluid Flow Conductance", "Flow Conductance (inverse of Resistance) for the Cold Fluid.", 1, UnitOfMeasure.conductance, 1.0.GetType())
-            AddDynamicProperty("Hot Fluid Flow Conductance", "Flow Conductance (inverse of Resistance) for the Hot Fluid.", 1, UnitOfMeasure.conductance, 1.0.GetType())
-            AddDynamicProperty("Volume for Cold Fluid", "Available Volume for Cold Fluid", 1, UnitOfMeasure.volume, 1.0.GetType())
-            AddDynamicProperty("Volume for Hot Fluid", "Available Volume for Cold Fluid", 1, UnitOfMeasure.volume, 1.0.GetType())
-            AddDynamicProperty("Cold Side Pressure", "Dynamic Pressure for the Cold Fluid side.", 101325, UnitOfMeasure.pressure, 1.0.GetType())
-            AddDynamicProperty("Hot Side Pressure", "Dynamic Pressure for the Hot Fluid side.", 101325, UnitOfMeasure.pressure, 1.0.GetType())
-            AddDynamicProperty("Minimum Pressure", "Minimum Dynamic Pressure for this Unit Operation.", 101325, UnitOfMeasure.pressure, 1.0.GetType())
-            AddDynamicProperty("Initialize using Inlet Streams", "Initializes the volume contents with information from the inlet streams, if the content is null.", False, UnitOfMeasure.none, True.GetType())
-            AddDynamicProperty("Reset Contents", "Discards the current holdup at the next run step and builds it again as on a first run (see Initialize using Inlet Stream).", False, UnitOfMeasure.none, True.GetType())
-            AddDynamicProperty("Fouling Rate", "Linear fouling growth rate in m2.K/kW per second. Set to 0 to disable.", 0.0, UnitOfMeasure.none, 1.0.GetType())
-            AddDynamicProperty("Current Fouling Resistance", "Current total fouling resistance (m2.K/kW).", 0.0, UnitOfMeasure.none, 1.0.GetType())
-            AddDynamicProperty("Wall Thermal Mass", "Product of wall mass and specific heat (J/K). Set to 0 for instantaneous heat transfer.", 0.0, UnitOfMeasure.none, 1.0.GetType())
-            AddDynamicProperty("Wall Temperature", "Average wall temperature (K). In multi-cell mode this is the reported mean of the per-cell wall temperatures.", 298.15, UnitOfMeasure.temperature, 1.0.GetType())
-            AddDynamicProperty("Number of Cells", "Number of spatial discretization cells along the exchanger length. 1 = lumped model.", 10, UnitOfMeasure.none, 1.GetType())
-            AddDynamicProperty("Substeps", "Number of internal sub-steps the integration time step is divided into for stability.", 1, UnitOfMeasure.none, 1.GetType())
+            AddDynamicProperty("Cold Fluid Flow Conductance", L10n.T("Flow Conductance (inverse of Resistance) for the Cold Fluid."), 1, UnitOfMeasure.conductance, 1.0.GetType())
+            AddDynamicProperty("Hot Fluid Flow Conductance", L10n.T("Flow Conductance (inverse of Resistance) for the Hot Fluid."), 1, UnitOfMeasure.conductance, 1.0.GetType())
+            AddDynamicProperty("Volume for Cold Fluid", L10n.T("Available Volume for Cold Fluid"), 1, UnitOfMeasure.volume, 1.0.GetType())
+            AddDynamicProperty("Volume for Hot Fluid", L10n.T("Available Volume for Cold Fluid"), 1, UnitOfMeasure.volume, 1.0.GetType())
+            AddDynamicProperty("Cold Side Pressure", L10n.T("Dynamic Pressure for the Cold Fluid side."), 101325, UnitOfMeasure.pressure, 1.0.GetType())
+            AddDynamicProperty("Hot Side Pressure", L10n.T("Dynamic Pressure for the Hot Fluid side."), 101325, UnitOfMeasure.pressure, 1.0.GetType())
+            AddDynamicProperty("Minimum Pressure", L10n.T("Minimum Dynamic Pressure for this Unit Operation."), 101325, UnitOfMeasure.pressure, 1.0.GetType())
+            AddDynamicProperty("Initialize using Inlet Streams", L10n.T("Initializes the volume contents with information from the inlet streams, if the content is null."), False, UnitOfMeasure.none, True.GetType())
+            AddDynamicProperty("Reset Contents", L10n.T("Discards the current holdup at the next run step and builds it again as on a first run (see Initialize using Inlet Stream)."), False, UnitOfMeasure.none, True.GetType())
+            AddDynamicProperty("Fouling Rate", L10n.T("Linear fouling growth rate in m2.K/kW per second. Set to 0 to disable."), 0.0, UnitOfMeasure.none, 1.0.GetType())
+            AddDynamicProperty("Current Fouling Resistance", L10n.T("Current total fouling resistance (m2.K/kW)."), 0.0, UnitOfMeasure.none, 1.0.GetType())
+            AddDynamicProperty("Wall Thermal Mass", L10n.T("Product of wall mass and specific heat (J/K). Set to 0 for instantaneous heat transfer."), 0.0, UnitOfMeasure.none, 1.0.GetType())
+            AddDynamicProperty("Wall Temperature", L10n.T("Average wall temperature (K). In multi-cell mode this is the reported mean of the per-cell wall temperatures."), 298.15, UnitOfMeasure.temperature, 1.0.GetType())
+            AddDynamicProperty("Number of Cells", L10n.T("Number of spatial discretization cells along the exchanger length. 1 = lumped model."), 10, UnitOfMeasure.none, 1.GetType())
+            AddDynamicProperty("Substeps", L10n.T("Number of internal sub-steps the integration time step is divided into for stability."), 1, UnitOfMeasure.none, 1.GetType())
 
         End Sub
 
@@ -878,7 +879,7 @@ Namespace UnitOperations
                             fs = 1.526 * Res ^ -0.129
                         End If
                     Else
-                        Throw New Exception(String.Format("The ratio between tube spacing and tube external diameter needs to be less than or equal to 1.5 (current value: {0})", pitch / de))
+                        Throw New Exception(L10n.T("The ratio between tube spacing and tube external diameter needs to be less than or equal to 1.5 (current value: {0})", pitch / de))
                     End If
                 Case 2, 3
                     If Res < 100 Then
@@ -927,7 +928,7 @@ Namespace UnitOperations
                             fs = 0.718 * Res ^ -0.008
                         End If
                     Else
-                        Throw New Exception(String.Format("The ratio between tube spacing and tube external diameter needs to be less than or equal to 1.5 (current value: {0})", pitch / de))
+                        Throw New Exception(L10n.T("The ratio between tube spacing and tube external diameter needs to be less than or equal to 1.5 (current value: {0})", pitch / de))
                     End If
             End Select
 
@@ -1099,7 +1100,7 @@ Namespace UnitOperations
                      HeatExchangerCalcMode.PinchPoint, HeatExchangerCalcMode.ThermalEfficiency,
                      HeatExchangerCalcMode.ShellandTube_CalcFoulingFactor,
                      HeatExchangerCalcMode.OutletVaporFraction1, HeatExchangerCalcMode.OutletVaporFraction2
-                    Throw New Exception("This calculation mode is not supported while in Dynamic Mode.")
+                    Throw New Exception(L10n.T("This calculation mode is not supported while in Dynamic Mode."))
             End Select
 
             Dim ppHot = StInHot.PropertyPackage
@@ -1342,7 +1343,7 @@ Namespace UnitOperations
             StInCold.SetPressure(AccumulationStreamsCold(coldInletIdx).GetPressure())
 
             If Th2 < Tc_in Or Tc2 > Th_in Then
-                FlowSheet.ShowMessage(Me.GraphicObject.Tag & ": Temperature Cross", IFlowsheet.MessageType.Warning)
+                FlowSheet.ShowMessage(L10n.T("{0}: Temperature Cross", Me.GraphicObject.Tag), IFlowsheet.MessageType.Warning)
             End If
 
         End Sub
@@ -1625,7 +1626,7 @@ Namespace UnitOperations
             ' same way the geometry report does it
             A = n * Nc * Math.PI * de * (L - 2 * de)
 
-            If pitch < de Then Throw New Exception("Invalid input: tube spacing (pitch) is smaller than the tube's external diameter.")
+            If pitch < de Then Throw New Exception(L10n.T("Invalid input: tube spacing (pitch) is smaller than the tube's external diameter."))
 
             If STProperties.Tube_Fluid = 0 Then
                 'cold
@@ -1804,7 +1805,7 @@ Namespace UnitOperations
                             fs = 1.526 * Res ^ -0.129
                         End If
                     Else
-                        Throw New Exception(String.Format("The ratio between tube spacing and tube external diameter needs to be less than or equal to 1.5 (current value: {0})", pitch / de))
+                        Throw New Exception(L10n.T("The ratio between tube spacing and tube external diameter needs to be less than or equal to 1.5 (current value: {0})", pitch / de))
                     End If
                 Case 2, 3
                     If Res < 100 Then
@@ -1853,7 +1854,7 @@ Namespace UnitOperations
                             fs = 0.718 * Res ^ -0.008
                         End If
                     Else
-                        Throw New Exception(String.Format("The ratio between tube spacing and tube external diameter needs to be less than or equal to 1.5 (current value: {0})", pitch / de))
+                        Throw New Exception(L10n.T("The ratio between tube spacing and tube external diameter needs to be less than or equal to 1.5 (current value: {0})", pitch / de))
                     End If
             End Select
 
@@ -1987,8 +1988,7 @@ Namespace UnitOperations
         Private Sub CheckVaporFractionHeatDirection(st As MaterialStream, Q1 As Double, isHot As Boolean)
 
             If (isHot AndAlso Q1 < -0.000001) OrElse (Not isHot AndAlso Q1 > 0.000001) Then
-                Throw New Exception(String.Format("The outlet vapor fraction specified for {0} needs {1} heat, but {0} is the {2} side of the exchanger. Specify the vapor fraction of the other stream, or check which stream is on each inlet.",
-                                                  st.GraphicObject?.Tag, If(isHot, "to take", "to give"), If(isHot, "hot", "cold")))
+                Throw New Exception(L10n.T("The outlet vapor fraction specified for {0} needs {1} heat, but {0} is the {2} side of the exchanger. Specify the vapor fraction of the other stream, or check which stream is on each inlet.", st.GraphicObject?.Tag, If(isHot, "to take", "to give"), If(isHot, "hot", "cold")))
             End If
 
         End Sub
@@ -2299,7 +2299,7 @@ Namespace UnitOperations
                     Q = MaxHeatExchange * ThermalEfficiency / 100.0
 
                     If Q.GetValueOrDefault() / MaxHeatExchange > 1.001 Then
-                        Throw New Exception("Defined heat exchange is invalid (higher than the theoretical maximum).")
+                        Throw New Exception(L10n.T("Defined heat exchange is invalid (higher than the theoretical maximum)."))
                     End If
 
                     DeltaHc = Q / Wc
@@ -2418,7 +2418,7 @@ Namespace UnitOperations
 
                                              End Function)
 
-                    If Double.IsNaN(fx) Or Double.IsNaN(dhc) Then Throw New Exception("Error calculating temperature profile.")
+                    If Double.IsNaN(fx) Or Double.IsNaN(dhc) Then Throw New Exception(L10n.T("Error calculating temperature profile."))
 
                     Me.HeatProfile = qprof.ToArray
                     Me.TemperatureProfileCold = tcprof.ToArray
@@ -2550,7 +2550,7 @@ Namespace UnitOperations
                         If DebugMode Then AppendDebugLine(String.Format("Dimensionless Temp Change - P_cold :{0}  P_hot: {1}", PPc, PPh))
 
                         If Double.IsNaN(PPc) Or Double.IsNaN(PPh) Then
-                            Throw New Exception("failed to calculate the Number of Transfer Units (NTU) with the current input and specs")
+                            Throw New Exception(L10n.T("failed to calculate the Number of Transfer Units (NTU) with the current input and specs"))
                         End If
 
                         Tc2 = Tc1 + PPc * (Th1 - Tc1)
@@ -2628,17 +2628,17 @@ Namespace UnitOperations
 
                     Q = Qi
 
-                    If count > 300 Then Throw New Exception("Reached maximum number of iterations! Final Q change: " & Qi - Q_old & " kW ; " & Abs((Qi - Q_old) / Q_old * 100) & " % ")
+                    If count > 300 Then Throw New Exception((L10n.T("Reached maximum number of iterations! Final Q change: {0} kW ; {1} %", Qi - Q_old, Abs((Qi - Q_old) / Q_old * 100)) & " "))
 
                     PIc1 = (1 + StInCold.Phases(1).Properties.molarfraction.GetValueOrDefault) * (1 + StInCold.Phases(2).Properties.molarfraction.GetValueOrDefault) * (1 + StInCold.Phases(7).Properties.molarfraction.GetValueOrDefault)
                     PIh1 = (1 + StInHot.Phases(1).Properties.molarfraction.GetValueOrDefault) * (1 + StInHot.Phases(2).Properties.molarfraction.GetValueOrDefault) * (1 + StInHot.Phases(7).Properties.molarfraction.GetValueOrDefault)
 
-                    If (PIc1 = 2 And PIc2 > 2) Or (PIc1 > 2 And PIc2 = 2) Then FlowSheet.ShowMessage(Me.GraphicObject.Tag & ": Phase change in cold stream detected! Heat exchange result is an aproximation.", IFlowsheet.MessageType.Warning)
-                    If (PIh1 = 2 And PIh2 > 2) Or (PIh1 > 2 And PIh2 = 2) Then FlowSheet.ShowMessage(Me.GraphicObject.Tag & ": Phase change in hot stream detected! Heat exchange result is an aproximation.", IFlowsheet.MessageType.Warning)
+                    If (PIc1 = 2 And PIc2 > 2) Or (PIc1 > 2 And PIc2 = 2) Then FlowSheet.ShowMessage(L10n.T("{0}: Phase change in cold stream detected! Heat exchange result is an aproximation.", Me.GraphicObject.Tag), IFlowsheet.MessageType.Warning)
+                    If (PIh1 = 2 And PIh2 > 2) Or (PIh1 > 2 And PIh2 = 2) Then FlowSheet.ShowMessage(L10n.T("{0}: Phase change in hot stream detected! Heat exchange result is an aproximation.", Me.GraphicObject.Tag), IFlowsheet.MessageType.Warning)
 
                 Case HeatExchangerCalcMode.CalcBothTemp
 
-                    If Q > MaxHeatExchange Then Throw New Exception("Defined heat exchange is invalid (higher than the theoretical maximum).")
+                    If Q > MaxHeatExchange Then Throw New Exception(L10n.T("Defined heat exchange is invalid (higher than the theoretical maximum)."))
 
                     A = Area
                     DeltaHc = Q / Wc
@@ -2689,7 +2689,7 @@ Namespace UnitOperations
                     Hh2 = OverriddenEnthalpy(StInHot, Ph2, Th2, tmp.CalculatedEnthalpy)
                     Q = -Wh * (Hh2 - Hh1)
                     If Q > MaxHeatExchange Then
-                        Throw New Exception(String.Format("Invalid Outlet Temperature for Hot Fluid: {0} kW required but only {1} kW are available", Q, MaxHeatExchange))
+                        Throw New Exception(L10n.T("Invalid Outlet Temperature for Hot Fluid: {0} kW required but only {1} kW are available", Q, MaxHeatExchange))
                     End If
                     DeltaHc = (Q - HeatLoss) / Wc
                     Hc2 = Hc1 + DeltaHc
@@ -2721,7 +2721,7 @@ Namespace UnitOperations
                     Hc2 = OverriddenEnthalpy(StInCold, Pc2, Tc2, tmp.CalculatedEnthalpy)
                     Q = Wc * (Hc2 - Hc1)
                     If Q > MaxHeatExchange Then
-                        Throw New Exception(String.Format("Invalid Outlet Temperature for Cold Fluid: {0} kW required but only {1} kW are available", Q, MaxHeatExchange))
+                        Throw New Exception(L10n.T("Invalid Outlet Temperature for Cold Fluid: {0} kW required but only {1} kW are available", Q, MaxHeatExchange))
                     End If
                     DeltaHh = -(Q + HeatLoss) / Wh
                     Hh2 = Hh1 + DeltaHh
@@ -2757,7 +2757,7 @@ Namespace UnitOperations
                             Hc2 = OverriddenEnthalpy(StInCold, Pc2, Tc2, tmp.CalculatedEnthalpy)
                             Q = Wc * (Hc2 - Hc1)
                             If Q <= 0.0 Then
-                                Throw New ArgumentException(String.Format("The cold fluid outlet temperature ({0:F2} K) is not above the cold fluid inlet ({1:F2} K), so the exchanger would cool the cold fluid. Enter a cold outlet temperature between the cold inlet and the hot inlet ({2:F2} K), or specify the hot fluid outlet.", Tc2, Tc1, Th1))
+                                Throw New ArgumentException(L10n.T("The cold fluid outlet temperature ({0:F2} K) is not above the cold fluid inlet ({1:F2} K), so the exchanger would cool the cold fluid. Enter a cold outlet temperature between the cold inlet and the hot inlet ({2:F2} K), or specify the hot fluid outlet.", Tc2, Tc1, Th1))
                             End If
                             DeltaHh = -(Q + HeatLoss) / Wh
                             Hh2 = Hh1 + DeltaHh
@@ -2779,7 +2779,7 @@ Namespace UnitOperations
                             Hh2 = OverriddenEnthalpy(StInHot, Ph2, Th2, tmp.CalculatedEnthalpy)
                             Q = -Wh * (Hh2 - Hh1)
                             If Q <= 0.0 Then
-                                Throw New ArgumentException(String.Format("The hot fluid outlet temperature ({0:F2} K) is not below the hot fluid inlet ({1:F2} K), so the exchanger would heat the hot fluid. Enter a hot outlet temperature between the cold inlet ({2:F2} K) and the hot inlet, or specify the cold fluid outlet.", Th2, Th1, Tc1))
+                                Throw New ArgumentException(L10n.T("The hot fluid outlet temperature ({0:F2} K) is not below the hot fluid inlet ({1:F2} K), so the exchanger would heat the hot fluid. Enter a hot outlet temperature between the cold inlet ({2:F2} K) and the hot inlet, or specify the cold fluid outlet.", Th2, Th1, Tc1))
                             End If
                             DeltaHc = (Q - HeatLoss) / Wc
                             Hc2 = Hc1 + DeltaHc
@@ -3205,7 +3205,7 @@ Namespace UnitOperations
                         FlowSheet.CheckStatus()
                         icnt += 1
                         If icnt > 100 Then
-                            Throw New Exception("Calculation did not converge in 100 iteratons.")
+                            Throw New Exception(L10n.T("Calculation did not converge in 100 iteratons."))
                         End If
                     Loop Until fx < 0.001
 
@@ -3315,7 +3315,7 @@ Namespace UnitOperations
 
             If CalcMode <> HeatExchangerCalcMode.ThermalEfficiency Then ThermalEfficiency = (Q - HeatLoss) / MaxHeatExchange * 100
 
-            If HeatLoss > Math.Abs(Q.GetValueOrDefault) Then Throw New Exception("Invalid Heat Loss.")
+            If HeatLoss > Math.Abs(Q.GetValueOrDefault) Then Throw New Exception(L10n.T("Invalid Heat Loss."))
 
             IObj?.Paragraphs.Add("<mi>Q/Q_{max}</mi> = " & ThermalEfficiency & " %")
 
@@ -3352,7 +3352,7 @@ Namespace UnitOperations
 
                 If CalculationMode <> HeatExchangerCalcMode.OutletVaporFraction1 And CalculationMode <> HeatExchangerCalcMode.OutletVaporFraction2 Then
                     If Th2 < Tc1 Or Tc2 > Th1 Then
-                        FlowSheet.ShowMessage(Me.GraphicObject.Tag & ": Temperature Cross", IFlowsheet.MessageType.Warning)
+                        FlowSheet.ShowMessage(L10n.T("{0}: Temperature Cross", Me.GraphicObject.Tag), IFlowsheet.MessageType.Warning)
                     End If
                 End If
 
@@ -3861,114 +3861,114 @@ Namespace UnitOperations
             istr = Me.GetInletMaterialStream(0)
             istr2 = Me.GetInletMaterialStream(1)
 
-            str.AppendLine("Heat Exchanger: " & Me.GraphicObject.Tag)
-            str.AppendLine("Property Package: " & Me.PropertyPackage.ComponentName)
+            str.AppendLine(L10n.T("Heat Exchanger: {0}", Me.GraphicObject.Tag))
+            str.AppendLine(L10n.T("Property Package: {0}", Me.PropertyPackage.ComponentName))
             str.AppendLine()
-            str.AppendLine("Inlet conditions (stream 1)")
+            str.AppendLine(L10n.T("Inlet conditions (stream 1)"))
             str.AppendLine()
             istr.PropertyPackage.CurrentMaterialStream = istr
             str.AppendLine("    Temperature: " & SystemsOfUnits.Converter.ConvertFromSI(su.temperature, istr.Phases(0).Properties.temperature.GetValueOrDefault).ToString(numberformat, ci) & " " & su.temperature)
             str.AppendLine("    Pressure: " & SystemsOfUnits.Converter.ConvertFromSI(su.pressure, istr.Phases(0).Properties.pressure.GetValueOrDefault).ToString(numberformat, ci) & " " & su.pressure)
-            str.AppendLine("    Mass flow: " & SystemsOfUnits.Converter.ConvertFromSI(su.massflow, istr.Phases(0).Properties.massflow.GetValueOrDefault).ToString(numberformat, ci) & " " & su.massflow)
-            str.AppendLine("    Volumetric flow: " & SystemsOfUnits.Converter.ConvertFromSI(su.volumetricFlow, istr.Phases(0).Properties.volumetric_flow.GetValueOrDefault).ToString(numberformat, ci) & " " & su.volumetricFlow)
-            str.AppendLine("    Vapor fraction: " & istr.Phases(2).Properties.molarfraction.GetValueOrDefault.ToString(numberformat, ci))
+            str.AppendLine(("    " & L10n.T("Mass flow: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.massflow, istr.Phases(0).Properties.massflow.GetValueOrDefault).ToString(numberformat, ci), su.massflow)))
+            str.AppendLine(("    " & L10n.T("Volumetric flow: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.volumetricFlow, istr.Phases(0).Properties.volumetric_flow.GetValueOrDefault).ToString(numberformat, ci), su.volumetricFlow)))
+            str.AppendLine(("    " & L10n.T("Vapor fraction: {0}", istr.Phases(2).Properties.molarfraction.GetValueOrDefault.ToString(numberformat, ci))))
             str.AppendLine("    Compounds: " & istr.PropertyPackage.RET_VNAMES.ToArrayString)
-            str.AppendLine("    Molar composition: " & istr.PropertyPackage.RET_VMOL(PropertyPackages.Phase.Mixture).ToArrayString(ci))
+            str.AppendLine(("    " & L10n.T("Molar composition: {0}", istr.PropertyPackage.RET_VMOL(PropertyPackages.Phase.Mixture).ToArrayString(ci))))
             str.AppendLine()
-            str.AppendLine("Inlet conditions (stream 2)")
+            str.AppendLine(L10n.T("Inlet conditions (stream 2)"))
             str.AppendLine()
             istr2.PropertyPackage.CurrentMaterialStream = istr2
             str.AppendLine("    Temperature: " & SystemsOfUnits.Converter.ConvertFromSI(su.temperature, istr2.Phases(0).Properties.temperature.GetValueOrDefault).ToString(numberformat, ci) & " " & su.temperature)
             str.AppendLine("    Pressure: " & SystemsOfUnits.Converter.ConvertFromSI(su.pressure, istr2.Phases(0).Properties.pressure.GetValueOrDefault).ToString(numberformat, ci) & " " & su.pressure)
-            str.AppendLine("    Mass flow: " & SystemsOfUnits.Converter.ConvertFromSI(su.massflow, istr2.Phases(0).Properties.massflow.GetValueOrDefault).ToString(numberformat, ci) & " " & su.massflow)
-            str.AppendLine("    Volumetric flow: " & SystemsOfUnits.Converter.ConvertFromSI(su.volumetricFlow, istr2.Phases(0).Properties.volumetric_flow.GetValueOrDefault).ToString(numberformat, ci) & " " & su.volumetricFlow)
-            str.AppendLine("    Vapor fraction: " & istr2.Phases(2).Properties.molarfraction.GetValueOrDefault.ToString(numberformat, ci))
+            str.AppendLine(("    " & L10n.T("Mass flow: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.massflow, istr2.Phases(0).Properties.massflow.GetValueOrDefault).ToString(numberformat, ci), su.massflow)))
+            str.AppendLine(("    " & L10n.T("Volumetric flow: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.volumetricFlow, istr2.Phases(0).Properties.volumetric_flow.GetValueOrDefault).ToString(numberformat, ci), su.volumetricFlow)))
+            str.AppendLine(("    " & L10n.T("Vapor fraction: {0}", istr2.Phases(2).Properties.molarfraction.GetValueOrDefault.ToString(numberformat, ci))))
             str.AppendLine("    Compounds: " & istr2.PropertyPackage.RET_VNAMES.ToArrayString)
-            str.AppendLine("    Molar composition: " & istr2.PropertyPackage.RET_VMOL(PropertyPackages.Phase.Mixture).ToArrayString(ci))
+            str.AppendLine(("    " & L10n.T("Molar composition: {0}", istr2.PropertyPackage.RET_VMOL(PropertyPackages.Phase.Mixture).ToArrayString(ci))))
             str.AppendLine()
-            str.AppendLine("Calculation parameters")
+            str.AppendLine(L10n.T("Calculation parameters"))
             str.AppendLine()
-            str.AppendLine("    Exchanger type: " & Me.FlowDir.ToString)
+            str.AppendLine(("    " & L10n.T("Exchanger type: {0}", Me.FlowDir.ToString)))
             Select Case Me.CalculationMode
                 Case HeatExchangerCalcMode.CalcTempColdOut
-                    str.AppendLine("    Hot fluid outlet temperature: " & SystemsOfUnits.Converter.ConvertFromSI(su.temperature, Me.HotSideOutletTemperature).ToString(numberformat, ci) & " " & su.temperature)
-                    str.AppendLine("    Exchange area: " & SystemsOfUnits.Converter.ConvertFromSI(su.area, Me.Area).ToString(numberformat, ci) & " " & su.area)
+                    str.AppendLine(("    " & L10n.T("Hot fluid outlet temperature: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.temperature, Me.HotSideOutletTemperature).ToString(numberformat, ci), su.temperature)))
+                    str.AppendLine(("    " & L10n.T("Exchange area: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.area, Me.Area).ToString(numberformat, ci), su.area)))
                 Case HeatExchangerCalcMode.CalcTempHotOut
-                    str.AppendLine("    Cold fluid outlet temperature: " & SystemsOfUnits.Converter.ConvertFromSI(su.temperature, Me.ColdSideOutletTemperature).ToString(numberformat, ci) & " " & su.temperature)
-                    str.AppendLine("    Exchange area: " & SystemsOfUnits.Converter.ConvertFromSI(su.area, Me.Area).ToString(numberformat, ci) & " " & su.area)
+                    str.AppendLine(("    " & L10n.T("Cold fluid outlet temperature: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.temperature, Me.ColdSideOutletTemperature).ToString(numberformat, ci), su.temperature)))
+                    str.AppendLine(("    " & L10n.T("Exchange area: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.area, Me.Area).ToString(numberformat, ci), su.area)))
                 Case HeatExchangerCalcMode.CalcBothTemp
-                    str.AppendLine("    Heat exchanged: " & SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, Me.Q).ToString(numberformat, ci) & " " & su.heatflow)
-                    str.AppendLine("    Exchange area: " & SystemsOfUnits.Converter.ConvertFromSI(su.area, Me.Area).ToString(numberformat, ci) & " " & su.area)
+                    str.AppendLine(("    " & L10n.T("Heat exchanged: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, Me.Q).ToString(numberformat, ci), su.heatflow)))
+                    str.AppendLine(("    " & L10n.T("Exchange area: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.area, Me.Area).ToString(numberformat, ci), su.area)))
                 Case HeatExchangerCalcMode.CalcArea
-                    str.AppendLine("    Overall heat transfer coefficient: " & SystemsOfUnits.Converter.ConvertFromSI(su.heat_transf_coeff, Me.OverallCoefficient).ToString(numberformat, ci) & " " & su.heat_transf_coeff)
+                    str.AppendLine(("    " & L10n.T("Overall heat transfer coefficient: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.heat_transf_coeff, Me.OverallCoefficient).ToString(numberformat, ci), su.heat_transf_coeff)))
                     If Me.DefinedTemperature = SpecifiedTemperature.Cold_Fluid Then
-                        str.AppendLine("    Cold fluid outlet temperature: " & SystemsOfUnits.Converter.ConvertFromSI(su.temperature, Me.ColdSideOutletTemperature).ToString(numberformat, ci) & " " & su.temperature)
+                        str.AppendLine(("    " & L10n.T("Cold fluid outlet temperature: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.temperature, Me.ColdSideOutletTemperature).ToString(numberformat, ci), su.temperature)))
                     Else
-                        str.AppendLine("    Hot fluid outlet temperature: " & SystemsOfUnits.Converter.ConvertFromSI(su.temperature, Me.HotSideOutletTemperature).ToString(numberformat, ci) & " " & su.temperature)
+                        str.AppendLine(("    " & L10n.T("Hot fluid outlet temperature: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.temperature, Me.HotSideOutletTemperature).ToString(numberformat, ci), su.temperature)))
                     End If
                 Case HeatExchangerCalcMode.OutletVaporFraction1
-                    str.AppendLine("    Outlet Vapor Fraction 1: " & OutletVaporFraction1.ToString(numberformat))
+                    str.AppendLine(("    " & L10n.T("Outlet Vapor Fraction 1: {0}", OutletVaporFraction1.ToString(numberformat))))
                 Case HeatExchangerCalcMode.OutletVaporFraction2
-                    str.AppendLine("    Outlet Vapor Fraction 2: " & OutletVaporFraction2.ToString(numberformat))
+                    str.AppendLine(("    " & L10n.T("Outlet Vapor Fraction 2: {0}", OutletVaporFraction2.ToString(numberformat))))
             End Select
-            str.AppendLine("    Hot fluid pressure drop: " & SystemsOfUnits.Converter.ConvertFromSI(su.deltaP, Me.HotSidePressureDrop).ToString(numberformat, ci) & " " & su.deltaP)
-            str.AppendLine("    Cold fluid pressure drop: " & SystemsOfUnits.Converter.ConvertFromSI(su.deltaP, Me.ColdSidePressureDrop).ToString(numberformat, ci) & " " & su.deltaP)
-            str.AppendLine("    Heat loss: " & SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, Me.HeatLoss).ToString(numberformat, ci) & " " & su.heatflow)
+            str.AppendLine(("    " & L10n.T("Hot fluid pressure drop: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.deltaP, Me.HotSidePressureDrop).ToString(numberformat, ci), su.deltaP)))
+            str.AppendLine(("    " & L10n.T("Cold fluid pressure drop: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.deltaP, Me.ColdSidePressureDrop).ToString(numberformat, ci), su.deltaP)))
+            str.AppendLine(("    " & L10n.T("Heat loss: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, Me.HeatLoss).ToString(numberformat, ci), su.heatflow)))
             str.AppendLine()
             str.AppendLine("Results")
             str.AppendLine()
             Select Case Me.CalculationMode
                 Case HeatExchangerCalcMode.CalcTempColdOut
-                    str.AppendLine("    Cold fluid outlet temperature: " & SystemsOfUnits.Converter.ConvertFromSI(su.temperature, Me.ColdSideOutletTemperature).ToString(numberformat, ci) & " " & su.temperature)
-                    str.AppendLine("    Overall heat transfer coefficient: " & SystemsOfUnits.Converter.ConvertFromSI(su.heat_transf_coeff, Me.OverallCoefficient).ToString(numberformat, ci) & " " & su.heat_transf_coeff)
-                    str.AppendLine("    Heat exchanged: " & SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, Me.Q).ToString(numberformat, ci) & " " & su.heatflow)
+                    str.AppendLine(("    " & L10n.T("Cold fluid outlet temperature: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.temperature, Me.ColdSideOutletTemperature).ToString(numberformat, ci), su.temperature)))
+                    str.AppendLine(("    " & L10n.T("Overall heat transfer coefficient: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.heat_transf_coeff, Me.OverallCoefficient).ToString(numberformat, ci), su.heat_transf_coeff)))
+                    str.AppendLine(("    " & L10n.T("Heat exchanged: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, Me.Q).ToString(numberformat, ci), su.heatflow)))
                 Case HeatExchangerCalcMode.CalcTempHotOut
-                    str.AppendLine("    Hot fluid outlet temperature: " & SystemsOfUnits.Converter.ConvertFromSI(su.temperature, Me.HotSideOutletTemperature).ToString(numberformat, ci) & " " & su.temperature)
-                    str.AppendLine("    Overall heat transfer coefficient: " & SystemsOfUnits.Converter.ConvertFromSI(su.heat_transf_coeff, Me.OverallCoefficient).ToString(numberformat, ci) & " " & su.heat_transf_coeff)
-                    str.AppendLine("    Heat exchanged: " & SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, Me.Q).ToString(numberformat, ci) & " " & su.heatflow)
+                    str.AppendLine(("    " & L10n.T("Hot fluid outlet temperature: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.temperature, Me.HotSideOutletTemperature).ToString(numberformat, ci), su.temperature)))
+                    str.AppendLine(("    " & L10n.T("Overall heat transfer coefficient: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.heat_transf_coeff, Me.OverallCoefficient).ToString(numberformat, ci), su.heat_transf_coeff)))
+                    str.AppendLine(("    " & L10n.T("Heat exchanged: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, Me.Q).ToString(numberformat, ci), su.heatflow)))
                 Case HeatExchangerCalcMode.CalcBothTemp
-                    str.AppendLine("    Cold fluid outlet temperature: " & SystemsOfUnits.Converter.ConvertFromSI(su.temperature, Me.ColdSideOutletTemperature).ToString(numberformat, ci) & " " & su.temperature)
-                    str.AppendLine("    Hot fluid outlet temperature: " & SystemsOfUnits.Converter.ConvertFromSI(su.temperature, Me.HotSideOutletTemperature).ToString(numberformat, ci) & " " & su.temperature)
-                    str.AppendLine("    Overall heat transfer coefficient: " & SystemsOfUnits.Converter.ConvertFromSI(su.heat_transf_coeff, Me.OverallCoefficient).ToString(numberformat, ci) & " " & su.heat_transf_coeff)
+                    str.AppendLine(("    " & L10n.T("Cold fluid outlet temperature: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.temperature, Me.ColdSideOutletTemperature).ToString(numberformat, ci), su.temperature)))
+                    str.AppendLine(("    " & L10n.T("Hot fluid outlet temperature: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.temperature, Me.HotSideOutletTemperature).ToString(numberformat, ci), su.temperature)))
+                    str.AppendLine(("    " & L10n.T("Overall heat transfer coefficient: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.heat_transf_coeff, Me.OverallCoefficient).ToString(numberformat, ci), su.heat_transf_coeff)))
                 Case HeatExchangerCalcMode.CalcArea
-                    str.AppendLine("    Heat exchanged: " & SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, Me.Q).ToString(numberformat, ci) & " " & su.heatflow)
-                    str.AppendLine("    Exchange area: " & SystemsOfUnits.Converter.ConvertFromSI(su.area, Me.Area).ToString(numberformat, ci) & " " & su.area)
+                    str.AppendLine(("    " & L10n.T("Heat exchanged: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, Me.Q).ToString(numberformat, ci), su.heatflow)))
+                    str.AppendLine(("    " & L10n.T("Exchange area: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.area, Me.Area).ToString(numberformat, ci), su.area)))
                 Case HeatExchangerCalcMode.ShellandTube_CalcFoulingFactor, HeatExchangerCalcMode.ShellandTube_Rating
-                    str.AppendLine("    Re Shell: " & STProperties.ReS.ToString(numberformat, ci))
-                    str.AppendLine("    Re Tube: " & STProperties.ReT.ToString(numberformat, ci))
+                    str.AppendLine(("    " & L10n.T("Re Shell: {0}", STProperties.ReS.ToString(numberformat, ci))))
+                    str.AppendLine(("    " & L10n.T("Re Tube: {0}", STProperties.ReT.ToString(numberformat, ci))))
                     str.AppendLine("    F Shell: " & SystemsOfUnits.Converter.ConvertFromSI(su.foulingfactor, Me.STProperties.Fs).ToString(numberformat, ci) & " " & su.foulingfactor)
                     str.AppendLine("    F Tube: " & SystemsOfUnits.Converter.ConvertFromSI(su.foulingfactor, Me.STProperties.Ft).ToString(numberformat, ci) & " " & su.foulingfactor)
                     str.AppendLine("    F Pipe: " & SystemsOfUnits.Converter.ConvertFromSI(su.foulingfactor, Me.STProperties.Fc).ToString(numberformat, ci) & " " & su.foulingfactor)
                     str.AppendLine("    F Fouling: " & SystemsOfUnits.Converter.ConvertFromSI(su.foulingfactor, Me.STProperties.Ff).ToString(numberformat, ci) & " " & su.foulingfactor)
-                    str.AppendLine("    Heat exchanged: " & SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, Me.Q).ToString(numberformat, ci) & " " & su.heatflow)
-                    str.AppendLine("    Exchange area: " & SystemsOfUnits.Converter.ConvertFromSI(su.area, Me.Area).ToString(numberformat, ci) & " " & su.area)
-                    str.AppendLine("    Cold fluid outlet temperature: " & SystemsOfUnits.Converter.ConvertFromSI(su.temperature, Me.ColdSideOutletTemperature).ToString(numberformat, ci) & " " & su.temperature)
-                    str.AppendLine("    Hot fluid outlet temperature: " & SystemsOfUnits.Converter.ConvertFromSI(su.temperature, Me.HotSideOutletTemperature).ToString(numberformat, ci) & " " & su.temperature)
-                    str.AppendLine("    Overall heat transfer coefficient: " & SystemsOfUnits.Converter.ConvertFromSI(su.heat_transf_coeff, Me.OverallCoefficient).ToString(numberformat, ci) & " " & su.heat_transf_coeff)
+                    str.AppendLine(("    " & L10n.T("Heat exchanged: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, Me.Q).ToString(numberformat, ci), su.heatflow)))
+                    str.AppendLine(("    " & L10n.T("Exchange area: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.area, Me.Area).ToString(numberformat, ci), su.area)))
+                    str.AppendLine(("    " & L10n.T("Cold fluid outlet temperature: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.temperature, Me.ColdSideOutletTemperature).ToString(numberformat, ci), su.temperature)))
+                    str.AppendLine(("    " & L10n.T("Hot fluid outlet temperature: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.temperature, Me.HotSideOutletTemperature).ToString(numberformat, ci), su.temperature)))
+                    str.AppendLine(("    " & L10n.T("Overall heat transfer coefficient: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.heat_transf_coeff, Me.OverallCoefficient).ToString(numberformat, ci), su.heat_transf_coeff)))
                     str.AppendLine()
-                    str.AppendLine("    Shell & Tube Detailed Results")
+                    str.AppendLine(("    " & L10n.T("Shell & Tube Detailed Results")))
                     str.AppendLine()
-                    str.AppendLine("    TEMA Designation: " & STProperties.GetTEMADesignation(CType(Me.HXType, HeatExchangerType)))
-                    str.AppendLine("    Tube Bundle Diameter: " & SystemsOfUnits.Converter.ConvertFromSI(su.diameter, STProperties.Result_TubeBundleDiameter / 1000).ToString(numberformat, ci) & " " & su.diameter)
-                    str.AppendLine("    Effective Tube Length: " & SystemsOfUnits.Converter.ConvertFromSI(su.distance, STProperties.Result_EffectiveTubeLength).ToString(numberformat, ci) & " " & su.distance)
-                    str.AppendLine("    Heat Transfer Area (External): " & SystemsOfUnits.Converter.ConvertFromSI(su.area, STProperties.Result_HeatTransferArea_External).ToString(numberformat, ci) & " " & su.area)
-                    str.AppendLine("    Heat Transfer Area (Internal): " & SystemsOfUnits.Converter.ConvertFromSI(su.area, STProperties.Result_HeatTransferArea_Internal).ToString(numberformat, ci) & " " & su.area)
-                    str.AppendLine("    Number of Baffles: " & STProperties.Result_NumberOfBaffles)
-                    str.AppendLine("    Tube-Side Velocity: " & SystemsOfUnits.Converter.ConvertFromSI(su.velocity, STProperties.Result_TubeSideVelocity).ToString(numberformat, ci) & " " & su.velocity)
-                    str.AppendLine("    Shell-Side Velocity: " & SystemsOfUnits.Converter.ConvertFromSI(su.velocity, STProperties.Result_ShellSideVelocity).ToString(numberformat, ci) & " " & su.velocity)
-                    str.AppendLine("    Nozzle Shell Inlet: " & SystemsOfUnits.Converter.ConvertFromSI(su.diameter, STProperties.Result_Nozzle_ShellInlet_Di / 1000).ToString(numberformat, ci) & " " & su.diameter & " / " & SystemsOfUnits.Converter.ConvertFromSI(su.velocity, STProperties.Result_Nozzle_ShellInletVelocity).ToString(numberformat, ci) & " " & su.velocity & " / rho*v2 = " & STProperties.Result_Nozzle_ShellInlet_RhoV2.ToString(numberformat, ci) & " Pa")
-                    str.AppendLine("    Nozzle Shell Outlet: " & SystemsOfUnits.Converter.ConvertFromSI(su.diameter, STProperties.Result_Nozzle_ShellOutlet_Di / 1000).ToString(numberformat, ci) & " " & su.diameter & " / " & SystemsOfUnits.Converter.ConvertFromSI(su.velocity, STProperties.Result_Nozzle_ShellOutletVelocity).ToString(numberformat, ci) & " " & su.velocity & " / rho*v2 = " & STProperties.Result_Nozzle_ShellOutlet_RhoV2.ToString(numberformat, ci) & " Pa")
-                    str.AppendLine("    Nozzle Tube Inlet: " & SystemsOfUnits.Converter.ConvertFromSI(su.diameter, STProperties.Result_Nozzle_TubeInlet_Di / 1000).ToString(numberformat, ci) & " " & su.diameter & " / " & SystemsOfUnits.Converter.ConvertFromSI(su.velocity, STProperties.Result_Nozzle_TubeInletVelocity).ToString(numberformat, ci) & " " & su.velocity & " / rho*v2 = " & STProperties.Result_Nozzle_TubeInlet_RhoV2.ToString(numberformat, ci) & " Pa")
-                    str.AppendLine("    Nozzle Tube Outlet: " & SystemsOfUnits.Converter.ConvertFromSI(su.diameter, STProperties.Result_Nozzle_TubeOutlet_Di / 1000).ToString(numberformat, ci) & " " & su.diameter & " / " & SystemsOfUnits.Converter.ConvertFromSI(su.velocity, STProperties.Result_Nozzle_TubeOutletVelocity).ToString(numberformat, ci) & " " & su.velocity & " / rho*v2 = " & STProperties.Result_Nozzle_TubeOutlet_RhoV2.ToString(numberformat, ci) & " Pa")
-                    str.AppendLine("    Shell-Side Volume: " & SystemsOfUnits.Converter.ConvertFromSI(su.volume, STProperties.Result_ShellSideVolume).ToString(numberformat, ci) & " " & su.volume)
-                    str.AppendLine("    Tube-Side Volume: " & SystemsOfUnits.Converter.ConvertFromSI(su.volume, STProperties.Result_TubeSideVolume).ToString(numberformat, ci) & " " & su.volume)
+                    str.AppendLine(("    " & L10n.T("TEMA Designation: {0}", STProperties.GetTEMADesignation(CType(Me.HXType, HeatExchangerType)))))
+                    str.AppendLine(("    " & L10n.T("Tube Bundle Diameter: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.diameter, STProperties.Result_TubeBundleDiameter / 1000).ToString(numberformat, ci), su.diameter)))
+                    str.AppendLine(("    " & L10n.T("Effective Tube Length: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.distance, STProperties.Result_EffectiveTubeLength).ToString(numberformat, ci), su.distance)))
+                    str.AppendLine(("    " & L10n.T("Heat Transfer Area (External): {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.area, STProperties.Result_HeatTransferArea_External).ToString(numberformat, ci), su.area)))
+                    str.AppendLine(("    " & L10n.T("Heat Transfer Area (Internal): {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.area, STProperties.Result_HeatTransferArea_Internal).ToString(numberformat, ci), su.area)))
+                    str.AppendLine(("    " & L10n.T("Number of Baffles: {0}", STProperties.Result_NumberOfBaffles)))
+                    str.AppendLine(("    " & L10n.T("Tube-Side Velocity: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.velocity, STProperties.Result_TubeSideVelocity).ToString(numberformat, ci), su.velocity)))
+                    str.AppendLine(("    " & L10n.T("Shell-Side Velocity: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.velocity, STProperties.Result_ShellSideVelocity).ToString(numberformat, ci), su.velocity)))
+                    str.AppendLine(("    " & L10n.T("Nozzle Shell Inlet: {0} {1} / {2} {3} / rho*v2 = {4} Pa", SystemsOfUnits.Converter.ConvertFromSI(su.diameter, STProperties.Result_Nozzle_ShellInlet_Di / 1000).ToString(numberformat, ci), su.diameter, SystemsOfUnits.Converter.ConvertFromSI(su.velocity, STProperties.Result_Nozzle_ShellInletVelocity).ToString(numberformat, ci), su.velocity, STProperties.Result_Nozzle_ShellInlet_RhoV2.ToString(numberformat, ci))))
+                    str.AppendLine(("    " & L10n.T("Nozzle Shell Outlet: {0} {1} / {2} {3} / rho*v2 = {4} Pa", SystemsOfUnits.Converter.ConvertFromSI(su.diameter, STProperties.Result_Nozzle_ShellOutlet_Di / 1000).ToString(numberformat, ci), su.diameter, SystemsOfUnits.Converter.ConvertFromSI(su.velocity, STProperties.Result_Nozzle_ShellOutletVelocity).ToString(numberformat, ci), su.velocity, STProperties.Result_Nozzle_ShellOutlet_RhoV2.ToString(numberformat, ci))))
+                    str.AppendLine(("    " & L10n.T("Nozzle Tube Inlet: {0} {1} / {2} {3} / rho*v2 = {4} Pa", SystemsOfUnits.Converter.ConvertFromSI(su.diameter, STProperties.Result_Nozzle_TubeInlet_Di / 1000).ToString(numberformat, ci), su.diameter, SystemsOfUnits.Converter.ConvertFromSI(su.velocity, STProperties.Result_Nozzle_TubeInletVelocity).ToString(numberformat, ci), su.velocity, STProperties.Result_Nozzle_TubeInlet_RhoV2.ToString(numberformat, ci))))
+                    str.AppendLine(("    " & L10n.T("Nozzle Tube Outlet: {0} {1} / {2} {3} / rho*v2 = {4} Pa", SystemsOfUnits.Converter.ConvertFromSI(su.diameter, STProperties.Result_Nozzle_TubeOutlet_Di / 1000).ToString(numberformat, ci), su.diameter, SystemsOfUnits.Converter.ConvertFromSI(su.velocity, STProperties.Result_Nozzle_TubeOutletVelocity).ToString(numberformat, ci), su.velocity, STProperties.Result_Nozzle_TubeOutlet_RhoV2.ToString(numberformat, ci))))
+                    str.AppendLine(("    " & L10n.T("Shell-Side Volume: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.volume, STProperties.Result_ShellSideVolume).ToString(numberformat, ci), su.volume)))
+                    str.AppendLine(("    " & L10n.T("Tube-Side Volume: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.volume, STProperties.Result_TubeSideVolume).ToString(numberformat, ci), su.volume)))
                     str.AppendLine("    Weight (Empty): " & SystemsOfUnits.Converter.ConvertFromSI(su.mass, STProperties.Result_Weight_Empty).ToString(numberformat, ci) & " " & su.mass)
                     str.AppendLine("    Weight (Operating): " & SystemsOfUnits.Converter.ConvertFromSI(su.mass, STProperties.Result_Weight_Operating).ToString(numberformat, ci) & " " & su.mass)
                     str.AppendLine("    Weight (Wet Test): " & SystemsOfUnits.Converter.ConvertFromSI(su.mass, STProperties.Result_Weight_WetTest).ToString(numberformat, ci) & " " & su.mass)
             End Select
-            str.AppendLine("    Log mean temperature difference (LMTD): " & SystemsOfUnits.Converter.ConvertFromSI(su.deltaT, Me.LMTD).ToString(numberformat, ci) & " " & su.deltaT)
-            str.AppendLine("    Maximum Heat Exchange: " & SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, Me.MaxHeatExchange).ToString(numberformat, ci) & " " & su.heatflow)
-            str.AppendLine("    Thermal Efficiency (%): " & ThermalEfficiency.ToString(numberformat, ci))
+            str.AppendLine(("    " & L10n.T("Log mean temperature difference (LMTD): {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.deltaT, Me.LMTD).ToString(numberformat, ci), su.deltaT)))
+            str.AppendLine(("    " & L10n.T("Maximum Heat Exchange: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, Me.MaxHeatExchange).ToString(numberformat, ci), su.heatflow)))
+            str.AppendLine(("    " & L10n.T("Thermal Efficiency (%): {0}", ThermalEfficiency.ToString(numberformat, ci))))
 
             Return str.ToString
 
@@ -3982,87 +3982,87 @@ Namespace UnitOperations
 
             Dim list As New List(Of Tuple(Of ReportItemType, String()))
 
-            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {"Results Report for Heat Exchanger '" & Me.GraphicObject.Tag + "'"}))
-            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.SingleColumn, New String() {"Calculated successfully on " & LastUpdated.ToString}))
+            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {L10n.T("Results Report for Heat Exchanger '{0}'", Me.GraphicObject.Tag)}))
+            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.SingleColumn, New String() {L10n.T("Calculated successfully on {0}", LastUpdated.ToString)}))
 
-            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {"Calculation Parameters"}))
+            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {L10n.T("Calculation Parameters")}))
 
             list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.DoubleColumn,
-                    New String() {"Exchanger Mode",
+                    New String() {L10n.T("Exchanger Mode"),
                     FlowDir.ToString}))
 
             list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.DoubleColumn,
-                    New String() {"Calculation Mode",
+                    New String() {L10n.T("Calculation Mode"),
                     CalcMode.ToString}))
 
             Select Case Me.CalculationMode
                 Case HeatExchangerCalcMode.CalcTempColdOut
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Hot Fluid Outlet Temperature",
+                            New String() {L10n.T("Hot Fluid Outlet Temperature"),
                             HotSideOutletTemperature.ConvertFromSI(su.temperature).ToString(nf),
                             su.temperature}))
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Exchange Area",
+                            New String() {L10n.T("Exchange Area"),
                             Area.GetValueOrDefault.ConvertFromSI(su.area).ToString(nf),
                             su.area}))
                 Case HeatExchangerCalcMode.CalcTempHotOut
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                           New String() {"Cold Fluid Outlet Temperature",
+                           New String() {L10n.T("Cold Fluid Outlet Temperature"),
                            ColdSideOutletTemperature.ConvertFromSI(su.temperature).ToString(nf),
                            su.temperature}))
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Exchange Area",
+                            New String() {L10n.T("Exchange Area"),
                             Area.GetValueOrDefault.ConvertFromSI(su.area).ToString(nf),
                             su.area}))
                 Case HeatExchangerCalcMode.CalcBothTemp
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                           New String() {"Heat Exchanged",
+                           New String() {L10n.T("Heat Exchanged"),
                            Q.GetValueOrDefault.ConvertFromSI(su.heatflow).ToString(nf),
                            su.heatflow}))
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Exchange Area",
+                            New String() {L10n.T("Exchange Area"),
                             Area.GetValueOrDefault.ConvertFromSI(su.area).ToString(nf),
                             su.area}))
                 Case HeatExchangerCalcMode.CalcArea
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Overall Heat Transfer Coefficient",
+                            New String() {L10n.T("Overall Heat Transfer Coefficient"),
                             OverallCoefficient.GetValueOrDefault.ConvertFromSI(su.heat_transf_coeff).ToString(nf),
                             su.heat_transf_coeff}))
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Hot Fluid Outlet Temperature",
+                            New String() {L10n.T("Hot Fluid Outlet Temperature"),
                             HotSideOutletTemperature.ConvertFromSI(su.temperature).ToString(nf),
                             su.temperature}))
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                           New String() {"Cold Fluid Outlet Temperature",
+                           New String() {L10n.T("Cold Fluid Outlet Temperature"),
                            ColdSideOutletTemperature.ConvertFromSI(su.temperature).ToString(nf),
                            su.temperature}))
                 Case HeatExchangerCalcMode.CalcBothTemp_UA
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                           New String() {"Heat Exchanged",
+                           New String() {L10n.T("Heat Exchanged"),
                            Q.GetValueOrDefault.ConvertFromSI(su.heatflow).ToString(nf),
                            su.heatflow}))
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Exchange Area",
+                            New String() {L10n.T("Exchange Area"),
                             Area.GetValueOrDefault.ConvertFromSI(su.area).ToString(nf),
                             su.area}))
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                           New String() {"Overall Heat Transfer Coefficient",
+                           New String() {L10n.T("Overall Heat Transfer Coefficient"),
                            OverallCoefficient.GetValueOrDefault.ConvertFromSI(su.heat_transf_coeff).ToString(nf),
                            su.heat_transf_coeff}))
                 Case HeatExchangerCalcMode.OutletVaporFraction1
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                           New String() {"Outlet Vapor Fraction 1",
+                           New String() {L10n.T("Outlet Vapor Fraction 1"),
                            OutletVaporFraction1.ToString(nf),
                            ""}))
                 Case HeatExchangerCalcMode.OutletVaporFraction2
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                           New String() {"Outlet Vapor Fraction 2",
+                           New String() {L10n.T("Outlet Vapor Fraction 2"),
                            OutletVaporFraction2.ToString(nf),
                            ""}))
             End Select
 
             list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                           New String() {"Heat Loss",
+                           New String() {L10n.T("Heat Loss"),
                            HeatLoss.ConvertFromSI(su.heatflow).ToString(nf),
                            su.heatflow}))
 
@@ -4071,75 +4071,75 @@ Namespace UnitOperations
             Select Case Me.CalculationMode
                 Case HeatExchangerCalcMode.CalcTempColdOut
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                           New String() {"Hot Fluid Pressure Drop",
+                           New String() {L10n.T("Hot Fluid Pressure Drop"),
                            HotSidePressureDrop.ConvertFromSI(su.deltaP).ToString(nf),
                            su.deltaP}))
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                           New String() {"Cold Fluid Pressure Drop",
+                           New String() {L10n.T("Cold Fluid Pressure Drop"),
                            ColdSidePressureDrop.ConvertFromSI(su.deltaP).ToString(nf),
                            su.deltaP}))
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                           New String() {"Cold Fluid Outlet Temperature",
+                           New String() {L10n.T("Cold Fluid Outlet Temperature"),
                            ColdSideOutletTemperature.ConvertFromSI(su.temperature).ToString(nf),
                            su.temperature}))
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                           New String() {"Overall Heat Transfer Coefficient",
+                           New String() {L10n.T("Overall Heat Transfer Coefficient"),
                            OverallCoefficient.GetValueOrDefault.ConvertFromSI(su.heat_transf_coeff).ToString(nf),
                            su.heat_transf_coeff}))
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                           New String() {"Heat Exchanged",
+                           New String() {L10n.T("Heat Exchanged"),
                            Q.GetValueOrDefault.ConvertFromSI(su.heatflow).ToString(nf),
                            su.heatflow}))
                 Case HeatExchangerCalcMode.CalcTempHotOut
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                           New String() {"Hot Fluid Pressure Drop",
+                           New String() {L10n.T("Hot Fluid Pressure Drop"),
                            HotSidePressureDrop.ConvertFromSI(su.deltaP).ToString(nf),
                            su.deltaP}))
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                           New String() {"Cold Fluid Pressure Drop",
+                           New String() {L10n.T("Cold Fluid Pressure Drop"),
                            ColdSidePressureDrop.ConvertFromSI(su.deltaP).ToString(nf),
                            su.deltaP}))
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Hot Fluid Outlet Temperature",
+                            New String() {L10n.T("Hot Fluid Outlet Temperature"),
                             HotSideOutletTemperature.ConvertFromSI(su.temperature).ToString(nf),
                             su.temperature}))
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                           New String() {"Overall Heat Transfer Coefficient",
+                           New String() {L10n.T("Overall Heat Transfer Coefficient"),
                            OverallCoefficient.GetValueOrDefault.ConvertFromSI(su.heat_transf_coeff).ToString(nf),
                            su.heat_transf_coeff}))
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                           New String() {"Heat Exchanged",
+                           New String() {L10n.T("Heat Exchanged"),
                            Q.GetValueOrDefault.ConvertFromSI(su.heatflow).ToString(nf),
                            su.heatflow}))
                 Case HeatExchangerCalcMode.CalcBothTemp
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                           New String() {"Hot Fluid Outlet Temperature",
+                           New String() {L10n.T("Hot Fluid Outlet Temperature"),
                            HotSideOutletTemperature.ConvertFromSI(su.temperature).ToString(nf),
                            su.temperature}))
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                           New String() {"Cold Fluid Pressure Drop",
+                           New String() {L10n.T("Cold Fluid Pressure Drop"),
                            ColdSidePressureDrop.ConvertFromSI(su.deltaP).ToString(nf),
                            su.deltaP}))
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                           New String() {"Overall Heat Transfer Coefficient",
+                           New String() {L10n.T("Overall Heat Transfer Coefficient"),
                            OverallCoefficient.GetValueOrDefault.ConvertFromSI(su.heat_transf_coeff).ToString(nf),
                            su.heat_transf_coeff}))
                 Case HeatExchangerCalcMode.CalcArea
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                           New String() {"Heat Exchanged",
+                           New String() {L10n.T("Heat Exchanged"),
                            Q.GetValueOrDefault.ConvertFromSI(su.heatflow).ToString(nf),
                            su.heatflow}))
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Exchange Area",
+                            New String() {L10n.T("Exchange Area"),
                             Area.GetValueOrDefault.ConvertFromSI(su.area).ToString(nf),
                             su.area}))
                 Case HeatExchangerCalcMode.ShellandTube_CalcFoulingFactor, HeatExchangerCalcMode.ShellandTube_Rating
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                           New String() {"Reynolds Number (Shell)",
+                           New String() {L10n.T("Reynolds Number (Shell)"),
                            STProperties.ReS.ToString(nf),
                            ""}))
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                           New String() {"Reynolds Number (Tube)",
+                           New String() {L10n.T("Reynolds Number (Tube)"),
                            STProperties.ReT.ToString(nf),
                            ""}))
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
@@ -4159,37 +4159,37 @@ Namespace UnitOperations
                            STProperties.Ff.ToString(nf),
                            ""}))
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                           New String() {"Heat Exchanged",
+                           New String() {L10n.T("Heat Exchanged"),
                            Q.GetValueOrDefault.ConvertFromSI(su.heatflow).ToString(nf),
                            su.heatflow}))
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Exchange Area",
+                            New String() {L10n.T("Exchange Area"),
                             Area.GetValueOrDefault.ConvertFromSI(su.area).ToString(nf),
                             su.area}))
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                           New String() {"Cold Fluid Pressure Drop",
+                           New String() {L10n.T("Cold Fluid Pressure Drop"),
                            ColdSidePressureDrop.ConvertFromSI(su.deltaP).ToString(nf),
                            su.deltaP}))
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Hot Fluid Outlet Temperature",
+                            New String() {L10n.T("Hot Fluid Outlet Temperature"),
                             HotSideOutletTemperature.ConvertFromSI(su.temperature).ToString(nf),
                             su.temperature}))
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                           New String() {"Overall Heat Transfer Coefficient",
+                           New String() {L10n.T("Overall Heat Transfer Coefficient"),
                            OverallCoefficient.GetValueOrDefault.ConvertFromSI(su.heat_transf_coeff).ToString(nf),
                            su.heat_transf_coeff}))
             End Select
 
             list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Log Mean Temperature Difference (LMTD)",
+                            New String() {L10n.T("Log Mean Temperature Difference (LMTD)"),
                             LMTD.ConvertFromSI(su.deltaT).ToString(nf),
                             su.deltaT}))
             list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                           New String() {"Maximum Possible Heat Exchange",
+                           New String() {L10n.T("Maximum Possible Heat Exchange"),
                            MaxHeatExchange.ConvertFromSI(su.heatflow).ToString(nf),
                            su.heatflow}))
             list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                           New String() {"Thermal Efficiency (%)",
+                           New String() {L10n.T("Thermal Efficiency (%)"),
                            ThermalEfficiency.ToString(nf),
                            "%"}))
 
@@ -4200,31 +4200,31 @@ Namespace UnitOperations
         ''' <summary>Returns a human-readable description of the specified property.</summary>
         Public Overrides Function GetPropertyDescription(p As String) As String
             If p.Equals("Calculation Mode") Then
-                Return "Select the Heat Exchanger calculation mode."
+                Return L10n.T("Select the Heat Exchanger calculation mode.")
             ElseIf p.Equals("Flow Direction") Then
-                Return "Select the flow direction of the inlet streams."
+                Return L10n.T("Select the flow direction of the inlet streams.")
             ElseIf p.Equals("Defined Temperature (for Calc Area Mode)") Then
-                Return "Select which temperature you will define if you chose the 'Area' calculation mode."
+                Return L10n.T("Select which temperature you will define if you chose the 'Area' calculation mode.")
             ElseIf p.Equals("Pressure Drop (Hot Fluid)") Then
-                Return "Enter the pressure drop of the hot fluid. Required for all calculation modes except Shell and Tube Design/Rating."
+                Return L10n.T("Enter the pressure drop of the hot fluid. Required for all calculation modes except Shell and Tube Design/Rating.")
             ElseIf p.Equals("Pressure Drop (Cold Fluid)") Then
-                Return "Enter the pressure drop of the cold fluid. Required for all calculation modes except Shell and Tube Design/Rating."
+                Return L10n.T("Enter the pressure drop of the cold fluid. Required for all calculation modes except Shell and Tube Design/Rating.")
             ElseIf p.Equals("Outlet Temperature (Cold Fluid)") Then
-                Return "Enter the outlet temperature of the cold fluid, if required by the selected calculation mode."
+                Return L10n.T("Enter the outlet temperature of the cold fluid, if required by the selected calculation mode.")
             ElseIf p.Equals("Outlet Temperature (Hot Fluid)") Then
-                Return "Enter the outlet temperature of the hot fluid, if required by the selected calculation mode."
+                Return L10n.T("Enter the outlet temperature of the hot fluid, if required by the selected calculation mode.")
             ElseIf p.Equals("Overall HTC") Then
-                Return "Enter the overall Heat Exchange Coefficient, if required by the selected calculation mode."
+                Return L10n.T("Enter the overall Heat Exchange Coefficient, if required by the selected calculation mode.")
             ElseIf p.Equals("Heat Exchange Area") Then
-                Return "Enter the Heat Exchange Area, if required by the selected calculation mode."
+                Return L10n.T("Enter the Heat Exchange Area, if required by the selected calculation mode.")
             ElseIf p.Equals("Heat Exchanged") Then
-                Return "Enter the Heat Exchanged, if required by the selected calculation mode."
+                Return L10n.T("Enter the Heat Exchanged, if required by the selected calculation mode.")
             ElseIf p.Equals("MITA") Then
-                Return "Enter the Mimimum Internal Temperature Approach (MITA) (for Pinch Point calculation mode only)."
+                Return L10n.T("Enter the Mimimum Internal Temperature Approach (MITA) (for Pinch Point calculation mode only).")
             ElseIf p.Equals("Ignore LMTD Error") Then
-                Return "If checked, continues solving even if the calculated LMTD is invalid."
+                Return L10n.T("If checked, continues solving even if the calculated LMTD is invalid.")
             ElseIf p.Equals("Heat Loss") Then
-                Return "Enter the total Heat Loss on this exchanger."
+                Return L10n.T("Enter the total Heat Loss on this exchanger.")
             Else
                 Return p
             End If

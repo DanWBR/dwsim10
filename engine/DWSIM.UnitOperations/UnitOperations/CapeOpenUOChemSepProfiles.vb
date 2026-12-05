@@ -20,6 +20,7 @@ Imports System.Globalization
 Imports System.Text
 Imports System.Text.RegularExpressions
 Imports DWSIM.UnitOperations.UnitOperations.Auxiliary.SepOps
+Imports DWSIM.Localization
 
 Namespace UnitOperations
 
@@ -156,7 +157,7 @@ Namespace UnitOperations
         ''' </summary>
         Public Function GetChemSepProfiles() As ChemSepColumnProfiles
             Dim text = GetChemSepFile()
-            If text Is Nothing Then Throw New Exception(GraphicObject?.Tag & ": this CAPE-OPEN unit operation isn't a ChemSep column.")
+            If text Is Nothing Then Throw New Exception(L10n.T("{0}: this CAPE-OPEN unit operation isn't a ChemSep column.", GraphicObject?.Tag))
             Dim names As List(Of String) = Nothing, cas As List(Of String) = Nothing
             If FlowSheet IsNot Nothing Then
                 names = FlowSheet.SelectedCompounds.Values.Select(Function(c) c.Name).ToList()
@@ -214,7 +215,7 @@ Namespace UnitOperations
             End If
 
             Dim prof = Section(text, "Profiles")
-            If prof Is Nothing Then Throw New Exception("The ChemSep column doesn't have results yet. Solve it first.")
+            If prof Is Nothing Then Throw New Exception(L10n.T("The ChemSep column doesn't have results yet. Solve it first."))
 
             Dim stages As New List(Of Integer), tList As New List(Of Double), pList As New List(Of Double), vList As New List(Of Double), lList As New List(Of Double), qList As New List(Of Double)
             For Each ln In Lines(prof)
@@ -227,7 +228,7 @@ Namespace UnitOperations
                 End If
             Next
             Dim ns = stages.Count
-            If ns = 0 Then Throw New Exception("The ChemSep column doesn't have results yet. Solve it first.")
+            If ns = 0 Then Throw New Exception(L10n.T("The ChemSep column doesn't have results yet. Solve it first."))
 
             Dim nccs = csNames.Count
             Dim xcs = Block(Section(text, "Liquid phase compositions"), stages, nccs)

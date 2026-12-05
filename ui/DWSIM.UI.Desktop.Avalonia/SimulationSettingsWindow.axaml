@@ -10,7 +10,7 @@
 
     <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0" LastChildFill="True">
       <Button Name="BtnClose" DockPanel.Dock="Right" Classes="dialog" Content="Close"
-              Width="90" IsCancel="True" IsDefault="True" />
+              MinWidth="90" IsCancel="True" IsDefault="True" />
       <TextBlock Name="StatusLabel" Text="" FontSize="{DynamicResource FontSizeSmall}" Foreground="#666"
                  VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
     </DockPanel>

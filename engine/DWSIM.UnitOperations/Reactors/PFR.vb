@@ -31,6 +31,7 @@ Imports DWSIM.UnitOperations.Streams
 Imports System.Xml.Serialization
 Imports DotNumerics.Optimization
 Imports Microsoft.Research.Oslo
+Imports DWSIM.Localization
 
 Namespace Reactors
 
@@ -599,7 +600,7 @@ Namespace Reactors
 
             IObj2?.Close()
 
-            If Double.IsNaN(dy.Sum) Then Throw New Exception("PFR ODE solver failed to find a solution.")
+            If Double.IsNaN(dy.Sum) Then Throw New Exception(L10n.T("PFR ODE solver failed to find a solution."))
 
             FlowSheet.CheckStatus()
 
@@ -610,8 +611,8 @@ Namespace Reactors
         ''' <summary>Registers the dynamic properties for dynamic simulation mode.</summary>
         Public Overrides Sub CreateDynamicProperties()
 
-            AddDynamicProperty("Max Sections", "Maximum number of sections to divide the PFR length in during dynamic calculations.", 20, UnitOfMeasure.none, 1.GetType())
-            AddDynamicProperty("Reset Contents", "Discards the section contents at the next run step and builds them again from the inlet stream, as on a first run.", False, UnitOfMeasure.none, True.GetType())
+            AddDynamicProperty("Max Sections", L10n.T("Maximum number of sections to divide the PFR length in during dynamic calculations."), 20, UnitOfMeasure.none, 1.GetType())
+            AddDynamicProperty("Reset Contents", L10n.T("Discards the section contents at the next run step and builds them again from the inlet stream, as on a first run."), False, UnitOfMeasure.none, True.GetType())
 
         End Sub
 
@@ -658,7 +659,7 @@ Namespace Reactors
 
                 Case OperationMode.OutletTemperature, OperationMode.Isothermic
 
-                    Throw New Exception("This calculation mode is not supported while in Dynamic Mode.")
+                    Throw New Exception(L10n.T("This calculation mode is not supported while in Dynamic Mode."))
 
             End Select
 
@@ -684,7 +685,7 @@ Namespace Reactors
 
             If ResidenceTime < timestep Then
 
-                Throw New Exception("The residence time of the fluid in the PFR is lower than the current Integrator Step. Please correct this issue and try again.")
+                Throw New Exception(L10n.T("The residence time of the fluid in the PFR is lower than the current Integrator Step. Please correct this issue and try again."))
 
             End If
 
@@ -701,7 +702,7 @@ Namespace Reactors
 
                 Dim NumberOfSections As Integer = CInt(Math.Max(1.0, Math.Min(Math.Floor(ResidenceTime / timestep), CDbl(MaxSections))))
 
-                If AccumulationStreams.Count > 0 Then FlowSheet.ShowMessage(GraphicObject.Tag + ": Resetting contents...", IFlowsheet.MessageType.Warning)
+                If AccumulationStreams.Count > 0 Then FlowSheet.ShowMessage(L10n.T("{0}: Resetting contents...", GraphicObject.Tag), IFlowsheet.MessageType.Warning)
 
                 AccumulationStreams = New List(Of MaterialStream)
                 SetDynamicProperty("Reset Contents", 0)
@@ -959,7 +960,7 @@ Namespace Reactors
             For Each rxnsb As ReactionSetBase In FlowSheet.ReactionSets(Me.ReactionSetID).Reactions.Values
                 rxn = FlowSheet.Reactions(rxnsb.ReactionID)
                 If Not rxn.Components.ContainsKey(rxn.BaseReactant) Then
-                    Throw New Exception("A base reactant isn't defined for reaction '" + rxn.Name + "'.")
+                    Throw New Exception(L10n.T("A base reactant isn't defined for reaction '{0}'.", rxn.Name))
                 End If
                 If rxn.ReactionType = ReactionType.Kinetic And rxnsb.IsActive Then
                     Me.Reactions.Add(rxnsb.ReactionID)
@@ -2504,59 +2505,59 @@ Namespace Reactors
             Dim str As New Text.StringBuilder
 
             str.AppendLine("Reactor: " & Me.GraphicObject.Tag)
-            str.AppendLine("Property Package: " & Me.PropertyPackage.ComponentName)
+            str.AppendLine(L10n.T("Property Package: {0}", Me.PropertyPackage.ComponentName))
             str.AppendLine()
-            str.AppendLine("Calculation Parameters")
+            str.AppendLine(L10n.T("Calculation Parameters"))
             str.AppendLine()
-            str.AppendLine("    Calculation Mode: " & ReactorOperationMode.ToString)
-            str.AppendLine("    Reactor Volume: " & SystemsOfUnits.Converter.ConvertFromSI(su.volume, Me.Volume).ToString(numberformat, ci) & " " & su.volume)
-            str.AppendLine("    Reactor Length: " & SystemsOfUnits.Converter.ConvertFromSI(su.distance, Me.Length).ToString(numberformat, ci) & " " & su.distance)
-            str.AppendLine("    Pressure Drop: " & SystemsOfUnits.Converter.ConvertFromSI(su.pressure, Me.DeltaP.GetValueOrDefault).ToString(numberformat, ci) & " " & su.deltaP)
+            str.AppendLine(("    " & L10n.T("Calculation Mode: {0}", ReactorOperationMode.ToString)))
+            str.AppendLine(("    " & L10n.T("Reactor Volume: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.volume, Me.Volume).ToString(numberformat, ci), su.volume)))
+            str.AppendLine(("    " & L10n.T("Reactor Length: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.distance, Me.Length).ToString(numberformat, ci), su.distance)))
+            str.AppendLine(("    " & L10n.T("Pressure Drop: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.pressure, Me.DeltaP.GetValueOrDefault).ToString(numberformat, ci), su.deltaP)))
             str.AppendLine()
             str.AppendLine("Results")
             str.AppendLine()
             Select Case Me.ReactorOperationMode
                 Case OperationMode.Adiabatic
-                    str.AppendLine("    Outlet Temperature: " & SystemsOfUnits.Converter.ConvertFromSI(su.temperature, Me.OutletTemperature).ToString(numberformat, ci) & " " & su.temperature)
+                    str.AppendLine(("    " & L10n.T("Outlet Temperature: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.temperature, Me.OutletTemperature).ToString(numberformat, ci), su.temperature)))
                 Case OperationMode.Isothermic
-                    str.AppendLine("    Heat Added/Removed: " & SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, Me.DeltaQ.GetValueOrDefault).ToString(numberformat, ci) & " " & su.heatflow)
+                    str.AppendLine(("    " & L10n.T("Heat Added/Removed: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, Me.DeltaQ.GetValueOrDefault).ToString(numberformat, ci), su.heatflow)))
                 Case OperationMode.OutletTemperature
-                    str.AppendLine("    Outlet Temperature: " & SystemsOfUnits.Converter.ConvertFromSI(su.temperature, Me.OutletTemperature).ToString(numberformat, ci) & " " & su.temperature)
-                    str.AppendLine("    Heat Added/Removed: " & SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, Me.DeltaQ.GetValueOrDefault).ToString(numberformat, ci) & " " & su.heatflow)
+                    str.AppendLine(("    " & L10n.T("Outlet Temperature: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.temperature, Me.OutletTemperature).ToString(numberformat, ci), su.temperature)))
+                    str.AppendLine(("    " & L10n.T("Heat Added/Removed: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, Me.DeltaQ.GetValueOrDefault).ToString(numberformat, ci), su.heatflow)))
                 Case OperationMode.HeatExchange
-                    str.AppendLine("    Outlet Temperature: " & SystemsOfUnits.Converter.ConvertFromSI(su.temperature, Me.OutletTemperature).ToString(numberformat, ci) & " " & su.temperature)
-                    str.AppendLine("    Heat Exchanged: " & SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, Me.DeltaQ.GetValueOrDefault).ToString(numberformat, ci) & " " & su.heatflow)
-                    str.AppendLine("    Coolant Outlet Temperature: " & SystemsOfUnits.Converter.ConvertFromSI(su.temperature, Me.CoolantOutletTemperature).ToString(numberformat, ci) & " " & su.temperature)
-                    str.AppendLine("    Heat Transfer Area: " & Me.CalculatedHeatExchangeArea.ToString(numberformat, ci) & " m2")
+                    str.AppendLine(("    " & L10n.T("Outlet Temperature: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.temperature, Me.OutletTemperature).ToString(numberformat, ci), su.temperature)))
+                    str.AppendLine(("    " & L10n.T("Heat Exchanged: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, Me.DeltaQ.GetValueOrDefault).ToString(numberformat, ci), su.heatflow)))
+                    str.AppendLine(("    " & L10n.T("Coolant Outlet Temperature: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.temperature, Me.CoolantOutletTemperature).ToString(numberformat, ci), su.temperature)))
+                    str.AppendLine(("    " & L10n.T("Heat Transfer Area: {0} m2", Me.CalculatedHeatExchangeArea.ToString(numberformat, ci))))
                     If Me.UseWallProperties Then
-                        str.AppendLine("    Wall Material: " & Me.WallMaterial)
-                        str.AppendLine("    Wall Thickness: " & Me.WallThickness.ToString(numberformat, ci) & " m")
-                        str.AppendLine("    Internal HTC: " & Me.InternalHTC.ToString(numberformat, ci) & " W/m2.K")
-                        str.AppendLine("    External HTC: " & Me.ExternalHTC.ToString(numberformat, ci) & " W/m2.K")
-                        str.AppendLine("    Calculated Overall HTC: " & Me.CalculatedOverallHTC.ToString(numberformat, ci) & " W/m2.K")
+                        str.AppendLine(("    " & L10n.T("Wall Material: {0}", Me.WallMaterial)))
+                        str.AppendLine(("    " & L10n.T("Wall Thickness: {0} m", Me.WallThickness.ToString(numberformat, ci))))
+                        str.AppendLine(("    " & L10n.T("Internal HTC: {0} W/m2.K", Me.InternalHTC.ToString(numberformat, ci))))
+                        str.AppendLine(("    " & L10n.T("External HTC: {0} W/m2.K", Me.ExternalHTC.ToString(numberformat, ci))))
+                        str.AppendLine(("    " & L10n.T("Calculated Overall HTC: {0} W/m2.K", Me.CalculatedOverallHTC.ToString(numberformat, ci))))
                     End If
             End Select
-            str.AppendLine("    Residence Time: " & SystemsOfUnits.Converter.ConvertFromSI(su.time, Me.ResidenceTime).ToString(numberformat, ci) & " " & su.time)
+            str.AppendLine(("    " & L10n.T("Residence Time: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.time, Me.ResidenceTime).ToString(numberformat, ci), su.time)))
             str.AppendLine()
-            str.AppendLine("Reaction Extents")
+            str.AppendLine(L10n.T("Reaction Extents"))
             str.AppendLine()
             For Each dbl As KeyValuePair(Of String, Double) In Me.RxiT
                 str.AppendLine("    " & Me.GetFlowsheet.Reactions(dbl.Key).Name & ": " & SystemsOfUnits.Converter.ConvertFromSI(su.molarflow, dbl.Value).ToString(numberformat, ci) & " " & su.molarflow)
             Next
             str.AppendLine()
-            str.AppendLine("Reaction Rates")
+            str.AppendLine(L10n.T("Reaction Rates"))
             str.AppendLine()
             For Each dbl As KeyValuePair(Of String, Double) In Me.RxiT
                 str.AppendLine("    " & Me.GetFlowsheet.Reactions(dbl.Key).Name & ": " & SystemsOfUnits.Converter.ConvertFromSI(su.reac_rate, (dbl.Value / Me.Volume)).ToString(numberformat, ci) & " " & su.reac_rate)
             Next
             str.AppendLine()
-            str.AppendLine("Reaction Heats")
+            str.AppendLine(L10n.T("Reaction Heats"))
             str.AppendLine()
             For Each dbl As KeyValuePair(Of String, Double) In Me.DHRi
                 str.AppendLine("    " & Me.GetFlowsheet.Reactions(dbl.Key).Name & ": " & SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, dbl.Value).ToString(numberformat, ci) & " " & su.heatflow)
             Next
             str.AppendLine()
-            str.AppendLine("Compound Conversions")
+            str.AppendLine(L10n.T("Compound Conversions"))
             str.AppendLine()
             For Each dbl As KeyValuePair(Of String, Double) In Me.ComponentConversions
                 If dbl.Value > 0 Then
@@ -2575,60 +2576,60 @@ Namespace Reactors
 
             Dim list As New List(Of Tuple(Of ReportItemType, String()))
 
-            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {"Results Report for Plug Flow Reactor '" & Me.GraphicObject.Tag + "'"}))
-            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.SingleColumn, New String() {"Calculated successfully on " & LastUpdated.ToString}))
+            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {L10n.T("Results Report for Plug Flow Reactor '{0}'", Me.GraphicObject.Tag)}))
+            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.SingleColumn, New String() {L10n.T("Calculated successfully on {0}", LastUpdated.ToString)}))
 
 
-            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {"Calculation Parameters"}))
+            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {L10n.T("Calculation Parameters")}))
 
-            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.DoubleColumn, New String() {"Calculation Mode", ReactorOperationMode.ToString}))
+            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.DoubleColumn, New String() {L10n.T("Calculation Mode"), ReactorOperationMode.ToString}))
 
             list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {"Results"}))
 
             Select Case Me.ReactorOperationMode
                 Case OperationMode.Adiabatic
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Outlet Temperature",
+                            New String() {L10n.T("Outlet Temperature"),
                             Me.OutletTemperature.ConvertFromSI(su.temperature).ToString(nf), su.temperature}))
                 Case OperationMode.Isothermic
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Heat Added/Removed",
+                            New String() {L10n.T("Heat Added/Removed"),
                             Me.DeltaQ.GetValueOrDefault.ConvertFromSI(su.heatflow).ToString(nf), su.heatflow}))
                 Case OperationMode.OutletTemperature
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Outlet Temperature",
+                            New String() {L10n.T("Outlet Temperature"),
                             Me.OutletTemperature.ConvertFromSI(su.temperature).ToString(nf), su.temperature}))
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Heat Added/Removed",
+                            New String() {L10n.T("Heat Added/Removed"),
                             Me.DeltaQ.GetValueOrDefault.ConvertFromSI(su.heatflow).ToString(nf), su.heatflow}))
                 Case OperationMode.HeatExchange
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Outlet Temperature",
+                            New String() {L10n.T("Outlet Temperature"),
                             Me.OutletTemperature.ConvertFromSI(su.temperature).ToString(nf), su.temperature}))
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Heat Exchanged",
+                            New String() {L10n.T("Heat Exchanged"),
                             Me.DeltaQ.GetValueOrDefault.ConvertFromSI(su.heatflow).ToString(nf), su.heatflow}))
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Coolant Outlet Temperature",
+                            New String() {L10n.T("Coolant Outlet Temperature"),
                             Me.CoolantOutletTemperature.ConvertFromSI(su.temperature).ToString(nf), su.temperature}))
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Heat Transfer Area",
+                            New String() {L10n.T("Heat Transfer Area"),
                             Me.CalculatedHeatExchangeArea.ToString(nf), "m2"}))
                     If Me.UseWallProperties Then
                         list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                                New String() {"Calculated Overall HTC",
+                                New String() {L10n.T("Calculated Overall HTC"),
                                 Me.CalculatedOverallHTC.ToString(nf), "W/m2.K"}))
                     End If
             End Select
 
-            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn, New String() {"Pressure Drop", SystemsOfUnits.Converter.ConvertFromSI(su.pressure, Me.DeltaP.GetValueOrDefault).ToString(nf), su.deltaP}))
+            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn, New String() {L10n.T("Pressure Drop"), SystemsOfUnits.Converter.ConvertFromSI(su.pressure, Me.DeltaP.GetValueOrDefault).ToString(nf), su.deltaP}))
 
             list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                    New String() {"Residence Time",
+                    New String() {L10n.T("Residence Time"),
                     ResidenceTime.ConvertFromSI(su.time).ToString(nf),
                     su.time}))
 
-            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {"Reaction Extents"}))
+            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {L10n.T("Reaction Extents")}))
             If Not Me.Conversions Is Nothing Then
                 For Each dbl As KeyValuePair(Of String, Double) In Me.RxiT
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
@@ -2637,7 +2638,7 @@ Namespace Reactors
                 Next
             End If
 
-            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {"Reaction Rates"}))
+            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {L10n.T("Reaction Rates")}))
             If Not Me.Conversions Is Nothing Then
                 For Each dbl As KeyValuePair(Of String, Double) In Me.RxiT
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
@@ -2646,7 +2647,7 @@ Namespace Reactors
                 Next
             End If
 
-            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {"Reaction Heats"}))
+            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {L10n.T("Reaction Heats")}))
             If Not Me.Conversions Is Nothing Then
                 For Each dbl As KeyValuePair(Of String, Double) In Me.DHRi
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
@@ -2655,7 +2656,7 @@ Namespace Reactors
                 Next
             End If
 
-            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {"Compound Conversions"}))
+            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {L10n.T("Compound Conversions")}))
             For Each dbl As KeyValuePair(Of String, Double) In Me.ComponentConversions
                 If dbl.Value >= 0 Then list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
                             New String() {dbl.Key,
@@ -2668,21 +2669,21 @@ Namespace Reactors
         ''' <summary>Returns a human-readable description of the specified property.</summary>
         Public Overrides Function GetPropertyDescription(p As String) As String
             If p.Equals("Calculation Mode") Then
-                Return "Select the calculation mode of this reactor."
+                Return L10n.T("Select the calculation mode of this reactor.")
             ElseIf p.Equals("Pressure Drop") Then
-                Return "Enter the desired pressure drop for this reactor."
+                Return L10n.T("Enter the desired pressure drop for this reactor.")
             ElseIf p.Equals("Outlet Temperature") Then
-                Return "If you chose 'Outlet Temperature' as the calculation mode, enter the desired value. If you chose a different calculation mode, this parameter will be calculated."
+                Return L10n.T("If you chose 'Outlet Temperature' as the calculation mode, enter the desired value. If you chose a different calculation mode, this parameter will be calculated.")
             ElseIf p.Equals("Reactor Volume") Then
-                Return "Define the active volume of this reactor."
+                Return L10n.T("Define the active volume of this reactor.")
             ElseIf p.Equals("Reactor Length") Then
-                Return "Define the active length of this reactor."
+                Return L10n.T("Define the active length of this reactor.")
             ElseIf p.Equals("Catalyst Loading") Then
-                Return "Enter the amount of catalyst per unit volume (for HetCat reactions only)."
+                Return L10n.T("Enter the amount of catalyst per unit volume (for HetCat reactions only).")
             ElseIf p.Equals("Catalyst Diameter") Then
-                Return "Enter the diameter of the catalyst sphere (for HetCat reactions only)."
+                Return L10n.T("Enter the diameter of the catalyst sphere (for HetCat reactions only).")
             ElseIf p.Equals("Catalyst Void Fraction") Then
-                Return "Enter the void fraction of the catalyst bed in the reactor (for HetCat reactions only)."
+                Return L10n.T("Enter the void fraction of the catalyst bed in the reactor (for HetCat reactions only).")
             Else
                 Return p
             End If

@@ -19,6 +19,7 @@
 Imports System.Math
 Imports System.Linq
 Imports DWSIM.Interfaces
+Imports DWSIM.Localization
 
 Namespace PropertyPackages.Auxiliary
 
@@ -49,7 +50,7 @@ Namespace PropertyPackages.Auxiliary
         ''' </summary>
         Public Function LnActivity(T As Double) As Double
             If TemperatureOfFusion <= 0.0 OrElse EnthalpyOfFusion <= 0.0 Then
-                Throw New InvalidOperationException("The solid form '" & Name & "' does not have a melting point and an enthalpy of fusion.")
+                Throw New InvalidOperationException(L10n.T("The solid form '{0}' does not have a melting point and an enthalpy of fusion.", Name))
             End If
             If T >= TemperatureOfFusion Then Return 0.0
             Return SolidForms.LnActivityBelowMelting(Me, T)
@@ -144,10 +145,10 @@ Namespace PropertyPackages.Auxiliary
             Dim list = If(forms, Enumerable.Empty(Of SolidForm)()).ToList()
             Dim names As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase)
             For Each f In list
-                If String.IsNullOrWhiteSpace(f.Name) Then Throw New ArgumentException("A solid form needs a name.")
-                If Not names.Add(f.Name.Trim()) Then Throw New ArgumentException("There are two solid forms named '" & f.Name & "'.")
+                If String.IsNullOrWhiteSpace(f.Name) Then Throw New ArgumentException(L10n.T("A solid form needs a name."))
+                If Not names.Add(f.Name.Trim()) Then Throw New ArgumentException(L10n.T("There are two solid forms named '{0}'.", f.Name))
                 If f.TemperatureOfFusion <= 0.0 OrElse f.EnthalpyOfFusion <= 0.0 Then
-                    Throw New ArgumentException("The solid form '" & f.Name & "' needs a melting point and an enthalpy of fusion.")
+                    Throw New ArgumentException(L10n.T("The solid form '{0}' needs a melting point and an enthalpy of fusion.", f.Name))
                 End If
             Next
             If list.Count = 0 Then
@@ -191,7 +192,7 @@ Namespace PropertyPackages.Auxiliary
         Public Sub Apply(cp As ICompoundConstantProperties, form As SolidForm)
             If form Is Nothing Then Throw New ArgumentNullException(NameOf(form))
             If form.TemperatureOfFusion <= 0.0 OrElse form.EnthalpyOfFusion <= 0.0 Then
-                Throw New ArgumentException("The solid form '" & form.Name & "' needs a melting point and an enthalpy of fusion.")
+                Throw New ArgumentException(L10n.T("The solid form '{0}' needs a melting point and an enthalpy of fusion.", form.Name))
             End If
             cp.TemperatureOfFusion = form.TemperatureOfFusion
             cp.EnthalpyOfFusionAtTf = form.EnthalpyOfFusion
@@ -222,7 +223,7 @@ Namespace PropertyPackages.Auxiliary
                 If item.Trim() = "" Then Continue For
                 Dim parts = item.Split(";"c).Select(Function(p) p.Trim()).ToArray()
                 If parts.Length < 3 Then
-                    Throw New ArgumentException("'" & item.Trim() & "': a solid form is written as name; melting point (K); enthalpy of fusion (kJ/mol); heat capacity difference (J/[mol.K]); density (kg/m3).")
+                    Throw New ArgumentException(L10n.T("'{0}': a solid form is written as name; melting point (K); enthalpy of fusion (kJ/mol); heat capacity difference (J/[mol.K]); density (kg/m3).", item.Trim()))
                 End If
                 Dim f As New SolidForm With {.Name = parts(0)}
                 f.TemperatureOfFusion = Number(parts(1), item)
@@ -239,7 +240,7 @@ Namespace PropertyPackages.Auxiliary
             Dim v As Double
             Dim t = text.Replace(","c, "."c)
             If Not Double.TryParse(t, Globalization.NumberStyles.Float, Globalization.CultureInfo.InvariantCulture, v) Then
-                Throw New ArgumentException("'" & text & "' in '" & item.Trim() & "' is not a number.")
+                Throw New ArgumentException(L10n.T("'{0}' in '{1}' is not a number.", text, item.Trim()))
             End If
             Return v
         End Function

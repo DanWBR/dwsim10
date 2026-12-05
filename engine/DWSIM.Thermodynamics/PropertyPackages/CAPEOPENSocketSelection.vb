@@ -21,6 +21,7 @@ Imports Microsoft.Win32
 Imports System.Linq
 Imports DWSIM.Interfaces
 Imports DWSIM.SharedClasses
+Imports DWSIM.Localization
 
 Namespace PropertyPackages
 
@@ -43,7 +44,7 @@ Namespace PropertyPackages
             Dim copp = _copp
             If copp Is Nothing Then
                 Dim who = If(String.IsNullOrEmpty(Me.Tag), Me.ComponentName, Me.Tag)
-                Throw New InvalidOperationException(who & ": a CAPE-OPEN property package hasn't been selected. " & NoPackageSelectedMessage)
+                Throw New InvalidOperationException(L10n.T("{0}: a CAPE-OPEN property package hasn't been selected. {1}", who, NoPackageSelectedMessage))
             End If
             Return copp
         End Function
@@ -165,17 +166,17 @@ Namespace PropertyPackages
             Try
                 t = Type.GetTypeFromProgID(server.TypeName)
             Catch ex As Exception
-                Throw New Exception("Error creating CAPE-OPEN Thermo Server / Property Package Manager instance '" & server.TypeName & "'.", ex)
+                Throw New Exception(L10n.T("Error creating CAPE-OPEN Thermo Server / Property Package Manager instance '{0}'.", server.TypeName), ex)
             End Try
             If t Is Nothing Then
-                Throw New Exception("The CAPE-OPEN Thermo Server / Property Package Manager '" & server.TypeName & "' is not registered on this system.")
+                Throw New Exception(L10n.T("The CAPE-OPEN Thermo Server / Property Package Manager '{0}' is not registered on this system.", server.TypeName))
             End If
 
             Dim manager As Object
             Try
                 manager = Activator.CreateInstance(t)
             Catch ex As Exception
-                Throw New Exception("Error creating CAPE-OPEN Thermo Server / Property Package Manager instance '" & server.TypeName & "'.", ex)
+                Throw New Exception(L10n.T("Error creating CAPE-OPEN Thermo Server / Property Package Manager instance '{0}'.", server.TypeName), ex)
             End Try
 
             Dim init = TryCast(manager, Interfaces2.IPersistStreamInit)
@@ -185,7 +186,7 @@ Namespace PropertyPackages
                 Try
                     utilities.Initialize()
                 Catch ex As Exception
-                    Throw New Exception("Error initializing the CAPE-OPEN Thermo Server / Property Package Manager '" & server.Name & "': " & DescribeCapeError(ex, manager), ex)
+                    Throw New Exception(L10n.T("Error initializing the CAPE-OPEN Thermo Server / Property Package Manager '{0}': {1}", server.Name, DescribeCapeError(ex, manager)), ex)
                 End Try
             End If
 
@@ -229,7 +230,7 @@ Namespace PropertyPackages
         ''' </summary>
         Public Sub SelectPropertyPackage(name As String, compounds As IEnumerable(Of ICompoundConstantProperties))
 
-            If _pptpl Is Nothing Then Throw New InvalidOperationException("Select a CAPE-OPEN Property Package Manager or Thermo System first.")
+            If _pptpl Is Nothing Then Throw New InvalidOperationException(L10n.T("Select a CAPE-OPEN Property Package Manager or Thermo System first."))
 
             Dim package As Object
             Try
@@ -255,7 +256,7 @@ Namespace PropertyPackages
                 Try
                     utilities.Initialize()
                 Catch ex As Exception
-                    Throw New Exception("Error initializing the CAPE-OPEN Property Package '" & name & "': " & DescribeCapeError(ex, package), ex)
+                    Throw New Exception(L10n.T("Error initializing the CAPE-OPEN Property Package '{0}': {1}", name, DescribeCapeError(ex, package)), ex)
                 End Try
             End If
 

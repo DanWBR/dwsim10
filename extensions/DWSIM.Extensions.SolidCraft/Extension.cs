@@ -262,11 +262,11 @@ namespace DWSIM.Extensions.SolidCraft
             }
             catch (Exception) { }
             foreach (var c in clashes.Take(10))
-                fs.ShowMessage("3D plant model: " + (c.Kind == "line through item"
-                        ? string.Format(CultureInfo.InvariantCulture, "line {0} passes through {1} ({2:0.##} m inside).", c.A, c.B, c.Amount)
+                fs.ShowMessage(c.Kind == "line through item"
+                        ? L10n.T("3D plant model: line {0} passes through {1} ({2:0.##} m inside).", c.A, c.B, c.Amount)
                         : c.Kind == "lines meet"
-                            ? string.Format(CultureInfo.InvariantCulture, "lines {0} and {1} meet (they cut {2:0} mm into each other).", c.A, c.B, c.Amount)
-                            : string.Format(CultureInfo.InvariantCulture, "{0} and {1} overlap ({2:0} mm).", c.A, c.B, c.Amount)),
+                            ? L10n.T("3D plant model: lines {0} and {1} meet (they cut {2:0} mm into each other).", c.A, c.B, c.Amount)
+                            : L10n.T("3D plant model: {0} and {1} overlap ({2:0} mm).", c.A, c.B, c.Amount),
                     IFlowsheet.MessageType.Warning);
             if (clashes.Count > 10)
                 fs.ShowMessage(L10n.T("3D plant model: {0} more clashes, listed in {1} - clashes.csv.", clashes.Count - 10, outputBase), IFlowsheet.MessageType.Warning);
@@ -469,15 +469,15 @@ namespace DWSIM.Extensions.SolidCraft
             // the labels the model has, and what to say about the ones the design rewrote
             var allLabels = (cmds.FirstOrDefault(c => c.Subject == SolidCraftScript.LabelsSubject)?.Params["changes"] as JObject)?.Count ?? 0;
             string Labels(int rewritten) => rewritten > 0
-                ? "; " + rewritten + " labels show the new values"
-                : allLabels > 0 ? "; the labels keep the values the model was exported with: export it again to have labels that follow the data" : "";
+                ? "; " + L10n.N("{0} label shows the new values", "{0} labels show the new values", rewritten, rewritten)
+                : allLabels > 0 ? "; " + L10n.T("the labels keep the values the model was exported with: export it again to have labels that follow the data") : "";
 
             CadJob.Report(L10n.T("Sending the data to SolidCraft"));
             var items = cmds.Count(c => c.Subject != SolidCraftScript.LabelsSubject);
             if (LiveLink.TryRun(folder, name, cmds, out var failed, out var why, out var labels))
             {
-                fs.ShowMessage("3D plant model: the operating data of " + (items - failed) + " items and lines were sent to the model open in SolidCraft" +
-                    (failed > 0 ? " (" + failed + " not in the model: export it again)" : "") + Labels(labels) + ".", IFlowsheet.MessageType.Information);
+                fs.ShowMessage(L10n.T("3D plant model: the operating data of {0} items and lines were sent to the model open in SolidCraft", items - failed) +
+                    (failed > 0 ? " " + L10n.T("({0} not in the model: export it again)", failed) : "") + Labels(labels) + ".", IFlowsheet.MessageType.Information);
                 return null;
             }
             if (!File.Exists(outputBase + ".sc"))
@@ -497,8 +497,8 @@ namespace DWSIM.Extensions.SolidCraft
             if (skipped.Any(s => s.StartsWith(SolidCraftScript.LabelsSubject))) savedLabels = 0;
             var missing = skipped.Count(s => !s.StartsWith(SolidCraftScript.LabelsSubject));
             fs.ShowMessage(error == null
-                ? "3D plant model: " + why + "; the data were written into the saved model (" + outputBase + ".sc)" +
-                    (missing > 0 ? ", " + missing + " items not in it" : "") + Labels(savedLabels) + "."
+                ? L10n.T("3D plant model: {0}; the data were written into the saved model ({1}.sc)", why, outputBase) +
+                    (missing > 0 ? ", " + L10n.N("{0} item not in it", "{0} items not in it", missing, missing) : "") + Labels(savedLabels) + "."
                 : L10n.T("3D plant model: the data could not be written ({0}).", error), error == null ? IFlowsheet.MessageType.Information : IFlowsheet.MessageType.Warning);
             return error == null ? null : L10n.T("The data could not be written: {0}", error);
         }
@@ -565,7 +565,7 @@ namespace DWSIM.Extensions.SolidCraft
                 fs.ShowMessage(L10n.T("{0}: {1} more drawing steps left out.", what, result.Failed.Count - 5), IFlowsheet.MessageType.Warning);
             if (result.Drawing == null)
             {
-                fs.ShowMessage("CADCraft could not draw the " + (pid ? "P&ID" : "process flow diagram") + ": " + result.Error, IFlowsheet.MessageType.GeneralError);
+                fs.ShowMessage(pid ? L10n.T("CADCraft could not draw the P&ID: {0}", result.Error) : L10n.T("CADCraft could not draw the process flow diagram: {0}", result.Error), IFlowsheet.MessageType.GeneralError);
                 return result;
             }
             fs.ShowMessage(L10n.T("{0}: {1} items and {2} lines on an {3} sheet ({4}), saved to {5} (DXF{6}{7}{8}).", what, result.Units, result.Streams, result.Sheet, options.Style, outputFolder, result.Dwg != null ? ", DWG" : "", result.Pdf != null ? ", PDF" : "", result.Png != null ? ", PNG" : ""),
@@ -574,8 +574,8 @@ namespace DWSIM.Extensions.SolidCraft
             {
                 string font = null;
                 try { font = DrawingSheets.WriteFont(outputFolder); } catch (Exception) { }
-                fs.ShowMessage(what + ": the drawing is lettered in osifont, the free ISO 3098 font for CAD, which is not installed on this computer, so CADCraft used its own lettering." +
-                    (font != null ? " Install " + font + " to see it in CADCraft and in other CAD programs, then export again." : ""), IFlowsheet.MessageType.Information);
+                fs.ShowMessage(L10n.T("{0}: the drawing is lettered in osifont, the free ISO 3098 font for CAD, which isn't installed on this computer, so CADCraft used its own lettering.", what) +
+                    (font != null ? " " + L10n.T("Install {0} to see it in CADCraft and in other CAD programs, then export again.", font) : ""), IFlowsheet.MessageType.Information);
             }
             if (openInApp) CADCraftSession.OpenInApp(cadcraftFolder, result.Drawing);
             return result;
@@ -1186,8 +1186,9 @@ namespace DWSIM.Extensions.SolidCraft
                     if (File.Exists(aside)) File.Delete(aside);
                     File.Move(design, aside);
                 }
-                fs.ShowMessage("3D plant model: the layout follows the flowsheet drawing again" +
-                    (File.Exists(aside) ? "; the last design was kept as " + aside : "") + ". Save the simulation to keep the change.",
+                fs.ShowMessage(File.Exists(aside)
+                    ? L10n.T("3D plant model: the layout follows the flowsheet drawing again; the last design was kept as {0}. Save the simulation to keep the change.", aside)
+                    : L10n.T("3D plant model: the layout follows the flowsheet drawing again. Save the simulation to keep the change."),
                     IFlowsheet.MessageType.Information);
             }
             catch (Exception ex)

@@ -22,6 +22,7 @@ Imports System.Linq
 Imports DWSIM.MathOps.MathEx.PolySolve
 Imports Cudafy.Host
 Imports Cudafy
+Imports DWSIM.Localization
 
 Namespace PropertyPackages.ThermoPlugs
 
@@ -412,7 +413,7 @@ Namespace PropertyPackages.ThermoPlugs
 
             _zarray = CalcZ2(AG, BG)
 
-            If _zarray.Count = 0 Then Throw New Exception(String.Format("SRK EOS: unable to find a root with provided parameters [T = {0} K, P = {1} Pa, MoleFracs={2}]", T.ToString, P.ToString, Vx.ToArrayString))
+            If _zarray.Count = 0 Then Throw New Exception(L10n.T("SRK EOS: unable to find a root with provided parameters [T = {0} K, P = {1} Pa, MoleFracs={2}]", T.ToString, P.ToString, Vx.ToArrayString))
 
             If phase = 0 Then
                 Z = _zarray.Min

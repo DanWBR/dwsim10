@@ -18,6 +18,7 @@ Imports DWSIM.Thermodynamics
 Imports DWSIM.UnitOperations.Streams
 Imports System.Collections.Generic
 Imports DWSIM.UI.Shared.Avalonia
+Imports DWSIM.Localization
 
 Namespace UnitOperations
 
@@ -216,11 +217,11 @@ Namespace UnitOperations
         Public Overrides Sub Calculate(Optional ByVal args As Object = Nothing)
 
             If Not Me.GraphicObject.InputConnectors(0).IsAttached Then _
-                Throw New Exception("BiogasUpgrader: Biogas feed not connected.")
+                Throw New Exception(L10n.T("BiogasUpgrader: Biogas feed not connected."))
             If Me.GraphicObject.OutputConnectors.Count < 2 OrElse
                Not Me.GraphicObject.OutputConnectors(0).IsAttached OrElse
                Not Me.GraphicObject.OutputConnectors(1).IsAttached Then
-                Throw New Exception("BiogasUpgrader: Both Upgraded and Offgas outlets must be connected.")
+                Throw New Exception(L10n.T("BiogasUpgrader: Both Upgraded and Offgas outlets must be connected."))
             End If
 
             Dim feed As MaterialStream =
@@ -244,10 +245,7 @@ Namespace UnitOperations
                                  c.ConstantProperties.CAS_Number = "7783-06-4") AndAlso
                                 feedComp(c.Name) > 0.0)
                 If h2s IsNot Nothing Then
-                    FlowSheet.ShowMessage(GraphicObject.Tag & ": feed contains " & h2s.Name &
-                        " but an H2S compound isn't assigned, so the H2S removal efficiency is ignored" &
-                        " and the H2S passes through to the upgraded gas. Set the H2S Compound role" &
-                        " to remove it.", IFlowsheet.MessageType.Warning)
+                    FlowSheet.ShowMessage(L10n.T("{0}: feed contains {1} but an H2S compound isn't assigned, so the H2S removal efficiency is ignored and the H2S passes through to the upgraded gas. Set the H2S Compound role to remove it.", GraphicObject.Tag, h2s.Name), IFlowsheet.MessageType.Warning)
                 End If
             End If
 
@@ -334,8 +332,7 @@ Namespace UnitOperations
             Result_RelativeDensity = molw / AirMolarMass
             Result_WobbeIndex = If(Result_RelativeDensity > 0.0, Result_HHV_MJm3 / Sqrt(Result_RelativeDensity), 0.0)
             If missing.Count > 0 AndAlso FlowSheet IsNot Nothing Then
-                FlowSheet.ShowMessage(GraphicObject.Tag & ": the heating value and Wobbe index leave out " &
-                    String.Join(", ", missing) & ", which don't have an ISO 6976 calorific value in this model.",
+                FlowSheet.ShowMessage(L10n.T("{0}: the heating value and Wobbe index leave out {1}, which don't have an ISO 6976 calorific value in this model.", GraphicObject.Tag, String.Join(", ", missing)),
                     IFlowsheet.MessageType.Warning)
             End If
 
@@ -378,13 +375,12 @@ Namespace UnitOperations
 
             Dim target = TargetCH4Purity
             If Not (target > 0.0 AndAlso target <= 1.0) Then
-                Throw New Exception("BiogasUpgrader: the target CH4 purity must be a mole fraction above 0 and at most 1.")
+                Throw New Exception(L10n.T("BiogasUpgrader: the target CH4 purity must be a mole fraction above 0 and at most 1."))
             End If
 
             If nCH4Upg <= 0.0 OrElse nCO2 <= 0.0 Then
                 If FlowSheet IsNot Nothing Then
-                    FlowSheet.ShowMessage(GraphicObject.Tag & ": the target CH4 purity needs methane and CO2 in the feed (" &
-                        MethaneCompound & ", " & CO2Compound & "); the CO2 removal efficiency is used as entered.",
+                    FlowSheet.ShowMessage(L10n.T("{0}: the target CH4 purity needs methane and CO2 in the feed ({1}, {2}); the CO2 removal efficiency is used as entered.", GraphicObject.Tag, MethaneCompound, CO2Compound),
                         IFlowsheet.MessageType.Warning)
                 End If
                 Return fallback
@@ -395,19 +391,14 @@ Namespace UnitOperations
 
             If f > 1.0 Then
                 If f > 1.0 + 0.000000001 AndAlso FlowSheet IsNot Nothing Then
-                    FlowSheet.ShowMessage(GraphicObject.Tag & ": a CH4 purity of " & target.ToString("0.####") &
-                        " cannot be reached: with every CO2 molecule removed and the other fractions as set, the upgraded gas" &
-                        " holds at most " & ymax.ToString("0.####") & " CH4 (mole fraction). CO2 removal set to 1." &
-                        " Remove more of the other compounds (water, N2, H2S) or lower the target.",
+                    FlowSheet.ShowMessage(L10n.T("{0}: a CH4 purity of {1} cannot be reached: with every CO2 molecule removed and the other fractions as set, the upgraded gas holds at most {2} CH4 (mole fraction). CO2 removal set to 1. Remove more of the other compounds (water, N2, H2S) or lower the target.", GraphicObject.Tag, target.ToString("0.####"), ymax.ToString("0.####")),
                         IFlowsheet.MessageType.Warning)
                 End If
                 Return 1.0
             ElseIf f < 0.0 Then
                 If FlowSheet IsNot Nothing Then
                     Dim y0 = nCH4Upg / (nCH4Upg + nOtherUpg + nCO2)
-                    FlowSheet.ShowMessage(GraphicObject.Tag & ": the target CH4 purity of " & target.ToString("0.####") &
-                        " is below the purity without CO2 removal (" & y0.ToString("0.####") & ", mole fraction). CO2 removal" &
-                        " set to 0; the highest purity reachable is " & ymax.ToString("0.####") & ".",
+                    FlowSheet.ShowMessage(L10n.T("{0}: the target CH4 purity of {1} is below the purity without CO2 removal ({2}, mole fraction). CO2 removal set to 0; the highest purity reachable is {3}.", GraphicObject.Tag, target.ToString("0.####"), y0.ToString("0.####"), ymax.ToString("0.####")),
                         IFlowsheet.MessageType.Warning)
                 End If
                 Return 0.0
@@ -470,12 +461,12 @@ Namespace UnitOperations
         ''' <summary>Returns the localized description string for this unit operation type.</summary>
         ''' <returns>A translated description string identifying this unit operation type.</returns>
         Public Overrides Function GetDisplayDescription() As String
-            Return "Biogas Upgrader (H2S + CO2 removal -> RNG)"
+            Return L10n.T("Biogas Upgrader (H2S + CO2 removal -> RNG)")
         End Function
         ''' <summary>Returns the localized display name for this unit operation type.</summary>
         ''' <returns>A translated name string for this unit operation type.</returns>
         Public Overrides Function GetDisplayName() As String
-            Return "Biogas Upgrader"
+            Return L10n.T("Biogas Upgrader")
         End Function
 
         ''' <summary>Generates a plain-text results report for this unit operation.</summary>
@@ -487,27 +478,27 @@ Namespace UnitOperations
             Dim s As New Text.StringBuilder
             s.AppendLine("BiogasUpgrader: " & Me.GraphicObject.Tag)
             s.AppendLine("Technology:   " & Technology.ToString())
-            s.AppendLine("Purity mode:  " & PurityMode.ToString())
+            s.AppendLine(L10n.T("Purity mode:  {0}", PurityMode.ToString()))
             If PurityMode = BiogasUpgraderPurityMode.Target Then
-                s.AppendLine("Target CH4:   " & (TargetCH4Purity * 100).ToString(numberformat, ci) & " % (mole)")
+                s.AppendLine(L10n.T("Target CH4:   {0} % (mole)", (TargetCH4Purity * 100).ToString(numberformat, ci)))
             Else
-                s.AppendLine("CO2 removal:  " & (CO2RemovalEfficiency * 100).ToString(numberformat, ci) & " %")
+                s.AppendLine(L10n.T("CO2 removal:  {0} %", (CO2RemovalEfficiency * 100).ToString(numberformat, ci)))
             End If
-            s.AppendLine("CH4 loss:     " & (CH4LossFraction * 100).ToString(numberformat, ci) & " %")
+            s.AppendLine(L10n.T("CH4 loss:     {0} %", (CH4LossFraction * 100).ToString(numberformat, ci)))
             s.AppendLine("H2S removal:  " & (H2SRemovalEfficiency * 100).ToString(numberformat, ci) & " %")
             s.AppendLine("N2 removal:   " & (N2RemovalFraction * 100).ToString(numberformat, ci) & " %")
             s.AppendLine()
-            s.AppendLine("Feed:          " & Result_FeedMass_kgs.ToString(numberformat, ci) & " kg/s")
-            s.AppendLine("Upgraded:      " & Result_UpgradedMass_kgs.ToString(numberformat, ci) & " kg/s")
-            s.AppendLine("Offgas:        " & Result_OffgasMass_kgs.ToString(numberformat, ci) & " kg/s")
-            s.AppendLine("Upgraded CH4:  " & (Result_UpgradedCH4MoleFraction * 100).ToString(numberformat, ci) & " % (mole)")
-            s.AppendLine("Upgraded CH4:  " & (Result_UpgradedCH4Fraction * 100).ToString(numberformat, ci) & " % (mass)")
-            s.AppendLine("Max. CH4:      " & (Result_MaxCH4MoleFraction * 100).ToString(numberformat, ci) & " % (mole, all CO2 removed)")
-            s.AppendLine("CO2 removal:   " & (Result_CO2RemovalApplied * 100).ToString(numberformat, ci) & " % (applied)")
-            s.AppendLine("CH4 recovery:  " & (Result_CH4RecoveryFraction * 100).ToString(numberformat, ci) & " %")
-            s.AppendLine("HHV:           " & Result_HHV_MJm3.ToString(numberformat, ci) & " MJ/m3 (ISO 6976 ideal gas, 25 C / 0 C)")
-            s.AppendLine("Rel. density:  " & Result_RelativeDensity.ToString(numberformat, ci))
-            s.AppendLine("Wobbe index:   " & Result_WobbeIndex.ToString(numberformat, ci) & " MJ/m3 (gross, 25 C / 0 C)")
+            s.AppendLine(L10n.T("Feed:          {0} kg/s", Result_FeedMass_kgs.ToString(numberformat, ci)))
+            s.AppendLine(L10n.T("Upgraded:      {0} kg/s", Result_UpgradedMass_kgs.ToString(numberformat, ci)))
+            s.AppendLine(L10n.T("Offgas:        {0} kg/s", Result_OffgasMass_kgs.ToString(numberformat, ci)))
+            s.AppendLine(L10n.T("Upgraded CH4:  {0} % (mole)", (Result_UpgradedCH4MoleFraction * 100).ToString(numberformat, ci)))
+            s.AppendLine(L10n.T("Upgraded CH4:  {0} % (mass)", (Result_UpgradedCH4Fraction * 100).ToString(numberformat, ci)))
+            s.AppendLine(L10n.T("Max. CH4:      {0} % (mole, all CO2 removed)", (Result_MaxCH4MoleFraction * 100).ToString(numberformat, ci)))
+            s.AppendLine(L10n.T("CO2 removal:   {0} % (applied)", (Result_CO2RemovalApplied * 100).ToString(numberformat, ci)))
+            s.AppendLine(L10n.T("CH4 recovery:  {0} %", (Result_CH4RecoveryFraction * 100).ToString(numberformat, ci)))
+            s.AppendLine(L10n.T("HHV:           {0} MJ/m3 (ISO 6976 ideal gas, 25 C / 0 C)", Result_HHV_MJm3.ToString(numberformat, ci)))
+            s.AppendLine(L10n.T("Rel. density:  {0}", Result_RelativeDensity.ToString(numberformat, ci)))
+            s.AppendLine(L10n.T("Wobbe index:   {0} MJ/m3 (gross, 25 C / 0 C)", Result_WobbeIndex.ToString(numberformat, ci)))
             Return s.ToString()
         End Function
 

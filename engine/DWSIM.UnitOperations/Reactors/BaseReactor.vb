@@ -23,6 +23,7 @@ Imports System.Linq
 Imports DWSIM.Interfaces.Enums
 Imports DWSIM.SharedClasses
 Imports Microsoft.Scripting.Hosting
+Imports DWSIM.Localization
 
 ''' <summary>
 ''' Implements reactor unit operations including conversion, equilibrium, CSTR, PFR, and Gibbs free energy
@@ -309,7 +310,7 @@ Namespace Reactors
 
             Dim script = FlowSheet.Scripts.Values.Where(Function(x) x.Title = scriptTitle).FirstOrDefault()
 
-            If script Is Nothing Then Throw New Exception("Associated Python Script for Kinetics not found.")
+            If script Is Nothing Then Throw New Exception(L10n.T("Associated Python Script for Kinetics not found."))
 
             Dim scripttext = script.ScriptText
 
@@ -333,7 +334,7 @@ Namespace Reactors
                 r = scope.GetVariable("r")
             Catch ex As Exception
                 Dim ops As ExceptionOperations = engine.GetService(Of ExceptionOperations)()
-                FlowSheet.ShowMessage("Error running script: " & ops.FormatException(ex).ToString, IFlowsheet.MessageType.GeneralError)
+                FlowSheet.ShowMessage(L10n.T("Error running script: {0}", ops.FormatException(ex).ToString), IFlowsheet.MessageType.GeneralError)
             End Try
 
             Return r
@@ -397,7 +398,7 @@ Namespace Reactors
             ElseIf s.Equals("Heat Exchange", StringComparison.OrdinalIgnoreCase) Then
                 mode = OperationMode.HeatExchange
             ElseIf Not [Enum].TryParse(s, True, mode) Then
-                Throw New ArgumentException(String.Format("'{0}' is not a calculation mode of this reactor. Use Adiabatic, Isothermic or Defined Temperature.", s))
+                Throw New ArgumentException(L10n.T("'{0}' is not a calculation mode of this reactor. Use Adiabatic, Isothermic or Defined Temperature.", s))
             End If
             ReactorOperationMode = mode
             Return True

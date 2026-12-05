@@ -20,6 +20,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading;
 using DWSIM.Interfaces;
+using DWSIM.Localization;
 
 namespace DWSIM.Extensions.SolidCraft.Viewer3D
 {
@@ -61,7 +62,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 var open = sessions.Find(s => s.fs == fs);
                 if (open != null && open.Window != null && !open.Window.HasExited)
                 {
-                    fs.ShowMessage("The 3D view of this flowsheet is open already.", IFlowsheet.MessageType.Information);
+                    fs.ShowMessage(L10n.T("The 3D view of this flowsheet is open already."), IFlowsheet.MessageType.Information);
                     return open;
                 }
                 open?.Close();

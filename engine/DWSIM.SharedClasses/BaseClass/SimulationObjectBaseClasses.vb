@@ -23,6 +23,7 @@ Imports DWSIM.Interfaces.Enums
 Imports System.Dynamic
 Imports System.Reflection
 Imports cv = DWSIM.SharedClasses.SystemsOfUnits.Converter
+Imports DWSIM.Localization
 
 ''' <summary>
 ''' Provides the abstract base class for all DWSIM simulation objects, implementing serialization,
@@ -153,7 +154,7 @@ Namespace UnitOperations
             If Not col1.ContainsKey(pname) Then
                 col1.Add(pname, pvalue)
             Else
-                Throw New Exception("Property already exists.")
+                Throw New Exception(L10n.T("Property already exists."))
             End If
 
         End Sub
@@ -165,7 +166,7 @@ Namespace UnitOperations
             If col1.ContainsKey(pname) Then
                 col1.Remove(pname)
             Else
-                Throw New Exception("Property doesn't exist.")
+                Throw New Exception(L10n.T("Property doesn't exist."))
             End If
 
         End Sub
@@ -177,7 +178,7 @@ Namespace UnitOperations
             If col1.ContainsKey(pname) Then
                 col1(pname) = pvalue
             Else
-                Throw New Exception("Property doesn't exist.")
+                Throw New Exception(L10n.T("Property doesn't exist."))
             End If
 
         End Sub
@@ -189,7 +190,7 @@ Namespace UnitOperations
             If col1.ContainsKey(pname) Then
                 Return col1(pname)
             Else
-                Throw New Exception("Property doesn't exist.")
+                Throw New Exception(L10n.T("Property doesn't exist."))
             End If
 
         End Function
@@ -319,11 +320,11 @@ Namespace UnitOperations
         End Function
 
         Public Overridable Function GetPropertyDescription(prop As String) As String Implements ISimulationObject.GetPropertyDescription
-            Return "No description is available for this property."
+            Return L10n.T("No description is available for this property.")
         End Function
 
         Public Overridable Function GetReport(su As IUnitsOfMeasure, ci As Globalization.CultureInfo, numberformat As String) As String Implements ISimulationObject.GetReport
-            Return "A report isn't available for this object."
+            Return L10n.T("A report isn't available for this object.")
         End Function
 
         Public Overridable Function GetVersion() As Version Implements ISimulationObject.GetVersion
@@ -428,7 +429,7 @@ Namespace UnitOperations
 
         Public Overridable Sub RunDynamicModel() Implements ISimulationObject.RunDynamicModel
 
-            Throw New Exception("This Unit Operation is not yet supported in Dynamic Mode.")
+            Throw New Exception(L10n.T("This Unit Operation is not yet supported in Dynamic Mode."))
 
         End Sub
 
@@ -757,8 +758,8 @@ Namespace UnitOperations
         ''' <remarks></remarks>
         Public Sub CheckSpec(val As Double, onlypositive As Boolean, paramname As String) Implements Interfaces.ISimulationObject.CheckSpec
 
-            If Not val.IsValid Then Throw New ArgumentException(Me.FlowSheet.GetTranslatedString("ErrorInvalidUOSpecValue") & " (name: " & paramname & ", value: " & val & ")")
-            If onlypositive Then If val.IsNegative Then Throw New ArgumentException(Me.FlowSheet.GetTranslatedString("ErrorInvalidUOSpecValue") & " (name: " & paramname & ", value: " & val & ")")
+            If Not val.IsValid Then Throw New ArgumentException(L10n.T("{0} (name: {1}, value: {2})", Me.FlowSheet.GetTranslatedString("ErrorInvalidUOSpecValue"), paramname, val))
+            If onlypositive Then If val.IsNegative Then Throw New ArgumentException(L10n.T("{0} (name: {1}, value: {2})", Me.FlowSheet.GetTranslatedString("ErrorInvalidUOSpecValue"), paramname, val))
 
         End Sub
 
@@ -1220,7 +1221,7 @@ Namespace UnitOperations
                         u.LoadData(Newtonsoft.Json.JsonConvert.DeserializeObject(Of Dictionary(Of String, Object))(xel.Element("Data").Value))
                         Me.AttachedUtilities.Add(u)
                     Catch ex As Exception
-                        FlowSheet.ShowMessage("Error restoring attached utility to " & Me.Name & ": " & ex.Message.ToString, IFlowsheet.MessageType.GeneralError)
+                        FlowSheet.ShowMessage(L10n.T("Error restoring attached utility to {0}: {1}", Me.Name, ex.Message.ToString), IFlowsheet.MessageType.GeneralError)
                     End Try
                 Next
             End If

@@ -30,6 +30,7 @@ Imports DWSIM.Interfaces.Interfaces2
 Imports DWSIM.Interfaces
 Imports DWSIM.Thermodynamics.PropertyPackages.Auxiliary.FlashAlgorithms
 Imports DWSIM.Interfaces.Enums
+Imports DWSIM.Localization
 
 Namespace PropertyPackages
 
@@ -1769,8 +1770,8 @@ Namespace PropertyPackages
             Dim mcompounds As Integer = CType(material, ICapeThermoCompounds).GetNumCompounds
             Dim pcompounds As Integer = CType(RequirePackage(), ICapeThermoCompounds).GetNumCompounds
             If mcompounds <> pcompounds Then
-                Flowsheet.ShowMessage("The compounds in DWSIM and CAPE-OPEN Property Package don't match. Please check the compound associations in the Property Package Settings in DWSIM.", IFlowsheet.MessageType.GeneralError)
-                Throw New Exception("The compounds in DWSIM and CAPE-OPEN Property Package don't match. Please check the compound associations in the Property Package Settings in DWSIM.")
+                Flowsheet.ShowMessage(L10n.T("The compounds in DWSIM and CAPE-OPEN Property Package don't match. Please check the compound associations in the Property Package Settings in DWSIM."), IFlowsheet.MessageType.GeneralError)
+                Throw New Exception(L10n.T("The compounds in DWSIM and CAPE-OPEN Property Package don't match. Please check the compound associations in the Property Package Settings in DWSIM."))
             End If
         End Sub
 
@@ -1811,18 +1812,17 @@ Namespace PropertyPackages
                 Try
                     t = Type.GetTypeFromProgID(_selts.TypeName)
                 Catch ex As Exception
-                    Throw New Exception("Error creating CAPE-OPEN Thermo Server / Property Package Manager instance '" & _selts.TypeName & "'.", ex)
+                    Throw New Exception(L10n.T("Error creating CAPE-OPEN Thermo Server / Property Package Manager instance '{0}'.", _selts.TypeName), ex)
                 End Try
 
                 If t Is Nothing Then
-                    Throw New Exception("The CAPE-OPEN Thermo Server / Property Package Manager '" & _selts.TypeName &
-                                        "' is not registered on this system. Please install it and register it before opening this simulation.")
+                    Throw New Exception(L10n.T("The CAPE-OPEN Thermo Server / Property Package Manager '{0}' is not registered on this system. Please install it and register it before opening this simulation.", _selts.TypeName))
                 End If
 
                 Try
                     _pptpl = Activator.CreateInstance(t)
                 Catch ex As Exception
-                    Throw New Exception("Error creating CAPE-OPEN Thermo Server / Property Package Manager instance '" & _selts.TypeName & "'.", ex)
+                    Throw New Exception(L10n.T("Error creating CAPE-OPEN Thermo Server / Property Package Manager instance '{0}'.", _selts.TypeName), ex)
                 End Try
 
                 If _istrts IsNot Nothing Then
@@ -1869,14 +1869,11 @@ Namespace PropertyPackages
                         _copp = CType(_pptpl, ICapeThermoPropertyPackageManager).GetPropertyPackage(_ppname)
                     End If
                 Catch ex As Exception
-                    Throw New Exception("The CAPE-OPEN Property Package Manager '" & _selts.TypeName &
-                                        "' could not deliver the '" & _ppname & "' Property Package. " &
-                                        DescribeCapeError(ex, _pptpl), ex)
+                    Throw New Exception(L10n.T("The CAPE-OPEN Property Package Manager '{0}' could not deliver the '{1}' Property Package. {2}", _selts.TypeName, _ppname, DescribeCapeError(ex, _pptpl)), ex)
                 End Try
 
                 If _copp Is Nothing Then
-                    Throw New Exception("The CAPE-OPEN Property Package Manager '" & _selts.TypeName &
-                                        "' does not know a Property Package named '" & _ppname & "'.")
+                    Throw New Exception(L10n.T("The CAPE-OPEN Property Package Manager '{0}' does not know a Property Package named '{1}'.", _selts.TypeName, _ppname))
                 End If
 
                 If _istrpp IsNot Nothing Then

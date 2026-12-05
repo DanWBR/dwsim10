@@ -20,6 +20,7 @@ Imports FileHelpers
 Imports Cudafy
 Imports Cudafy.Translator
 Imports Cudafy.Host
+Imports DWSIM.Localization
 
 Namespace PropertyPackages.Auxiliary
 
@@ -184,7 +185,7 @@ Namespace PropertyPackages.Auxiliary
             'Dim DHres = R * Tcm * Me.Hlk(T / Tcm, P / Pcm, wm)
             Dim DHres = R * Tcm * Me.H_LK(TIPO, T / Tcm, P / Pcm, wm)
 
-            If DHres = 0 Then Throw New Exception("Erro no calculo da entalpia [LK].")
+            If DHres = 0 Then Throw New Exception(L10n.T("Erro no calculo da entalpia [LK]."))
 
             H_LK_MIX = Hid + DHres / MMm '/ 1000
 
@@ -229,7 +230,7 @@ Namespace PropertyPackages.Auxiliary
             'Dim DHres = R * Tcm * Me.Hlk(T / Tcm, P / Pcm, wm)
             Dim DHres = R * Tcm * Me.H_LK(V / Vcm, T / Tcm, P / Pcm, wm)
 
-            If DHres = 0 Then Throw New Exception("Erro no calculo da entalpia [LK].")
+            If DHres = 0 Then Throw New Exception(L10n.T("Erro no calculo da entalpia [LK]."))
 
             H_LK_MIX = Hid + DHres / MMm '/ 1000
 

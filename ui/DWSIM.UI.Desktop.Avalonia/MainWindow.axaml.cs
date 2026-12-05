@@ -115,7 +115,7 @@ public partial class MainWindow : Window
                 Margin = new Thickness(14)
             };
 
-            var later = new Button { Content = "Later", IsCancel = true, Width = 90, Margin = new Thickness(6) };
+            var later = new Button { Content = "Later", IsCancel = true, MinWidth = 90, Margin = new Thickness(6) };
             var action = new Button
             {
                 Content = install ? L10n.T("Download and Install") : L10n.T("Open Release Page"),
@@ -172,7 +172,7 @@ public partial class MainWindow : Window
         var cts = new System.Threading.CancellationTokenSource();
         var label = new TextBlock { Text = L10n.T("Downloading {0}...", info.AssetName), TextWrapping = TextWrapping.Wrap };
         var bar = new ProgressBar { Minimum = 0, Maximum = 100, Height = 18, Margin = new Thickness(0, 10, 0, 0) };
-        var cancel = new Button { Content = "Cancel", IsCancel = true, Width = 90, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 14, 0, 0) };
+        var cancel = new Button { Content = "Cancel", IsCancel = true, MinWidth = 90, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 14, 0, 0) };
         cancel.Classes.Add("dialog");
 
         var panel = new StackPanel { Margin = new Thickness(20) };
@@ -829,7 +829,7 @@ public partial class MainWindow : Window
 
         if (!okOnly)
         {
-            var no = new Button { Content = "No", Width = 80, IsCancel = true };
+            var no = new Button { Content = "No", MinWidth = 80, IsCancel = true };
             no.Classes.Add("dialog");
             no.Click += (_, _) => dlg.Close();
             buttons.Children.Add(no);

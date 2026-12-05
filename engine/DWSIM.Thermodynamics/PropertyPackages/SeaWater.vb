@@ -22,6 +22,7 @@ Imports DWSIM.Thermodynamics.PropertyPackages.Auxiliary
 Imports DWSIM.MathOps.MathEx
 Imports System.Linq
 Imports DWSIM.Interfaces.Enums
+Imports DWSIM.Localization
 
 Namespace PropertyPackages
 
@@ -105,8 +106,8 @@ Namespace PropertyPackages
             Dim water As Interfaces.ICompound = (From subst As Interfaces.ICompound In Me.CurrentMaterialStream.Phases(0).Compounds.Values Select subst Where subst.ConstantProperties.CAS_Number = "7732-18-5").SingleOrDefault
             Dim salt As Interfaces.ICompound = (From subst As Interfaces.ICompound In Me.CurrentMaterialStream.Phases(0).Compounds.Values Select subst Where subst.ConstantProperties.Name = "Salt").SingleOrDefault
 
-            If water Is Nothing Then Throw New Exception("Water compound not found. Please setup your simulation accordingly.")
-            If salt Is Nothing Then Throw New Exception("Salt compound not found. Please setup your simulation accordingly.")
+            If water Is Nothing Then Throw New Exception(L10n.T("Water compound not found. Please setup your simulation accordingly."))
+            If salt Is Nothing Then Throw New Exception(L10n.T("Salt compound not found. Please setup your simulation accordingly."))
 
             Dim result As Double = 0.0#
             Dim resultObj As Object = Nothing
@@ -276,8 +277,8 @@ Namespace PropertyPackages
             Dim water As Interfaces.ICompound = (From subst As Interfaces.ICompound In Me.CurrentMaterialStream.Phases(0).Compounds.Values Select subst Where subst.ConstantProperties.CAS_Number = "7732-18-5").SingleOrDefault
             Dim salt As Interfaces.ICompound = (From subst As Interfaces.ICompound In Me.CurrentMaterialStream.Phases(0).Compounds.Values Select subst Where subst.ConstantProperties.Name = "Salt").SingleOrDefault
 
-            If water Is Nothing Then Throw New Exception("Water compound not found. Please setup your simulation accordingly.")
-            If salt Is Nothing Then Throw New Exception("Salt compound not found. Please setup your simulation accordingly.")
+            If water Is Nothing Then Throw New Exception(L10n.T("Water compound not found. Please setup your simulation accordingly."))
+            If salt Is Nothing Then Throw New Exception(L10n.T("Salt compound not found. Please setup your simulation accordingly."))
 
             Dim result As Double
 
@@ -491,8 +492,8 @@ Namespace PropertyPackages
             Dim water As Interfaces.ICompound = (From subst As Interfaces.ICompound In Me.CurrentMaterialStream.Phases(0).Compounds.Values Select subst Where subst.ConstantProperties.CAS_Number = "7732-18-5").SingleOrDefault
             Dim salt As Interfaces.ICompound = (From subst As Interfaces.ICompound In Me.CurrentMaterialStream.Phases(0).Compounds.Values Select subst Where subst.ConstantProperties.Name = "Salt").SingleOrDefault
 
-            If water Is Nothing Then Throw New Exception("Water compound not found. Please setup your simulation accordingly.")
-            If salt Is Nothing Then Throw New Exception("Salt compound not found. Please setup your simulation accordingly.")
+            If water Is Nothing Then Throw New Exception(L10n.T("Water compound not found. Please setup your simulation accordingly."))
+            If salt Is Nothing Then Throw New Exception(L10n.T("Salt compound not found. Please setup your simulation accordingly."))
 
             Dim salinity As Double = CalcSalinity()
 
@@ -538,8 +539,8 @@ Namespace PropertyPackages
             Dim water As Interfaces.ICompound = (From subst As Interfaces.ICompound In Me.CurrentMaterialStream.Phases(0).Compounds.Values Select subst Where subst.ConstantProperties.CAS_Number = "7732-18-5").SingleOrDefault
             Dim salt As Interfaces.ICompound = (From subst As Interfaces.ICompound In Me.CurrentMaterialStream.Phases(0).Compounds.Values Select subst Where subst.ConstantProperties.Name = "Salt").SingleOrDefault
 
-            If water Is Nothing Then Throw New Exception("Water compound not found. Please setup your simulation accordingly.")
-            If salt Is Nothing Then Throw New Exception("Salt compound not found. Please setup your simulation accordingly.")
+            If water Is Nothing Then Throw New Exception(L10n.T("Water compound not found. Please setup your simulation accordingly."))
+            If salt Is Nothing Then Throw New Exception(L10n.T("Salt compound not found. Please setup your simulation accordingly."))
 
             Return VaporPressureAtSalinity(CalcSalinity(), T)
 
@@ -750,7 +751,7 @@ Namespace PropertyPackages
                 p += dp
                 If Math.Abs(dp) < 0.0000000001 * p Then Return p
             Next
-            Throw New Exception(String.Format("Seawater vapor pressure did not converge at {0} K and {1} kg/kg.", T, S))
+            Throw New Exception(L10n.T("Seawater vapor pressure did not converge at {0} K and {1} kg/kg.", T, S))
 
         End Function
 
@@ -777,8 +778,8 @@ Namespace PropertyPackages
             Dim water As Interfaces.ICompound = (From subst As Interfaces.ICompound In Me.CurrentMaterialStream.Phases(0).Compounds.Values Select subst Where subst.ConstantProperties.CAS_Number = "7732-18-5").SingleOrDefault
             Dim salt As Interfaces.ICompound = (From subst As Interfaces.ICompound In Me.CurrentMaterialStream.Phases(0).Compounds.Values Select subst Where subst.ConstantProperties.Name = "Salt").SingleOrDefault
 
-            If water Is Nothing Then Throw New Exception("Water compound not found. Please setup your simulation accordingly.")
-            If salt Is Nothing Then Throw New Exception("Salt compound not found. Please setup your simulation accordingly.")
+            If water Is Nothing Then Throw New Exception(L10n.T("Water compound not found. Please setup your simulation accordingly."))
+            If salt Is Nothing Then Throw New Exception(L10n.T("Salt compound not found. Please setup your simulation accordingly."))
 
             Dim idw As Integer = 0
             Dim ids As Integer = 0
@@ -816,8 +817,8 @@ Namespace PropertyPackages
             Dim water As Interfaces.ICompound = (From subst As Interfaces.ICompound In Me.CurrentMaterialStream.Phases(0).Compounds.Values Select subst Where subst.ConstantProperties.CAS_Number = "7732-18-5").SingleOrDefault
             Dim salt As Interfaces.ICompound = (From subst As Interfaces.ICompound In Me.CurrentMaterialStream.Phases(0).Compounds.Values Select subst Where subst.ConstantProperties.Name = "Salt").SingleOrDefault
 
-            If water Is Nothing Then Throw New Exception("Water compound not found. Please setup your simulation accordingly.")
-            If salt Is Nothing Then Throw New Exception("Salt compound not found. Please setup your simulation accordingly.")
+            If water Is Nothing Then Throw New Exception(L10n.T("Water compound not found. Please setup your simulation accordingly."))
+            If salt Is Nothing Then Throw New Exception(L10n.T("Salt compound not found. Please setup your simulation accordingly."))
 
             ' the absolute salinity: kg of salt per kg of seawater
             Dim ws As Double = salt.MassFraction.GetValueOrDefault, ww As Double = water.MassFraction.GetValueOrDefault
@@ -828,7 +829,7 @@ Namespace PropertyPackages
             If Not IgnoreSalinityLimit Then
                 If salinity > Seawater.sal_smax Then
                     If Me.CurrentMaterialStream.Flowsheet IsNot Nothing Then
-                        Me.CurrentMaterialStream.Flowsheet.ShowMessage(Me.ComponentName & "/" & New StackFrame(1).GetMethod.Name & "(): maximum salinity exceeded (" & Format(salinity, "0.00") & " kg/kg). Using upper limit value (" & Format(Seawater.sal_smax, "0.00") & " kg/kg).", Interfaces.IFlowsheet.MessageType.Warning)
+                        Me.CurrentMaterialStream.Flowsheet.ShowMessage(L10n.T("{0}/{1}(): maximum salinity exceeded ({2} kg/kg). Using upper limit value ({3} kg/kg).", Me.ComponentName, New StackFrame(1).GetMethod.Name, Format(salinity, "0.00"), Format(Seawater.sal_smax, "0.00")), Interfaces.IFlowsheet.MessageType.Warning)
                     End If
                     salinity = Seawater.sal_smax
                 End If

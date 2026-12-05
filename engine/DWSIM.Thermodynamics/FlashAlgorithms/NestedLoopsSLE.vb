@@ -24,6 +24,7 @@ Imports DWSIM.MathOps.MathEx.Common
 Imports System.Threading.Tasks
 
 Imports System.Linq
+Imports DWSIM.Localization
 
 Namespace PropertyPackages.Auxiliary.FlashAlgorithms
 
@@ -790,7 +791,7 @@ out:        Return New Object() {L, V, Vx, Vy, ecount, 0.0#, PP.RET_NullVector, 
                 IObj?.Paragraphs.Add(String.Format("Current estimates for solid phase mole fraction: {0}", 1 - L))
 
                 MaxXprev = MaxX.Clone()
-                If ecount > maxit_e Then Throw New Exception("SL Flash: max iterations reached")
+                If ecount > maxit_e Then Throw New Exception(L10n.T("SL Flash: max iterations reached"))
 
             Loop Until Abs(L - L_old) < MaxError
 
@@ -1800,7 +1801,7 @@ out2:           If (Math.Abs(GL_old - L) < 0.0000005) And (Math.Abs(GV_old - V) 
                 Throw New Exception(Calculator.GetLocalString("PropPack_FlashMaxIt2"))
             End If
 
-            If PP.AUX_CheckTrivial(Ki, 0.01, Vz) Then Throw New Exception("PV Flash [SLE]: Invalid result: converged to the trivial solution (T = " & T & " ).")
+            If PP.AUX_CheckTrivial(Ki, 0.01, Vz) Then Throw New Exception(L10n.T("PV Flash [SLE]: Invalid result: converged to the trivial solution (T = {0} ).", T))
 
             WriteDebugInfo("PV Flash [SLE]: Converged in " & ecount & " iterations. Time taken: " & dt.TotalMilliseconds & " ms.")
 
@@ -1857,7 +1858,7 @@ out2:           If (Math.Abs(GL_old - L) < 0.0000005) And (Math.Abs(GV_old - V) 
                     If VTF(i) > T1 Then T1 = VTF(i)
                 End If
             Next
-            If T1 = 0.0 Then Throw New Exception("PSF Flash [NL-SLE]: the compounds do not have melting point data.")
+            If T1 = 0.0 Then Throw New Exception(L10n.T("PSF Flash [NL-SLE]: the compounds do not have melting point data."))
             T0 = T0 * 0.6
             T1 = T1 + 10
 

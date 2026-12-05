@@ -8,6 +8,7 @@ Imports SkiaSharp
 Imports DWSIM.UI.Shared.Avalonia
 Imports System.Globalization
 Imports DWSIM.SharedClasses
+Imports DWSIM.Localization
 
 Namespace UnitOperations
 
@@ -73,12 +74,12 @@ Namespace UnitOperations
 
         ''' <summary>Returns the display name for this unit operation.</summary>
         Public Overrides Function GetDisplayName() As String
-            Return "Solar Panel"
+            Return L10n.T("Solar Panel")
         End Function
 
         ''' <summary>Returns the display description for this unit operation.</summary>
         Public Overrides Function GetDisplayDescription() As String
-            Return "Solar Panel"
+            Return L10n.T("Solar Panel")
         End Function
 
         ''' <summary>Initializes a new default instance of the <see cref="SolarPanel"/> class.</summary>

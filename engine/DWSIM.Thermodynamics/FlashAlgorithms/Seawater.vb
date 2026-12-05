@@ -24,6 +24,7 @@ Imports DWSIM.MathOps.MathEx.Common
 Imports System.Threading.Tasks
 
 Imports System.Linq
+Imports DWSIM.Localization
 
 Namespace PropertyPackages.Auxiliary.FlashAlgorithms
 
@@ -536,7 +537,7 @@ out:        Return New Object() {L, V, Vxl, Vxv, ecount, 0.0#, PP.RET_NullVector
                 P = DirectCast(PP, SeawaterPropertyPackage).VaporPressure(Vz, T)
                 tmp = Flash_PT_Internal(False, Vz, P, T, PP)
             Else
-                Throw New InvalidOperationException("Vapor fraction higher than water mole fraction in the mixture.")
+                Throw New InvalidOperationException(L10n.T("Vapor fraction higher than water mole fraction in the mixture."))
             End If
             L = (tmp(0) + tmp(1)) * xl
             If L < 0.000001 Then L = 0.0#
@@ -595,7 +596,7 @@ out:        Return New Object() {L, V, Vxl, Vxv, ecount, 0.0#, PP.RET_NullVector
                 T = DirectCast(PP, SeawaterPropertyPackage).SaturationTemperature(Vz, P)
                 tmp = Flash_PT_Internal(False, Vz, P, T, PP)
             Else
-                Throw New InvalidOperationException("Vapor fraction higher than water mole fraction in the mixture.")
+                Throw New InvalidOperationException(L10n.T("Vapor fraction higher than water mole fraction in the mixture."))
             End If
             L = (tmp(0) + tmp(1)) * xl
             If L < 0.000001 Then L = 0.0#

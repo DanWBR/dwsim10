@@ -18,6 +18,7 @@
 Imports FileHelpers
 Imports DWSIM.Thermodynamics.PropertyPackages.ThermoPlugs.SRK
 Imports DWSIM.MathOps.MathEx.PolySolve
+Imports DWSIM.Localization
 
 Namespace PropertyPackages.Auxiliary
 
@@ -371,7 +372,7 @@ Namespace PropertyPackages.Auxiliary
             Dim _zarray As List(Of Double) = CalcZ2(AG1, BG1)
 
             If _zarray.Count = 0 Then
-                Throw New Exception("SRK EOS: unable to calculate a valid compressibility factor.")
+                Throw New Exception(L10n.T("SRK EOS: unable to calculate a valid compressibility factor."))
             End If
 
             If TIPO <> "" Then

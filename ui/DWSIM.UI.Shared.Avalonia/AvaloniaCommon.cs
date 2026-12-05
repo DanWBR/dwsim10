@@ -86,7 +86,7 @@ public static class AvaloniaCommon
         {
             Content = "OK",
             HorizontalAlignment = HorizontalAlignment.Right,
-            Width = 80
+            MinWidth = 80
         };
 
         var root = new DockPanel();

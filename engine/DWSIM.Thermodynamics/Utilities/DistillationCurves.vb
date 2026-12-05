@@ -21,6 +21,7 @@ Imports DWSIM.Thermodynamics.BaseClasses
 Imports DWSIM.Thermodynamics.Streams
 Imports DWSIM.Thermodynamics.Utilities.PetroleumCharacterization.Methods
 Imports DWSIM.SharedClasses.Utilities.PetroleumCharacterization.Contaminants
+Imports DWSIM.Localization
 
 Namespace Utilities.PetroleumProperties
 
@@ -204,7 +205,7 @@ Namespace Utilities.PetroleumProperties
                     i += 1
                 Next
                 Dim zsum = z.Sum()
-                If zsum <= 0.0 Then Throw New ArgumentException("The stream doesn't have a composition.")
+                If zsum <= 0.0 Then Throw New ArgumentException(L10n.T("The stream doesn't have a composition."))
                 For i = 0 To n - 1 : z(i) /= zsum : Next
 
                 Dim nbp(n - 1), mw(n - 1), rho(n - 1) As Double
@@ -343,7 +344,7 @@ Namespace Utilities.PetroleumProperties
             Dim d = pp.AUX_LIQDENSi(cp, T)
             If Double.IsNaN(d) OrElse Double.IsInfinity(d) OrElse d <= 0.0 Then
                 If cp.PF_SG.GetValueOrDefault() > 0.0 Then Return cp.PF_SG.Value * WaterDensity60F
-                Throw New ArgumentException("There isn't a liquid density for " & cp.Name & ".")
+                Throw New ArgumentException(L10n.T("There isn't a liquid density for {0}.", cp.Name))
             End If
             Return d
 
@@ -363,7 +364,7 @@ Namespace Utilities.PetroleumProperties
                 Select(Function(k) New With {.T = nbp(k), .A = amounts(k)}).
                 OrderBy(Function(it) it.T).ToList()
 
-            If items.Count = 0 Then Throw New ArgumentException("The stream doesn't have a composition.")
+            If items.Count = 0 Then Throw New ArgumentException(L10n.T("The stream doesn't have a composition."))
 
             Dim total = items.Sum(Function(it) it.A)
             Dim x As New List(Of Double), y As New List(Of Double), h As New List(Of Double)
@@ -480,7 +481,7 @@ Namespace Utilities.PetroleumProperties
             Dim tbub = Convert.ToDouble(pp.DW_CalcBubT(z, P)(4))
             Dim tdew = Convert.ToDouble(pp.DW_CalcDewT(z, P)(4))
             If Double.IsNaN(tbub) OrElse Double.IsNaN(tdew) OrElse tdew < tbub Then
-                Throw New Exception("bubble and dew points not found")
+                Throw New Exception(L10n.T("bubble and dew points not found"))
             End If
 
             Dim vapourVolume = Function(T As Double) As Double

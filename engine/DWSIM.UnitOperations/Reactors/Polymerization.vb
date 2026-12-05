@@ -23,6 +23,7 @@ Imports DWSIM.Interfaces.Enums
 Imports DWSIM.Thermodynamics.Streams
 Imports DWSIM.Thermodynamics.Polymers
 Imports DWSIM.SharedClasses
+Imports DWSIM.Localization
 
 Namespace Reactors
 
@@ -314,12 +315,12 @@ Namespace Reactors
         ''' </summary>
         Public Sub GenerateDistributionCompounds()
 
-            If FlowSheet Is Nothing Then Throw New Exception("The reactor is not attached to a flowsheet.")
+            If FlowSheet Is Nothing Then Throw New Exception(L10n.T("The reactor is not attached to a flowsheet."))
             If String.IsNullOrEmpty(PolymerID) OrElse Not FlowSheet.SelectedCompounds.ContainsKey(PolymerID) Then
-                Throw New Exception("Select a polymer product compound first.")
+                Throw New Exception(L10n.T("Select a polymer product compound first."))
             End If
             Dim baseCP = TryCast(FlowSheet.SelectedCompounds(PolymerID), ConstantProperties)
-            If baseCP Is Nothing Then Throw New Exception("The polymer product is not a standard compound.")
+            If baseCP Is Nothing Then Throw New Exception(L10n.T("The polymer product is not a standard compound."))
 
             Dim MnGen = If(Mn > 0.0, Mn, baseCP.Molar_Weight)
             Dim PDIGen = If(PDI > 1.0, PDI, 2.0)
@@ -356,24 +357,24 @@ Namespace Reactors
 
         Public Overrides Sub Calculate(Optional ByVal args As Object = Nothing)
 
-            If Not Me.GraphicObject.InputConnectors(0).IsAttached Then Throw New Exception("A feed material stream isn't connected.")
-            If Not Me.GraphicObject.OutputConnectors(0).IsAttached Then Throw New Exception("A product material stream isn't connected.")
-            If String.IsNullOrEmpty(MonomerID) Then Throw New Exception("A monomer compound isn't selected.")
-            If String.IsNullOrEmpty(InitiatorID) Then Throw New Exception("An initiator compound isn't selected.")
-            If String.IsNullOrEmpty(PolymerID) Then Throw New Exception("A polymer product compound isn't selected.")
-            If Volume <= 0.0 Then Throw New Exception("Reactor volume must be greater than zero.")
+            If Not Me.GraphicObject.InputConnectors(0).IsAttached Then Throw New Exception(L10n.T("A feed material stream isn't connected."))
+            If Not Me.GraphicObject.OutputConnectors(0).IsAttached Then Throw New Exception(L10n.T("A product material stream isn't connected."))
+            If String.IsNullOrEmpty(MonomerID) Then Throw New Exception(L10n.T("A monomer compound isn't selected."))
+            If String.IsNullOrEmpty(InitiatorID) Then Throw New Exception(L10n.T("An initiator compound isn't selected."))
+            If String.IsNullOrEmpty(PolymerID) Then Throw New Exception(L10n.T("A polymer product compound isn't selected."))
+            If Volume <= 0.0 Then Throw New Exception(L10n.T("Reactor volume must be greater than zero."))
 
             Dim ims As MaterialStream = GetInletMaterialStream(0)
             Dim comps = ims.Phases(0).Compounds
             For Each id In {MonomerID, InitiatorID, PolymerID}
-                If Not comps.ContainsKey(id) Then Throw New Exception("Compound '" & id & "' is not present in the feed.")
+                If Not comps.ContainsKey(id) Then Throw New Exception(L10n.T("Compound '{0}' is not present in the feed.", id))
             Next
-            If IsCopolymer() AndAlso Not comps.ContainsKey(MonomerBID) Then Throw New Exception("Second monomer '" & MonomerBID & "' is not present in the feed.")
+            If IsCopolymer() AndAlso Not comps.ContainsKey(MonomerBID) Then Throw New Exception(L10n.T("Second monomer '{0}' is not present in the feed.", MonomerBID))
             Dim hasSolvent = Not String.IsNullOrEmpty(SolventID) AndAlso comps.ContainsKey(SolventID)
 
             Dim Q As Double = ims.Phases(0).Properties.volumetric_flow.GetValueOrDefault()
             If Q <= 0.0 Then Q = ims.Phases(1).Properties.volumetric_flow.GetValueOrDefault()
-            If Q <= 0.0 Then Throw New Exception("Feed volumetric flow is zero; cannot define a residence time.")
+            If Q <= 0.0 Then Throw New Exception(L10n.T("Feed volumetric flow is zero; cannot define a residence time."))
 
             Dim Pout As Double = ims.Phases(0).Properties.pressure.GetValueOrDefault() - Me.DeltaP.GetValueOrDefault()
 
@@ -419,7 +420,7 @@ Namespace Reactors
                     Tr = If(IsothermalTemperature > 0.0, IsothermalTemperature, Tin)
                     r = SolveKineticsAt(Tr, theta, Cmon, CmonB, Cini, Csol)
             End Select
-            If Not r.Converged Then Throw New Exception("The polymerization solver did not converge at these conditions.")
+            If Not r.Converged Then Throw New Exception(L10n.T("The polymerization solver did not converge at these conditions."))
 
             Conversion = r.Conversion
             Mn = r.Mn : Mw = r.Mw : PDI = r.PDI
@@ -527,9 +528,9 @@ Namespace Reactors
 
         ''' <summary>Registers the dynamic properties for dynamic simulation mode: content reset, initialization from the inlet stream and operating pressure.</summary>
         Public Overrides Sub CreateDynamicProperties()
-            AddDynamicProperty("Reset Contents", "Discards the current holdup at the next run step and builds it again as on a first run (see Initialize using Inlet Stream).", False, UnitOfMeasure.none, True.GetType())
-            AddDynamicProperty("Initialize using Inlet Stream", "Charges the reactor with the inlet composition on the first step.", True, UnitOfMeasure.none, True.GetType())
-            AddDynamicProperty("Operating Pressure", "Current operating pressure.", 101325.0, UnitOfMeasure.pressure, 1.0.GetType())
+            AddDynamicProperty("Reset Contents", L10n.T("Discards the current holdup at the next run step and builds it again as on a first run (see Initialize using Inlet Stream)."), False, UnitOfMeasure.none, True.GetType())
+            AddDynamicProperty("Initialize using Inlet Stream", L10n.T("Charges the reactor with the inlet composition on the first step."), True, UnitOfMeasure.none, True.GetType())
+            AddDynamicProperty("Operating Pressure", L10n.T("Current operating pressure."), 101325.0, UnitOfMeasure.pressure, 1.0.GetType())
         End Sub
 
         Private Function GetDynamicBool(id As String, fallback As Boolean) As Boolean
@@ -673,13 +674,13 @@ Namespace Reactors
         ''' <summary>Returns the description string for this unit operation type.</summary>
         ''' <returns>A description string identifying this unit operation type.</returns>
         Public Overrides Function GetDisplayDescription() As String
-            Return "Free-radical polymerization reactor (isothermal CSTR, method of moments)"
+            Return L10n.T("Free-radical polymerization reactor (isothermal CSTR, method of moments)")
         End Function
 
         ''' <summary>Returns the display name for this unit operation type.</summary>
         ''' <returns>The name string for this unit operation type.</returns>
         Public Overrides Function GetDisplayName() As String
-            Return "Polymerization Reactor"
+            Return L10n.T("Polymerization Reactor")
         End Function
 
         ''' <summary>Gets a value indicating whether this unit operation is compatible with mobile interfaces. Always <c>False</c>.</summary>
@@ -696,20 +697,20 @@ Namespace Reactors
         ''' <returns>A formatted multi-line string report.</returns>
         Public Overrides Function GetReport(su As IUnitsOfMeasure, ci As Globalization.CultureInfo, numberformat As String) As String
             Dim str As New Text.StringBuilder
-            str.AppendLine("Polymerization Reactor: " & Me.GraphicObject.Tag)
+            str.AppendLine(L10n.T("Polymerization Reactor: {0}", Me.GraphicObject.Tag))
             str.AppendLine()
             str.AppendLine("Monomer: " & MonomerID & "   Initiator: " & InitiatorID &
-                           If(String.IsNullOrEmpty(SolventID), "", "   Solvent/CTA: " & SolventID))
-            str.AppendLine("Polymer product: " & PolymerID)
+                           If(String.IsNullOrEmpty(SolventID), "", ("   " & L10n.T("Solvent/CTA: {0}", SolventID))))
+            str.AppendLine(L10n.T("Polymer product: {0}", PolymerID))
             str.AppendLine()
-            str.AppendLine("Operation mode: " & ReactorOperationMode.ToString())
-            str.AppendLine("Residence time: " & SystemsOfUnits.Converter.ConvertFromSI(su.time, ResidenceTime).ToString(numberformat, ci) & " " & su.time)
+            str.AppendLine(L10n.T("Operation mode: {0}", ReactorOperationMode.ToString()))
+            str.AppendLine(L10n.T("Residence time: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.time, ResidenceTime).ToString(numberformat, ci), su.time))
             str.AppendLine("Conversion: " & (Conversion * 100.0).ToString(numberformat, ci) & " %")
-            str.AppendLine("Temperature rise: " & SystemsOfUnits.Converter.ConvertFromSI(su.deltaT, DeltaT.GetValueOrDefault()).ToString(numberformat, ci) & " " & su.deltaT)
-            str.AppendLine("Heat duty: " & SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, DeltaQ.GetValueOrDefault()).ToString(numberformat, ci) & " " & su.heatflow)
-            str.AppendLine("Number-average molar mass (Mn): " & Mn.ToString(numberformat, ci) & " g/mol")
-            str.AppendLine("Weight-average molar mass (Mw): " & Mw.ToString(numberformat, ci) & " g/mol")
-            str.AppendLine("Polydispersity index (Mw/Mn): " & PDI.ToString(numberformat, ci))
+            str.AppendLine(L10n.T("Temperature rise: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.deltaT, DeltaT.GetValueOrDefault()).ToString(numberformat, ci), su.deltaT))
+            str.AppendLine(L10n.T("Heat duty: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, DeltaQ.GetValueOrDefault()).ToString(numberformat, ci), su.heatflow))
+            str.AppendLine(L10n.T("Number-average molar mass (Mn): {0} g/mol", Mn.ToString(numberformat, ci)))
+            str.AppendLine(L10n.T("Weight-average molar mass (Mw): {0} g/mol", Mw.ToString(numberformat, ci)))
+            str.AppendLine(L10n.T("Polydispersity index (Mw/Mn): {0}", PDI.ToString(numberformat, ci)))
             Return str.ToString()
         End Function
 

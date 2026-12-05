@@ -20,6 +20,7 @@ Imports System.Linq
 Imports System.Runtime.InteropServices
 Imports System.Threading.Tasks
 Imports DWSIM.Interfaces
+Imports DWSIM.Localization
 
 ''' <summary>
 ''' Starts and stops the two local servers behind the assistant: the flowsheet HTTP bridge on port
@@ -109,14 +110,12 @@ Friend Module ReportExportHelper
             _ownedServer.Flowsheet = flowsheet
 
             If _ownedServer.Answers(1000) Then
-                flowsheet.ShowMessage("The flowsheet bridge on port 5002 was already running in " &
-                                      "this process; it now follows this simulation.",
+                flowsheet.ShowMessage(L10n.T("The flowsheet bridge on port 5002 was already running in this process; it now follows this simulation."),
                                       IFlowsheet.MessageType.Information)
                 Return
             End If
 
-            flowsheet.ShowMessage("The flowsheet bridge this process had on port 5002 stopped " &
-                                  "answering; starting it again.", IFlowsheet.MessageType.Warning)
+            flowsheet.ShowMessage(L10n.T("The flowsheet bridge this process had on port 5002 stopped answering; starting it again."), IFlowsheet.MessageType.Warning)
             Try
                 _ownedServer.StopServer()
             Catch

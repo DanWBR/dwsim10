@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Xml.Linq;
+using DWSIM.Localization;
 
 namespace DWSIM.Drawing.SkiaSharp.PlantDesigner
 {
@@ -182,7 +183,7 @@ namespace DWSIM.Drawing.SkiaSharp.PlantDesigner
 
         public PlantLeg AddLeg(int a, int b, LegKind kind = LegKind.Pipe, PipePen pen = null)
         {
-            if (a == b) throw new ArgumentException("A leg needs two different points.");
+            if (a == b) throw new ArgumentException(L10n.T("A leg needs two different points."));
             var l = new PlantLeg { Id = _next++, A = a, B = b, Kind = kind, Pen = (pen ?? Pen).Clone() };
             Legs.Add(l);
             return l;

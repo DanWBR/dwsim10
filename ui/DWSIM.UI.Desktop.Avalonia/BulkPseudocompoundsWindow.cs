@@ -177,7 +177,7 @@ public sealed class BulkPseudocompoundsWindow : Window
         body.Children.Add(_grid);
         body.Children.Add(side);
 
-        var btnClose = new Button { Content = "Close", Width = 90, IsCancel = true };
+        var btnClose = new Button { Content = "Close", MinWidth = 90, IsCancel = true };
         btnClose.Classes.Add("dialog");
         btnClose.Click += (_, _) => Close();
 

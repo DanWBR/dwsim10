@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Xml.Linq;
+using DWSIM.Localization;
 
 namespace DWSIM.Drawing.SkiaSharp.PlantDesigner
 {
@@ -98,7 +99,7 @@ namespace DWSIM.Drawing.SkiaSharp.PlantDesigner
         /// <summary>Draws a polyline of pipe legs with the current pen and returns the point at its end.</summary>
         public PlantVertex DrawRun(IList<V3> points)
         {
-            if (points == null || points.Count < 2) throw new ArgumentException("A run needs at least two points.");
+            if (points == null || points.Count < 2) throw new ArgumentException(L10n.T("A run needs at least two points."));
             return Edit(() =>
             {
                 PlantVertex last = null;
@@ -120,7 +121,7 @@ namespace DWSIM.Drawing.SkiaSharp.PlantDesigner
         /// <summary>Puts a terminal item on a point.</summary>
         public PlantItem PlaceItem(int vertexId, string kind)
         {
-            if (Drawing.Vertex(vertexId) == null) throw new ArgumentException("The point does not exist.");
+            if (Drawing.Vertex(vertexId) == null) throw new ArgumentException(L10n.T("The point does not exist."));
             return Edit(() => Drawing.AddItem(vertexId, kind));
         }
 
@@ -204,7 +205,7 @@ namespace DWSIM.Drawing.SkiaSharp.PlantDesigner
         private PlantLeg InsertComponent(int legId, V3 at, string kind, double lengthM)
         {
             var l = Drawing.Leg(legId);
-            if (l == null || l.Kind != LegKind.Pipe) throw new ArgumentException("A component goes inside a pipe leg.");
+            if (l == null || l.Kind != LegKind.Pipe) throw new ArgumentException(L10n.T("A component goes inside a pipe leg."));
             V3 a = Drawing.P(l.A), b = Drawing.P(l.B);
             double len = V3.Distance(a, b);
             var dir = (b - a).Normalized();

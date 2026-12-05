@@ -18,6 +18,7 @@ Imports DWSIM.Thermodynamics
 Imports DWSIM.UnitOperations.Streams
 Imports System.Collections.Generic
 Imports DWSIM.UI.Shared.Avalonia
+Imports DWSIM.Localization
 
 Namespace UnitOperations
 
@@ -365,11 +366,11 @@ Namespace UnitOperations
         Public Overrides Sub Calculate(Optional ByVal args As Object = Nothing)
 
             If Not Me.GraphicObject.InputConnectors(0).IsAttached Then _
-                Throw New Exception("Chromatography: Feed not connected.")
+                Throw New Exception(L10n.T("Chromatography: Feed not connected."))
             If Me.GraphicObject.OutputConnectors.Count < 2 OrElse
                Not Me.GraphicObject.OutputConnectors(0).IsAttached OrElse
                Not Me.GraphicObject.OutputConnectors(1).IsAttached Then
-                Throw New Exception("Chromatography: Both Product and Waste outlets must be connected.")
+                Throw New Exception(L10n.T("Chromatography: Both Product and Waste outlets must be connected."))
             End If
 
             Dim feed As MaterialStream =
@@ -443,7 +444,7 @@ Namespace UnitOperations
                 Dim C0_gL = If(target_in > 0.0 AndAlso Q_vol > 0.0, target_in / Q_vol, 0.001) ' kg/s / (m3/s) = g/L
                 If target_in <= 0.0 Then
                     _thomasNominalC0 = True
-                    FlowSheet.ShowMessage(GraphicObject.Tag & ": the feed doesn't have the target compound, so the Thomas breakthrough curve uses a nominal feed concentration of 0.001 g/L.", IFlowsheet.MessageType.Warning)
+                    FlowSheet.ShowMessage(L10n.T("{0}: the feed doesn't have the target compound, so the Thomas breakthrough curve uses a nominal feed concentration of 0.001 g/L.", GraphicObject.Tag), IFlowsheet.MessageType.Warning)
                 End If
                 BuildThomasBreakthrough(C0_gL, Q_Ls)
             End If
@@ -570,12 +571,12 @@ Namespace UnitOperations
         ''' <summary>Returns the description string for this unit operation type.</summary>
         ''' <returns>A description string identifying this unit operation type.</returns>
         Public Overrides Function GetDisplayDescription() As String
-            Return "Chromatography column (bind-elute or flow-through)"
+            Return L10n.T("Chromatography column (bind-elute or flow-through)")
         End Function
         ''' <summary>Returns the display name for this unit operation type.</summary>
         ''' <returns>The name string for this unit operation type.</returns>
         Public Overrides Function GetDisplayName() As String
-            Return "Chromatography Column"
+            Return L10n.T("Chromatography Column")
         End Function
 
         ''' <summary>Generates a plain-text results report for this unit operation.</summary>
@@ -590,24 +591,24 @@ Namespace UnitOperations
             s.AppendLine("Chemistry:   " & Chemistry.ToString())
             s.AppendLine("CV:          " & ColumnVolume_L.ToString(numberformat, ci) & " L")
             s.AppendLine("DBC:         " & DynamicBindingCapacity_gL.ToString(numberformat, ci) & " g/L")
-            s.AppendLine("Target:      " & If(HasTargetCompound(), TargetCompound, "compounds above 5 kDa"))
-            s.AppendLine("Load time per cycle: " & CycleLoadTime_s.ToString(numberformat, ci) & " s")
+            s.AppendLine("Target:      " & If(HasTargetCompound(), TargetCompound, L10n.T("compounds above 5 kDa")))
+            s.AppendLine(L10n.T("Load time per cycle: {0} s", CycleLoadTime_s.ToString(numberformat, ci)))
             s.AppendLine()
-            s.AppendLine("Feed:           " & Result_FeedMass_kgs.ToString(numberformat, ci) & " kg/s")
-            s.AppendLine("Product:        " & Result_ProductMass_kgs.ToString(numberformat, ci) & " kg/s")
-            s.AppendLine("Waste:          " & Result_WasteMass_kgs.ToString(numberformat, ci) & " kg/s")
-            s.AppendLine("Target recovery:              " & (Result_TargetRecovery * 100).ToString(numberformat, ci) & " %")
-            s.AppendLine("Target load per cycle:        " & Result_LoadPerCycle_kg.ToString(numberformat, ci) & " kg")
-            s.AppendLine("Binding capacity (DBC x CV):  " & Result_BindingCapacity_kg.ToString(numberformat, ci) & " kg")
-            s.AppendLine("Load ratio (load/capacity):   " & Result_LoadRatio.ToString(numberformat, ci))
-            s.AppendLine("Load time to fill capacity:   " & Result_TimeToCapacity_s.ToString(numberformat, ci) & " s")
-            s.AppendLine("Load volume per cycle:        " & (Result_LoadVolumeFraction * 100).ToString(numberformat, ci) & " % of CV")
-            If Result_Saturated Then s.AppendLine("  Column is SATURATED - binding capacity exceeded.")
+            s.AppendLine(L10n.T("Feed:           {0} kg/s", Result_FeedMass_kgs.ToString(numberformat, ci)))
+            s.AppendLine(L10n.T("Product:        {0} kg/s", Result_ProductMass_kgs.ToString(numberformat, ci)))
+            s.AppendLine(L10n.T("Waste:          {0} kg/s", Result_WasteMass_kgs.ToString(numberformat, ci)))
+            s.AppendLine(L10n.T("Target recovery:              {0} %", (Result_TargetRecovery * 100).ToString(numberformat, ci)))
+            s.AppendLine(L10n.T("Target load per cycle:        {0} kg", Result_LoadPerCycle_kg.ToString(numberformat, ci)))
+            s.AppendLine(L10n.T("Binding capacity (DBC x CV):  {0} kg", Result_BindingCapacity_kg.ToString(numberformat, ci)))
+            s.AppendLine(L10n.T("Load ratio (load/capacity):   {0}", Result_LoadRatio.ToString(numberformat, ci)))
+            s.AppendLine(L10n.T("Load time to fill capacity:   {0} s", Result_TimeToCapacity_s.ToString(numberformat, ci)))
+            s.AppendLine(L10n.T("Load volume per cycle:        {0} % of CV", (Result_LoadVolumeFraction * 100).ToString(numberformat, ci)))
+            If Result_Saturated Then s.AppendLine(("  " & L10n.T("Column is SATURATED - binding capacity exceeded.")))
             If _thomasNominalC0 Then
-                s.AppendLine("  The feed doesn't have the target compound: the Thomas breakthrough curve uses a nominal feed concentration of 0.001 g/L.")
+                s.AppendLine(("  " & L10n.T("The feed doesn't have the target compound: the Thomas breakthrough curve uses a nominal feed concentration of 0.001 g/L.")))
             End If
             If Chemistry = ChromatographyChemistry.SizeExclusion AndAlso Result_LoadVolumeFraction > 0.05 Then
-                s.AppendLine("  Size exclusion load above 5 % of CV: resolution drops (typical 2 to 5 %).")
+                s.AppendLine(("  " & L10n.T("Size exclusion load above 5 % of CV: resolution drops (typical 2 to 5 %).")))
             End If
             Return s.ToString()
         End Function

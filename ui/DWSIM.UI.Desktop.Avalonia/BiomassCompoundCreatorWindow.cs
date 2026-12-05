@@ -201,7 +201,7 @@ public sealed class BiomassCompoundCreatorWindow : Window
             _tbOutput.Text = path;
 
             _status.Text = L10n.T("Saved to {0}. Restart DWSIM to load the new compound.", path);
-            _flowsheet?.ShowMessage("Biomass compound saved to " + path + ".",
+            _flowsheet?.ShowMessage(L10n.T("Biomass compound saved to {0}.", path),
                 IFlowsheet.MessageType.Information);
         }
         catch (Exception ex)

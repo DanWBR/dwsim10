@@ -5,6 +5,7 @@ Imports DWSIM.Thermodynamics.BaseClasses
 Imports DWSIM.Thermodynamics.PropertyPackages.Auxiliary
 Imports DWSIM.MathOps.MathEx.Interpolation
 Imports DWSIM.MathOps.MathEx.GammaFunctions
+Imports DWSIM.Localization
 
 Namespace Utilities.PetroleumCharacterization
 
@@ -33,7 +34,7 @@ Namespace Utilities.PetroleumCharacterization
                                                 _mw0 As Double, _sg0 As Double, _tb0 As Double) As Dictionary(Of String, ICompound)
 
             If mwi Is Nothing And sgi Is Nothing And tbi Is Nothing Then
-                Throw New Exception("Invalid input data. You must provide at least one assay property.")
+                Throw New Exception(L10n.T("Invalid input data. You must provide at least one assay property."))
             End If
 
             n = count
@@ -476,7 +477,7 @@ Namespace Utilities.PetroleumCharacterization
                 For Each s As String In dset
                     If Double.TryParse(s, New Double) Then
                         If Double.IsNaN(Double.Parse(s)) Then
-                            Throw New Exception("Invalid characterization, please try different parameters/settings and try again.")
+                            Throw New Exception(L10n.T("Invalid characterization, please try different parameters/settings and try again."))
                         End If
                     End If
                 Next

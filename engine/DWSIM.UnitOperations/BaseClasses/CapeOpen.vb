@@ -22,6 +22,7 @@ Imports DWSIM.Interfaces.Interfaces2
 Imports DWSIM.Thermodynamics
 Imports System.Runtime.Serialization.Formatters
 Imports System.IO
+Imports DWSIM.Localization
 
 ''' <summary>
 ''' Provides CAPE-OPEN compliant wrappers that allow DWSIM unit operations to be used inside
@@ -188,7 +189,7 @@ Namespace UnitOperations.CAPEOPENWrappers
             Dim length As Integer = BitConverter.ToInt32(ReadExactly(pStm, 4), 0)
 
             If length < 0 Then Throw New IO.InvalidDataException(
-                String.Format("The persisted block declares a length of {0} bytes.", length))
+                L10n.T("The persisted block declares a length of {0} bytes.", length))
 
             Dim bytes As Byte() = ReadExactly(pStm, length)
 
@@ -326,7 +327,7 @@ Namespace UnitOperations.CAPEOPENWrappers
 
                     If got <= 0 Then
                         Throw New IO.EndOfStreamException(
-                            String.Format("The stream ended after {0} of {1} bytes.", total, count))
+                            L10n.T("The stream ended after {0} of {1} bytes.", total, count))
                     End If
 
                     Array.Copy(chunk, 0, buffer, total, got)

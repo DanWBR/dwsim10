@@ -20,6 +20,7 @@ Imports System.Math
 Imports DWSIM.Interfaces.Enums
 Imports System.IO
 Imports System.Reflection
+Imports DWSIM.Localization
 
 Namespace PropertyPackages
 
@@ -311,8 +312,7 @@ Namespace PropertyPackages
             Dim f01 As Double = If(usingPExtrap, SafePropsSI(prop, Ta, Pb, fluid), f00)
 
             If Double.IsNaN(f00) OrElse Double.IsInfinity(f00) Then
-                WriteWarningMessage("CoolProp: extrapolation anchor failed for " & prop & " of " & fluid &
-                                    " at T=" & T.ToString("0.##") & " K, P=" & P.ToString("0.##") & " Pa. Using " & fallbackDescription & ".")
+                WriteWarningMessage(L10n.T("CoolProp: extrapolation anchor failed for {0} of {1} at T={2} K, P={3} Pa. Using {4}.", prop, fluid, T.ToString("0.##"), P.ToString("0.##"), fallbackDescription))
                 If fallback IsNot Nothing Then Return fallback(T, P)
                 Return Double.NaN
             End If
@@ -329,8 +329,7 @@ Namespace PropertyPackages
             Dim result As Double = f00 + dT * (T - Ta) + dP * (P - Pa)
 
             If Double.IsNaN(result) OrElse Double.IsInfinity(result) Then
-                WriteWarningMessage("CoolProp: extrapolation produced non-finite " & prop & " for " & fluid &
-                                    " at T=" & T.ToString("0.##") & " K, P=" & P.ToString("0.##") & " Pa. Using " & fallbackDescription & ".")
+                WriteWarningMessage(L10n.T("CoolProp: extrapolation produced non-finite {0} for {1} at T={2} K, P={3} Pa. Using {4}.", prop, fluid, T.ToString("0.##"), P.ToString("0.##"), fallbackDescription))
                 If fallback IsNot Nothing Then Return fallback(T, P)
                 Return f00
             End If
@@ -361,15 +360,15 @@ Namespace PropertyPackages
                             val = CoolProp.PropsSI("CP0MASS", "T", T, "P", 101325, GetCoolPropName(sub1)) / 1000
                         End If
                     Catch ex As Exception
-                        WriteWarningMessage(ex.Message.ToString & ". Estimating value... [Fluid: " & sub1 & "]")
+                        WriteWarningMessage(L10n.T("{0}. Estimating value... [Fluid: {1}]", ex.Message.ToString, sub1))
                         val = MyBase.AUX_CPi(sub1, T)
                     End Try
                 Else
-                    WriteWarningMessage("CoolProp Warning: unable to calculate Ideal Gas Heat Capacity for " & sub1 & " at T = " & T & " K. Estimating value...")
+                    WriteWarningMessage(L10n.T("CoolProp Warning: unable to calculate Ideal Gas Heat Capacity for {0} at T = {1} K. Estimating value...", sub1, T))
                     val = MyBase.AUX_CPi(sub1, T)
                 End If
             Else
-                WriteWarningMessage("CoolProp Warning: compound " & sub1 & " not supported. Estimating Ideal Gas Heat Capacity value...")
+                WriteWarningMessage(L10n.T("CoolProp Warning: compound {0} not supported. Estimating Ideal Gas Heat Capacity value...", sub1))
                 val = MyBase.AUX_CPi(sub1, T)
             End If
 
@@ -400,14 +399,14 @@ Namespace PropertyPackages
                     Try
                         val = CoolProp.PropsSI("P", "T", T, "Q", 0, GetCoolPropName(sub1))
                     Catch ex As Exception
-                        WriteWarningMessage(ex.Message.ToString & ". Estimating value... [Fluid: " & sub1 & "]")
+                        WriteWarningMessage(L10n.T("{0}. Estimating value... [Fluid: {1}]", ex.Message.ToString, sub1))
                         val = MyBase.AUX_PVAPi(index, T)
                     End Try
                 Else
                     val = MyBase.AUX_PVAPi(index, T)
                 End If
             Else
-                WriteWarningMessage("CoolProp Warning: compound " & sub1 & " not supported. Estimating Vapor Pressure value...")
+                WriteWarningMessage(L10n.T("CoolProp Warning: compound {0} not supported. Estimating Vapor Pressure value...", sub1))
                 val = MyBase.AUX_PVAPi(index, T)
             End If
 
@@ -437,14 +436,14 @@ Namespace PropertyPackages
                     Try
                         val = CoolProp.PropsSI("P", "T", T, "Q", 0, GetCoolPropName(sub1))
                     Catch ex As Exception
-                        WriteWarningMessage(ex.Message.ToString & ". Estimating value... [Fluid: " & sub1 & "]")
+                        WriteWarningMessage(L10n.T("{0}. Estimating value... [Fluid: {1}]", ex.Message.ToString, sub1))
                         val = MyBase.AUX_PVAPi(sub1, T)
                     End Try
                 Else
                     val = MyBase.AUX_PVAPi(sub1, T)
                 End If
             Else
-                WriteWarningMessage("CoolProp Warning: compound " & sub1 & " not supported. Estimating Vapor Pressure value...")
+                WriteWarningMessage(L10n.T("CoolProp Warning: compound {0} not supported. Estimating Vapor Pressure value...", sub1))
                 val = MyBase.AUX_PVAPi(sub1, T)
             End If
 
@@ -474,15 +473,15 @@ Namespace PropertyPackages
                     Try
                         val = CoolProp.PropsSI("T", "P", PVAP, "Q", 0, GetCoolPropName(sub1))
                     Catch ex As Exception
-                        WriteWarningMessage(ex.Message.ToString & ". Estimating value... [Fluid: " & sub1 & "]")
+                        WriteWarningMessage(L10n.T("{0}. Estimating value... [Fluid: {1}]", ex.Message.ToString, sub1))
                         val = MyBase.AUX_TSATi(PVAP, index)
                     End Try
                 Else
-                    WriteWarningMessage("CoolProp Warning: unable to calculate Saturation Temperature for " & sub1 & " at P = " & PVAP & " Pa. Estimating value...")
+                    WriteWarningMessage(L10n.T("CoolProp Warning: unable to calculate Saturation Temperature for {0} at P = {1} Pa. Estimating value...", sub1, PVAP))
                     val = MyBase.AUX_TSATi(PVAP, index)
                 End If
             Else
-                WriteWarningMessage("CoolProp Warning: compound " & sub1 & " not supported. Estimating Saturation Temperature value...")
+                WriteWarningMessage(L10n.T("CoolProp Warning: compound {0} not supported. Estimating Saturation Temperature value...", sub1))
                 val = MyBase.AUX_TSATi(PVAP, index)
             End If
 
@@ -511,15 +510,15 @@ Namespace PropertyPackages
                     Try
                         val = CoolProp.PropsSI("T", "P", PVAP, "Q", 0, GetCoolPropName(subst))
                     Catch ex As Exception
-                        WriteWarningMessage(ex.Message.ToString & ". Estimating value... [Fluid: " & subst & "]")
+                        WriteWarningMessage(L10n.T("{0}. Estimating value... [Fluid: {1}]", ex.Message.ToString, subst))
                         val = MyBase.AUX_TSATi(PVAP, subst)
                     End Try
                 Else
-                    WriteWarningMessage("CoolProp Warning: unable to calculate Saturation Temperature for " & subst & " at P = " & PVAP & " Pa. Estimating value...")
+                    WriteWarningMessage(L10n.T("CoolProp Warning: unable to calculate Saturation Temperature for {0} at P = {1} Pa. Estimating value...", subst, PVAP))
                     val = MyBase.AUX_TSATi(PVAP, subst)
                 End If
             Else
-                WriteWarningMessage("CoolProp Warning: compound " & subst & " not supported. Estimating Saturation Temperature value...")
+                WriteWarningMessage(L10n.T("CoolProp Warning: compound {0} not supported. Estimating Saturation Temperature value...", subst))
                 val = MyBase.AUX_TSATi(PVAP, subst)
             End If
 
@@ -550,15 +549,15 @@ Namespace PropertyPackages
                     Try
                         val = CoolProp.PropsSI("D", "T", T, "Q", 0, GetCoolPropName(sub1))
                     Catch ex As Exception
-                        WriteWarningMessage(ex.Message.ToString & ". Estimating value... [Fluid: " & sub1 & "]")
+                        WriteWarningMessage(L10n.T("{0}. Estimating value... [Fluid: {1}]", ex.Message.ToString, sub1))
                         val = MyBase.AUX_LIQDENSi(cprop, T)
                     End Try
                 Else
-                    WriteWarningMessage("CoolProp Warning: unable to calculate Liquid Density for " & sub1 & " at T = " & T & " K. Estimating value...")
+                    WriteWarningMessage(L10n.T("CoolProp Warning: unable to calculate Liquid Density for {0} at T = {1} K. Estimating value...", sub1, T))
                     val = MyBase.AUX_LIQDENSi(cprop, T)
                 End If
             Else
-                WriteWarningMessage("CoolProp Warning: compound " & sub1 & " not supported. Estimating Liquid Density value...")
+                WriteWarningMessage(L10n.T("CoolProp Warning: compound {0} not supported. Estimating Liquid Density value...", sub1))
                 val = MyBase.AUX_LIQDENSi(cprop, T)
             End If
 
@@ -589,15 +588,15 @@ Namespace PropertyPackages
                     Try
                         val = CoolProp.PropsSI("C", "T", T, "Q", 0, GetCoolPropName(sub1)) / 1000
                     Catch ex As Exception
-                        WriteWarningMessage(ex.Message.ToString & ". Estimating value... [Fluid: " & sub1 & "]")
+                        WriteWarningMessage(L10n.T("{0}. Estimating value... [Fluid: {1}]", ex.Message.ToString, sub1))
                         val = MyBase.AUX_LIQ_Cpi(cprop, T)
                     End Try
                 Else
-                    WriteWarningMessage("CoolProp Warning: unable to calculate Liquid Heat Capacity for " & sub1 & " at T = " & T & " K. Estimating value...")
+                    WriteWarningMessage(L10n.T("CoolProp Warning: unable to calculate Liquid Heat Capacity for {0} at T = {1} K. Estimating value...", sub1, T))
                     val = MyBase.AUX_LIQ_Cpi(cprop, T)
                 End If
             Else
-                WriteWarningMessage("CoolProp Warning: compound " & sub1 & " not supported. Estimating Liquid Heat Capacity value...")
+                WriteWarningMessage(L10n.T("CoolProp Warning: compound {0} not supported. Estimating Liquid Heat Capacity value...", sub1))
                 val = MyBase.AUX_LIQ_Cpi(cprop, T)
             End If
 
@@ -639,15 +638,14 @@ Namespace PropertyPackages
                                 Try
                                     vk(i) = CoolProp.PropsSI("L", "T", T, "P", P, GetCoolPropName(sub1))
                                 Catch ex As Exception
-                                    WriteWarningMessage(ex.Message.ToString & ". Estimating value using Ely-Hanley [Fluid: " & subst.ConstantProperties.Name & "]")
+                                    WriteWarningMessage(L10n.T("{0}. Estimating value using Ely-Hanley [Fluid: {1}]", ex.Message.ToString, subst.ConstantProperties.Name))
                                     vk(i) = Auxiliary.PROPS.condtg_elyhanley(T, subst.ConstantProperties.Critical_Temperature,
                                                                    subst.ConstantProperties.Critical_Volume / 1000, subst.ConstantProperties.Critical_Compressibility,
                                                                    subst.ConstantProperties.Acentric_Factor, subst.ConstantProperties.Molar_Weight,
                                                                    Me.AUX_CPi(subst.ConstantProperties.Name, T) * subst.ConstantProperties.Molar_Weight - 8.314)
                                 End Try
                             Else
-                                WriteWarningMessage("CoolProp Warning: T and/or P is/are outside the valid range for calculation of Vapor Thermal Conductivity, compound " &
-                                                    subst.ConstantProperties.Name & ". Extrapolating curve to obtain a value...")
+                                WriteWarningMessage(L10n.T("CoolProp Warning: T and/or P is/are outside the valid range for calculation of Vapor Thermal Conductivity, compound {0}. Extrapolating curve to obtain a value...", subst.ConstantProperties.Name))
                                 Dim cprop = subst.ConstantProperties
                                 Dim fbk As Func(Of Double, Double, Double) = Function(t2, p2) Auxiliary.PROPS.condtg_elyhanley(t2, cprop.Critical_Temperature,
                                                                                                                               cprop.Critical_Volume / 1000, cprop.Critical_Compressibility,
@@ -656,9 +654,7 @@ Namespace PropertyPackages
                                 vk(i) = ExtrapolatePropertyTP(GetCoolPropName(sub1), "L", T, P, Tmin, Tmax, Pmin, Pmax, State.Vapor, fbk, "Ely-Hanley")
                             End If
                         Else
-                            WriteWarningMessage("CoolProp Warning: unable to calculate Vapor Phase Thermal Conductivity for " &
-                                                                                  subst.ConstantProperties.Name & " at T = " & T & " K and P = " & P &
-                                                                                  " Pa. Extrapolating with bilinear scheme...")
+                            WriteWarningMessage(L10n.T("CoolProp Warning: unable to calculate Vapor Phase Thermal Conductivity for {0} at T = {1} K and P = {2} Pa. Extrapolating with bilinear scheme...", subst.ConstantProperties.Name, T, P))
                             Dim cprop = subst.ConstantProperties
                             Dim fbk As Func(Of Double, Double, Double) = Function(t2, p2) Auxiliary.PROPS.condtg_elyhanley(t2, cprop.Critical_Temperature,
                                                                                                                           cprop.Critical_Volume / 1000, cprop.Critical_Compressibility,
@@ -667,14 +663,14 @@ Namespace PropertyPackages
                             vk(i) = ExtrapolatePropertyTP(GetCoolPropName(sub1), "L", T, P, Tmin, Tmax, Pmin, Pmax, State.Vapor, fbk, "Ely-Hanley")
                         End If
                     Else
-                        WriteWarningMessage("CoolProp Warning: compound " & subst.ConstantProperties.Name & " not supported. Estimating Vapor Thermal Conductivity with Ely-Hanley method...")
+                        WriteWarningMessage(L10n.T("CoolProp Warning: compound {0} not supported. Estimating Vapor Thermal Conductivity with Ely-Hanley method...", subst.ConstantProperties.Name))
                         vk(i) = Auxiliary.PROPS.condtg_elyhanley(T, subst.ConstantProperties.Critical_Temperature,
                                                        subst.ConstantProperties.Critical_Volume / 1000, subst.ConstantProperties.Critical_Compressibility,
                                                        subst.ConstantProperties.Acentric_Factor, subst.ConstantProperties.Molar_Weight,
                                                        Me.AUX_CPi(subst.ConstantProperties.Name, T) * subst.ConstantProperties.Molar_Weight - 8.314)
                     End If
                     If Double.IsNaN(vk(i)) Or Double.IsInfinity(vk(i)) Then
-                        WriteWarningMessage("CoolProp: Vapor Thermal Conductivity returned non-finite for " & subst.ConstantProperties.Name & "; falling back to Ely-Hanley.")
+                        WriteWarningMessage(L10n.T("CoolProp: Vapor Thermal Conductivity returned non-finite for {0}; falling back to Ely-Hanley.", subst.ConstantProperties.Name))
                         vk(i) = Auxiliary.PROPS.condtg_elyhanley(T, subst.ConstantProperties.Critical_Temperature,
                                                        subst.ConstantProperties.Critical_Volume / 1000, subst.ConstantProperties.Critical_Compressibility,
                                                        subst.ConstantProperties.Acentric_Factor, subst.ConstantProperties.Molar_Weight,
@@ -727,27 +723,25 @@ Namespace PropertyPackages
                                 If T < Tb And Abs(T - Tb) > 0.01 Then
                                     vk(i) = CoolProp.PropsSI("L", "T", T, "Q", 0, GetCoolPropName(sub1))
                                 Else
-                                    WriteWarningMessage("CoolProp Warning: T and/or P is/are outside the valid range for calculation of Liquid Thermal Conductivity, compound " &
-                          subst.ConstantProperties.Name & ". Extrapolating curve to obtain a value...")
+                                    WriteWarningMessage(L10n.T("CoolProp Warning: T and/or P is/are outside the valid range for calculation of Liquid Thermal Conductivity, compound {0}. Extrapolating curve to obtain a value...", subst.ConstantProperties.Name))
                                     vk(i) = ExtrapolatePropertyTP(GetCoolPropName(sub1), "L", T, P, Tmin, Tmax, Pmin_l, Pmax_l, State.Liquid, fbk, "Latini")
                                 End If
                             Catch ex As Exception
-                                WriteWarningMessage(ex.Message.ToString & ". Extrapolating with bilinear scheme [Fluid: " & subst.ConstantProperties.Name & "]")
+                                WriteWarningMessage(L10n.T("{0}. Extrapolating with bilinear scheme [Fluid: {1}]", ex.Message.ToString, subst.ConstantProperties.Name))
                                 vk(i) = ExtrapolatePropertyTP(GetCoolPropName(sub1), "L", T, P, Tmin, Tmax, Pmin_l, Pmax_l, State.Liquid, fbk, "Latini")
                             End Try
                         Else
-                            WriteWarningMessage("CoolProp Warning: unable to calculate Liquid Phase Thermal Conductivity for " &
-                                                                              subst.ConstantProperties.Name & " at T = " & T & " K. Extrapolating with bilinear scheme...")
+                            WriteWarningMessage(L10n.T("CoolProp Warning: unable to calculate Liquid Phase Thermal Conductivity for {0} at T = {1} K. Extrapolating with bilinear scheme...", subst.ConstantProperties.Name, T))
                             vk(i) = ExtrapolatePropertyTP(GetCoolPropName(sub1), "L", T, P, Tmin, Tmax, Pmin_l, Pmax_l, State.Liquid, fbk, "Latini")
                         End If
                     Else
-                        WriteWarningMessage("CoolProp Warning: compound " & subst.ConstantProperties.Name & " not supported. Estimating Liquid Thermal Conductivity with Latini method...")
+                        WriteWarningMessage(L10n.T("CoolProp Warning: compound {0} not supported. Estimating Liquid Thermal Conductivity with Latini method...", subst.ConstantProperties.Name))
                         vk(i) = Auxiliary.PROPS.condl_latini(T, subst.ConstantProperties.Normal_Boiling_Point, subst.ConstantProperties.Critical_Temperature,
                                                subst.ConstantProperties.Molar_Weight, "X")
                     End If
                 End If
                 If Double.IsNaN(vk(i)) Or Double.IsInfinity(vk(i)) Then
-                    WriteWarningMessage("CoolProp: Liquid Thermal Conductivity returned non-finite for " & subst.ConstantProperties.Name & "; falling back to Latini.")
+                    WriteWarningMessage(L10n.T("CoolProp: Liquid Thermal Conductivity returned non-finite for {0}; falling back to Latini.", subst.ConstantProperties.Name))
                     vk(i) = Auxiliary.PROPS.condl_latini(T, subst.ConstantProperties.Normal_Boiling_Point, subst.ConstantProperties.Critical_Temperature,
                                                subst.ConstantProperties.Molar_Weight, "X")
                 End If
@@ -797,14 +791,14 @@ Namespace PropertyPackages
                                 Try
                                     vk(i) = CoolProp.PropsSI("D", "T", T, "P", P, GetCoolPropName(sub1))
                                 Catch ex As Exception
-                                    WriteWarningMessage(ex.Message.ToString & ". Extrapolating with bilinear scheme [Fluid: " & subst.ConstantProperties.Name & "]")
+                                    WriteWarningMessage(L10n.T("{0}. Extrapolating with bilinear scheme [Fluid: {1}]", ex.Message.ToString, subst.ConstantProperties.Name))
                                     vk(i) = ExtrapolatePropertyTP(GetCoolPropName(sub1), "D", T, P, Tmin, Tmax, Pmin, Pmax, State.Liquid, fbk, "Rackett")
                                 End Try
                             Else
                                 Try
                                     vk(i) = CoolProp.PropsSI("D", "T", T, "Q", 0, GetCoolPropName(sub1))
                                 Catch ex As Exception
-                                    WriteWarningMessage(ex.Message.ToString & ". Extrapolating with bilinear scheme [Fluid: " & subst.ConstantProperties.Name & "]")
+                                    WriteWarningMessage(L10n.T("{0}. Extrapolating with bilinear scheme [Fluid: {1}]", ex.Message.ToString, subst.ConstantProperties.Name))
                                     vk(i) = ExtrapolatePropertyTP(GetCoolPropName(sub1), "D", T, P, Tmin, Tmax, Pmin, Pmax, State.Liquid, fbk, "Rackett")
                                 End Try
                             End If
@@ -812,23 +806,21 @@ Namespace PropertyPackages
                             Try
                                 vk(i) = CoolProp.PropsSI("D", "T", T, "Q", 0, GetCoolPropName(sub1))
                             Catch ex As Exception
-                                WriteWarningMessage(ex.Message.ToString & ". Extrapolating with bilinear scheme [Fluid: " & subst.ConstantProperties.Name & "]")
+                                WriteWarningMessage(L10n.T("{0}. Extrapolating with bilinear scheme [Fluid: {1}]", ex.Message.ToString, subst.ConstantProperties.Name))
                                 vk(i) = ExtrapolatePropertyTP(GetCoolPropName(sub1), "D", T, P, Tmin, Tmax, Pmin, Pmax, State.Liquid, fbk, "Rackett")
                             End Try
                         Else
-                            WriteWarningMessage("CoolProp Warning: T and/or P out of valid range for Liquid Density of " &
-                                                                          subst.ConstantProperties.Name & " at T = " & T & " K and P = " & P &
-                                                                          " Pa. Extrapolating with bilinear scheme...")
+                            WriteWarningMessage(L10n.T("CoolProp Warning: T and/or P out of valid range for Liquid Density of {0} at T = {1} K and P = {2} Pa. Extrapolating with bilinear scheme...", subst.ConstantProperties.Name, T, P))
                             vk(i) = ExtrapolatePropertyTP(GetCoolPropName(sub1), "D", T, P, Tmin, Tmax, Pmin, Pmax, State.Liquid, fbk, "Rackett")
                         End If
                     Else
-                        WriteWarningMessage("CoolProp Warning: compound " & subst.ConstantProperties.Name & " not supported. Estimating Liquid Phase Density with Rackett method...")
+                        WriteWarningMessage(L10n.T("CoolProp Warning: compound {0} not supported. Estimating Liquid Phase Density with Rackett method...", subst.ConstantProperties.Name))
                         vk(i) = Auxiliary.PROPS.liq_dens_rackett(T, subst.ConstantProperties.Critical_Temperature, subst.ConstantProperties.Critical_Pressure,
                                                    subst.ConstantProperties.Acentric_Factor, subst.ConstantProperties.Molar_Weight)
                     End If
                 End If
                 If Double.IsNaN(vk(i)) Or Double.IsInfinity(vk(i)) OrElse vk(i) <= 0.0 Then
-                    WriteWarningMessage("CoolProp: Liquid Density returned non-finite or non-positive for " & subst.ConstantProperties.Name & "; falling back to Rackett.")
+                    WriteWarningMessage(L10n.T("CoolProp: Liquid Density returned non-finite or non-positive for {0}; falling back to Rackett.", subst.ConstantProperties.Name))
                     vk(i) = Auxiliary.PROPS.liq_dens_rackett(T, subst.ConstantProperties.Critical_Temperature, subst.ConstantProperties.Critical_Pressure,
                                                subst.ConstantProperties.Acentric_Factor, subst.ConstantProperties.Molar_Weight)
                 End If
@@ -872,15 +864,15 @@ Namespace PropertyPackages
                     Try
                         val = CoolProp.PropsSI("L", "T", T, "Q", 0, GetCoolPropName(sub1)) * 1000
                     Catch ex As Exception
-                        WriteWarningMessage(ex.Message.ToString & ". Estimating value... [Fluid: " & sub1 & "]")
+                        WriteWarningMessage(L10n.T("{0}. Estimating value... [Fluid: {1}]", ex.Message.ToString, sub1))
                         val = MyBase.AUX_LIQTHERMCONDi(cprop, T)
                     End Try
                 Else
-                    WriteWarningMessage("CoolProp Warning: unable to calculate Liquid Thermal Conductivity for " & sub1 & " at T = " & T & " K. Estimating value...")
+                    WriteWarningMessage(L10n.T("CoolProp Warning: unable to calculate Liquid Thermal Conductivity for {0} at T = {1} K. Estimating value...", sub1, T))
                     val = MyBase.AUX_LIQTHERMCONDi(cprop, T)
                 End If
             Else
-                WriteWarningMessage("CoolProp Warning: compound " & sub1 & " not supported. Estimating Liquid Thermal Conductivity value...")
+                WriteWarningMessage(L10n.T("CoolProp Warning: compound {0} not supported. Estimating Liquid Thermal Conductivity value...", sub1))
                 val = MyBase.AUX_LIQTHERMCONDi(cprop, T)
             End If
 
@@ -914,7 +906,7 @@ Namespace PropertyPackages
                         Try
                             val = CoolProp.PropsSI("V", "T", T, "P", P, GetCoolPropName(sub1))
                         Catch ex As Exception
-                            WriteWarningMessage(ex.Message.ToString & ". Extrapolating with bilinear scheme [Fluid: " & sub1 & "]")
+                            WriteWarningMessage(L10n.T("{0}. Extrapolating with bilinear scheme [Fluid: {1}]", ex.Message.ToString, sub1))
                             Dim sub_local = sub1
                             Dim fbk As Func(Of Double, Double, Double) = Function(t2, p2) MyBase.AUX_LIQVISCi(sub_local, t2, p2)
                             val = ExtrapolatePropertyTP(GetCoolPropName(sub1), "V", T, P, Tmin, Tmax, Pmin, Pmax, State.Liquid, fbk, "base AUX_LIQVISCi")
@@ -923,24 +915,24 @@ Namespace PropertyPackages
                         Try
                             val = CoolProp.PropsSI("V", "T", T, "Q", 0, GetCoolPropName(sub1))
                         Catch ex As Exception
-                            WriteWarningMessage(ex.Message.ToString & ". Extrapolating with bilinear scheme [Fluid: " & sub1 & "]")
+                            WriteWarningMessage(L10n.T("{0}. Extrapolating with bilinear scheme [Fluid: {1}]", ex.Message.ToString, sub1))
                             Dim sub_local = sub1
                             Dim fbk As Func(Of Double, Double, Double) = Function(t2, p2) MyBase.AUX_LIQVISCi(sub_local, t2, p2)
                             val = ExtrapolatePropertyTP(GetCoolPropName(sub1), "V", T, P, Tmin, Tmax, Pmin, Pmax, State.Liquid, fbk, "base AUX_LIQVISCi")
                         End Try
                     End If
                 Else
-                    WriteWarningMessage("CoolProp Warning: P out of valid range for Liquid Viscosity of " & sub1 & " at T = " & T & " K, P = " & P & " Pa. Extrapolating with bilinear scheme...")
+                    WriteWarningMessage(L10n.T("CoolProp Warning: P out of valid range for Liquid Viscosity of {0} at T = {1} K, P = {2} Pa. Extrapolating with bilinear scheme...", sub1, T, P))
                     Dim sub_local = sub1
                     Dim fbk As Func(Of Double, Double, Double) = Function(t2, p2) MyBase.AUX_LIQVISCi(sub_local, t2, p2)
                     val = ExtrapolatePropertyTP(GetCoolPropName(sub1), "V", T, P, Tmin, Tmax, Pmin, Pmax, State.Liquid, fbk, "base AUX_LIQVISCi")
                 End If
                 If Double.IsNaN(val) OrElse Double.IsInfinity(val) OrElse val <= 0.0 Then
-                    WriteWarningMessage("CoolProp: Liquid Viscosity returned non-finite or non-positive for " & sub1 & "; falling back to base AUX_LIQVISCi.")
+                    WriteWarningMessage(L10n.T("CoolProp: Liquid Viscosity returned non-finite or non-positive for {0}; falling back to base AUX_LIQVISCi.", sub1))
                     val = MyBase.AUX_LIQVISCi(sub1, T, P)
                 End If
             Else
-                WriteWarningMessage("CoolProp Warning: compound " & sub1 & " not supported. Estimating Liquid Viscosity value...")
+                WriteWarningMessage(L10n.T("CoolProp Warning: compound {0} not supported. Estimating Liquid Viscosity value...", sub1))
                 val = MyBase.AUX_LIQVISCi(sub1, T, P)
             End If
 
@@ -975,15 +967,15 @@ Namespace PropertyPackages
                             val = CoolProp.PropsSI("I", "T", T, "P", 101325, sub1)
                         End If
                     Catch ex As Exception
-                        WriteWarningMessage(ex.Message.ToString & ". Estimating value... [Fluid: " & sub1 & "]")
+                        WriteWarningMessage(L10n.T("{0}. Estimating value... [Fluid: {1}]", ex.Message.ToString, sub1))
                         val = MyBase.AUX_SURFTi(constprop, T)
                     End Try
                 Else
-                    WriteWarningMessage("CoolProp Warning: unable to calculate Liquid Surface Tension for " & sub1 & " at T = " & T & " K. Estimating value...")
+                    WriteWarningMessage(L10n.T("CoolProp Warning: unable to calculate Liquid Surface Tension for {0} at T = {1} K. Estimating value...", sub1, T))
                     val = MyBase.AUX_SURFTi(constprop, T)
                 End If
             Else
-                WriteWarningMessage("CoolProp Warning: compound " & sub1 & " not supported. Estimating Liquid Surface Tension value...")
+                WriteWarningMessage(L10n.T("CoolProp Warning: compound {0} not supported. Estimating Liquid Surface Tension value...", sub1))
                 val = MyBase.AUX_SURFTi(constprop, T)
             End If
 
@@ -1030,25 +1022,24 @@ Namespace PropertyPackages
                         Try
                             val = CoolProp.PropsSI("L", "T", T, "P", P, GetCoolPropName(sub1)) * 1000
                         Catch ex As Exception
-                            WriteWarningMessage(ex.Message.ToString & ". Estimating value using Ely-Hanley [Fluid: " & cprop.Name & "]")
+                            WriteWarningMessage(L10n.T("{0}. Estimating value using Ely-Hanley [Fluid: {1}]", ex.Message.ToString, cprop.Name))
                             val = Auxiliary.PROPS.condtg_elyhanley(T, cprop.Critical_Temperature,
                                                            cprop.Critical_Volume / 1000, cprop.Critical_Compressibility,
                                                            cprop.Acentric_Factor, cprop.Molar_Weight,
                                                            Me.AUX_CPi(cprop.Name, T) * cprop.Molar_Weight - 8.314)
                         End Try
                     Else
-                        WriteWarningMessage("CoolProp Warning: T and/or P is/are outside the valid range for calculation of Vapor Thermal Conductivity, compound " &
-                             cprop.Name & ". Extrapolating curve to obtain a value...")
+                        WriteWarningMessage(L10n.T("CoolProp Warning: T and/or P is/are outside the valid range for calculation of Vapor Thermal Conductivity, compound {0}. Extrapolating curve to obtain a value...", cprop.Name))
                         Dim cprop2 = cprop
                         Dim fbk As Func(Of Double, Double, Double) = Function(t2, p2) MyBase.AUX_VAPTHERMCONDi(cprop2, t2, p2)
                         val = ExtrapolatePropertyTP(GetCoolPropName(sub1), "L", T, P, Tmin, Tmax, Pmin, Pmax, State.Vapor, fbk, "base AUX_VAPTHERMCONDi") * 1000
                     End If
                 Else
-                    WriteWarningMessage("CoolProp Warning: unable to calculate Vapor Thermal Conductivity for " & sub1 & " at T = " & T & " K. Estimating value...")
+                    WriteWarningMessage(L10n.T("CoolProp Warning: unable to calculate Vapor Thermal Conductivity for {0} at T = {1} K. Estimating value...", sub1, T))
                     val = MyBase.AUX_VAPTHERMCONDi(cprop, T, P)
                 End If
             Else
-                WriteWarningMessage("CoolProp Warning: compound " & sub1 & " not supported. Estimating Vapor Thermal Conductivity value...")
+                WriteWarningMessage(L10n.T("CoolProp Warning: compound {0} not supported. Estimating Vapor Thermal Conductivity value...", sub1))
                 val = MyBase.AUX_VAPTHERMCONDi(cprop, T, P)
             End If
 
@@ -1079,15 +1070,15 @@ Namespace PropertyPackages
                     Try
                         val = CoolProp.PropsSI("V", "T", T, "P", P, GetCoolPropName(sub1))
                     Catch ex As Exception
-                        WriteWarningMessage(ex.Message.ToString & ". Estimating value [Fluid: " & cprop.Name & "]")
+                        WriteWarningMessage(L10n.T("{0}. Estimating value [Fluid: {1}]", ex.Message.ToString, cprop.Name))
                         val = MyBase.AUX_VAPVISCi(cprop, T)
                     End Try
                 Else
-                    WriteWarningMessage("CoolProp Warning: unable to calculate Vapor Viscosity for " & sub1 & " at T = " & T & " K. Estimating value...")
+                    WriteWarningMessage(L10n.T("CoolProp Warning: unable to calculate Vapor Viscosity for {0} at T = {1} K. Estimating value...", sub1, T))
                     val = MyBase.AUX_VAPVISCi(cprop, T)
                 End If
             Else
-                WriteWarningMessage("CoolProp Warning: compound " & sub1 & " not supported. Estimating Vapor Viscosity value...")
+                WriteWarningMessage(L10n.T("CoolProp Warning: compound {0} not supported. Estimating Vapor Viscosity value...", sub1))
                 val = MyBase.AUX_VAPVISCi(cprop, T)
             End If
 
@@ -1122,29 +1113,26 @@ Namespace PropertyPackages
                                 Try
                                     vk(i) = CoolProp.PropsSI("V", "T", T, "P", P, GetCoolPropName(sub1))
                                 Catch ex As Exception
-                                    WriteWarningMessage(ex.Message.ToString & ". Extrapolating with bilinear scheme [Fluid: " & subst.ConstantProperties.Name & "]")
+                                    WriteWarningMessage(L10n.T("{0}. Extrapolating with bilinear scheme [Fluid: {1}]", ex.Message.ToString, subst.ConstantProperties.Name))
                                     vk(i) = ExtrapolatePropertyTP(GetCoolPropName(sub1), "V", T, P, Tmin, Tmax, Pmin, Pmax, State.Vapor, fbk, "base AUX_VAPVISCi")
                                 End Try
                             Else
-                                WriteWarningMessage("CoolProp Warning: T and/or P is/are outside the valid range for calculation of Vapor Viscosity, compound " &
-                                                       subst.ConstantProperties.Name & ". Extrapolating curve to obtain a value...")
+                                WriteWarningMessage(L10n.T("CoolProp Warning: T and/or P is/are outside the valid range for calculation of Vapor Viscosity, compound {0}. Extrapolating curve to obtain a value...", subst.ConstantProperties.Name))
                                 vk(i) = ExtrapolatePropertyTP(GetCoolPropName(sub1), "V", T, P, Tmin, Tmax, Pmin, Pmax, State.Vapor, fbk, "base AUX_VAPVISCi")
                             End If
                         Else
                             Dim cprop2 = subst.ConstantProperties
                             Dim fbk2 As Func(Of Double, Double, Double) = Function(t2, p2) MyBase.AUX_VAPVISCi(cprop2, t2)
-                            WriteWarningMessage("CoolProp Warning: T and/or P out of valid range for Vapor Viscosity of " &
-                                                                              subst.ConstantProperties.Name & " at T = " & T & " K and P = " & P &
-                                                                              " Pa. Extrapolating with bilinear scheme...")
+                            WriteWarningMessage(L10n.T("CoolProp Warning: T and/or P out of valid range for Vapor Viscosity of {0} at T = {1} K and P = {2} Pa. Extrapolating with bilinear scheme...", subst.ConstantProperties.Name, T, P))
                             vk(i) = ExtrapolatePropertyTP(GetCoolPropName(sub1), "V", T, P, Tmin, Tmax, Pmin, Pmax, State.Vapor, fbk2, "base AUX_VAPVISCi")
                         End If
                     Else
-                        WriteWarningMessage("CoolProp Warning: compound " & subst.ConstantProperties.Name & " not supported. Estimating Vapor Viscosity...")
+                        WriteWarningMessage(L10n.T("CoolProp Warning: compound {0} not supported. Estimating Vapor Viscosity...", subst.ConstantProperties.Name))
                         vk(i) = MyBase.AUX_VAPVISCi(subst.ConstantProperties, T)
                     End If
                 End If
                 If Double.IsNaN(vk(i)) Or Double.IsInfinity(vk(i)) OrElse vk(i) <= 0.0 Then
-                    WriteWarningMessage("CoolProp: Vapor Viscosity returned non-finite or non-positive for " & subst.ConstantProperties.Name & "; falling back to base AUX_VAPVISCi.")
+                    WriteWarningMessage(L10n.T("CoolProp: Vapor Viscosity returned non-finite or non-positive for {0}; falling back to base AUX_VAPVISCi.", subst.ConstantProperties.Name))
                     vk(i) = MyBase.AUX_VAPVISCi(subst.ConstantProperties, T)
                 End If
                 vk(i) = subst.MoleFraction.GetValueOrDefault * vk(i)
@@ -1194,30 +1182,27 @@ Namespace PropertyPackages
                                 Try
                                     vk(i) = CoolProp.PropsSI("D", "T", T, "P", P, GetCoolPropName(sub1))
                                 Catch ex As Exception
-                                    WriteWarningMessage(ex.Message.ToString & ". Extrapolating with bilinear scheme [Fluid: " & subst.ConstantProperties.Name & "]")
+                                    WriteWarningMessage(L10n.T("{0}. Extrapolating with bilinear scheme [Fluid: {1}]", ex.Message.ToString, subst.ConstantProperties.Name))
                                     vk(i) = ExtrapolatePropertyTP(GetCoolPropName(sub1), "D", T, P, Tmin, Tmax, Pmin, Pmax, State.Vapor, fbk, "ideal gas")
                                 End Try
                             Else
-                                WriteWarningMessage("CoolProp Warning: T and/or P is/are outside the valid range for calculation of Vapor Density, compound " &
-                                          subst.ConstantProperties.Name & ". Extrapolating curve to obtain a value...")
+                                WriteWarningMessage(L10n.T("CoolProp Warning: T and/or P is/are outside the valid range for calculation of Vapor Density, compound {0}. Extrapolating curve to obtain a value...", subst.ConstantProperties.Name))
                                 vk(i) = ExtrapolatePropertyTP(GetCoolPropName(sub1), "D", T, P, Tmin, Tmax, Pmin, Pmax, State.Vapor, fbk, "ideal gas")
                             End If
                         Else
                             Dim cprop2 = subst.ConstantProperties
                             Dim mw2 = cprop2.Molar_Weight
                             Dim fbk2 As Func(Of Double, Double, Double) = Function(t2, p2) p2 * mw2 / (8314.0 * t2)
-                            WriteWarningMessage("CoolProp Warning: T and/or P out of valid range for Vapor Density of " &
-                                                                              subst.ConstantProperties.Name & " at T = " & T & " K and P = " & P &
-                                                                              " Pa. Extrapolating with bilinear scheme...")
+                            WriteWarningMessage(L10n.T("CoolProp Warning: T and/or P out of valid range for Vapor Density of {0} at T = {1} K and P = {2} Pa. Extrapolating with bilinear scheme...", subst.ConstantProperties.Name, T, P))
                             vk(i) = ExtrapolatePropertyTP(GetCoolPropName(sub1), "D", T, P, Tmin, Tmax, Pmin, Pmax, State.Vapor, fbk2, "ideal gas")
                         End If
                     Else
-                        WriteWarningMessage("CoolProp Warning: compound " & subst.ConstantProperties.Name & " not supported. Estimating Vapor Density...")
+                        WriteWarningMessage(L10n.T("CoolProp Warning: compound {0} not supported. Estimating Vapor Density...", subst.ConstantProperties.Name))
                         vk(i) = P * subst.ConstantProperties.Molar_Weight / (8314.0 * T)
                     End If
                 End If
                 If Double.IsNaN(vk(i)) Or Double.IsInfinity(vk(i)) OrElse vk(i) <= 0.0 Then
-                    WriteWarningMessage("CoolProp: Vapor Density returned non-finite or non-positive for " & subst.ConstantProperties.Name & "; falling back to ideal gas.")
+                    WriteWarningMessage(L10n.T("CoolProp: Vapor Density returned non-finite or non-positive for {0}; falling back to ideal gas.", subst.ConstantProperties.Name))
                     vk(i) = P * subst.ConstantProperties.Molar_Weight / (8314.0 * T)
                 End If
                 vk(i) = subst.MoleFraction * vk(i)
@@ -1292,16 +1277,15 @@ Namespace PropertyPackages
                                             vk(i) = CoolProp.PropsSI("C", "T", T, "Q", 0, GetCoolPropName(sub1)) / 1000
                                         End Try
                                     Else
-                                        WriteWarningMessage("CoolProp Warning: T and/or P is/are outside the valid range for calculation of Liquid Cp, compound " &
-                                                           subst.ConstantProperties.Name & ". Extrapolating curve to obtain a value...")
+                                        WriteWarningMessage(L10n.T("CoolProp Warning: T and/or P is/are outside the valid range for calculation of Liquid Cp, compound {0}. Extrapolating curve to obtain a value...", subst.ConstantProperties.Name))
                                         vk(i) = ExtrapolatePropertyTP(GetCoolPropName(sub1), "C", T, P, Tmin, Tmax, Pmin, Pmax, State.Liquid, Nothing, "anchor value") / 1000
                                     End If
                                 Else
-                                    WriteWarningMessage("CoolProp Warning: unable to calculate Cp for " & subst.ConstantProperties.Name & " at T = " & T & " K and P = " & P & " Pa.")
+                                    WriteWarningMessage(L10n.T("CoolProp Warning: unable to calculate Cp for {0} at T = {1} K and P = {2} Pa.", subst.ConstantProperties.Name, T, P))
                                     vk(i) = 0.0#
                                 End If
                             Else
-                                WriteWarningMessage("CoolProp Warning: compound " & subst.ConstantProperties.Name & " not supported.")
+                                WriteWarningMessage(L10n.T("CoolProp Warning: compound {0} not supported.", subst.ConstantProperties.Name))
                                 vk(i) = 0.0#
                             End If
                         End If
@@ -1328,16 +1312,15 @@ Namespace PropertyPackages
                                             vk(i) = CoolProp.PropsSI("C", "T", T, "Q", 1, GetCoolPropName(sub1)) / 1000
                                         End Try
                                     Else
-                                        WriteWarningMessage("CoolProp Warning: T and/or P is/are outside the valid range for calculation of Vapor Cp, compound " &
-                                                        subst.ConstantProperties.Name & ". Extrapolating curve to obtain a value...")
+                                        WriteWarningMessage(L10n.T("CoolProp Warning: T and/or P is/are outside the valid range for calculation of Vapor Cp, compound {0}. Extrapolating curve to obtain a value...", subst.ConstantProperties.Name))
                                         vk(i) = ExtrapolatePropertyTP(GetCoolPropName(sub1), "C", T, P, Tmin, Tmax, Pmin, Pmax, State.Vapor, Nothing, "anchor value") / 1000
                                     End If
                                 Else
-                                    WriteWarningMessage("CoolProp Warning: unable to calculate Cp for " & subst.ConstantProperties.Name & " at T = " & T & " K and P = " & P & " Pa.")
+                                    WriteWarningMessage(L10n.T("CoolProp Warning: unable to calculate Cp for {0} at T = {1} K and P = {2} Pa.", subst.ConstantProperties.Name, T, P))
                                     vk(i) = 0.0#
                                 End If
                             Else
-                                WriteWarningMessage("CoolProp Warning: compound " & subst.ConstantProperties.Name & " not supported.")
+                                WriteWarningMessage(L10n.T("CoolProp Warning: compound {0} not supported.", subst.ConstantProperties.Name))
                                 vk(i) = 0.0#
                             End If
                         End If
@@ -1400,16 +1383,15 @@ Namespace PropertyPackages
                                             vk(i) = CoolProp.PropsSI("O", "T", T, "Q", 0, GetCoolPropName(sub1)) / 1000
                                         End Try
                                     Else
-                                        WriteWarningMessage("CoolProp Warning: T and/or P is/are outside the valid range for calculation of Liquid Cv, compound " &
-                                                         subst.ConstantProperties.Name & ". Extrapolating curve to obtain a value...")
+                                        WriteWarningMessage(L10n.T("CoolProp Warning: T and/or P is/are outside the valid range for calculation of Liquid Cv, compound {0}. Extrapolating curve to obtain a value...", subst.ConstantProperties.Name))
                                         vk(i) = ExtrapolatePropertyTP(GetCoolPropName(sub1), "O", T, P, Tmin, Tmax, Pmin, Pmax, State.Liquid, Nothing, "anchor value") / 1000
                                     End If
                                 Else
-                                    WriteWarningMessage("CoolProp Warning: unable to calculate Cv for " & subst.ConstantProperties.Name & " at T = " & T & " K and P = " & P & " Pa.")
+                                    WriteWarningMessage(L10n.T("CoolProp Warning: unable to calculate Cv for {0} at T = {1} K and P = {2} Pa.", subst.ConstantProperties.Name, T, P))
                                     vk(i) = 0.0#
                                 End If
                             Else
-                                WriteWarningMessage("CoolProp Warning: compound " & subst.ConstantProperties.Name & " not supported.")
+                                WriteWarningMessage(L10n.T("CoolProp Warning: compound {0} not supported.", subst.ConstantProperties.Name))
                                 vk(i) = 0.0#
                             End If
                         End If
@@ -1436,16 +1418,15 @@ Namespace PropertyPackages
                                             vk(i) = CoolProp.PropsSI("O", "T", T, "Q", 1, GetCoolPropName(sub1)) / 1000
                                         End Try
                                     Else
-                                        WriteWarningMessage("CoolProp Warning: T and/or P is/are outside the valid range for calculation of Vapor Cv, compound " &
-                                                         subst.ConstantProperties.Name & ". Extrapolating curve to obtain a value...")
+                                        WriteWarningMessage(L10n.T("CoolProp Warning: T and/or P is/are outside the valid range for calculation of Vapor Cv, compound {0}. Extrapolating curve to obtain a value...", subst.ConstantProperties.Name))
                                         vk(i) = ExtrapolatePropertyTP(GetCoolPropName(sub1), "O", T, P, Tmin, Tmax, Pmin, Pmax, State.Vapor, Nothing, "anchor value") / 1000
                                     End If
                                 Else
-                                    WriteWarningMessage("CoolProp Warning: unable to calculate Cv for " & subst.ConstantProperties.Name & " at T = " & T & " K and P = " & P & " Pa.")
+                                    WriteWarningMessage(L10n.T("CoolProp Warning: unable to calculate Cv for {0} at T = {1} K and P = {2} Pa.", subst.ConstantProperties.Name, T, P))
                                     vk(i) = 0.0#
                                 End If
                             Else
-                                WriteWarningMessage("CoolProp Warning: compound " & subst.ConstantProperties.Name & " not supported.")
+                                WriteWarningMessage(L10n.T("CoolProp Warning: compound {0} not supported.", subst.ConstantProperties.Name))
                                 vk(i) = 0.0#
                             End If
                         End If
@@ -1507,8 +1488,7 @@ Namespace PropertyPackages
                                             ' mean the state exists: the pressure has its own limits, and
                                             ' the two together have more. This used to leave the branch,
                                             ' and the method, on the exception.
-                                            WriteWarningMessage("CoolProp Warning: could not calculate Liquid Enthalpy for compound " &
-                                                                vn(i) & " at T = " & T & " K and P = " & P & " Pa. Extrapolating curve to obtain a value...")
+                                            WriteWarningMessage(L10n.T("CoolProp Warning: could not calculate Liquid Enthalpy for compound {0} at T = {1} K and P = {2} Pa. Extrapolating curve to obtain a value...", vn(i), T, P))
                                             vk(i) = ExtrapolatePropertyTP(GetCoolPropName(vn(i)), "H", T, P, Tmin, Tmax, Pmin, Pmax, State.Liquid, Nothing, "anchor value") / 1000
                                         End If
                                     End Try
@@ -1519,8 +1499,7 @@ Namespace PropertyPackages
                                         vk(i) = CoolProp.PropsSI("H", "T", Tb - SaturationNudge, "P", P, GetCoolPropName(vn(i))) / 1000
                                     End Try
                                 Else
-                                    WriteWarningMessage("CoolProp Warning: T and/or P is/are outside the valid range for calculation of Liquid Enthalpy, compound " &
-                                                     vn(i) & ". Extrapolating curve to obtain a value...")
+                                    WriteWarningMessage(L10n.T("CoolProp Warning: T and/or P is/are outside the valid range for calculation of Liquid Enthalpy, compound {0}. Extrapolating curve to obtain a value...", vn(i)))
                                     vk(i) = ExtrapolatePropertyTP(GetCoolPropName(vn(i)), "H", T, P, Tmin, Tmax, Pmin, Pmax, State.Liquid, Nothing, "anchor value") / 1000
                                 End If
                                 'Else
@@ -1528,15 +1507,14 @@ Namespace PropertyPackages
                                 '    vk(i) = 0.0#
                                 'End If
                             Else
-                                WriteWarningMessage("CoolProp Warning: compound " & vn(i) & " not supported.")
+                                WriteWarningMessage(L10n.T("CoolProp Warning: compound {0} not supported.", vn(i)))
                                 vk(i) = 0.0#
                             End If
                         End If
                         If Double.IsNaN(vk(i)) Or Double.IsInfinity(vk(i)) Then
                             ' Last resort: the branch above already tried to extrapolate. Zero is not a
                             ' neutral value in a mass-weighted sum, so it is said out loud.
-                            WriteWarningMessage("CoolProp Warning: couldn't get a finite value for compound " & vn(i) &
-                                                " at T = " & T & " K and P = " & P & " Pa. Using zero.")
+                            WriteWarningMessage(L10n.T("CoolProp Warning: couldn't get a finite value for compound {0} at T = {1} K and P = {2} Pa. Using zero.", vn(i), T, P))
                             vk(i) = 0.0#
                         End If
                         vk(i) = Vxw(i) * vk(i)
@@ -1561,8 +1539,7 @@ Namespace PropertyPackages
                                             ' Without this the value stayed at zero, and a zero
                                             ' enthalpy went into the mass-weighted sum with nothing
                                             ' said. This is the state the extrapolation exists for.
-                                            WriteWarningMessage("CoolProp Warning: could not calculate Vapor Enthalpy for compound " &
-                                                                vn(i) & " at T = " & T & " K and P = " & P & " Pa. Extrapolating curve to obtain a value...")
+                                            WriteWarningMessage(L10n.T("CoolProp Warning: could not calculate Vapor Enthalpy for compound {0} at T = {1} K and P = {2} Pa. Extrapolating curve to obtain a value...", vn(i), T, P))
                                             vk(i) = ExtrapolatePropertyTP(GetCoolPropName(vn(i)), "H", T, P, Tmin, Tmax, Pmin, Pmax, State.Vapor, Nothing, "anchor value") / 1000
                                         End If
                                     End Try
@@ -1573,8 +1550,7 @@ Namespace PropertyPackages
                                         vk(i) = CoolProp.PropsSI("H", "T", Tb + SaturationNudge, "P", P, GetCoolPropName(vn(i))) / 1000
                                     End Try
                                 Else
-                                    WriteWarningMessage("CoolProp Warning: T and/or P is/are outside the valid range for calculation of Vapor Enthalpy, compound " &
-                                                         vn(i) & ". Extrapolating curve to obtain a value...")
+                                    WriteWarningMessage(L10n.T("CoolProp Warning: T and/or P is/are outside the valid range for calculation of Vapor Enthalpy, compound {0}. Extrapolating curve to obtain a value...", vn(i)))
                                     vk(i) = ExtrapolatePropertyTP(GetCoolPropName(vn(i)), "H", T, P, Tmin, Tmax, Pmin, Pmax, State.Vapor, Nothing, "anchor value") / 1000
                                 End If
                                 'Else
@@ -1582,15 +1558,14 @@ Namespace PropertyPackages
                                 '    vk(i) = 0.0#
                                 'End If
                             Else
-                                WriteWarningMessage("CoolProp Warning: compound " & vn(i) & " not supported.")
+                                WriteWarningMessage(L10n.T("CoolProp Warning: compound {0} not supported.", vn(i)))
                                 vk(i) = 0.0#
                             End If
                         End If
                         If Double.IsNaN(vk(i)) Or Double.IsInfinity(vk(i)) Then
                             ' Last resort: the branch above already tried to extrapolate. Zero is not a
                             ' neutral value in a mass-weighted sum, so it is said out loud.
-                            WriteWarningMessage("CoolProp Warning: couldn't get a finite value for compound " & vn(i) &
-                                                " at T = " & T & " K and P = " & P & " Pa. Using zero.")
+                            WriteWarningMessage(L10n.T("CoolProp Warning: couldn't get a finite value for compound {0} at T = {1} K and P = {2} Pa. Using zero.", vn(i), T, P))
                             vk(i) = 0.0#
                         End If
                         vk(i) = Vxw(i) * vk(i)
@@ -1683,8 +1658,7 @@ Namespace PropertyPackages
                                         Else
                                             ' As in the enthalpy: the temperature range is not the whole
                                             ' domain, and a refusal here used to leave the method.
-                                            WriteWarningMessage("CoolProp Warning: could not calculate Liquid Entropy for compound " &
-                                                                vn(i) & " at T = " & T & " K and P = " & P & " Pa. Extrapolating curve to obtain a value...")
+                                            WriteWarningMessage(L10n.T("CoolProp Warning: could not calculate Liquid Entropy for compound {0} at T = {1} K and P = {2} Pa. Extrapolating curve to obtain a value...", vn(i), T, P))
                                             vk(i) = ExtrapolatePropertyTP(GetCoolPropName(vn(i)), "S", T, P, Tmin, Tmax, Pmin, Pmax, State.Liquid, Nothing, "anchor value") / 1000
                                         End If
                                     End Try
@@ -1695,8 +1669,7 @@ Namespace PropertyPackages
                                         vk(i) = CoolProp.PropsSI("S", "T", Tb - SaturationNudge, "P", P, GetCoolPropName(vn(i))) / 1000
                                     End Try
                                 Else
-                                    WriteWarningMessage("CoolProp Warning: T and/or P is/are outside the valid range for calculation of Liquid Entropy, compound " &
-                                                     vn(i) & ". Extrapolating curve to obtain a value...")
+                                    WriteWarningMessage(L10n.T("CoolProp Warning: T and/or P is/are outside the valid range for calculation of Liquid Entropy, compound {0}. Extrapolating curve to obtain a value...", vn(i)))
                                     vk(i) = ExtrapolatePropertyTP(GetCoolPropName(vn(i)), "S", T, P, Tmin, Tmax, Pmin, Pmax, State.Liquid, Nothing, "anchor value") / 1000
                                 End If
                                 'Else
@@ -1704,15 +1677,14 @@ Namespace PropertyPackages
                                 '    vk(i) = 0.0#
                                 'End If
                             Else
-                                WriteWarningMessage("CoolProp Warning: compound " & vn(i) & " not supported.")
+                                WriteWarningMessage(L10n.T("CoolProp Warning: compound {0} not supported.", vn(i)))
                                 vk(i) = 0.0#
                             End If
                         End If
                         If Double.IsNaN(vk(i)) Or Double.IsInfinity(vk(i)) Then
                             ' Last resort: the branch above already tried to extrapolate. Zero is not a
                             ' neutral value in a mass-weighted sum, so it is said out loud.
-                            WriteWarningMessage("CoolProp Warning: couldn't get a finite value for compound " & vn(i) &
-                                                " at T = " & T & " K and P = " & P & " Pa. Using zero.")
+                            WriteWarningMessage(L10n.T("CoolProp Warning: couldn't get a finite value for compound {0} at T = {1} K and P = {2} Pa. Using zero.", vn(i), T, P))
                             vk(i) = 0.0#
                         End If
                         vk(i) = Vxw(i) * vk(i)
@@ -1738,8 +1710,7 @@ Namespace PropertyPackages
                                             ' the refusal came out of the property package as an
                                             ' exception, when this is exactly what the extrapolation is
                                             ' for.
-                                            WriteWarningMessage("CoolProp Warning: could not calculate Vapor Entropy for compound " &
-                                                                vn(i) & " at T = " & T & " K and P = " & P & " Pa. Extrapolating curve to obtain a value...")
+                                            WriteWarningMessage(L10n.T("CoolProp Warning: could not calculate Vapor Entropy for compound {0} at T = {1} K and P = {2} Pa. Extrapolating curve to obtain a value...", vn(i), T, P))
                                             vk(i) = ExtrapolatePropertyTP(GetCoolPropName(vn(i)), "S", T, P, Tmin, Tmax, Pmin, Pmax, State.Vapor, Nothing, "anchor value") / 1000
                                         End If
                                     End Try
@@ -1754,8 +1725,7 @@ Namespace PropertyPackages
                                         vk(i) = CoolProp.PropsSI("S", "T", Tb + SaturationNudge, "P", P, GetCoolPropName(vn(i))) / 1000
                                     End Try
                                 Else
-                                    WriteWarningMessage("CoolProp Warning: T and/or P is/are outside the valid range for calculation of Vapor Entropy, compound " &
-                                                     vn(i) & ". Extrapolating curve to obtain a value...")
+                                    WriteWarningMessage(L10n.T("CoolProp Warning: T and/or P is/are outside the valid range for calculation of Vapor Entropy, compound {0}. Extrapolating curve to obtain a value...", vn(i)))
                                     vk(i) = ExtrapolatePropertyTP(GetCoolPropName(vn(i)), "S", T, P, Tmin, Tmax, Pmin, Pmax, State.Vapor, Nothing, "anchor value") / 1000
                                 End If
                                 'Else
@@ -1763,15 +1733,14 @@ Namespace PropertyPackages
                                 '    vk(i) = 0.0#
                                 'End If
                             Else
-                                WriteWarningMessage("CoolProp Warning: compound " & vn(i) & " not supported.")
+                                WriteWarningMessage(L10n.T("CoolProp Warning: compound {0} not supported.", vn(i)))
                                 vk(i) = 0.0#
                             End If
                         End If
                         If Double.IsNaN(vk(i)) Or Double.IsInfinity(vk(i)) Then
                             ' Last resort: the branch above already tried to extrapolate. Zero is not a
                             ' neutral value in a mass-weighted sum, so it is said out loud.
-                            WriteWarningMessage("CoolProp Warning: couldn't get a finite value for compound " & vn(i) &
-                                                " at T = " & T & " K and P = " & P & " Pa. Using zero.")
+                            WriteWarningMessage(L10n.T("CoolProp Warning: couldn't get a finite value for compound {0} at T = {1} K and P = {2} Pa. Using zero.", vn(i), T, P))
                             vk(i) = 0.0#
                         End If
                         vk(i) = Vxw(i) * vk(i)
@@ -2227,9 +2196,9 @@ Namespace PropertyPackages
                     If CompoundAliases.ContainsKey(CurrentMaterialStream.Phases(0).Compounds(compname).ConstantProperties.CAS_Number) Then
                         Return True
                     Else
-                        Dim e1 = New ArgumentOutOfRangeException(compname, "Error: compound '" & compname & "' is not supported by this version of CoolProp.")
-                        e1.Data.Add("DetailedDescription", "CoolProp doesn't suppoert his compound, so the calculation results will be incorrect.")
-                        e1.Data.Add("UserAction", "Remove the compound from the simulation or try another Property Package.")
+                        Dim e1 = New ArgumentOutOfRangeException(compname, L10n.T("Error: compound '{0}' is not supported by this version of CoolProp.", compname))
+                        e1.Data.Add("DetailedDescription", L10n.T("CoolProp doesn't suppoert his compound, so the calculation results will be incorrect."))
+                        e1.Data.Add("UserAction", L10n.T("Remove the compound from the simulation or try another Property Package."))
                         Throw e1
                     End If
                 End If

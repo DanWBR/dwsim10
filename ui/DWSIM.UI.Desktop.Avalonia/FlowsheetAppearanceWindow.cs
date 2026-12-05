@@ -142,7 +142,7 @@ public sealed class FlowsheetAppearanceWindow : Window
         _picker.ColorChanged += (_, _) => Apply();
         _picker2.ColorChanged += (_, _) => Apply();
 
-        var close = new Button { Content = "Close", Width = 90, IsCancel = true, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 10, 0, 0) };
+        var close = new Button { Content = "Close", MinWidth = 90, IsCancel = true, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 10, 0, 0) };
         close.Classes.Add("dialog");
         close.Click += (_, _) => Close();
         panel.Children.Add(close);

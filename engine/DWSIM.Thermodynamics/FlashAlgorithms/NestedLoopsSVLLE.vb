@@ -17,6 +17,7 @@
 '    along with DWSIM.  If not, see <http://www.gnu.org/licenses/>.
 
 Imports System.Math
+Imports DWSIM.Localization
 
 Namespace PropertyPackages.Auxiliary.FlashAlgorithms
 
@@ -345,7 +346,7 @@ Namespace PropertyPackages.Auxiliary.FlashAlgorithms
 
                 'we have forced solids
 
-                PP.Flowsheet?.ShowMessage("Warning: when compounds are marked as forced solids, partial or full vaporization calculations are done solids-free. Specified and calculated vapor fractions won't match.", Interfaces.IFlowsheet.MessageType.Warning)
+                PP.Flowsheet?.ShowMessage(L10n.T("Warning: when compounds are marked as forced solids, partial or full vaporization calculations are done solids-free. Specified and calculated vapor fractions won't match."), Interfaces.IFlowsheet.MessageType.Warning)
 
                 Dim names = PP.RET_VNAMES
                 Dim Vs = PP.RET_NullVector

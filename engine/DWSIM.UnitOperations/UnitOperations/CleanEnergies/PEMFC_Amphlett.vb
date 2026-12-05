@@ -3,6 +3,7 @@ Imports DWSIM.UnitOperations.UnitOperations
 Imports DWSIM.UI.Shared.Avalonia
 Imports System.Globalization
 Imports DWSIM.Thermodynamics.Streams
+Imports DWSIM.Localization
 
 Namespace UnitOperations
 
@@ -20,14 +21,14 @@ Namespace UnitOperations
         ''' <summary>Returns the display name for this unit operation.</summary>
         Public Overrides Function GetDisplayName() As String
 
-            Return "PEM Fuel Cell (Amphlett)"
+            Return L10n.T("PEM Fuel Cell (Amphlett)")
 
         End Function
 
         ''' <summary>Returns the display description for this unit operation.</summary>
         Public Overrides Function GetDisplayDescription() As String
 
-            Return "PEM Fuel Cell (OPEM Amphlett Static Model)"
+            Return L10n.T("PEM Fuel Cell (OPEM Amphlett Static Model)")
 
         End Function
 
@@ -89,16 +90,16 @@ Namespace UnitOperations
             msout = GetOutletMaterialStream(0)
 
             If msin2 Is Nothing Then
-                Throw New Exception("Please update your model and connect a second inlet stream to this Fuel Cell.")
+                Throw New Exception(L10n.T("Please update your model and connect a second inlet stream to this Fuel Cell."))
             End If
 
             Dim esout = GetOutletEnergyStream(1)
 
             Dim names = msin1.Phases(0).Compounds.Keys.ToList()
 
-            If Not names.Contains("Water") Then Throw New Exception("Needs Water compound")
-            If Not names.Contains("Hydrogen") Then Throw New Exception("Needs Hydrogen compound")
-            If Not names.Contains("Oxygen") Then Throw New Exception("Needs Oxygen compound")
+            If Not names.Contains("Water") Then Throw New Exception(L10n.T("Needs Water compound"))
+            If Not names.Contains("Hydrogen") Then Throw New Exception(L10n.T("Needs Hydrogen compound"))
+            If Not names.Contains("Oxygen") Then Throw New Exception(L10n.T("Needs Oxygen compound"))
 
             Dim Pin1, Pin2 As Double
 
@@ -129,7 +130,7 @@ Namespace UnitOperations
                                                         InputParameters("JMax").Value)
 
             If res.I.Count = 0 OrElse res.V.Any(Function(x) Double.IsNaN(x) OrElse Double.IsInfinity(x)) Then
-                Throw New Exception("Calculation error: check the current range and the hydrogen and oxygen partial pressures.")
+                Throw New Exception(L10n.T("Calculation error: check the current range and the hydrogen and oxygen partial pressures."))
             End If
 
             Dim P = res.P
@@ -207,10 +208,10 @@ Namespace UnitOperations
                     Nf(j) = N01(j) + N02(j) + waterr
                 ElseIf names(j) = "Hydrogen" Then
                     Nf(j) = N01(j) + N02(j) - h2r
-                    If (Nf(j) < 0.0) Then Throw New Exception("Negative Hydrogen molar flow calculated. Please check inputs.")
+                    If (Nf(j) < 0.0) Then Throw New Exception(L10n.T("Negative Hydrogen molar flow calculated. Please check inputs."))
                 ElseIf names(j) = "Oxygen" Then
                     Nf(j) = N01(j) + N02(j) - o2r
-                    If (Nf(j) < 0.0) Then Throw New Exception("Negative Oxygen molar flow calculated. Please check inputs.")
+                    If (Nf(j) < 0.0) Then Throw New Exception(L10n.T("Negative Oxygen molar flow calculated. Please check inputs."))
                 Else
                     ' inerts (N2 from air, say) pass through from both inlets
                     Nf(j) = N01(j) + N02(j)

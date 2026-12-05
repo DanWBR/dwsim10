@@ -23,6 +23,7 @@ Imports DWSIM.SharedClasses
 Imports DWSIM.UnitOperations.UnitOperations.Auxiliary
 Imports DWSIM.Thermodynamics.BaseClasses
 Imports DWSIM.Interfaces.Enums
+Imports DWSIM.Localization
 
 Namespace UnitOperations
 
@@ -328,7 +329,7 @@ Namespace UnitOperations
             H2 = H1
 
             If P2 <= 0 Then
-                Throw New Exception("Error: Negative Pressure! Orifice Plate to small for inlet stream.")
+                Throw New Exception(L10n.T("Error: Negative Pressure! Orifice Plate to small for inlet stream."))
             End If
 
             IObj?.SetCurrent()
@@ -572,32 +573,32 @@ Namespace UnitOperations
             istr.PropertyPackage.CurrentMaterialStream = istr
 
             str.AppendLine("Pump: " & Me.GraphicObject.Tag)
-            str.AppendLine("Property Package: " & Me.PropertyPackage.ComponentName)
+            str.AppendLine(L10n.T("Property Package: {0}", Me.PropertyPackage.ComponentName))
             str.AppendLine()
-            str.AppendLine("Inlet conditions")
+            str.AppendLine(L10n.T("Inlet conditions"))
             str.AppendLine()
             str.AppendLine("    Temperature: " & SystemsOfUnits.Converter.ConvertFromSI(su.temperature, istr.Phases(0).Properties.temperature.GetValueOrDefault).ToString(numberformat, ci) & " " & su.temperature)
             str.AppendLine("    Pressure: " & SystemsOfUnits.Converter.ConvertFromSI(su.pressure, istr.Phases(0).Properties.pressure.GetValueOrDefault).ToString(numberformat, ci) & " " & su.pressure)
-            str.AppendLine("    Mass flow: " & SystemsOfUnits.Converter.ConvertFromSI(su.massflow, istr.Phases(0).Properties.massflow.GetValueOrDefault).ToString(numberformat, ci) & " " & su.massflow)
-            str.AppendLine("    Volumetric flow: " & SystemsOfUnits.Converter.ConvertFromSI(su.volumetricFlow, istr.Phases(0).Properties.volumetric_flow.GetValueOrDefault).ToString(numberformat, ci) & " " & su.volumetricFlow)
-            str.AppendLine("    Vapor fraction: " & istr.Phases(2).Properties.molarfraction.GetValueOrDefault.ToString(numberformat, ci))
+            str.AppendLine(("    " & L10n.T("Mass flow: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.massflow, istr.Phases(0).Properties.massflow.GetValueOrDefault).ToString(numberformat, ci), su.massflow)))
+            str.AppendLine(("    " & L10n.T("Volumetric flow: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.volumetricFlow, istr.Phases(0).Properties.volumetric_flow.GetValueOrDefault).ToString(numberformat, ci), su.volumetricFlow)))
+            str.AppendLine(("    " & L10n.T("Vapor fraction: {0}", istr.Phases(2).Properties.molarfraction.GetValueOrDefault.ToString(numberformat, ci))))
             str.AppendLine("    Compounds: " & istr.PropertyPackage.RET_VNAMES.ToArrayString)
-            str.AppendLine("    Molar composition: " & istr.PropertyPackage.RET_VMOL(PropertyPackages.Phase.Mixture).ToArrayString(ci))
+            str.AppendLine(("    " & L10n.T("Molar composition: {0}", istr.PropertyPackage.RET_VMOL(PropertyPackages.Phase.Mixture).ToArrayString(ci))))
             str.AppendLine()
-            str.AppendLine("Calculation parameters")
+            str.AppendLine(L10n.T("Calculation parameters"))
             str.AppendLine()
-            str.AppendLine("    Pressure Tappings: " & OrifType.ToString)
-            str.AppendLine("    Orifice Diameter: " & SystemsOfUnits.Converter.ConvertFromSI(su.diameter, Me.OrificeDiameter).ToString(numberformat, ci) & " " & su.diameter)
-            str.AppendLine("    Internal Pipe Diameter: " & SystemsOfUnits.Converter.ConvertFromSI(su.diameter, Me.InternalPipeDiameter).ToString(numberformat, ci) & " " & su.diameter)
-            str.AppendLine("    Correction Factor: " & CorrectionFactor.ToString(numberformat))
+            str.AppendLine(("    " & L10n.T("Pressure Tappings: {0}", OrifType.ToString)))
+            str.AppendLine(("    " & L10n.T("Orifice Diameter: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.diameter, Me.OrificeDiameter).ToString(numberformat, ci), su.diameter)))
+            str.AppendLine(("    " & L10n.T("Internal Pipe Diameter: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.diameter, Me.InternalPipeDiameter).ToString(numberformat, ci), su.diameter)))
+            str.AppendLine(("    " & L10n.T("Correction Factor: {0}", CorrectionFactor.ToString(numberformat))))
             str.AppendLine()
             str.AppendLine("Results")
             str.AppendLine()
-            str.AppendLine("    Orifice Pressure Drop: " & SystemsOfUnits.Converter.ConvertFromSI(su.deltaP, Me.OrificePressureDrop).ToString(numberformat, ci) & " " & su.deltaP)
-            str.AppendLine("    Overall Pressure Drop: " & SystemsOfUnits.Converter.ConvertFromSI(su.deltaP, Me.OverallPressureDrop).ToString(numberformat, ci) & " " & su.deltaP)
-            str.AppendLine("    Temperature change: " & SystemsOfUnits.Converter.ConvertFromSI(su.deltaT, Me.DeltaT).ToString(numberformat, ci) & " " & su.deltaT)
-            str.AppendLine("    Temperature change: " & SystemsOfUnits.Converter.ConvertFromSI(su.deltaT, Me.DeltaT).ToString(numberformat, ci) & " " & su.deltaT)
-            str.AppendLine("    Orifice Beta (d/D): " & Beta.ToString(numberformat))
+            str.AppendLine(("    " & L10n.T("Orifice Pressure Drop: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.deltaP, Me.OrificePressureDrop).ToString(numberformat, ci), su.deltaP)))
+            str.AppendLine(("    " & L10n.T("Overall Pressure Drop: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.deltaP, Me.OverallPressureDrop).ToString(numberformat, ci), su.deltaP)))
+            str.AppendLine(("    " & L10n.T("Temperature change: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.deltaT, Me.DeltaT).ToString(numberformat, ci), su.deltaT)))
+            str.AppendLine(("    " & L10n.T("Temperature change: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.deltaT, Me.DeltaT).ToString(numberformat, ci), su.deltaT)))
+            str.AppendLine(("    " & L10n.T("Orifice Beta (d/D): {0}", Beta.ToString(numberformat))))
 
             Return str.ToString
 

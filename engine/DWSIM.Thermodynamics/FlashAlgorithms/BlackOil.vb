@@ -24,6 +24,7 @@ Imports DWSIM.MathOps.MathEx.Common
 Imports System.Threading.Tasks
 Imports System.Linq
 Imports DWSIM.SharedClasses
+Imports DWSIM.Localization
 
 Namespace PropertyPackages.Auxiliary.FlashAlgorithms
 
@@ -179,7 +180,7 @@ Namespace PropertyPackages.Auxiliary.FlashAlgorithms
 
             Next
 
-            If Double.IsNaN(T) Or T <= Tmin Or T >= Tmax Or cnt > maxitEXT Or Abs(fx) > tolEXT Then Throw New Exception("PH Flash [NL]: Invalid result: Temperature did not converge.")
+            If Double.IsNaN(T) Or T <= Tmin Or T >= Tmax Or cnt > maxitEXT Or Abs(fx) > tolEXT Then Throw New Exception(L10n.T("PH Flash [NL]: Invalid result: Temperature did not converge."))
 
             Dim tmp As Object = Flash_PT(Vz, P, T, PP)
 
@@ -290,7 +291,7 @@ Namespace PropertyPackages.Auxiliary.FlashAlgorithms
 
             Next
 
-            If Double.IsNaN(T) Or T <= Tmin Or T >= Tmax Then Throw New Exception("PS Flash [NL]: Invalid result: Temperature did not converge.")
+            If Double.IsNaN(T) Or T <= Tmin Or T >= Tmax Then Throw New Exception(L10n.T("PS Flash [NL]: Invalid result: Temperature did not converge."))
 
             Dim tmp As Object = Flash_PT(Vz, P, T, PP)
 
@@ -382,7 +383,7 @@ Namespace PropertyPackages.Auxiliary.FlashAlgorithms
 
             Next
 
-            If Double.IsNaN(P) Or P <= Pmin Or P >= Pmax Or cnt > maxit_e Or Abs(fx) > etol Then Throw New Exception("TV Flash [NL]: Invalid result: Pressure did not converge.")
+            If Double.IsNaN(P) Or P <= Pmin Or P >= Pmax Or cnt > maxit_e Or Abs(fx) > etol Then Throw New Exception(L10n.T("TV Flash [NL]: Invalid result: Pressure did not converge."))
 
             Dim tmp As Object = Flash_PT(Vz, P, T, PP)
 
@@ -472,7 +473,7 @@ Namespace PropertyPackages.Auxiliary.FlashAlgorithms
 
             Next
 
-            If Double.IsNaN(T) Or T <= Tmin Or T >= Tmax Or cnt > maxit_e Or Abs(fx) > etol Then Throw New Exception("PV Flash [NL]: Invalid result: Temperature did not converge.")
+            If Double.IsNaN(T) Or T <= Tmin Or T >= Tmax Or cnt > maxit_e Or Abs(fx) > etol Then Throw New Exception(L10n.T("PV Flash [NL]: Invalid result: Temperature did not converge."))
 
             Dim tmp As Object = Flash_PT(Vz, P, T, PP)
 

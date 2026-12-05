@@ -7,6 +7,7 @@ Imports DWSIM.UnitOperations.UnitOperations
 Imports DWSIM.UI.Shared.Avalonia
 Imports SkiaSharp
 Imports System.Globalization
+Imports DWSIM.Localization
 
 Namespace UnitOperations
 
@@ -51,12 +52,12 @@ Namespace UnitOperations
 
         ''' <summary>Returns the display name for this unit operation.</summary>
         Public Overrides Function GetDisplayName() As String
-            Return "Hydroelectric Turbine"
+            Return L10n.T("Hydroelectric Turbine")
         End Function
 
         ''' <summary>Returns the display description for this unit operation.</summary>
         Public Overrides Function GetDisplayDescription() As String
-            Return "Hydroelectric Turbine"
+            Return L10n.T("Hydroelectric Turbine")
         End Function
 
         ''' <summary>Initializes a new default instance of the <see cref="HydroelectricTurbine"/> class.</summary>
@@ -189,17 +190,17 @@ Namespace UnitOperations
             Dim list As New List(Of Tuple(Of ReportItemType, String()))
 
             list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                           New String() {"Velocity Head",
+                           New String() {L10n.T("Velocity Head"),
                            Me.VelocityHead.ConvertFromSI(su.distance).ToString(nf),
                            su.distance}))
 
             list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                           New String() {"Total Head",
+                           New String() {L10n.T("Total Head"),
                            Me.TotalHead.ConvertFromSI(su.distance).ToString(nf),
                            su.distance}))
 
             list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                           New String() {"Generated Power",
+                           New String() {L10n.T("Generated Power"),
                            Me.GeneratedPower.ConvertFromSI(su.heatflow).ToString(nf),
                            su.heatflow}))
 

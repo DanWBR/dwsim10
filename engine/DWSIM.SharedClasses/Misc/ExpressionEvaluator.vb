@@ -1,4 +1,5 @@
 Imports System.Globalization
+Imports DWSIM.Localization
 
 ''' <summary>
 ''' Compiles and evaluates the arithmetic and logical expressions a flowsheet carries - reaction
@@ -102,7 +103,7 @@ Public NotInheritable Class ExpressionEvaluator
                 Select Case Kind
                     Case ValueKind.Int32Value : Return Whole
                     Case ValueKind.RealValue : Return Real
-                    Case Else : Throw New ExpressionEvaluationException("A logical value cannot be used as a number.")
+                    Case Else : Throw New ExpressionEvaluationException(L10n.T("A logical value cannot be used as a number."))
                 End Select
             End Get
         End Property
@@ -110,7 +111,7 @@ Public NotInheritable Class ExpressionEvaluator
         Public ReadOnly Property AsBool As Boolean
             Get
                 If Kind <> ValueKind.BooleanValue Then
-                    Throw New ExpressionEvaluationException("A number cannot be used as a logical value.")
+                    Throw New ExpressionEvaluationException(L10n.T("A number cannot be used as a logical value."))
                 End If
                 Return Flag
             End Get
@@ -576,7 +577,7 @@ Public NotInheritable Class ExpressionEvaluator
             End Select
 
             If _tok.Kind = TokKind.EndOfText Then
-                Throw New ExpressionSyntaxException("The expression ends before it is complete.")
+                Throw New ExpressionSyntaxException(L10n.T("The expression ends before it is complete."))
             End If
 
             Throw New ExpressionSyntaxException(

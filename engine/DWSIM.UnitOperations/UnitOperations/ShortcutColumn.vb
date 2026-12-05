@@ -28,6 +28,7 @@ Imports DWSIM.Interfaces.Enums
 Imports System.Math
 Imports DWSIM.MathOps.MathEx
 Imports IronPython.Zlib
+Imports DWSIM.Localization
 
 Namespace UnitOperations
 
@@ -168,12 +169,12 @@ Namespace UnitOperations
         ''' </summary>
         Public Overrides Sub CreateDynamicProperties()
 
-            AddDynamicProperty("Condenser Volume", "Liquid holdup volume in the reflux drum (m3).", 1.0, UnitOfMeasure.volume, 1.0.GetType())
-            AddDynamicProperty("Reboiler Volume", "Liquid holdup volume in the reboiler sump (m3).", 1.0, UnitOfMeasure.volume, 1.0.GetType())
-            AddDynamicProperty("Condenser UA", "Overall heat transfer coefficient times area for the condenser (W/K).", 10000.0, UnitOfMeasure.none, 1.0.GetType())
-            AddDynamicProperty("Reboiler UA", "Overall heat transfer coefficient times area for the reboiler (W/K).", 10000.0, UnitOfMeasure.none, 1.0.GetType())
-            AddDynamicProperty("Initialize using Inlet Stream", "Initializes both accumulators from the feed stream.", True, UnitOfMeasure.none, True.GetType())
-            AddDynamicProperty("Reset Content", "Discards both accumulators at the next run step and builds them again as on a first run (see Initialize using Inlet Stream).", False, UnitOfMeasure.none, True.GetType())
+            AddDynamicProperty("Condenser Volume", L10n.T("Liquid holdup volume in the reflux drum (m3)."), 1.0, UnitOfMeasure.volume, 1.0.GetType())
+            AddDynamicProperty("Reboiler Volume", L10n.T("Liquid holdup volume in the reboiler sump (m3)."), 1.0, UnitOfMeasure.volume, 1.0.GetType())
+            AddDynamicProperty("Condenser UA", L10n.T("Overall heat transfer coefficient times area for the condenser (W/K)."), 10000.0, UnitOfMeasure.none, 1.0.GetType())
+            AddDynamicProperty("Reboiler UA", L10n.T("Overall heat transfer coefficient times area for the reboiler (W/K)."), 10000.0, UnitOfMeasure.none, 1.0.GetType())
+            AddDynamicProperty("Initialize using Inlet Stream", L10n.T("Initializes both accumulators from the feed stream."), True, UnitOfMeasure.none, True.GetType())
+            AddDynamicProperty("Reset Content", L10n.T("Discards both accumulators at the next run step and builds them again as on a first run (see Initialize using Inlet Stream)."), False, UnitOfMeasure.none, True.GetType())
 
         End Sub
 
@@ -474,7 +475,7 @@ restart:    B = F - D
                 i = i + 1
             Loop Until i = n + 1
 
-            If Double.IsNaN(D) Or D = 0.0# Then Throw New ArgumentOutOfRangeException("D", "Invalid value for Distillate Rate: " & D)
+            If Double.IsNaN(D) Or D = 0.0# Then Throw New ArgumentOutOfRangeException("D", L10n.T("Invalid value for Distillate Rate: {0}", D))
 
             If Not Math.Abs((D - Dant) / D) < 0.0001 Then GoTo restart
 
@@ -485,7 +486,7 @@ restart:    B = F - D
             V = D + L
 
             If L_ < 0.0 Or V_ < 0 Then
-                Throw New Exception("Invalid Reflux Ratio")
+                Throw New Exception(L10n.T("Invalid Reflux Ratio"))
             End If
 
             'calculate minimum reflux by Underwood's method
@@ -610,7 +611,7 @@ restart:    B = F - D
             End If
 
             If m_Rmin > m_refluxratio Then
-                Throw New Exception(String.Format("Defined Reflux Ratio ({0}) lower than calculated minimum ({1})", m_refluxratio, m_Rmin))
+                Throw New Exception(L10n.T("Defined Reflux Ratio ({0}) lower than calculated minimum ({1})", m_refluxratio, m_Rmin))
             End If
 
             'actual number of stages by Gilliland's method
@@ -1122,45 +1123,45 @@ restart:    B = F - D
 
             istr.PropertyPackage.CurrentMaterialStream = istr
 
-            str.AppendLine("Shortcut Column: " & Me.GraphicObject.Tag)
-            str.AppendLine("Property Package: " & Me.PropertyPackage.ComponentName)
+            str.AppendLine(L10n.T("Shortcut Column: {0}", Me.GraphicObject.Tag))
+            str.AppendLine(L10n.T("Property Package: {0}", Me.PropertyPackage.ComponentName))
             str.AppendLine()
-            str.AppendLine("Inlet conditions")
+            str.AppendLine(L10n.T("Inlet conditions"))
             str.AppendLine()
             str.AppendLine("    Temperature: " & SystemsOfUnits.Converter.ConvertFromSI(su.temperature, istr.Phases(0).Properties.temperature.GetValueOrDefault).ToString(numberformat, ci) & " " & su.temperature)
             str.AppendLine("    Pressure: " & SystemsOfUnits.Converter.ConvertFromSI(su.pressure, istr.Phases(0).Properties.pressure.GetValueOrDefault).ToString(numberformat, ci) & " " & su.pressure)
-            str.AppendLine("    Mass flow: " & SystemsOfUnits.Converter.ConvertFromSI(su.massflow, istr.Phases(0).Properties.massflow.GetValueOrDefault).ToString(numberformat, ci) & " " & su.massflow)
-            str.AppendLine("    Volumetric flow: " & SystemsOfUnits.Converter.ConvertFromSI(su.volumetricFlow, istr.Phases(0).Properties.volumetric_flow.GetValueOrDefault).ToString(numberformat, ci) & " " & su.volumetricFlow)
-            str.AppendLine("    Vapor fraction: " & istr.Phases(2).Properties.molarfraction.GetValueOrDefault.ToString(numberformat, ci))
+            str.AppendLine(("    " & L10n.T("Mass flow: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.massflow, istr.Phases(0).Properties.massflow.GetValueOrDefault).ToString(numberformat, ci), su.massflow)))
+            str.AppendLine(("    " & L10n.T("Volumetric flow: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.volumetricFlow, istr.Phases(0).Properties.volumetric_flow.GetValueOrDefault).ToString(numberformat, ci), su.volumetricFlow)))
+            str.AppendLine(("    " & L10n.T("Vapor fraction: {0}", istr.Phases(2).Properties.molarfraction.GetValueOrDefault.ToString(numberformat, ci))))
             str.AppendLine("    Compounds: " & istr.PropertyPackage.RET_VNAMES.ToArrayString)
-            str.AppendLine("    Molar composition: " & istr.PropertyPackage.RET_VMOL(PropertyPackages.Phase.Mixture).ToArrayString(ci))
+            str.AppendLine(("    " & L10n.T("Molar composition: {0}", istr.PropertyPackage.RET_VMOL(PropertyPackages.Phase.Mixture).ToArrayString(ci))))
             str.AppendLine()
-            str.AppendLine("Calculation parameters")
+            str.AppendLine(L10n.T("Calculation parameters"))
             str.AppendLine()
-            str.AppendLine("    Condenser type: " & Me.condtype.ToString)
-            str.AppendLine("    Reflux ratio: " & Me.m_refluxratio.ToString(numberformat, ci))
-            str.AppendLine("    Light key: " & Me.m_lightkey.ToString)
-            str.AppendLine("    Light key mole fraction: " & Me.m_lightkeymolarfrac.ToString(numberformat, ci))
-            str.AppendLine("    Heavy key: " & Me.m_heavykey.ToString)
-            str.AppendLine("    Heavy key mole fraction: " & Me.m_heavykeymolarfrac.ToString(numberformat, ci))
-            str.AppendLine("    Condenser pressure: " & SystemsOfUnits.Converter.ConvertFromSI(su.pressure, Me.m_condenserpressure).ToString(numberformat, ci) & " " & su.pressure)
-            str.AppendLine("    Reboiler pressure: " & SystemsOfUnits.Converter.ConvertFromSI(su.pressure, Me.m_boilerpressure).ToString(numberformat, ci) & " " & su.pressure)
-            str.AppendLine("    Stage/Tray height: " & SystemsOfUnits.Converter.ConvertFromSI(su.distance, Me.StageHeight).ToString(numberformat, ci) & " " & su.distance)
+            str.AppendLine(("    " & L10n.T("Condenser type: {0}", Me.condtype.ToString)))
+            str.AppendLine(("    " & L10n.T("Reflux ratio: {0}", Me.m_refluxratio.ToString(numberformat, ci))))
+            str.AppendLine(("    " & L10n.T("Light key: {0}", Me.m_lightkey.ToString)))
+            str.AppendLine(("    " & L10n.T("Light key mole fraction: {0}", Me.m_lightkeymolarfrac.ToString(numberformat, ci))))
+            str.AppendLine(("    " & L10n.T("Heavy key: {0}", Me.m_heavykey.ToString)))
+            str.AppendLine(("    " & L10n.T("Heavy key mole fraction: {0}", Me.m_heavykeymolarfrac.ToString(numberformat, ci))))
+            str.AppendLine(("    " & L10n.T("Condenser pressure: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.pressure, Me.m_condenserpressure).ToString(numberformat, ci), su.pressure)))
+            str.AppendLine(("    " & L10n.T("Reboiler pressure: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.pressure, Me.m_boilerpressure).ToString(numberformat, ci), su.pressure)))
+            str.AppendLine(("    " & L10n.T("Stage/Tray height: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.distance, Me.StageHeight).ToString(numberformat, ci), su.distance)))
             str.AppendLine()
             str.AppendLine("Results")
             str.AppendLine()
-            str.AppendLine("    Minimum reflux ratio: " & Me.m_Rmin.ToString(numberformat, ci))
-            str.AppendLine("    Minimum number of stages: " & Me.m_Nmin.ToString(numberformat, ci))
-            str.AppendLine("    Actual number of stages: " & Me.m_N.ToString(numberformat, ci))
-            str.AppendLine("    Optimum feed stage: " & Me.ofs.ToString(numberformat, ci))
-            str.AppendLine("    Condenser heat duty: " & SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, Me.m_Qc).ToString(numberformat, ci) & " " & su.heatflow)
-            str.AppendLine("    Reboiler heat duty: " & SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, Me.m_Qb).ToString(numberformat, ci) & " " & su.heatflow)
-            str.AppendLine("    Stripping liquid mole flow: " & SystemsOfUnits.Converter.ConvertFromSI(su.molarflow, Me.L_).ToString(numberformat, ci) & " " & su.molarflow)
-            str.AppendLine("    Rectifying liquid mole flow: " & SystemsOfUnits.Converter.ConvertFromSI(su.molarflow, Me.L).ToString(numberformat, ci) & " " & su.molarflow)
-            str.AppendLine("    Stripping vapor mole flow: " & SystemsOfUnits.Converter.ConvertFromSI(su.molarflow, Me.V_).ToString(numberformat, ci) & " " & su.molarflow)
-            str.AppendLine("    Rectifying vapor mole flow: " & SystemsOfUnits.Converter.ConvertFromSI(su.molarflow, Me.V).ToString(numberformat, ci) & " " & su.molarflow)
-            str.AppendLine("    Estimated column height: " & SystemsOfUnits.Converter.ConvertFromSI(su.distance, Me.EstimatedHeight).ToString(numberformat, ci) & " " & su.distance)
-            str.AppendLine("    Estimated column diameter: " & SystemsOfUnits.Converter.ConvertFromSI(su.distance, Me.EstimatedDiameter).ToString(numberformat, ci) & " " & su.distance)
+            str.AppendLine(("    " & L10n.T("Minimum reflux ratio: {0}", Me.m_Rmin.ToString(numberformat, ci))))
+            str.AppendLine(("    " & L10n.T("Minimum number of stages: {0}", Me.m_Nmin.ToString(numberformat, ci))))
+            str.AppendLine(("    " & L10n.T("Actual number of stages: {0}", Me.m_N.ToString(numberformat, ci))))
+            str.AppendLine(("    " & L10n.T("Optimum feed stage: {0}", Me.ofs.ToString(numberformat, ci))))
+            str.AppendLine(("    " & L10n.T("Condenser heat duty: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, Me.m_Qc).ToString(numberformat, ci), su.heatflow)))
+            str.AppendLine(("    " & L10n.T("Reboiler heat duty: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, Me.m_Qb).ToString(numberformat, ci), su.heatflow)))
+            str.AppendLine(("    " & L10n.T("Stripping liquid mole flow: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.molarflow, Me.L_).ToString(numberformat, ci), su.molarflow)))
+            str.AppendLine(("    " & L10n.T("Rectifying liquid mole flow: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.molarflow, Me.L).ToString(numberformat, ci), su.molarflow)))
+            str.AppendLine(("    " & L10n.T("Stripping vapor mole flow: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.molarflow, Me.V_).ToString(numberformat, ci), su.molarflow)))
+            str.AppendLine(("    " & L10n.T("Rectifying vapor mole flow: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.molarflow, Me.V).ToString(numberformat, ci), su.molarflow)))
+            str.AppendLine(("    " & L10n.T("Estimated column height: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.distance, Me.EstimatedHeight).ToString(numberformat, ci), su.distance)))
+            str.AppendLine(("    " & L10n.T("Estimated column diameter: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.distance, Me.EstimatedDiameter).ToString(numberformat, ci), su.distance)))
 
             Return str.ToString
 
@@ -1169,21 +1170,21 @@ restart:    B = F - D
         ''' <summary>Returns a human-readable description of the specified property.</summary>
         Public Overrides Function GetPropertyDescription(p As String) As String
             If p.Equals("Light Key Compound") Then
-                Return "Select a compound that will be considered as the lightest one for specification purposes."
+                Return L10n.T("Select a compound that will be considered as the lightest one for specification purposes.")
             ElseIf p.Equals("Heavy Key Compound") Then
-                Return "Select a compound that will be considered as the heaviest one for specification purposes."
+                Return L10n.T("Select a compound that will be considered as the heaviest one for specification purposes.")
             ElseIf p.Equals("LK Mole Fraction in Bottoms") Then
-                Return "Enter the mole fraction of the Light Key compound in the bottoms stream."
+                Return L10n.T("Enter the mole fraction of the Light Key compound in the bottoms stream.")
             ElseIf p.Equals("HK Mole Fraction in Distillate") Then
-                Return "Enter the mole fraction of the Heavy Key compound in the distillate stream."
+                Return L10n.T("Enter the mole fraction of the Heavy Key compound in the distillate stream.")
             ElseIf p.Equals("Reflux Ratio") Then
-                Return "Specify the reflux ratio of this column."
+                Return L10n.T("Specify the reflux ratio of this column.")
             ElseIf p.Equals("Condenser Pressure") Then
-                Return "Enter the pressure of the condenser on this column."
+                Return L10n.T("Enter the pressure of the condenser on this column.")
             ElseIf p.Equals("Reboiler Pressure") Then
-                Return "Enter the pressure of the reboiler on this column."
+                Return L10n.T("Enter the pressure of the reboiler on this column.")
             ElseIf p.Equals("Condenser Type") Then
-                Return "Select the type of the condenser on this column."
+                Return L10n.T("Select the type of the condenser on this column.")
             Else
                 Return p
             End If

@@ -23,6 +23,7 @@ Imports DWSIM.SharedClasses
 Imports DWSIM.UnitOperations.UnitOperations.Auxiliary
 Imports DWSIM.Thermodynamics.BaseClasses
 Imports DWSIM.Interfaces.Enums
+Imports DWSIM.Localization
 
 Namespace UnitOperations
 
@@ -143,7 +144,7 @@ Namespace UnitOperations
                 vf = nxt
             Next
             If bestErr < 0.001 Then Return best
-            Throw New Exception(String.Format("{0}: the outlet vapor mass fraction of {1} could not be reached at {2} Pa.", GraphicObject.Tag, wv, P))
+            Throw New Exception(L10n.T("{0}: the outlet vapor mass fraction of {1} could not be reached at {2} Pa.", GraphicObject.Tag, wv, P))
         End Function
 
         ''' <summary>Gets or sets the active calculation mode that determines which variables are specified and which are calculated.</summary>
@@ -288,15 +289,15 @@ Namespace UnitOperations
         ''' <summary>Registers dynamic properties (Flow Conductance, Volume, Minimum Pressure, initialization flags) used in dynamic simulation mode.</summary>
         Public Overrides Sub CreateDynamicProperties()
 
-            AddDynamicProperty("Flow Conductance", "Flow Conductance (inverse of Resistance) of this Unit Operation.", 1, UnitOfMeasure.conductance, 1.0.GetType())
-            AddDynamicProperty("Volume", "Cooler Volume", 1, UnitOfMeasure.volume, 1.0.GetType())
-            AddDynamicProperty("Minimum Pressure", "Minimum Dynamic Pressure for this Unit Operation.", 101325, UnitOfMeasure.pressure, 1.0.GetType())
-            AddDynamicProperty("Initialize using Inlet Stream", "Initializes the volume content with information from the inlet stream, if the content is null.", True, UnitOfMeasure.none, True.GetType())
-            AddDynamicProperty("Reset Content", "Discards the current holdup at the next run step and builds it again as on a first run (see Initialize using Inlet Stream).", False, UnitOfMeasure.none, True.GetType())
-            AddDynamicProperty("Ambient Temperature", "Ambient temperature for heat gain calculation (K).", 298.15, UnitOfMeasure.temperature, 1.0.GetType())
-            AddDynamicProperty("Ambient UA Product", "Overall heat transfer coefficient times area for ambient heat exchange (W/K). Set to 0 to disable.", 0.0, UnitOfMeasure.none, 1.0.GetType())
-            AddDynamicProperty("Wall Thermal Mass", "Product of wall mass and specific heat capacity (J/K). Set to 0 to disable wall dynamics.", 0.0, UnitOfMeasure.none, 1.0.GetType())
-            AddDynamicProperty("Wall Temperature", "Current wall temperature (K). Used when wall thermal mass > 0.", 298.15, UnitOfMeasure.temperature, 1.0.GetType())
+            AddDynamicProperty("Flow Conductance", L10n.T("Flow Conductance (inverse of Resistance) of this Unit Operation."), 1, UnitOfMeasure.conductance, 1.0.GetType())
+            AddDynamicProperty("Volume", L10n.T("Cooler Volume"), 1, UnitOfMeasure.volume, 1.0.GetType())
+            AddDynamicProperty("Minimum Pressure", L10n.T("Minimum Dynamic Pressure for this Unit Operation."), 101325, UnitOfMeasure.pressure, 1.0.GetType())
+            AddDynamicProperty("Initialize using Inlet Stream", L10n.T("Initializes the volume content with information from the inlet stream, if the content is null."), True, UnitOfMeasure.none, True.GetType())
+            AddDynamicProperty("Reset Content", L10n.T("Discards the current holdup at the next run step and builds it again as on a first run (see Initialize using Inlet Stream)."), False, UnitOfMeasure.none, True.GetType())
+            AddDynamicProperty("Ambient Temperature", L10n.T("Ambient temperature for heat gain calculation (K)."), 298.15, UnitOfMeasure.temperature, 1.0.GetType())
+            AddDynamicProperty("Ambient UA Product", L10n.T("Overall heat transfer coefficient times area for ambient heat exchange (W/K). Set to 0 to disable."), 0.0, UnitOfMeasure.none, 1.0.GetType())
+            AddDynamicProperty("Wall Thermal Mass", L10n.T("Product of wall mass and specific heat capacity (J/K). Set to 0 to disable wall dynamics."), 0.0, UnitOfMeasure.none, 1.0.GetType())
+            AddDynamicProperty("Wall Temperature", L10n.T("Current wall temperature (K). Used when wall thermal mass > 0."), 298.15, UnitOfMeasure.temperature, 1.0.GetType())
             AddDynamicProperty(IncompressibleHoldup.PropertyName, IncompressibleHoldup.PropertyDescription, False, UnitOfMeasure.none, True.GetType())
 
         End Sub
@@ -508,7 +509,7 @@ Namespace UnitOperations
 
                 Case CalculationMode.OutletVaporFraction, CalculationMode.TemperatureChange, CalculationMode.OutletTemperature
 
-                    Throw New Exception("This calculation mode is not supported while in Dynamic Mode.")
+                    Throw New Exception(L10n.T("This calculation mode is not supported while in Dynamic Mode."))
 
                 Case Else
 
@@ -1101,44 +1102,44 @@ Namespace UnitOperations
             istr.PropertyPackage.CurrentMaterialStream = istr
 
             str.AppendLine("Cooler: " & Me.GraphicObject.Tag)
-            str.AppendLine("Property Package: " & Me.PropertyPackage.ComponentName)
+            str.AppendLine(L10n.T("Property Package: {0}", Me.PropertyPackage.ComponentName))
             str.AppendLine()
-            str.AppendLine("Inlet conditions")
+            str.AppendLine(L10n.T("Inlet conditions"))
             str.AppendLine()
             str.AppendLine("    Temperature: " & SystemsOfUnits.Converter.ConvertFromSI(su.temperature, istr.Phases(0).Properties.temperature.GetValueOrDefault).ToString(numberformat, ci) & " " & su.temperature)
             str.AppendLine("    Pressure: " & SystemsOfUnits.Converter.ConvertFromSI(su.pressure, istr.Phases(0).Properties.pressure.GetValueOrDefault).ToString(numberformat, ci) & " " & su.pressure)
-            str.AppendLine("    Mass flow: " & SystemsOfUnits.Converter.ConvertFromSI(su.massflow, istr.Phases(0).Properties.massflow.GetValueOrDefault).ToString(numberformat, ci) & " " & su.massflow)
-            str.AppendLine("    Volumetric flow: " & SystemsOfUnits.Converter.ConvertFromSI(su.volumetricFlow, istr.Phases(0).Properties.volumetric_flow.GetValueOrDefault).ToString(numberformat, ci) & " " & su.volumetricFlow)
-            str.AppendLine("    Vapor fraction: " & istr.Phases(2).Properties.molarfraction.GetValueOrDefault.ToString(numberformat, ci))
+            str.AppendLine(("    " & L10n.T("Mass flow: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.massflow, istr.Phases(0).Properties.massflow.GetValueOrDefault).ToString(numberformat, ci), su.massflow)))
+            str.AppendLine(("    " & L10n.T("Volumetric flow: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.volumetricFlow, istr.Phases(0).Properties.volumetric_flow.GetValueOrDefault).ToString(numberformat, ci), su.volumetricFlow)))
+            str.AppendLine(("    " & L10n.T("Vapor fraction: {0}", istr.Phases(2).Properties.molarfraction.GetValueOrDefault.ToString(numberformat, ci))))
             str.AppendLine("    Compounds: " & istr.PropertyPackage.RET_VNAMES.ToArrayString)
-            str.AppendLine("    Molar composition: " & istr.PropertyPackage.RET_VMOL(PropertyPackages.Phase.Mixture).ToArrayString(ci))
+            str.AppendLine(("    " & L10n.T("Molar composition: {0}", istr.PropertyPackage.RET_VMOL(PropertyPackages.Phase.Mixture).ToArrayString(ci))))
             str.AppendLine()
-            str.AppendLine("Calculation parameters")
+            str.AppendLine(L10n.T("Calculation parameters"))
             str.AppendLine()
-            str.AppendLine("    Calculation mode: " & CalcMode.ToString)
+            str.AppendLine(("    " & L10n.T("Calculation mode: {0}", CalcMode.ToString)))
             Select Case Me.CalcMode
                 Case CalculationMode.HeatRemoved
-                    str.AppendLine("    Heat removed: " & SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, Me.DeltaQ.GetValueOrDefault).ToString(numberformat, ci) & " " & su.heatflow)
+                    str.AppendLine(("    " & L10n.T("Heat removed: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, Me.DeltaQ.GetValueOrDefault).ToString(numberformat, ci), su.heatflow)))
                 Case CalculationMode.OutletTemperature
-                    str.AppendLine("    Outlet temperature: " & SystemsOfUnits.Converter.ConvertFromSI(su.temperature, Me.OutletTemperature.GetValueOrDefault).ToString(numberformat, ci) & " " & su.temperature)
+                    str.AppendLine(("    " & L10n.T("Outlet temperature: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.temperature, Me.OutletTemperature.GetValueOrDefault).ToString(numberformat, ci), su.temperature)))
                 Case CalculationMode.OutletVaporFraction
                     str.AppendLine("    Outlet vapor " & If(OutletVaporFractionMassBasis, "mass", "mole") & " fraction: " & Me.OutletVaporFraction.GetValueOrDefault.ToString(numberformat, ci))
             End Select
             str.AppendLine("    Efficiency: " & Me.Eficiencia.GetValueOrDefault.ToString(numberformat, ci))
-            str.AppendLine("    Pressure drop: " & SystemsOfUnits.Converter.ConvertFromSI(su.pressure, Me.DeltaP.GetValueOrDefault).ToString(numberformat, ci) & " " & su.deltaP)
+            str.AppendLine(("    " & L10n.T("Pressure drop: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.pressure, Me.DeltaP.GetValueOrDefault).ToString(numberformat, ci), su.deltaP)))
             str.AppendLine()
             str.AppendLine("Results")
             str.AppendLine()
             Select Case Me.CalcMode
                 Case CalculationMode.HeatRemoved
-                    str.AppendLine("    Outlet temperature: " & SystemsOfUnits.Converter.ConvertFromSI(su.temperature, Me.OutletTemperature.GetValueOrDefault).ToString(numberformat, ci) & " " & su.temperature)
+                    str.AppendLine(("    " & L10n.T("Outlet temperature: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.temperature, Me.OutletTemperature.GetValueOrDefault).ToString(numberformat, ci), su.temperature)))
                     str.AppendLine("    Outlet vapor " & If(OutletVaporFractionMassBasis, "mass", "mole") & " fraction: " & Me.OutletVaporFraction.GetValueOrDefault.ToString(numberformat, ci))
                 Case CalculationMode.OutletTemperature
                     str.AppendLine("    Outlet vapor " & If(OutletVaporFractionMassBasis, "mass", "mole") & " fraction: " & Me.OutletVaporFraction.GetValueOrDefault.ToString(numberformat, ci))
-                    str.AppendLine("    Heat removed: " & SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, Me.DeltaQ.GetValueOrDefault).ToString(numberformat, ci) & " " & su.heatflow)
+                    str.AppendLine(("    " & L10n.T("Heat removed: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, Me.DeltaQ.GetValueOrDefault).ToString(numberformat, ci), su.heatflow)))
                 Case CalculationMode.OutletVaporFraction
-                    str.AppendLine("    Outlet temperature: " & SystemsOfUnits.Converter.ConvertFromSI(su.temperature, Me.OutletTemperature).ToString(numberformat, ci) & " " & su.temperature)
-                    str.AppendLine("    Heat removed: " & SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, Me.DeltaQ.GetValueOrDefault).ToString(numberformat, ci) & " " & su.heatflow)
+                    str.AppendLine(("    " & L10n.T("Outlet temperature: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.temperature, Me.OutletTemperature).ToString(numberformat, ci), su.temperature)))
+                    str.AppendLine(("    " & L10n.T("Heat removed: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, Me.DeltaQ.GetValueOrDefault).ToString(numberformat, ci), su.heatflow)))
             End Select
 
             Return str.ToString
@@ -1154,34 +1155,34 @@ Namespace UnitOperations
 
             Dim list As New List(Of Tuple(Of ReportItemType, String()))
 
-            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {"Results Report for Cooler '" & Me.GraphicObject.Tag + "'"}))
-            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.SingleColumn, New String() {"Calculated successfully on " & LastUpdated.ToString}))
+            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {L10n.T("Results Report for Cooler '{0}'", Me.GraphicObject.Tag)}))
+            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.SingleColumn, New String() {L10n.T("Calculated successfully on {0}", LastUpdated.ToString)}))
 
-            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {"Calculation Parameters"}))
+            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {L10n.T("Calculation Parameters")}))
 
             list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.DoubleColumn,
-                    New String() {"Calculation Mode",
+                    New String() {L10n.T("Calculation Mode"),
                     CalcMode.ToString}))
 
             Select Case CalcMode
                 Case CalculationMode.HeatRemoved
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Heat Removed",
+                            New String() {L10n.T("Heat Removed"),
                             Me.DeltaQ.GetValueOrDefault.ConvertFromSI(su.heatflow).ToString(nf),
                             su.heatflow}))
                 Case CalculationMode.OutletTemperature
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Outlet Temperature",
+                            New String() {L10n.T("Outlet Temperature"),
                             Me.OutletTemperature.GetValueOrDefault.ConvertFromSI(su.temperature).ToString(nf),
                             su.temperature}))
                 Case CalculationMode.OutletVaporFraction
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Outlet Vapor Fraction",
+                            New String() {L10n.T("Outlet Vapor Fraction"),
                             Me.OutletVaporFraction.ToString(nf),
                             ""}))
                 Case CalculationMode.TemperatureChange
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Outlet Temperature",
+                            New String() {L10n.T("Outlet Temperature"),
                             Me.DeltaT.GetValueOrDefault.ConvertFromSI(su.deltaT).ToString(nf),
                             su.deltaT}))
             End Select
@@ -1191,54 +1192,54 @@ Namespace UnitOperations
             Select Case CalcMode
                 Case CalculationMode.HeatRemoved
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Temperature Change",
+                            New String() {L10n.T("Temperature Change"),
                             Me.DeltaT.GetValueOrDefault.ConvertFromSI(su.deltaT).ToString(nf),
                             su.deltaT}))
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Outlet Temperature",
+                            New String() {L10n.T("Outlet Temperature"),
                             Me.OutletTemperature.GetValueOrDefault.ConvertFromSI(su.temperature).ToString(nf),
                             su.temperature}))
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Outlet Vapor Fraction",
+                            New String() {L10n.T("Outlet Vapor Fraction"),
                             Me.OutletVaporFraction.ToString(nf),
                             ""}))
                 Case CalculationMode.OutletTemperature
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Temperature Change",
+                            New String() {L10n.T("Temperature Change"),
                             Me.DeltaT.GetValueOrDefault.ConvertFromSI(su.deltaT).ToString(nf),
                             su.deltaT}))
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Heat Removed",
+                            New String() {L10n.T("Heat Removed"),
                             Me.DeltaQ.GetValueOrDefault.ConvertFromSI(su.heatflow).ToString(nf),
                             su.heatflow}))
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Outlet Vapor Fraction",
+                            New String() {L10n.T("Outlet Vapor Fraction"),
                             Me.OutletVaporFraction.ToString(nf),
                             ""}))
                 Case CalculationMode.OutletVaporFraction
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Heat Removed",
+                            New String() {L10n.T("Heat Removed"),
                             Me.DeltaQ.GetValueOrDefault.ConvertFromSI(su.heatflow).ToString(nf),
                             su.heatflow}))
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Outlet Temperature",
+                            New String() {L10n.T("Outlet Temperature"),
                             Me.DeltaT.GetValueOrDefault.ConvertFromSI(su.deltaT).ToString(nf),
                             su.deltaT}))
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Temperature Change",
+                            New String() {L10n.T("Temperature Change"),
                             Me.DeltaT.GetValueOrDefault.ConvertFromSI(su.deltaT).ToString(nf),
                             su.deltaT}))
                 Case CalculationMode.TemperatureChange
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Heat Removed",
+                            New String() {L10n.T("Heat Removed"),
                             Me.DeltaQ.GetValueOrDefault.ConvertFromSI(su.heatflow).ToString(nf),
                             su.heatflow}))
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Outlet Vapor Fraction",
+                            New String() {L10n.T("Outlet Vapor Fraction"),
                             Me.OutletVaporFraction.ToString(nf),
                             ""}))
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Outlet Temperature",
+                            New String() {L10n.T("Outlet Temperature"),
                             Me.DeltaT.GetValueOrDefault.ConvertFromSI(su.deltaT).ToString(nf),
                             su.deltaT}))
             End Select
@@ -1252,17 +1253,17 @@ Namespace UnitOperations
         ''' <returns>A description string for the property.</returns>
         Public Overrides Function GetPropertyDescription(p As String) As String
             If p.Equals("Calculation Mode") Then
-                Return "Select the calculation mode of the Heater/Cooler. This will define which variables you need to specify."
+                Return L10n.T("Select the calculation mode of the Heater/Cooler. This will define which variables you need to specify.")
             ElseIf p.Equals("Pressure Drop") Then
-                Return "Enter the desired pressure drop of the heater/cooler."
+                Return L10n.T("Enter the desired pressure drop of the heater/cooler.")
             ElseIf p.Equals("Outlet Temperature") Then
-                Return "If you chose 'Outlet Temperature' as the calculation mode, enter the desired value. If you chose a different calculation mode, this parameter will be calculated."
+                Return L10n.T("If you chose 'Outlet Temperature' as the calculation mode, enter the desired value. If you chose a different calculation mode, this parameter will be calculated.")
             ElseIf p.Equals("Heat Removed") Then
-                Return "If you chose 'Heat Removed' as the calculation mode, enter the desired value. If you chose a different calculation mode, this parameter will be calculated."
+                Return L10n.T("If you chose 'Heat Removed' as the calculation mode, enter the desired value. If you chose a different calculation mode, this parameter will be calculated.")
             ElseIf p.Equals("Efficiency (%)") Then
-                Return "Enter the desired efficiency of the heating/cooling process. This defines how much energy flow is actually added or removed to/from the inlet stream."
+                Return L10n.T("Enter the desired efficiency of the heating/cooling process. This defines how much energy flow is actually added or removed to/from the inlet stream.")
             ElseIf p.Equals("Outlet Vapor Fraction") Then
-                Return "If you chose 'Outlet Vapor Fraction' as the calculation mode, enter the desired value. If you chose a different calculation mode, this parameter will be calculated."
+                Return L10n.T("If you chose 'Outlet Vapor Fraction' as the calculation mode, enter the desired value. If you chose a different calculation mode, this parameter will be calculated.")
             Else
                 Return p
             End If

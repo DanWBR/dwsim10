@@ -17,6 +17,7 @@
 '    along with DWSIM.  If not, see <http://www.gnu.org/licenses/>.
 
 Imports DWSIM.Interfaces.Enums
+Imports DWSIM.Localization
 
 Namespace UnitOperations
 
@@ -99,7 +100,7 @@ Namespace UnitOperations
         ''' <summary>Returns the display name for this unit operation.</summary>
         ''' <returns>The string "Dummy Unit Operation".</returns>
         Public Overrides Function GetDisplayName() As String
-            Return "Dummy Unit Operation"
+            Return L10n.T("Dummy Unit Operation")
         End Function
 
         ''' <summary>Gets a value indicating whether this unit operation is compatible with mobile/cross-platform interfaces.</summary>

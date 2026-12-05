@@ -9,9 +9,9 @@
 
     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal"
                 HorizontalAlignment="Right" Spacing="8" Margin="0,14,0,0">
-      <Button Name="BtnSaveDb" Classes="dialog" Content="Save to User Database..." Width="200" />
-      <Button Name="BtnAdd"    Classes="dialog" Content="Add to Flowsheet" Width="160" IsDefault="True" />
-      <Button Name="BtnCancel" Classes="dialog" Content="Cancel" Width="100" IsCancel="True" />
+      <Button Name="BtnSaveDb" Classes="dialog" Content="Save to User Database..." MinWidth="200" />
+      <Button Name="BtnAdd"    Classes="dialog" Content="Add to Flowsheet" MinWidth="160" IsDefault="True" />
+      <Button Name="BtnCancel" Classes="dialog" Content="Cancel" MinWidth="100" IsCancel="True" />
     </StackPanel>
 
     <ScrollViewer>

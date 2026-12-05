@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using DWSIM.Localization;
 
 namespace DWSIM.SharedClassesCSharp.FilePicker
 {
@@ -20,7 +21,7 @@ namespace DWSIM.SharedClassesCSharp.FilePicker
 
 
         private Func<IFilePicker> _filePickerFactory = () => throw new InvalidOperationException(
-            "A file picker wasn't registered. The host calls SetFilePickerFactory at startup.");
+            L10n.T("A file picker wasn't registered. The host calls SetFilePickerFactory at startup."));
         public void SetFilePickerFactory(Func<IFilePicker> filePickerFactory)
         {
             _filePickerFactory = filePickerFactory;

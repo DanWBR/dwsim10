@@ -22,6 +22,7 @@ Imports DWSIM.SharedClasses
 Imports DWSIM.Interfaces.Enums
 Imports DotNumerics.Optimization.TN
 Imports NetOffice.ExcelApi
+Imports DWSIM.Localization
 
 Namespace UnitOperations
 
@@ -468,11 +469,11 @@ Namespace UnitOperations
         ''' </summary>
         Public Overrides Sub CreateDynamicProperties()
 
-            AddDynamicProperty("Actuator Delay", "Valve Actuator Delay (dead time in seconds). Set to 0 to disable.", 0, UnitOfMeasure.time, 1.0.GetType())
-            AddDynamicProperty("Actuator Time Constant", "First-order lag time constant for actuator response (s). Set to 0 for instantaneous.", 0.0, UnitOfMeasure.time, 1.0.GetType())
-            AddDynamicProperty("Opening Setpoint", "Target valve opening (%). Actuator moves towards this value.", 100.0, UnitOfMeasure.none, 1.0.GetType())
-            AddDynamicProperty("Cavitation Alarm", "True if cavitation is detected (dP > FL^2*(P1-Pv)).", False, UnitOfMeasure.none, True.GetType())
-            AddDynamicProperty("Liquid Pressure Recovery Factor FL", "Liquid pressure recovery factor (typically 0.8-0.95).", 0.9, UnitOfMeasure.none, 1.0.GetType())
+            AddDynamicProperty("Actuator Delay", L10n.T("Valve Actuator Delay (dead time in seconds). Set to 0 to disable."), 0, UnitOfMeasure.time, 1.0.GetType())
+            AddDynamicProperty("Actuator Time Constant", L10n.T("First-order lag time constant for actuator response (s). Set to 0 for instantaneous."), 0.0, UnitOfMeasure.time, 1.0.GetType())
+            AddDynamicProperty("Opening Setpoint", L10n.T("Target valve opening (%). Actuator moves towards this value."), 100.0, UnitOfMeasure.none, 1.0.GetType())
+            AddDynamicProperty("Cavitation Alarm", L10n.T("True if cavitation is detected (dP > FL^2*(P1-Pv))."), False, UnitOfMeasure.none, True.GetType())
+            AddDynamicProperty("Liquid Pressure Recovery Factor FL", L10n.T("Liquid pressure recovery factor (typically 0.8-0.95)."), 0.9, UnitOfMeasure.none, 1.0.GetType())
 
         End Sub
 
@@ -546,17 +547,17 @@ Namespace UnitOperations
                     If ims.DynamicsSpec = Dynamics.DynamicsSpecType.Flow And
                         oms.DynamicsSpec = Dynamics.DynamicsSpecType.Flow Then
 
-                        Throw New Exception("Inlet and Outlet Streams cannot be both Flow-spec'd at the same time.")
+                        Throw New Exception(L10n.T("Inlet and Outlet Streams cannot be both Flow-spec'd at the same time."))
 
                     ElseIf ims.DynamicsSpec = Dynamics.DynamicsSpecType.Pressure And
                          oms.DynamicsSpec = Dynamics.DynamicsSpecType.Pressure Then
 
-                        Throw New Exception("Inlet and Outlet Streams cannot be both Pressure-spec'd at the same time.")
+                        Throw New Exception(L10n.T("Inlet and Outlet Streams cannot be both Pressure-spec'd at the same time."))
 
                     ElseIf ims.DynamicsSpec = Dynamics.DynamicsSpecType.Flow And
                                 oms.DynamicsSpec = Dynamics.DynamicsSpecType.Pressure Then
 
-                        Throw New Exception("Inlet Flow + Outlet Pressure specifications not supported by this calculation mode.")
+                        Throw New Exception(L10n.T("Inlet Flow + Outlet Pressure specifications not supported by this calculation mode."))
 
                     ElseIf ims.DynamicsSpec = Dynamics.DynamicsSpecType.Pressure And
                                 oms.DynamicsSpec = Dynamics.DynamicsSpecType.Flow Then
@@ -611,7 +612,7 @@ Namespace UnitOperations
 
                         'not supported
 
-                        Throw New Exception("Inlet and Outlet Streams cannot be both Flow-spec'd at the same time.")
+                        Throw New Exception(L10n.T("Inlet and Outlet Streams cannot be both Flow-spec'd at the same time."))
 
                     ElseIf ims.DynamicsSpec = Dynamics.DynamicsSpecType.Pressure And
                          oms.DynamicsSpec = Dynamics.DynamicsSpecType.Pressure Then
@@ -694,7 +695,7 @@ Namespace UnitOperations
                                 ElseIf roots.Item2 > 0 And roots.Item2 > P1 / 100000 / 2 Then
                                     P2 = roots.Item2 * 100000.0
                                 Else
-                                    Throw New Exception("Unable to calculate the outlet pressure.")
+                                    Throw New Exception(L10n.T("Unable to calculate the outlet pressure."))
                                 End If
                             Else
                                 ims.PropertyPackage.CurrentMaterialStream = ims
@@ -717,7 +718,7 @@ Namespace UnitOperations
                                 P2ant = P2
                                 P2 = P1 / 100000.0 - v2 * (31.62 * Kvc / (Wi * 3600)) ^ -2
                                 icount += 1
-                                If icount > 10000 Then Throw New Exception("P2 did not converge in 10000 iterations.")
+                                If icount > 10000 Then Throw New Exception(L10n.T("P2 did not converge in 10000 iterations."))
                             Loop Until Math.Abs(P2 - P2ant) < 0.0001
                             P2 = P2 * 100000.0
                         End If
@@ -914,7 +915,7 @@ Namespace UnitOperations
                             ExpressionCache.SetVariable(_expressions.GetContext("OP"), "OP", OpeningPct)
                             Kvc = FC * _expressions.GetCompiled("OP", PercentOpeningVersusPercentKvExpression).Evaluate() / 100
                         Catch ex As Exception
-                            Throw New Exception("Invalid expression for Kv[Cv]/Opening relationship.")
+                            Throw New Exception(L10n.T("Invalid expression for Kv[Cv]/Opening relationship."))
                         End Try
                     Case OpeningKvRelationshipType.QuickOpening
                         Kvc = (OpeningPct / 100.0) ^ 0.5 * FC
@@ -927,7 +928,7 @@ Namespace UnitOperations
                             Dim factor = MathNet.Numerics.Interpolate.RationalWithoutPoles(OpeningKvRelDataTableX, OpeningKvRelDataTableY).Interpolate(OpeningPct) / 100.0
                             Kvc = factor * FC
                         Catch ex As Exception
-                            Throw New Exception("Error calculating Kv from tabulated data: " + ex.Message)
+                            Throw New Exception(L10n.T("Error calculating Kv from tabulated data: {0}", ex.Message))
                         End Try
                 End Select
             Else
@@ -1256,7 +1257,7 @@ Namespace UnitOperations
                 If P1 < P2 Then P1 = P2 + 0.0001
                 Wtemp = SimpleWTwoPhase(Kv, P1, P2, Ti, rhog20, rhol, massfrac_gas, massfrac_liq)
 
-                If icount > 1000 Then Throw New Exception("P1 did not converge in 1000 iterations.")
+                If icount > 1000 Then Throw New Exception(L10n.T("P1 did not converge in 1000 iterations."))
                 icount += 1
             Loop
 
@@ -1292,7 +1293,7 @@ Namespace UnitOperations
             End If
 
             If WTwoPhase(Kv, P1, P2_low, rhog, rhol, k, Pv, Pc, massfrac_gas, massfrac_liq) < Wi Then
-                Throw New Exception("Valve capacity too small, increase Kv")
+                Throw New Exception(L10n.T("Valve capacity too small, increase Kv"))
             Else
                 Do While Math.Abs(P2_high - P2_low) > 0.001
                     P2_mid = (P2_high + P2_low) / 2
@@ -1301,7 +1302,7 @@ Namespace UnitOperations
                     Else
                         P2_high = P2_mid
                     End If
-                    If icount > 1000 Then Throw New Exception("P2 did not converge in 1000 iterations.")
+                    If icount > 1000 Then Throw New Exception(L10n.T("P2 did not converge in 1000 iterations."))
                     icount += 1
                 Loop
             End If
@@ -1329,7 +1330,7 @@ Namespace UnitOperations
             Dim Wic = Kv * FP * (rho * 999.1 * (P1 - P2_low)) ^ 0.5
 
             If Wic < Wi Then
-                Throw New Exception("Valve capacity too small, increase Kv")
+                Throw New Exception(L10n.T("Valve capacity too small, increase Kv"))
             Else
                 P2Liquid = P1 - 1 / (999.1 * rho) * (Wi / (Kv * FP)) ^ 2
             End If
@@ -1407,7 +1408,7 @@ Namespace UnitOperations
 
             icount = 0
             If (Kv * N6 * FP * Y_factor(x_c, k, xT) * (x_c * P1 * rho) ^ 0.5) < Wi Then
-                Throw New Exception("Valve capacity too small, increase Kv")
+                Throw New Exception(L10n.T("Valve capacity too small, increase Kv"))
             Else
                 Do While Math.Abs(P2_high - P2_low) > 0.001
                     P2_mid = (P2_high + P2_low) / 2
@@ -1416,7 +1417,7 @@ Namespace UnitOperations
                     Else
                         P2_high = P2_mid
                     End If
-                    If icount > 1000 Then Throw New Exception("P2 did not converge in 1000 iterations.")
+                    If icount > 1000 Then Throw New Exception(L10n.T("P2 did not converge in 1000 iterations."))
                     icount += 1
                 Loop
             End If
@@ -1503,7 +1504,7 @@ Namespace UnitOperations
                     Kv = Kv / (_expressions.GetCompiled("OP", PercentOpeningVersusPercentKvExpression).Evaluate() / 100)
 
                 Catch ex As Exception
-                    Throw New Exception("Invalid expression for Kv/Opening relationship.")
+                    Throw New Exception(L10n.T("Invalid expression for Kv/Opening relationship."))
                 End Try
             End If
 
@@ -1613,7 +1614,7 @@ Namespace UnitOperations
                             IObj?.Paragraphs.Add("Calculated Kv[Cv]/Kv[Cv]max (%): " & Kvc / FC * 100)
                             IObj?.Paragraphs.Add("Calculated Kv: " & Kvc)
                         Catch ex As Exception
-                            Throw New Exception("Invalid expression for Kv[Cv]/Opening relationship.")
+                            Throw New Exception(L10n.T("Invalid expression for Kv[Cv]/Opening relationship."))
                         End Try
                     Case OpeningKvRelationshipType.QuickOpening
                         IObj?.Paragraphs.Add("Current Opening (%): " & OpeningPct)
@@ -1638,7 +1639,7 @@ Namespace UnitOperations
                             IObj?.Paragraphs.Add("Calculated Kv[Cv]/Kv[Cv]max (%): " & Kvc / FC * 100)
                             IObj?.Paragraphs.Add("Calculated Kv: " & Kvc)
                         Catch ex As Exception
-                            Throw New Exception("Error calculating Kv from tabulated data: " + ex.Message)
+                            Throw New Exception(L10n.T("Error calculating Kv from tabulated data: {0}", ex.Message))
                         End Try
                 End Select
             Else
@@ -1709,7 +1710,7 @@ Namespace UnitOperations
                     P2ant = P2
                     P2 = Pi / 100000.0 - v2 * (31.62 * Kvc / (Wi * 3600)) ^ -2
                     icount += 1
-                    If icount > 10000 Then Throw New Exception("P2 did not converge in 10000 iterations.")
+                    If icount > 10000 Then Throw New Exception(L10n.T("P2 did not converge in 10000 iterations."))
                 Loop Until Math.Abs(P2 - P2ant) < 0.0001
                 P2 = P2 * 100000.0
                 IObj?.Paragraphs.Add(String.Format("Calculated Outlet Pressure P2 = {0} Pa", P2))
@@ -2129,28 +2130,28 @@ Namespace UnitOperations
 
             istr.PropertyPackage.CurrentMaterialStream = istr
 
-            str.AppendLine("Adiabatic Valve: " & Me.GraphicObject.Tag)
-            str.AppendLine("Property Package: " & Me.PropertyPackage.ComponentName)
+            str.AppendLine(L10n.T("Adiabatic Valve: {0}", Me.GraphicObject.Tag))
+            str.AppendLine(L10n.T("Property Package: {0}", Me.PropertyPackage.ComponentName))
             str.AppendLine()
-            str.AppendLine("Inlet conditions")
+            str.AppendLine(L10n.T("Inlet conditions"))
             str.AppendLine()
             str.AppendLine("    Temperature: " & SystemsOfUnits.Converter.ConvertFromSI(su.temperature, istr.Phases(0).Properties.temperature.GetValueOrDefault).ToString(numberformat, ci) & " " & su.temperature)
             str.AppendLine("    Pressure: " & SystemsOfUnits.Converter.ConvertFromSI(su.pressure, istr.Phases(0).Properties.pressure.GetValueOrDefault).ToString(numberformat, ci) & " " & su.pressure)
-            str.AppendLine("    Mass flow: " & SystemsOfUnits.Converter.ConvertFromSI(su.massflow, istr.Phases(0).Properties.massflow.GetValueOrDefault).ToString(numberformat, ci) & " " & su.massflow)
-            str.AppendLine("    Mole flow: " & SystemsOfUnits.Converter.ConvertFromSI(su.molarflow, istr.Phases(0).Properties.molarflow.GetValueOrDefault).ToString(numberformat, ci) & " " & su.molarflow)
-            str.AppendLine("    Volumetric flow: " & SystemsOfUnits.Converter.ConvertFromSI(su.volumetricFlow, istr.Phases(0).Properties.volumetric_flow.GetValueOrDefault).ToString(numberformat, ci) & " " & su.volumetricFlow)
-            str.AppendLine("    Vapor fraction: " & istr.Phases(2).Properties.molarfraction.GetValueOrDefault.ToString(numberformat, ci))
+            str.AppendLine(("    " & L10n.T("Mass flow: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.massflow, istr.Phases(0).Properties.massflow.GetValueOrDefault).ToString(numberformat, ci), su.massflow)))
+            str.AppendLine(("    " & L10n.T("Mole flow: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.molarflow, istr.Phases(0).Properties.molarflow.GetValueOrDefault).ToString(numberformat, ci), su.molarflow)))
+            str.AppendLine(("    " & L10n.T("Volumetric flow: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.volumetricFlow, istr.Phases(0).Properties.volumetric_flow.GetValueOrDefault).ToString(numberformat, ci), su.volumetricFlow)))
+            str.AppendLine(("    " & L10n.T("Vapor fraction: {0}", istr.Phases(2).Properties.molarfraction.GetValueOrDefault.ToString(numberformat, ci))))
             str.AppendLine("    Compounds: " & istr.PropertyPackage.RET_VNAMES.ToArrayString)
-            str.AppendLine("    Molar composition: " & istr.PropertyPackage.RET_VMOL(PropertyPackages.Phase.Mixture).ToArrayString(ci))
+            str.AppendLine(("    " & L10n.T("Molar composition: {0}", istr.PropertyPackage.RET_VMOL(PropertyPackages.Phase.Mixture).ToArrayString(ci))))
             str.AppendLine()
-            str.AppendLine("Calculation parameters")
+            str.AppendLine(L10n.T("Calculation parameters"))
             str.AppendLine()
-            str.AppendLine("    Calculation mode: " & CalcMode.ToString)
+            str.AppendLine(("    " & L10n.T("Calculation mode: {0}", CalcMode.ToString)))
             Select Case Me.CalcMode
                 Case CalculationMode.DeltaP
-                    str.AppendLine("    Pressure decrease: " & SystemsOfUnits.Converter.ConvertFromSI(su.deltaP, Me.DeltaP).ToString(numberformat, ci) & " " & su.deltaP)
+                    str.AppendLine(("    " & L10n.T("Pressure decrease: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.deltaP, Me.DeltaP).ToString(numberformat, ci), su.deltaP)))
                 Case CalculationMode.OutletPressure
-                    str.AppendLine("    Outlet pressure: " & SystemsOfUnits.Converter.ConvertFromSI(su.pressure, Me.OutletPressure).ToString(numberformat, ci) & " " & su.pressure)
+                    str.AppendLine(("    " & L10n.T("Outlet pressure: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.pressure, Me.OutletPressure).ToString(numberformat, ci), su.pressure)))
                 Case Else
                     str.AppendLine("    Kv(max): " & Kv)
             End Select
@@ -2159,16 +2160,16 @@ Namespace UnitOperations
             str.AppendLine()
             Select Case Me.CalcMode
                 Case CalculationMode.DeltaP
-                    str.AppendLine("    Outlet pressure: " & SystemsOfUnits.Converter.ConvertFromSI(su.pressure, Me.OutletPressure).ToString(numberformat, ci) & " " & su.pressure)
+                    str.AppendLine(("    " & L10n.T("Outlet pressure: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.pressure, Me.OutletPressure).ToString(numberformat, ci), su.pressure)))
                 Case CalculationMode.OutletPressure
-                    str.AppendLine("    Pressure decrease: " & SystemsOfUnits.Converter.ConvertFromSI(su.deltaP, Me.DeltaP).ToString(numberformat, ci) & " " & su.deltaP)
+                    str.AppendLine(("    " & L10n.T("Pressure decrease: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.deltaP, Me.DeltaP).ToString(numberformat, ci), su.deltaP)))
                 Case Else
-                    str.AppendLine("    Outlet pressure: " & SystemsOfUnits.Converter.ConvertFromSI(su.pressure, Me.OutletPressure).ToString(numberformat, ci) & " " & su.pressure)
-                    str.AppendLine("    Pressure decrease: " & SystemsOfUnits.Converter.ConvertFromSI(su.deltaP, Me.DeltaP).ToString(numberformat, ci) & " " & su.deltaP)
+                    str.AppendLine(("    " & L10n.T("Outlet pressure: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.pressure, Me.OutletPressure).ToString(numberformat, ci), su.pressure)))
+                    str.AppendLine(("    " & L10n.T("Pressure decrease: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.deltaP, Me.DeltaP).ToString(numberformat, ci), su.deltaP)))
             End Select
-            str.AppendLine("    Inlet enthalpy: " & SystemsOfUnits.Converter.ConvertFromSI(su.enthalpy, Me.Hinlet).ToString(numberformat, ci) & " " & su.enthalpy)
-            str.AppendLine("    Outlet enthalpy: " & SystemsOfUnits.Converter.ConvertFromSI(su.enthalpy, Me.Houtlet).ToString(numberformat, ci) & " " & su.enthalpy)
-            str.AppendLine("    Temperature decrease: " & SystemsOfUnits.Converter.ConvertFromSI(su.deltaT, Me.DeltaT).ToString(numberformat, ci) & " " & su.deltaT)
+            str.AppendLine(("    " & L10n.T("Inlet enthalpy: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.enthalpy, Me.Hinlet).ToString(numberformat, ci), su.enthalpy)))
+            str.AppendLine(("    " & L10n.T("Outlet enthalpy: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.enthalpy, Me.Houtlet).ToString(numberformat, ci), su.enthalpy)))
+            str.AppendLine(("    " & L10n.T("Temperature decrease: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.deltaT, Me.DeltaT).ToString(numberformat, ci), su.deltaT)))
 
             Return str.ToString
 
@@ -2186,24 +2187,24 @@ Namespace UnitOperations
 
             Dim list As New List(Of Tuple(Of ReportItemType, String()))
 
-            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {"Results Report for Adiabatic Valve '" & Me.GraphicObject?.Tag + "'"}))
-            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.SingleColumn, New String() {"Calculated successfully on " & LastUpdated.ToString}))
+            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {L10n.T("Results Report for Adiabatic Valve '{0}'", Me.GraphicObject?.Tag)}))
+            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.SingleColumn, New String() {L10n.T("Calculated successfully on {0}", LastUpdated.ToString)}))
 
-            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {"Calculation Parameters"}))
+            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {L10n.T("Calculation Parameters")}))
 
             list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.DoubleColumn,
-                    New String() {"Calculation Mode",
+                    New String() {L10n.T("Calculation Mode"),
                     CalcMode.ToString}))
 
             Select Case CalcMode
                 Case CalculationMode.DeltaP
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Pressure Drop",
+                            New String() {L10n.T("Pressure Drop"),
                             Me.DeltaP.GetValueOrDefault.ConvertFromSI(su.deltaP).ToString(nf),
                             su.deltaP}))
                 Case CalculationMode.OutletPressure
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Outlet Pressure",
+                            New String() {L10n.T("Outlet Pressure"),
                             Me.OutletPressure.GetValueOrDefault.ConvertFromSI(su.pressure).ToString(nf),
                             su.pressure}))
                 Case Else
@@ -2218,28 +2219,28 @@ Namespace UnitOperations
             Select Case CalcMode
                 Case CalculationMode.DeltaP
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Outlet Pressure",
+                            New String() {L10n.T("Outlet Pressure"),
                             Me.OutletPressure.GetValueOrDefault.ConvertFromSI(su.pressure).ToString(nf),
                             su.pressure}))
                 Case Else
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Pressure Drop",
+                            New String() {L10n.T("Pressure Drop"),
                             Me.DeltaP.GetValueOrDefault.ConvertFromSI(su.deltaP).ToString(nf),
                             su.deltaP}))
             End Select
 
             list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Temperature Change",
+                            New String() {L10n.T("Temperature Change"),
                             Me.DeltaT.GetValueOrDefault.ConvertFromSI(su.deltaT).ToString(nf),
                             su.deltaT}))
 
             list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Inlet Enthalpy",
+                            New String() {L10n.T("Inlet Enthalpy"),
                             Me.Hinlet.ConvertFromSI(su.enthalpy).ToString(nf),
                             su.enthalpy}))
 
             list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Outlet Enthalpy",
+                            New String() {L10n.T("Outlet Enthalpy"),
                             Me.Houtlet.ConvertFromSI(su.enthalpy).ToString(nf),
                             su.enthalpy}))
 
@@ -2254,11 +2255,11 @@ Namespace UnitOperations
         ''' <returns>A descriptive string explaining the property's purpose and usage.</returns>
         Public Overrides Function GetPropertyDescription(p As String) As String
             If p.Equals("Calculation Mode") Then
-                Return "Select the calculation mode of this valve."
+                Return L10n.T("Select the calculation mode of this valve.")
             ElseIf p.Equals("Pressure Drop") Then
-                Return "If you chose 'Pressure Drop' as the calculation mode, enter the desired value. If you chose a different calculation mode, this parameter will be calculated."
+                Return L10n.T("If you chose 'Pressure Drop' as the calculation mode, enter the desired value. If you chose a different calculation mode, this parameter will be calculated.")
             ElseIf p.Equals("Outlet Pressure") Then
-                Return "If you chose 'Outlet Pressure' as the calculation mode, enter the desired value. If you chose a different calculation mode, this parameter will be calculated."
+                Return L10n.T("If you chose 'Outlet Pressure' as the calculation mode, enter the desired value. If you chose a different calculation mode, this parameter will be calculated.")
             Else
                 Return p
             End If

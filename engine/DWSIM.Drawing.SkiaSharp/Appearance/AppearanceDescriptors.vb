@@ -23,6 +23,7 @@ Imports System.Reflection
 Imports DWSIM.Drawing.SkiaSharp.GraphicObjects
 Imports DWSIM.Interfaces
 Imports DWSIM.Interfaces.Enums.GraphicObjects
+Imports DWSIM.Localization
 
 Namespace Appearance
 
@@ -273,12 +274,12 @@ Namespace Appearance
 
         Public Shared Function GroupDisplayName(group As AppearanceGroup) As String
             Select Case group
-                Case AppearanceGroup.Line : Return "Line"
-                Case AppearanceGroup.Fill : Return "Fill"
-                Case AppearanceGroup.Text : Return "Text"
-                Case AppearanceGroup.ShapeAndSize : Return "Shape and size"
-                Case AppearanceGroup.Orientation : Return "Orientation"
-                Case Else : Return "Position"
+                Case AppearanceGroup.Line : Return L10n.T("Line")
+                Case AppearanceGroup.Fill : Return L10n.T("Fill")
+                Case AppearanceGroup.Text : Return L10n.T("Text")
+                Case AppearanceGroup.ShapeAndSize : Return L10n.T("Shape and size")
+                Case AppearanceGroup.Orientation : Return L10n.T("Orientation")
+                Case Else : Return L10n.T("Position")
             End Select
         End Function
 
@@ -330,18 +331,18 @@ Namespace Appearance
         Public Shared Function TypeName(gobj As IGraphicObject) As String
             If gobj Is Nothing Then Return ""
             Select Case gobj.ObjectType
-                Case ObjectType.GO_Image : Return "Picture"
-                Case ObjectType.GO_HTMLText : Return "Formatted text (HTML)"
-                Case ObjectType.GO_MarkdownText : Return "Markdown text"
-                Case ObjectType.GO_Text : Return "Text"
-                Case ObjectType.GO_Rectangle : Return "Rectangle"
-                Case ObjectType.GO_Table : Return "Property table"
-                Case ObjectType.GO_MasterTable : Return "Master property table"
-                Case ObjectType.GO_SpreadsheetTable : Return "Spreadsheet table"
-                Case ObjectType.GO_FloatingTable : Return "Floating property table"
-                Case ObjectType.GO_Chart : Return "Chart"
-                Case ObjectType.GO_Animation : Return "Animation"
-                Case ObjectType.GO_Button : Return "Button"
+                Case ObjectType.GO_Image : Return L10n.T("Picture")
+                Case ObjectType.GO_HTMLText : Return L10n.T("Formatted text (HTML)")
+                Case ObjectType.GO_MarkdownText : Return L10n.T("Markdown text")
+                Case ObjectType.GO_Text : Return L10n.T("Text")
+                Case ObjectType.GO_Rectangle : Return L10n.T("Rectangle")
+                Case ObjectType.GO_Table : Return L10n.T("Property table")
+                Case ObjectType.GO_MasterTable : Return L10n.T("Master property table")
+                Case ObjectType.GO_SpreadsheetTable : Return L10n.T("Spreadsheet table")
+                Case ObjectType.GO_FloatingTable : Return L10n.T("Floating property table")
+                Case ObjectType.GO_Chart : Return L10n.T("Chart")
+                Case ObjectType.GO_Animation : Return L10n.T("Animation")
+                Case ObjectType.GO_Button : Return L10n.T("Button")
             End Select
             Try
                 If gobj.Owner IsNot Nothing Then Return gobj.Owner.GetDisplayName()
@@ -427,10 +428,10 @@ Namespace Appearance
             Dim ftb = AppearanceTarget.FloatingTable
 
             Dim fontStyles As New List(Of KeyValuePair(Of Object, String)) From {
-                New KeyValuePair(Of Object, String)(FontStyle.Regular, "Regular"),
-                New KeyValuePair(Of Object, String)(FontStyle.Bold, "Bold"),
-                New KeyValuePair(Of Object, String)(FontStyle.Italic, "Italic"),
-                New KeyValuePair(Of Object, String)(FontStyle.BoldItalic, "Bold italic")}
+                New KeyValuePair(Of Object, String)(FontStyle.Regular, L10n.T("Regular")),
+                New KeyValuePair(Of Object, String)(FontStyle.Bold, L10n.T("Bold")),
+                New KeyValuePair(Of Object, String)(FontStyle.Italic, L10n.T("Italic")),
+                New KeyValuePair(Of Object, String)(FontStyle.BoldItalic, L10n.T("Bold italic"))}
 
             Dim L = AppearanceGroup.Line, F = AppearanceGroup.Fill, T = AppearanceGroup.Text
             Dim S = AppearanceGroup.ShapeAndSize, O = AppearanceGroup.Orientation, P = AppearanceGroup.Position
@@ -440,108 +441,108 @@ Namespace Appearance
             Dim list As New List(Of AppearancePropertyDescriptor)
 
             ' Line
-            list.Add(New AppearancePropertyDescriptor("OverrideColors", "Use custom colors", L, kB,
-                "Use custom colors instead of the calculation status colors. When this is off, the outline follows the status of the object: blue when calculated, red when not calculated or in error, gray when inactive.",
+            list.Add(New AppearancePropertyDescriptor("OverrideColors", L10n.T("Use custom colors"), L, kB,
+                L10n.T("Use custom colors instead of the calculation status colors. When this is off, the outline follows the status of the object: blue when calculated, red when not calculated or in error, gray when inactive."),
                 {fo}))
-            list.Add(New AppearancePropertyDescriptor("LineColor", "Line color", L, kC,
-                "Color of the outline and of the name label. It shows only with custom colors on, so choosing a color turns them on.",
+            list.Add(New AppearancePropertyDescriptor("LineColor", L10n.T("Line color"), L, kC,
+                L10n.T("Color of the outline and of the name label. It shows only with custom colors on, so choosing a color turns them on."),
                 {fo}))
-            list.Add(New AppearancePropertyDescriptor("LineColorDark", "Label color (dark theme)", L, kC,
-                "Color of the name label when the dark theme is active.",
+            list.Add(New AppearancePropertyDescriptor("LineColorDark", L10n.T("Label color (dark theme)"), L, kC,
+                L10n.T("Color of the name label when the dark theme is active."),
                 {fo}))
-            list.Add(New AppearancePropertyDescriptor("BorderColor", "Border color", L, kC,
-                "Color of the table borders in the light theme.",
+            list.Add(New AppearancePropertyDescriptor("BorderColor", L10n.T("Border color"), L, kC,
+                L10n.T("Color of the table borders in the light theme."),
                 {tbl}))
-            list.Add(New AppearancePropertyDescriptor("BorderColorDark", "Border color (dark theme)", L, kC,
-                "Color of the table borders when the dark theme is active.",
+            list.Add(New AppearancePropertyDescriptor("BorderColorDark", L10n.T("Border color (dark theme)"), L, kC,
+                L10n.T("Color of the table borders when the dark theme is active."),
                 {tbl}))
-            list.Add(New AppearancePropertyDescriptor("LineWidth", "Border width", L, kI,
-                "Thickness of the border, in pixels.",
+            list.Add(New AppearancePropertyDescriptor("LineWidth", L10n.T("Border width"), L, kI,
+                L10n.T("Thickness of the border, in pixels."),
                 {rect}, 1, 20))
-            list.Add(New AppearancePropertyDescriptor("RoundEdges", "Rounded corners", L, kB,
-                "Draw the rectangle with rounded corners.",
+            list.Add(New AppearancePropertyDescriptor("RoundEdges", L10n.T("Rounded corners"), L, kB,
+                L10n.T("Draw the rectangle with rounded corners."),
                 {rect}))
 
             ' Fill
-            list.Add(New AppearancePropertyDescriptor("GradientMode", "Fill with a gradient", F, kB,
-                "Fill the rectangle with a vertical gradient between the two gradient colors. When this is off, the fill color is used.",
+            list.Add(New AppearancePropertyDescriptor("GradientMode", L10n.T("Fill with a gradient"), F, kB,
+                L10n.T("Fill the rectangle with a vertical gradient between the two gradient colors. When this is off, the fill color is used."),
                 {rect}))
-            list.Add(New AppearancePropertyDescriptor("FillColor", "Fill color", F, kC,
-                "Color of the fill when the gradient is off. It is drawn semi-transparent.",
+            list.Add(New AppearancePropertyDescriptor("FillColor", L10n.T("Fill color"), F, kC,
+                L10n.T("Color of the fill when the gradient is off. It is drawn semi-transparent."),
                 {rect}))
-            list.Add(New AppearancePropertyDescriptor("GradientColor1", "Gradient top color", F, kC,
-                "Color at the top of the gradient fill.",
+            list.Add(New AppearancePropertyDescriptor("GradientColor1", L10n.T("Gradient top color"), F, kC,
+                L10n.T("Color at the top of the gradient fill."),
                 {rect}))
-            list.Add(New AppearancePropertyDescriptor("GradientColor2", "Gradient bottom color", F, kC,
-                "Color at the bottom of the gradient fill. The border is drawn in this color too.",
+            list.Add(New AppearancePropertyDescriptor("GradientColor2", L10n.T("Gradient bottom color"), F, kC,
+                L10n.T("Color at the bottom of the gradient fill. The border is drawn in this color too."),
                 {rect}))
-            list.Add(New AppearancePropertyDescriptor("Opacity", "Opacity", F, kI,
-                "Opacity of the gradient fill and of the border, from 0 (transparent) to 255 (opaque).",
+            list.Add(New AppearancePropertyDescriptor("Opacity", L10n.T("Opacity"), F, kI,
+                L10n.T("Opacity of the gradient fill and of the border, from 0 (transparent) to 255 (opaque)."),
                 {rect}, 0, 255))
 
             ' Text
-            list.Add(New AppearancePropertyDescriptor("Text", "Text", T, kT,
-                "Text shown on the flowsheet.",
+            list.Add(New AppearancePropertyDescriptor("Text", L10n.T("Text"), T, kT,
+                L10n.T("Text shown on the flowsheet."),
                 {txt, rect, btn}, includeInReset:=False, multiline:=True))
-            list.Add(New AppearancePropertyDescriptor("Color", "Text color", T, kC,
-                "Color of the text. On a dark background the text is drawn in a light color so it stays readable.",
+            list.Add(New AppearancePropertyDescriptor("Color", L10n.T("Text color"), T, kC,
+                L10n.T("Color of the text. On a dark background the text is drawn in a light color so it stays readable."),
                 {txt, html}))
-            list.Add(New AppearancePropertyDescriptor("FontColor", "Text color", T, kC,
-                "Color of the text written inside the rectangle.",
+            list.Add(New AppearancePropertyDescriptor("FontColor", L10n.T("Text color"), T, kC,
+                L10n.T("Color of the text written inside the rectangle."),
                 {rect}))
-            list.Add(New AppearancePropertyDescriptor("TextColor", "Text color", T, kC,
-                "Color of the table text in the light theme.",
+            list.Add(New AppearancePropertyDescriptor("TextColor", L10n.T("Text color"), T, kC,
+                L10n.T("Color of the table text in the light theme."),
                 {tbl}))
-            list.Add(New AppearancePropertyDescriptor("TextColorDark", "Text color (dark theme)", T, kC,
-                "Color of the table text when the dark theme is active.",
+            list.Add(New AppearancePropertyDescriptor("TextColorDark", L10n.T("Text color (dark theme)"), T, kC,
+                L10n.T("Color of the table text when the dark theme is active."),
                 {tbl}))
-            list.Add(New AppearancePropertyDescriptor("Size", "Font size", T, kD,
-                "Size of the text, in points. For formatted text, the size of the text that doesn't have one of its own.",
+            list.Add(New AppearancePropertyDescriptor("Size", L10n.T("Font size"), T, kD,
+                L10n.T("Size of the text, in points. For formatted text, the size of the text that doesn't have one of its own."),
                 {txt, html}, 4, 200, 1))
-            list.Add(New AppearancePropertyDescriptor("FontSize", "Font size", T, kD,
-                "Size of the text, in points. For a flowsheet object this is the size of its name label.",
+            list.Add(New AppearancePropertyDescriptor("FontSize", L10n.T("Font size"), T, kD,
+                L10n.T("Size of the text, in points. For a flowsheet object this is the size of its name label."),
                 {fo, rect, tbl, btn}, 4, 72, 1))
-            list.Add(New AppearancePropertyDescriptor("FontStyle", "Font style", T, kE,
-                "Regular, bold, italic or bold italic text.",
+            list.Add(New AppearancePropertyDescriptor("FontStyle", L10n.T("Font style"), T, kE,
+                L10n.T("Regular, bold, italic or bold italic text."),
                 {fo, txt, tbl, html}, options:=fontStyles))
-            list.Add(New AppearancePropertyDescriptor("Padding", "Cell padding", T, kI,
-                "Space between the text and the cell borders, in pixels.",
+            list.Add(New AppearancePropertyDescriptor("Padding", L10n.T("Cell padding"), T, kI,
+                L10n.T("Space between the text and the cell borders, in pixels."),
                 {tbl}, 0, 50))
-            list.Add(New AppearancePropertyDescriptor("DrawLabel", "Show the name label", T, kB,
-                "Write the name of the object below it.",
+            list.Add(New AppearancePropertyDescriptor("DrawLabel", L10n.T("Show the name label"), T, kB,
+                L10n.T("Write the name of the object below it."),
                 {fo}))
 
             ' Shape and size
-            list.Add(New AppearancePropertyDescriptor("Width", "Width", S, kI,
-                "Width of the object, in pixels.",
+            list.Add(New AppearancePropertyDescriptor("Width", L10n.T("Width"), S, kI,
+                L10n.T("Width of the object, in pixels."),
                 {fo, rect, btn, oth, pic, html}, 1, 10000, includeInReset:=False))
-            list.Add(New AppearancePropertyDescriptor("Height", "Height", S, kI,
-                "Height of the object, in pixels.",
+            list.Add(New AppearancePropertyDescriptor("Height", L10n.T("Height"), S, kI,
+                L10n.T("Height of the object, in pixels."),
                 {fo, rect, btn, oth, pic, html}, 1, 10000, includeInReset:=False))
-            list.Add(New AppearancePropertyDescriptor("KeepAspectRatio", "Keep proportions", S, kB,
-                "Changing the width changes the height too, and the other way round, so the picture keeps its proportions.",
+            list.Add(New AppearancePropertyDescriptor("KeepAspectRatio", L10n.T("Keep proportions"), S, kB,
+                L10n.T("Changing the width changes the height too, and the other way round, so the picture keeps its proportions."),
                 {pic}, includeInReset:=False))
 
             ' Orientation
-            list.Add(New AppearancePropertyDescriptor("Rotation", "Rotation (degrees)", O, kI,
-                "Clockwise rotation of the object around its center. Use 0, 90, 180 or 270 for objects connected to streams, so the ports stay on the sides.",
+            list.Add(New AppearancePropertyDescriptor("Rotation", L10n.T("Rotation (degrees)"), O, kI,
+                L10n.T("Clockwise rotation of the object around its center. Use 0, 90, 180 or 270 for objects connected to streams, so the ports stay on the sides."),
                 {fo, txt, oth, pic, html}, 0, 359, presets:=New Double() {0, 90, 180, 270}))
-            list.Add(New AppearancePropertyDescriptor("FlippedH", "Flip horizontally", O, kB,
-                "Mirror the object left to right. On a unit operation the inlets go to the right.",
+            list.Add(New AppearancePropertyDescriptor("FlippedH", L10n.T("Flip horizontally"), O, kB,
+                L10n.T("Mirror the object left to right. On a unit operation the inlets go to the right."),
                 {fo, pic}))
-            list.Add(New AppearancePropertyDescriptor("FlippedV", "Flip vertically", O, kB,
-                "Mirror the object top to bottom.",
+            list.Add(New AppearancePropertyDescriptor("FlippedV", L10n.T("Flip vertically"), O, kB,
+                L10n.T("Mirror the object top to bottom."),
                 {fo, pic}))
 
             ' Position
             list.Add(New AppearancePropertyDescriptor("X", "X", P, kD,
-                "Horizontal position of the top left corner, in flowsheet pixels. Panning and zooming the view change it.",
+                L10n.T("Horizontal position of the top left corner, in flowsheet pixels. Panning and zooming the view change it."),
                 {fo, txt, rect, tbl, btn, oth, pic, html, ftb}, -1000000, 1000000, isPosition:=True, includeInReset:=False))
             list.Add(New AppearancePropertyDescriptor("Y", "Y", P, kD,
-                "Vertical position of the top left corner, in flowsheet pixels. Panning and zooming the view change it.",
+                L10n.T("Vertical position of the top left corner, in flowsheet pixels. Panning and zooming the view change it."),
                 {fo, txt, rect, tbl, btn, oth, pic, html, ftb}, -1000000, 1000000, isPosition:=True, includeInReset:=False))
-            list.Add(New AppearancePropertyDescriptor("PositionLocked", "Lock position", P, kB,
-                "Keep the object where it is. Dragging, aligning, snapping to the grid, the automatic layouts and the arrow keys leave it in place. Size, rotation and colors can still be changed.",
+            list.Add(New AppearancePropertyDescriptor("PositionLocked", L10n.T("Lock position"), P, kB,
+                L10n.T("Keep the object where it is. Dragging, aligning, snapping to the grid, the automatic layouts and the arrow keys leave it in place. Size, rotation and colors can still be changed."),
                 {fo, txt, rect, tbl, btn, oth, pic, html, ftb}, includeInReset:=False))
 
             Return list

@@ -1,5 +1,6 @@
 Imports DWSIM.Interfaces
 Imports DWSIM.Interfaces.Enums
+Imports DWSIM.Localization
 
 ''' <summary>
 ''' Converges the tear streams of every recycle set to one flowsheet-level method - Global Broyden, Global
@@ -55,7 +56,7 @@ Public Class GlobalTearConvergence
 
     Public Sub New(method As AccelMethod)
         If method <> AccelMethod.GlobalBroyden AndAlso method <> AccelMethod.GlobalAnderson AndAlso method <> AccelMethod.Automatic Then
-            Throw New ArgumentException("not a flowsheet-level method: " & method.ToString())
+            Throw New ArgumentException(L10n.T("not a flowsheet-level method: {0}", method.ToString()))
         End If
         m_method = method
         m_phase = If(method = AccelMethod.Automatic, AccelMethod.GlobalAnderson, method)

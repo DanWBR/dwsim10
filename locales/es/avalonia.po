@@ -1596,6 +1596,11 @@ msgstr "Por C-mol, referido a CO2 / H2O / NH3 / SO4 (Roels-Heijnen): 4 + H/C - 2
 msgid "Saved to {0}. Restart DWSIM to load the new compound."
 msgstr "Guardado en {0}. Reinicie DWSIM para cargar el nuevo compuesto."
 
+#: ui/DWSIM.UI.Desktop.Avalonia/BiomassCompoundCreatorWindow.cs
+#, csharp-format
+msgid "Biomass compound saved to {0}."
+msgstr "Compuesto de biomasa guardado en {0}."
+
 #: ui/DWSIM.UI.Desktop.Avalonia/BiomassCompoundCreatorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/BlackOilCompoundCreatorWindow.cs
 #, csharp-format
 msgid "Could not save: {0}"
@@ -1763,6 +1768,11 @@ msgstr "Error de calibración: {0}"
 #, csharp-format
 msgid "Saved to {0}. Restart DWSIM and select the Black Oil property package to use it."
 msgstr "Guardado en {0}. Reinicie DWSIM y seleccione el paquete de propiedades Black Oil para usarlo."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/BlackOilCompoundCreatorWindow.cs
+#, csharp-format
+msgid "Black-oil compound saved to {0}."
+msgstr "Compuesto black-oil guardado en {0}."
 
 #: ui/DWSIM.UI.Desktop.Avalonia/BlackOilCompoundCreatorWindow.cs
 msgid "Black Oil Properties"
@@ -4736,6 +4746,13 @@ msgstr[1] "{0} advertencias"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
 #, csharp-format
+msgid "Dynamics Wizard applied {0} change."
+msgid_plural "Dynamics Wizard applied {0} changes."
+msgstr[0] "El Asistente de dinámica aplicó {0} cambio."
+msgstr[1] "El Asistente de dinámica aplicó {0} cambios."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
+#, csharp-format
 msgid "The run stopped after {0} step: {1}"
 msgid_plural "The run stopped after {0} steps: {1}"
 msgstr[0] "La ejecución se detuvo después de {0} paso: {1}"
@@ -5903,6 +5920,22 @@ msgid "Solver strategy: {0}."
 msgstr "Estrategia del solver: {0}."
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+msgid "Inspector enabled."
+msgstr "Inspector activado."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+msgid "Inspector disabled."
+msgstr "Inspector desactivado."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+msgid "Flowsheet calculator activated."
+msgstr "Calculadora del diagrama de flujo activada."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+msgid "Flowsheet calculator deactivated."
+msgstr "Calculadora del diagrama de flujo desactivada."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
 #, csharp-format
 msgid "Stored the current flowsheet state as '{0}'."
 msgstr "Se almacenó el estado actual del diagrama de flujo como '{0}'."
@@ -6051,6 +6084,16 @@ msgid "Could not read that file as an image: {0}"
 msgstr "No se pudo leer ese archivo como imagen: {0}"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+#, csharp-format
+msgid "{0}: activated."
+msgstr "{0}: activado."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+#, csharp-format
+msgid "{0}: deactivated."
+msgstr "{0}: desactivado."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
 msgid "Data copied to clipboard."
 msgstr "Datos copiados al portapapeles."
 
@@ -6145,6 +6188,26 @@ msgstr "Operación unitaria de nivel {0} de Patreon, incluida en su membresía"
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
 msgid "The flowsheet layout is locked. Turn off Lock Layout on the drawing toolbar to arrange the objects."
 msgstr "El diseño del diagrama de flujo está bloqueado. Desactive Bloquear diseño en la barra de herramientas de dibujo para organizar los objetos."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+#, csharp-format
+msgid "{0}: position locked."
+msgstr "{0}: posición bloqueada."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+#, csharp-format
+msgid "{0}: position unlocked."
+msgstr "{0}: posición desbloqueada."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+#, csharp-format
+msgid "{0} objects: position locked."
+msgstr "{0} objetos: posición bloqueada."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+#, csharp-format
+msgid "{0} objects: position unlocked."
+msgstr "{0} objetos: posición desbloqueada."
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
 msgid "The spreadsheet is not available."
@@ -7044,6 +7107,16 @@ msgstr "Actualizado el: {0} (no hay corrientes de materia)"
 #, csharp-format
 msgid "Updated on: {0}"
 msgstr "Actualizado el: {0}"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/MaterialStreamListPanel.cs
+#, csharp-format
+msgid "Material streams exported to {0}."
+msgstr "Corrientes de materia exportadas a {0}."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/MaterialStreamListPanel.cs
+#, csharp-format
+msgid "Could not export the table: {0}"
+msgstr "No se pudo exportar la tabla: {0}"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/MaterialStreamListPanel.cs ui/DWSIM.UI.Desktop.Avalonia/ResultsViewerPanel.cs
 msgid "Export to Spreadsheet"
@@ -9177,6 +9250,34 @@ msgid "Downloading Phase-Equilibrium Database"
 msgstr "Descargando la base de datos de equilibrio de fases"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/ReportWindow.cs
+msgid "Letter"
+msgstr "Carta"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/ReportWindow.cs
+msgid "Portrait"
+msgstr "Vertical"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/ReportWindow.cs
+msgid "Landscape"
+msgstr "Horizontal"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/ReportWindow.cs
+msgid "Same as the report"
+msgstr "Igual que el informe"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/ReportWindow.cs
+msgid "Fit page"
+msgstr "Ajustar a la página"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/ReportWindow.cs
+msgid "Fit width"
+msgstr "Ajustar al ancho"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/ReportWindow.cs ui/DWSIM.UI.Desktop.Avalonia/ResultsViewerPanel.cs
+msgid "Report"
+msgstr "Informe"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/ReportWindow.cs
 msgid "Logo set"
 msgstr "Logotipo definido"
 
@@ -9244,10 +9345,6 @@ msgstr "Cargar plantilla..."
 #: ui/DWSIM.UI.Desktop.Avalonia/ReportWindow.cs
 msgid "Save Template..."
 msgstr "Guardar plantilla..."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/ReportWindow.cs ui/DWSIM.UI.Desktop.Avalonia/ResultsViewerPanel.cs
-msgid "Report"
-msgstr "Informe"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/ReportWindow.cs
 msgid "Choose..."
@@ -9318,6 +9415,16 @@ msgstr "Último cálculo correcto del diagrama de flujo: {0}"
 #, csharp-format
 msgid "Could not write the report: {0}"
 msgstr "No se pudo escribir el informe: {0}"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/ResultsViewerPanel.cs
+#, csharp-format
+msgid "Results exported to {0}."
+msgstr "Resultados exportados a {0}."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/ResultsViewerPanel.cs
+#, csharp-format
+msgid "Could not export the results: {0}"
+msgstr "No se pudieron exportar los resultados: {0}"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/ResultsViewerPanel.cs
 msgid "Last successful flowsheet calculation: --"
@@ -11374,6 +11481,15 @@ msgid "A utility attached here follows the object: it is stored with the simulat
 msgstr "Una utilidad adjuntada aquí acompaña al objeto: se guarda con la simulación y lo que calcula aparece entre las propiedades del objeto."
 
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/AttachedUtilitiesEditor.cs
+msgid "This utility is not available in this build."
+msgstr "Esta utilidad no está disponible en esta versión."
+
+#: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/AttachedUtilitiesEditor.cs
+#, csharp-format
+msgid "Error updating {0}: {1}"
+msgstr "Error al actualizar {0}: {1}"
+
+#: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/AttachedUtilitiesEditor.cs
 msgid "Attached Utilities"
 msgstr "Utilidades adjuntas"
 
@@ -11400,10 +11516,6 @@ msgstr "Abrir la herramienta de curvas de destilación..."
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/AttachedUtilitiesEditor.cs
 msgid "Open the column internals tool..."
 msgstr "Abrir la herramienta de internos de columna..."
-
-#: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/AttachedUtilitiesEditor.cs
-msgid "This utility is not available in this build."
-msgstr "Esta utilidad no está disponible en esta versión."
 
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/BioEditors.cs
 msgid "The particulate compounds (cells, debris, solids) are recovered by Stokes settling over the effective Sigma; the other compounds keep the recovery fractions. The Sigma factor is the value at the reference speed (0 = at the bowl speed) and scales with the square of the speed."
@@ -12574,6 +12686,11 @@ msgstr "no ha seleccionado compuestos reactivos"
 #, csharp-format
 msgid "Element {0}"
 msgstr "Elemento {0}"
+
+#: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/GeneralAvalonia.cs
+#, csharp-format
+msgid "Could not rebuild the element matrix: {0}"
+msgstr "No se pudo reconstruir la matriz de elementos: {0}"
 
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/GeneralAvalonia.cs
 #, csharp-format
@@ -14824,6 +14941,11 @@ msgstr "La hoja de cálculo incrustada se copió en {0}. Los cambios realizados 
 #, csharp-format
 msgid "The spreadsheet file '{0}' does not exist."
 msgstr "El archivo de hoja de cálculo '{0}' no existe."
+
+#: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ScriptingEditors.cs
+#, csharp-format
+msgid "The spreadsheet could not be opened: {0}"
+msgstr "No se pudo abrir la hoja de cálculo: {0}"
 
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ScriptingEditors.cs
 #, csharp-format

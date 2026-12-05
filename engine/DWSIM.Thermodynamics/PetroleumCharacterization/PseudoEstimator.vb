@@ -21,6 +21,7 @@ Imports DWSIM.Thermodynamics.BaseClasses
 Imports DWSIM.Thermodynamics.PetroleumCharacterization.Methods
 Imports DWSIM.SharedClasses.Utilities.PetroleumCharacterization.Contaminants
 Imports prop = DWSIM.Thermodynamics.PropertyPackages.Auxiliary.PROPS
+Imports DWSIM.Localization
 
 Namespace Utilities.PetroleumCharacterization
 
@@ -129,7 +130,7 @@ Namespace Utilities.PetroleumCharacterization
                 sg = PropertyMethods.d15_Riazi(mw)
                 mw = MWFromNBPandSG(tb, sg)
             Else
-                Throw New Exception(String.Format("Row {0} ('{1}'): provide at least one of MW, NBP or SG.", index + 1, input.Name))
+                Throw New Exception(L10n.T("Row {0} ('{1}'): provide at least one of MW, NBP or SG.", index + 1, input.Name))
             End If
 
             Dim comp As New ConstantProperties()

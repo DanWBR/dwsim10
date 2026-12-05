@@ -26,6 +26,7 @@ Imports DWSIM.MathOps.MathEx.Common
 Imports System.Threading.Tasks
 Imports DotNumerics.Optimization
 Imports DWSIM.SharedClasses
+Imports DWSIM.Localization
 
 Namespace PropertyPackages.Auxiliary.FlashAlgorithms
 
@@ -962,7 +963,7 @@ Namespace PropertyPackages.Auxiliary.FlashAlgorithms
                     Try
                         MX = MA.Solve(MB)
                     Catch ex As Exception
-                        Throw New Exception("PT Flash: error calculating liquid phase fractions. Please try another flash algorithm.")
+                        Throw New Exception(L10n.T("PT Flash: error calculating liquid phase fractions. Please try another flash algorithm."))
                     End Try
                     dL1 = MX(0, 0)
                     dL2 = MX(1, 0)
@@ -1367,8 +1368,8 @@ out:
             IObj?.Paragraphs.Add(String.Format("The PH Flash algorithm converged in {0} iterations. Final Temperature value: {1} K  Final Vapor Fraction {2}", ecount, T, V))
 
             If ecount > maxitEXT Then
-                Dim ex As New Exception("PH Flash [NL]: Invalid result: Temperature did not converge." & String.Format(" (T = {0} K, P = {1} Pa, MoleFracs = {2})", T.ToString("N2"), P.ToString("N2"), Vz.ToArrayString()))
-                ex.Data.Add("DetailedDescription", "The Flash Algorithm was unable to converge to a solution.")
+                Dim ex As New Exception(L10n.T("PH Flash [NL]: Invalid result: Temperature did not converge.{0}", String.Format(" (T = {0} K, P = {1} Pa, MoleFracs = {2})", T.ToString("N2"), P.ToString("N2"), Vz.ToArrayString())))
+                ex.Data.Add("DetailedDescription", L10n.T("The Flash Algorithm was unable to converge to a solution."))
                 Throw ex
             End If
 
@@ -1692,7 +1693,7 @@ out:
                 b = c
                 fb = fc
                 If Abs(b - a) < 0.000001 Then
-                    Throw New Exception(String.Format("PS Flash [NL3P]: there isn't a temperature that gives the specified entropy at {0} Pa. The entropy of the PT flash jumps across it at T = {1:G8} K.", P, b))
+                    Throw New Exception(L10n.T("PS Flash [NL3P]: there isn't a temperature that gives the specified entropy at {0} Pa. The entropy of the PT flash jumps across it at T = {1:G8} K.", P, b))
                 End If
                 If icount >= maxit Then Throw New Exception(Calculator.GetLocalString("PropPack_FlashMaxIt"))
             Loop
@@ -2180,8 +2181,7 @@ out:
                     Dim vfb As Double = rb(1), vfa As Double = ra(1)
                     If (V <= 0.0 AndAlso vfb > 0.0 AndAlso vfb < 0.01) OrElse (V >= 1.0 AndAlso vfb < 1.0 AndAlso vfb > 0.99) Then Return VFResult(rb, b, isPV, count, PP)
                     If (V <= 0.0 AndAlso vfa > 0.0 AndAlso vfa < 0.01) OrElse (V >= 1.0 AndAlso vfa < 1.0 AndAlso vfa > 0.99) Then Return VFResult(ra, a, isPV, count, PP)
-                    Throw New Exception(String.Format("{0} Flash [NL3P]: there isn't a {1} that gives a vapour fraction of {2}. The vapour fraction of the PT flash jumps across it at {1} = {3:G8}.",
-                                                      If(isPV, "PV", "TV"), If(isPV, "temperature", "pressure"), V, If(isPV, b, Exp(b))))
+                    Throw New Exception(L10n.T("{0} Flash [NL3P]: there isn't a {1} that gives a vapour fraction of {2}. The vapour fraction of the PT flash jumps across it at {1} = {3:G8}.", If(isPV, "PV", "TV"), If(isPV, "temperature", "pressure"), V, If(isPV, b, Exp(b))))
                 End If
                 If count >= maxit Then Throw New Exception(Calculator.GetLocalString("PropPack_FlashMaxIt"))
             Loop

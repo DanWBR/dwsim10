@@ -1,5 +1,6 @@
 ﻿Imports System.IO
 Imports DWSIM.UnitOperations.UnitOperations
+Imports DWSIM.Localization
 
 Namespace UnitOperations
 
@@ -16,12 +17,12 @@ Namespace UnitOperations
 
         ''' <summary>Returns the display name for this unit operation.</summary>
         Public Overrides Function GetDisplayName() As String
-            Return "PEM Fuel Cell (Chamberline-Kim)"
+            Return L10n.T("PEM Fuel Cell (Chamberline-Kim)")
         End Function
 
         ''' <summary>Returns the display description for this unit operation.</summary>
         Public Overrides Function GetDisplayDescription() As String
-            Return "PEM Fuel Cell (OPEM Chamberline-Kim Static Model)"
+            Return L10n.T("PEM Fuel Cell (OPEM Chamberline-Kim Static Model)")
         End Function
 
         ''' <summary>Initializes a new default instance.</summary>

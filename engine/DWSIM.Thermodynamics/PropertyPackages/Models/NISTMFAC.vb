@@ -22,6 +22,7 @@
 
 Imports Microsoft.VisualBasic.FileIO
 Imports System.Linq
+Imports DWSIM.Localization
 
 Namespace PropertyPackages.Auxiliary
 
@@ -338,20 +339,17 @@ Namespace PropertyPackages.Auxiliary
                             If Not Me.ModfGroups.InteracParam_aij(g1).ContainsKey(g2) Then
                                 If Me.ModfGroups.InteracParam_aij.ContainsKey(g2) Then
                                     If Not Me.ModfGroups.InteracParam_aij(g2).ContainsKey(g1) And g2 <> g1 Then
-                                        Throw New Exception("NIST-MODFAC Error: Could not find interaction parameter for groups " & Me.ModfGroups.Groups(id1).GroupName & " / " &
-                                                            Me.ModfGroups.Groups(id2).GroupName & ". Activity coefficient calculation will give you inconsistent results for this system.")
+                                        Throw New Exception(L10n.T("NIST-MODFAC Error: Could not find interaction parameter for groups {0} / {1}. Activity coefficient calculation will give you inconsistent results for this system.", Me.ModfGroups.Groups(id1).GroupName, Me.ModfGroups.Groups(id2).GroupName))
                                     End If
                                 End If
                             End If
                         Else
                             If Me.ModfGroups.InteracParam_aij.ContainsKey(g2) Then
                                 If Not Me.ModfGroups.InteracParam_aij(g2).ContainsKey(g1) And g2 <> g1 Then
-                                    Throw New Exception("NIST-MODFAC Error: Could not find interaction parameter for groups " & Me.ModfGroups.Groups(id1).GroupName & " / " &
-                                                        Me.ModfGroups.Groups(id2).GroupName & ". Activity coefficient calculation will give you inconsistent results for this system.")
+                                    Throw New Exception(L10n.T("NIST-MODFAC Error: Could not find interaction parameter for groups {0} / {1}. Activity coefficient calculation will give you inconsistent results for this system.", Me.ModfGroups.Groups(id1).GroupName, Me.ModfGroups.Groups(id2).GroupName))
                                 End If
                             Else
-                                Throw New Exception("NIST-MODFAC Error: Could not find interaction parameter for groups " & Me.ModfGroups.Groups(id1).GroupName & " / " &
-                                                    Me.ModfGroups.Groups(id2).GroupName & ". Activity coefficient calculation will give you inconsistent results for this system.")
+                                Throw New Exception(L10n.T("NIST-MODFAC Error: Could not find interaction parameter for groups {0} / {1}. Activity coefficient calculation will give you inconsistent results for this system.", Me.ModfGroups.Groups(id1).GroupName, Me.ModfGroups.Groups(id2).GroupName))
                             End If
                         End If
                     End If

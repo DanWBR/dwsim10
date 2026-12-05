@@ -87,7 +87,7 @@ namespace DWSIM.UI.Desktop.Editors
                 var utility = flowsheet?.GetUtility(offered[index].Type);
                 if (utility == null)
                 {
-                    flowsheet?.ShowMessage("This utility is not available in this build.",
+                    flowsheet?.ShowMessage(L10n.T("This utility is not available in this build."),
                                            IFlowsheet.MessageType.Warning);
                     return;
                 }
@@ -184,7 +184,7 @@ namespace DWSIM.UI.Desktop.Editors
             }
             catch (Exception ex)
             {
-                flowsheet?.ShowMessage("Error updating " + utility.Name + ": " + ex.Message,
+                flowsheet?.ShowMessage(L10n.T("Error updating {0}: {1}", utility.Name, ex.Message),
                                        IFlowsheet.MessageType.GeneralError);
             }
         }

@@ -23,6 +23,7 @@ Imports DWSIM.Thermodynamics
 Imports DWSIM.UnitOperations.Streams
 Imports System.Collections.Generic
 Imports DWSIM.UI.Shared.Avalonia
+Imports DWSIM.Localization
 
 Namespace UnitOperations
 
@@ -179,12 +180,12 @@ Namespace UnitOperations
         Public Overrides Sub Calculate(Optional ByVal args As Object = Nothing)
 
             If Not Me.GraphicObject.InputConnectors(0).IsAttached Then
-                Throw New Exception("CrossflowUF: Feed stream not connected.")
+                Throw New Exception(L10n.T("CrossflowUF: Feed stream not connected."))
             End If
             If Me.GraphicObject.OutputConnectors.Count < 2 OrElse
                Not Me.GraphicObject.OutputConnectors(0).IsAttached OrElse
                Not Me.GraphicObject.OutputConnectors(1).IsAttached Then
-                Throw New Exception("CrossflowUF: Both Retentate and Permeate outlets must be connected.")
+                Throw New Exception(L10n.T("CrossflowUF: Both Retentate and Permeate outlets must be connected."))
             End If
 
             Dim feed As MaterialStream =
@@ -551,13 +552,13 @@ Namespace UnitOperations
         ''' <summary>Returns the description string for this unit operation type.</summary>
         ''' <returns>A description string identifying this unit operation type.</returns>
         Public Overrides Function GetDisplayDescription() As String
-            Return "Crossflow UF/DF (sieving-coefficient membrane separator)"
+            Return L10n.T("Crossflow UF/DF (sieving-coefficient membrane separator)")
         End Function
 
         ''' <summary>Returns the display name for this unit operation type.</summary>
         ''' <returns>The name string for this unit operation type.</returns>
         Public Overrides Function GetDisplayName() As String
-            Return "Crossflow UF/DF"
+            Return L10n.T("Crossflow UF/DF")
         End Function
 
         ''' <summary>Generates a plain-text results report for this unit operation.</summary>
@@ -569,7 +570,7 @@ Namespace UnitOperations
 
             Dim str As New Text.StringBuilder
             str.AppendLine("CrossflowUF:  " & Me.GraphicObject.Tag)
-            str.AppendLine("Property Package: " & Me.PropertyPackage.ComponentName)
+            str.AppendLine(L10n.T("Property Package: {0}", Me.PropertyPackage.ComponentName))
             str.AppendLine()
             str.AppendLine("Configuration")
             str.AppendLine("    Mode:                 " & OperatingMode.ToString())
@@ -578,16 +579,16 @@ Namespace UnitOperations
             Else
                 str.AppendLine("    Diavolumes:           " & Diavolumes.ToString(numberformat, ci))
             End If
-            str.AppendLine("    Default sigma:        " & DefaultSievingCoefficient.ToString(numberformat, ci))
-            str.AppendLine("    Membrane Flux:        " & MembraneFlux_kgm2s.ToString(numberformat, ci) & " kg/m2/s")
+            str.AppendLine(("    " & L10n.T("Default sigma:        {0}", DefaultSievingCoefficient.ToString(numberformat, ci))))
+            str.AppendLine(("    " & L10n.T("Membrane Flux:        {0} kg/m2/s", MembraneFlux_kgm2s.ToString(numberformat, ci))))
             str.AppendLine()
             str.AppendLine("Results")
-            str.AppendLine("    Feed Mass Flow:       " & Result_FeedMass_kgs.ToString(numberformat, ci) & " kg/s")
-            str.AppendLine("    DF Buffer Flow:       " & Result_BufferMass_kgs.ToString(numberformat, ci) & " kg/s")
-            str.AppendLine("    Retentate Flow:       " & Result_Retentate_kgs.ToString(numberformat, ci) & " kg/s")
-            str.AppendLine("    Permeate Flow:        " & Result_Permeate_kgs.ToString(numberformat, ci) & " kg/s")
-            str.AppendLine("    Effective VCF:        " & Result_EffectiveVCF.ToString(numberformat, ci))
-            str.AppendLine("    Membrane Area:        " & Result_MembraneArea_m2.ToString(numberformat, ci) & " m2")
+            str.AppendLine(("    " & L10n.T("Feed Mass Flow:       {0} kg/s", Result_FeedMass_kgs.ToString(numberformat, ci))))
+            str.AppendLine(("    " & L10n.T("DF Buffer Flow:       {0} kg/s", Result_BufferMass_kgs.ToString(numberformat, ci))))
+            str.AppendLine(("    " & L10n.T("Retentate Flow:       {0} kg/s", Result_Retentate_kgs.ToString(numberformat, ci))))
+            str.AppendLine(("    " & L10n.T("Permeate Flow:        {0} kg/s", Result_Permeate_kgs.ToString(numberformat, ci))))
+            str.AppendLine(("    " & L10n.T("Effective VCF:        {0}", Result_EffectiveVCF.ToString(numberformat, ci))))
+            str.AppendLine(("    " & L10n.T("Membrane Area:        {0} m2", Result_MembraneArea_m2.ToString(numberformat, ci))))
             Return str.ToString()
 
         End Function

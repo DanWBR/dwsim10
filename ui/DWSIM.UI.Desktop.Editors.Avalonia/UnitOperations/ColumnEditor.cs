@@ -279,8 +279,8 @@ namespace DWSIM.UI.Desktop.Editors
         {
             if (TopLevel.GetTopLevel(anchor) is not Window owner) return true;
             var result = false;
-            var yes = new Button { Content = "Yes", Width = 80, IsDefault = true };
-            var no = new Button { Content = "No", Width = 80, IsCancel = true };
+            var yes = new Button { Content = "Yes", MinWidth = 80, IsDefault = true };
+            var no = new Button { Content = "No", MinWidth = 80, IsCancel = true };
             var dlg = new Window
             {
                 Title = "Convert Column for Dynamic Simulation", Width = 460, Height = 190, CanResize = false,

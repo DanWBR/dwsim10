@@ -1,5 +1,6 @@
 Imports System.Globalization
 Imports DWSIM.SharedClasses.ExpressionEvaluator
+Imports DWSIM.Localization
 
 ''' <summary>A node of a parsed expression.</summary>
 Public MustInherit Class ExpressionNode
@@ -102,7 +103,7 @@ Public NotInheritable Class NegateNode
             Case ValueKind.RealValue
                 Return ExpressionValue.FromReal(-v.Real)
             Case Else
-                Throw New ExpressionEvaluationException("A logical value cannot be negated with '-'.")
+                Throw New ExpressionEvaluationException(L10n.T("A logical value cannot be negated with '-'."))
         End Select
 
     End Function
@@ -205,10 +206,10 @@ Public NotInheritable Class ArithmeticNode
                 Case "-" : Return ExpressionValue.FromInt(ExpressionEvaluator.WrapToInt32(x - y))
                 Case "*" : Return ExpressionValue.FromInt(ExpressionEvaluator.WrapToInt32(x * y))
                 Case "/"
-                    If y = 0 Then Throw New DivideByZeroException("Attempted to divide by zero.")
+                    If y = 0 Then Throw New DivideByZeroException(L10n.T("Attempted to divide by zero."))
                     Return ExpressionValue.FromInt(ExpressionEvaluator.WrapToInt32(x \ y))
                 Case "%"
-                    If y = 0 Then Throw New DivideByZeroException("Attempted to divide by zero.")
+                    If y = 0 Then Throw New DivideByZeroException(L10n.T("Attempted to divide by zero."))
                     Return ExpressionValue.FromInt(ExpressionEvaluator.WrapToInt32(x Mod y))
             End Select
         End If

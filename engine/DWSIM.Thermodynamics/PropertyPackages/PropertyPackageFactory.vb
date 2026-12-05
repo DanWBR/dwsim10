@@ -17,6 +17,7 @@
 
 Imports CapeOpen
 Imports DWSIM.Thermodynamics.PropertyPackages.Auxiliary.FlashAlgorithms
+Imports DWSIM.Localization
 
 Namespace PropertyPackages
 
@@ -94,7 +95,7 @@ Namespace PropertyPackages
                         pp.InitCO()
                         pp.Initialize()
                     Else
-                        Throw New CapeBadArgumentException("Property Package not found.")
+                        Throw New CapeBadArgumentException(L10n.T("Property Package not found."))
                     End If
             End Select
             If Not pp Is Nothing Then pp.ComponentName = PackageName

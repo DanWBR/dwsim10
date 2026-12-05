@@ -23,6 +23,7 @@ Imports DWSIM.SharedClasses
 Imports DWSIM.UnitOperations.UnitOperations.Auxiliary
 Imports DWSIM.Thermodynamics.BaseClasses
 Imports DWSIM.Interfaces.Enums
+Imports DWSIM.Localization
 
 Namespace UnitOperations
 
@@ -161,16 +162,16 @@ Namespace UnitOperations
         ''' </summary>
         Public Overrides Sub CreateDynamicProperties()
 
-            AddDynamicProperty("Liquid Level", "Current Liquid Level", 0, UnitOfMeasure.distance, 1.0.GetType())
-            AddDynamicProperty("Height", "Available Liquid Height", 2, UnitOfMeasure.distance, 1.0.GetType())
-            AddDynamicProperty("Initialize using Inlet Stream", "Initializes the tank's content with information from the inlet stream, if the vessel content is null.", False, UnitOfMeasure.none, True.GetType())
-            AddDynamicProperty("Reset Content", "Discards the current holdup at the next run step and builds it again as on a first run (see Initialize using Inlet Stream).", False, UnitOfMeasure.none, True.GetType())
-            AddDynamicProperty("Closed Tank", "Model as a closed tank with vapor space pressure calculation instead of atmospheric.", False, UnitOfMeasure.none, True.GetType())
-            AddDynamicProperty("Ambient Temperature", "Ambient temperature for heat loss calculation (K).", 298.15, UnitOfMeasure.temperature, 1.0.GetType())
-            AddDynamicProperty("Ambient UA Product", "Overall heat transfer coefficient times area for ambient heat loss (W/K). Set to 0 to disable.", 0.0, UnitOfMeasure.none, 1.0.GetType())
-            AddDynamicProperty("Operating Pressure", "Current operating pressure (read-only in open tank mode).", 101325.0, UnitOfMeasure.pressure, 1.0.GetType())
-            AddDynamicProperty("Minimum Pressure", "Minimum dynamic pressure.", 101325.0, UnitOfMeasure.pressure, 1.0.GetType())
-            AddDynamicProperty("Initialize at Liquid Level", "With Initialize using Inlet Stream, fill the tank with the inlet liquid up to the Liquid Level instead of taking the inlet flow as the content", False, UnitOfMeasure.none, True.GetType())
+            AddDynamicProperty("Liquid Level", L10n.T("Current Liquid Level"), 0, UnitOfMeasure.distance, 1.0.GetType())
+            AddDynamicProperty("Height", L10n.T("Available Liquid Height"), 2, UnitOfMeasure.distance, 1.0.GetType())
+            AddDynamicProperty("Initialize using Inlet Stream", L10n.T("Initializes the tank's content with information from the inlet stream, if the vessel content is null."), False, UnitOfMeasure.none, True.GetType())
+            AddDynamicProperty("Reset Content", L10n.T("Discards the current holdup at the next run step and builds it again as on a first run (see Initialize using Inlet Stream)."), False, UnitOfMeasure.none, True.GetType())
+            AddDynamicProperty("Closed Tank", L10n.T("Model as a closed tank with vapor space pressure calculation instead of atmospheric."), False, UnitOfMeasure.none, True.GetType())
+            AddDynamicProperty("Ambient Temperature", L10n.T("Ambient temperature for heat loss calculation (K)."), 298.15, UnitOfMeasure.temperature, 1.0.GetType())
+            AddDynamicProperty("Ambient UA Product", L10n.T("Overall heat transfer coefficient times area for ambient heat loss (W/K). Set to 0 to disable."), 0.0, UnitOfMeasure.none, 1.0.GetType())
+            AddDynamicProperty("Operating Pressure", L10n.T("Current operating pressure (read-only in open tank mode)."), 101325.0, UnitOfMeasure.pressure, 1.0.GetType())
+            AddDynamicProperty("Minimum Pressure", L10n.T("Minimum dynamic pressure."), 101325.0, UnitOfMeasure.pressure, 1.0.GetType())
+            AddDynamicProperty("Initialize at Liquid Level", L10n.T("With Initialize using Inlet Stream, fill the tank with the inlet liquid up to the Liquid Level instead of taking the inlet flow as the content"), False, UnitOfMeasure.none, True.GetType())
 
         End Sub
 
@@ -325,7 +326,7 @@ Namespace UnitOperations
                 'each time it happens
                 If RelativeLevel > 1.0 Then
                     If Not OverflowReported Then
-                        FlowSheet.ShowMessage(String.Format("{0}: the liquid level ({1:F3} m) is above the tank height ({2:F3} m). The tank doesn't have an overflow in this model: the excess stays inside and the level goes on rising.", GraphicObject?.Tag, RelativeLevel * Height, Height), IFlowsheet.MessageType.Warning)
+                        FlowSheet.ShowMessage(L10n.T("{0}: the liquid level ({1:F3} m) is above the tank height ({2:F3} m). The tank doesn't have an overflow in this model: the excess stays inside and the level goes on rising.", GraphicObject?.Tag, RelativeLevel * Height, Height), IFlowsheet.MessageType.Warning)
                         OverflowReported = True
                     End If
                 Else

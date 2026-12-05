@@ -117,7 +117,7 @@ public static class Common
         var okBtn = new Button
         {
             Content = "OK",
-            Width = 80
+            MinWidth = 80
         };
         okBtn.Classes.Add("dialog");
 

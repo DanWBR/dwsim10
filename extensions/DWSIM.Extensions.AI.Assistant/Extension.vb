@@ -18,6 +18,7 @@
 Imports System.Threading.Tasks
 Imports DWSIM.Interfaces
 Imports DWSIM.Interfaces.Enums
+Imports DWSIM.Localization
 
 ' This is the open, cross-platform launcher for the DWSIM Assistant. It registers the menu entries,
 ' starts the flowsheet HTTP bridge and the assistant server, and hands the assistant's page to the
@@ -173,7 +174,7 @@ Public Class AIAssistantExtender
 
         Dim fs = Flowsheet
 
-        fs.ShowMessage("Starting the DWSIM Assistant...", IFlowsheet.MessageType.Information)
+        fs.ShowMessage(L10n.T("Starting the DWSIM Assistant..."), IFlowsheet.MessageType.Information)
 
         ' waiting for the server on the thread that draws the window is what froze the interface
         Task.Run(Sub()
@@ -181,15 +182,14 @@ Public Class AIAssistantExtender
                      Try
                          ReportExportHelper.EnsureApiServerRunning(fs)
                      Catch ex As Exception
-                         fs.ShowMessage("The assistant could not reach the simulation: " & ex.Message,
+                         fs.ShowMessage(L10n.T("The assistant could not reach the simulation: {0}", ex.Message),
                                         IFlowsheet.MessageType.GeneralError)
                          Return
                      End Try
 
                      If Not ReportExportHelper.EnsurePythonServerRunning() Then
                          fs.ShowMessage(
-                             "The DWSIM Assistant server did not start. Check that AIAssistantFiles " &
-                             "sits next to the extension.", IFlowsheet.MessageType.GeneralError)
+                             L10n.T("The DWSIM Assistant server did not start. Check that AIAssistantFiles sits next to the extension."), IFlowsheet.MessageType.GeneralError)
                          Return
                      End If
 

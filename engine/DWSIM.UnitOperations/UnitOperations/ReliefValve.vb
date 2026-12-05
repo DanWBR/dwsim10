@@ -6,6 +6,7 @@ Imports DWSIM.UnitOperations.UnitOperations.Valve
 Imports DWSIM.UI.Shared.Avalonia
 Imports SkiaSharp
 Imports SkiaSharp.Views.Desktop
+Imports DWSIM.Localization
 
 Namespace UnitOperations
 
@@ -666,7 +667,7 @@ Namespace UnitOperations
                 Dim P2 = If(BackPressure > 0.0, BackPressure, PSVSizing.AtmosphericPressure)
 
                 If P2 > ims.GetPressure() Then
-                    Throw New Exception("The back pressure is above the inlet stream pressure: the relief valve cannot discharge.")
+                    Throw New Exception(L10n.T("The back pressure is above the inlet stream pressure: the relief valve cannot discharge."))
                 End If
 
                 'isenthalpic letdown to the back pressure, as the dynamic model writes the outlet
@@ -895,7 +896,7 @@ Namespace UnitOperations
             If ims.DynamicsSpec <> Dynamics.DynamicsSpecType.Pressure OrElse
                         oms.DynamicsSpec <> Dynamics.DynamicsSpecType.Pressure Then
 
-                Throw New Exception("Both onlet and outlet streams must be pressure-specified in dynamic mode.")
+                Throw New Exception(L10n.T("Both onlet and outlet streams must be pressure-specified in dynamic mode."))
 
             End If
 
@@ -923,7 +924,7 @@ Namespace UnitOperations
                         DWSIM.SharedClasses.ExpressionCache.SetVariable(_expressions.GetContext("OP"), "OP", OpeningPct)
                         Kvc = _expressions.GetCompiled("OP", PercentOpeningVersusPercentKvExpression).Evaluate() / 100
                     Catch ex As Exception
-                        Throw New Exception("Invalid expression for Kv[Cv]/Opening relationship.")
+                        Throw New Exception(L10n.T("Invalid expression for Kv[Cv]/Opening relationship."))
                     End Try
                 Case OpeningKvRelationshipType.QuickOpening
                     Kvc = (OpeningPct / 100.0) ^ 0.5
@@ -936,7 +937,7 @@ Namespace UnitOperations
                         Dim factor = MathNet.Numerics.Interpolate.RationalWithoutPoles(OpeningKvRelDataTableX, OpeningKvRelDataTableY).Interpolate(OpeningPct) / 100.0
                         Kvc = factor
                     Catch ex As Exception
-                        Throw New Exception("Error calculating Kv from tabulated data: " + ex.Message)
+                        Throw New Exception(L10n.T("Error calculating Kv from tabulated data: {0}", ex.Message))
                     End Try
             End Select
 
@@ -989,7 +990,7 @@ Namespace UnitOperations
 
             Else
 
-                Throw New Exception("Two-phase flow is not supported yet.")
+                Throw New Exception(L10n.T("Two-phase flow is not supported yet."))
 
             End If
 
@@ -1177,7 +1178,7 @@ Namespace UnitOperations
                     OrificeArea = Convert.ToDouble(propval).ConvertToSI(su.area)
                 Case 8
                     Dim area = StandardOrificeArea(Convert.ToString(propval))
-                    If area <= 0.0 Then Throw New ArgumentException("Unknown API 526 orifice letter: " & Convert.ToString(propval) & ". Use D, E, F, G, H, J, K, L, M, N, P, Q, R or T.")
+                    If area <= 0.0 Then Throw New ArgumentException(L10n.T("Unknown API 526 orifice letter: {0}. Use D, E, F, G, H, J, K, L, M, N, P, Q, R or T.", Convert.ToString(propval)))
                     OrificeArea = area
                 Case 13
                     FullyOpenedPressure = Convert.ToDouble(propval).ConvertToSI(su.pressure)

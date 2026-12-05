@@ -1324,7 +1324,8 @@ Public Class Server
                 Dim t0 = Environment.TickCount
                 Dim errors = Flowsheet.RequestCalculationAndWait()
 
-                If errors.Where(Function(ex1) ex1.Message.Contains("Infinite loop detected")).Count > 0 Then
+                If errors.Where(Function(ex1) ex1.Message.Contains("Infinite loop detected") OrElse
+                                         ex1.Message.Contains(Global.DWSIM.Localization.L10n.T("Infinite loop detected while obtaining flowsheet object calculation order. Please insert recycle blocks where needed."))).Count > 0 Then
                     Dim finished As Boolean = False, busy As Boolean = False
                     Dim exc1 As Exception = Nothing
                     While Not finished

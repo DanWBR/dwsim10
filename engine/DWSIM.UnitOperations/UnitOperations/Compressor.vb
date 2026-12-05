@@ -24,6 +24,7 @@ Imports DWSIM.Interfaces.Enums
 Imports DWSIM.UnitOperations.UnitOperations.Auxiliary.PumpOps
 Imports DWSIM.UnitOperations.UnitOperations.Auxiliary
 Imports DWSIM.MathOps.MathEx.Interpolation
+Imports DWSIM.Localization
 
 Namespace UnitOperations
 
@@ -433,20 +434,20 @@ Namespace UnitOperations
         ''' </summary>
         Public Overrides Sub CreateDynamicProperties()
 
-            AddDynamicProperty("Flow Conductance", "Flow conductance (inverse of resistance).", 1, UnitOfMeasure.conductance, 1.0.GetType())
-            AddDynamicProperty("Volume", "Internal volume of the compressor casing.", 0.01, UnitOfMeasure.volume, 1.0.GetType())
-            AddDynamicProperty("Minimum Pressure", "Minimum dynamic pressure.", 101325.0, UnitOfMeasure.pressure, 1.0.GetType())
-            AddDynamicProperty("Initialize using Inlet Stream", "Initializes the volume content from the inlet stream.", True, UnitOfMeasure.none, True.GetType())
-            AddDynamicProperty("Reset Content", "Discards the current holdup at the next run step and builds it again as on a first run (see Initialize using Inlet Stream).", False, UnitOfMeasure.none, True.GetType())
-            AddDynamicProperty("Rotational Inertia", "Moment of inertia J of the compressor+motor assembly (kg.m2). Set to 0 for instantaneous speed changes.", 0.0, UnitOfMeasure.none, 1.0.GetType())
-            AddDynamicProperty("Current Speed", "Current rotational speed (RPM).", 3000.0, UnitOfMeasure.none, 1.0.GetType())
-            AddDynamicProperty("Target Speed", "Target rotational speed (RPM). Speed ramps towards this value based on inertia.", 3000.0, UnitOfMeasure.none, 1.0.GetType())
-            AddDynamicProperty("Motor Torque", "Available motor torque (N.m).", 200.0, UnitOfMeasure.none, 1.0.GetType())
-            AddDynamicProperty("Surge Flow Fraction", "Fraction of design flow below which surge occurs (0-1). Set to 0 to disable.", 0.0, UnitOfMeasure.none, 1.0.GetType())
-            AddDynamicProperty("Surge Alarm", "True when operating below surge flow limit.", False, UnitOfMeasure.none, True.GetType())
-            AddDynamicProperty("Design Inlet Volumetric Flow", "Inlet volumetric flow recorded by the last steady-state calculation. The surge limit is Surge Flow Fraction times this value. Read-only.", 0.0, UnitOfMeasure.volumetricFlow, 1.0.GetType())
-            AddDynamicProperty("Integrate Casing Holdup", "Integrates the casing volume as a capacity. When False (default) the compressor passes the flow through and adds its pressure rise to the inlet pressure.", False, UnitOfMeasure.none, True.GetType())
-            AddDynamicProperty("Rated Speed", "Speed (RPM) at which the compressor delivers its full pressure rise. The dynamic pressure rise scales with (Current Speed / Rated Speed)^2, so a compressor coasting down loses head.", 3000.0, UnitOfMeasure.none, 1.0.GetType())
+            AddDynamicProperty("Flow Conductance", L10n.T("Flow conductance (inverse of resistance)."), 1, UnitOfMeasure.conductance, 1.0.GetType())
+            AddDynamicProperty("Volume", L10n.T("Internal volume of the compressor casing."), 0.01, UnitOfMeasure.volume, 1.0.GetType())
+            AddDynamicProperty("Minimum Pressure", L10n.T("Minimum dynamic pressure."), 101325.0, UnitOfMeasure.pressure, 1.0.GetType())
+            AddDynamicProperty("Initialize using Inlet Stream", L10n.T("Initializes the volume content from the inlet stream."), True, UnitOfMeasure.none, True.GetType())
+            AddDynamicProperty("Reset Content", L10n.T("Discards the current holdup at the next run step and builds it again as on a first run (see Initialize using Inlet Stream)."), False, UnitOfMeasure.none, True.GetType())
+            AddDynamicProperty("Rotational Inertia", L10n.T("Moment of inertia J of the compressor+motor assembly (kg.m2). Set to 0 for instantaneous speed changes."), 0.0, UnitOfMeasure.none, 1.0.GetType())
+            AddDynamicProperty("Current Speed", L10n.T("Current rotational speed (RPM)."), 3000.0, UnitOfMeasure.none, 1.0.GetType())
+            AddDynamicProperty("Target Speed", L10n.T("Target rotational speed (RPM). Speed ramps towards this value based on inertia."), 3000.0, UnitOfMeasure.none, 1.0.GetType())
+            AddDynamicProperty("Motor Torque", L10n.T("Available motor torque (N.m)."), 200.0, UnitOfMeasure.none, 1.0.GetType())
+            AddDynamicProperty("Surge Flow Fraction", L10n.T("Fraction of design flow below which surge occurs (0-1). Set to 0 to disable."), 0.0, UnitOfMeasure.none, 1.0.GetType())
+            AddDynamicProperty("Surge Alarm", L10n.T("True when operating below surge flow limit."), False, UnitOfMeasure.none, True.GetType())
+            AddDynamicProperty("Design Inlet Volumetric Flow", L10n.T("Inlet volumetric flow recorded by the last steady-state calculation. The surge limit is Surge Flow Fraction times this value. Read-only."), 0.0, UnitOfMeasure.volumetricFlow, 1.0.GetType())
+            AddDynamicProperty("Integrate Casing Holdup", L10n.T("Integrates the casing volume as a capacity. When False (default) the compressor passes the flow through and adds its pressure rise to the inlet pressure."), False, UnitOfMeasure.none, True.GetType())
+            AddDynamicProperty("Rated Speed", L10n.T("Speed (RPM) at which the compressor delivers its full pressure rise. The dynamic pressure rise scales with (Current Speed / Rated Speed)^2, so a compressor coasting down loses head."), 3000.0, UnitOfMeasure.none, 1.0.GetType())
 
         End Sub
 
@@ -931,7 +932,7 @@ Namespace UnitOperations
                                      Convert.ToDouble(Speed), maphead, mappower, mapeff)
 
                         If Double.IsNaN(maphead) AndAlso Double.IsNaN(mappower) Then
-                            Throw New ArgumentException("A performance curve isn't enabled on this machine. Enable the head, power or efficiency curve of at least one rotation speed to run in Performance Curves mode.")
+                            Throw New ArgumentException(L10n.T("A performance curve isn't enabled on this machine. Enable the head, power or efficiency curve of at least one rotation speed to run in Performance Curves mode."))
                         End If
 
                         If Not Double.IsNaN(maphead) Then
@@ -1820,52 +1821,52 @@ Namespace UnitOperations
             istr.PropertyPackage.CurrentMaterialStream = istr
 
             str.AppendLine("Compressor: " & Me.GraphicObject.Tag)
-            str.AppendLine("Property Package: " & Me.PropertyPackage.ComponentName)
+            str.AppendLine(L10n.T("Property Package: {0}", Me.PropertyPackage.ComponentName))
             str.AppendLine()
-            str.AppendLine("Inlet Conditions")
+            str.AppendLine(L10n.T("Inlet Conditions"))
             str.AppendLine()
             str.AppendLine("    Temperature: " & SystemsOfUnits.Converter.ConvertFromSI(su.temperature, istr.Phases(0).Properties.temperature).ToString(numberformat, ci) & " " & su.temperature)
             str.AppendLine("    Pressure: " & SystemsOfUnits.Converter.ConvertFromSI(su.pressure, istr.Phases(0).Properties.pressure).ToString(numberformat, ci) & " " & su.pressure)
-            str.AppendLine("    Mass Flow: " & SystemsOfUnits.Converter.ConvertFromSI(su.massflow, istr.Phases(0).Properties.massflow).ToString(numberformat, ci) & " " & su.massflow)
-            str.AppendLine("    Volumetric Flow: " & SystemsOfUnits.Converter.ConvertFromSI(su.volumetricFlow, istr.Phases(0).Properties.volumetric_flow).ToString(numberformat, ci) & " " & su.volumetricFlow)
-            str.AppendLine("    Vapor Fraction: " & istr.Phases(2).Properties.molarfraction.GetValueOrDefault.ToString(numberformat, ci))
+            str.AppendLine(("    " & L10n.T("Mass Flow: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.massflow, istr.Phases(0).Properties.massflow).ToString(numberformat, ci), su.massflow)))
+            str.AppendLine(("    " & L10n.T("Volumetric Flow: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.volumetricFlow, istr.Phases(0).Properties.volumetric_flow).ToString(numberformat, ci), su.volumetricFlow)))
+            str.AppendLine(("    " & L10n.T("Vapor Fraction: {0}", istr.Phases(2).Properties.molarfraction.GetValueOrDefault.ToString(numberformat, ci))))
             str.AppendLine("    Compounds: " & istr.PropertyPackage.RET_VNAMES.ToArrayString)
-            str.AppendLine("    Molar Composition: " & istr.PropertyPackage.RET_VMOL(PropertyPackages.Phase.Mixture).ToArrayString(ci))
+            str.AppendLine(("    " & L10n.T("Molar Composition: {0}", istr.PropertyPackage.RET_VMOL(PropertyPackages.Phase.Mixture).ToArrayString(ci))))
             str.AppendLine()
-            str.AppendLine("Calculation Parameters")
+            str.AppendLine(L10n.T("Calculation Parameters"))
             str.AppendLine()
-            str.AppendLine("    Calculation Mode: " & CalcMode.ToString)
-            str.AppendLine("    Thermodynamic Path: " & ProcessPath.ToString)
+            str.AppendLine(("    " & L10n.T("Calculation Mode: {0}", CalcMode.ToString)))
+            str.AppendLine(("    " & L10n.T("Thermodynamic Path: {0}", ProcessPath.ToString)))
             Select Case CalcMode
                 Case CalculationMode.Delta_P
-                    str.AppendLine("    Pressure Increase: " & SystemsOfUnits.Converter.ConvertFromSI(su.deltaP, Convert.ToDouble(DeltaP)).ToString(numberformat, ci) & " " & su.deltaP)
+                    str.AppendLine(("    " & L10n.T("Pressure Increase: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.deltaP, Convert.ToDouble(DeltaP)).ToString(numberformat, ci), su.deltaP)))
                 Case CalculationMode.OutletPressure
-                    str.AppendLine("    Outlet Pressure: " & SystemsOfUnits.Converter.ConvertFromSI(su.pressure, Convert.ToDouble(POut)).ToString(numberformat, ci) & " " & su.pressure)
+                    str.AppendLine(("    " & L10n.T("Outlet Pressure: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.pressure, Convert.ToDouble(POut)).ToString(numberformat, ci), su.pressure)))
                 Case CalculationMode.PowerRequired, CalculationMode.EnergyStream
-                    str.AppendLine("   Power Required: " & SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, Convert.ToDouble(DeltaQ)).ToString(numberformat, ci) & " " & su.heatflow)
+                    str.AppendLine(("   " & L10n.T("Power Required: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, Convert.ToDouble(DeltaQ)).ToString(numberformat, ci), su.heatflow)))
                 Case CalculationMode.Head
                     Select Case ProcessPath
                         Case ProcessPathType.Adiabatic
-                            str.AppendLine("    Specified Head: " & SystemsOfUnits.Converter.ConvertFromSI(su.distance, Convert.ToDouble(AdiabaticHead)).ToString(numberformat, ci) & " " & su.distance)
+                            str.AppendLine(("    " & L10n.T("Specified Head: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.distance, Convert.ToDouble(AdiabaticHead)).ToString(numberformat, ci), su.distance)))
                         Case ProcessPathType.Polytropic
-                            str.AppendLine("    Specified Head: " & SystemsOfUnits.Converter.ConvertFromSI(su.distance, Convert.ToDouble(PolytropicHead)).ToString(numberformat, ci) & " " & su.distance)
+                            str.AppendLine(("    " & L10n.T("Specified Head: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.distance, Convert.ToDouble(PolytropicHead)).ToString(numberformat, ci), su.distance)))
                     End Select
                 Case CalculationMode.Curves
-                    str.AppendLine("    Rotation Speed: " & Convert.ToDouble(Speed).ToString(numberformat, ci))
+                    str.AppendLine(("    " & L10n.T("Rotation Speed: {0}", Convert.ToDouble(Speed).ToString(numberformat, ci))))
             End Select
-            str.AppendLine("    Adiabatic Efficiency: " & Convert.ToDouble(AdiabaticEfficiency).ToString(numberformat, ci))
-            str.AppendLine("    Polytropic Efficiency: " & Convert.ToDouble(PolytropicEfficiency).ToString(numberformat, ci))
+            str.AppendLine(("    " & L10n.T("Adiabatic Efficiency: {0}", Convert.ToDouble(AdiabaticEfficiency).ToString(numberformat, ci))))
+            str.AppendLine(("    " & L10n.T("Polytropic Efficiency: {0}", Convert.ToDouble(PolytropicEfficiency).ToString(numberformat, ci))))
             str.AppendLine()
             str.AppendLine("Results")
             str.AppendLine()
-            str.AppendLine("    Outlet Pressure: " & SystemsOfUnits.Converter.ConvertFromSI(su.pressure, Convert.ToDouble(POut)).ToString(numberformat, ci) & " " & su.pressure)
-            str.AppendLine("    Pressure Increase: " & SystemsOfUnits.Converter.ConvertFromSI(su.deltaP, Convert.ToDouble(DeltaP)).ToString(numberformat, ci) & " " & su.deltaP)
-            str.AppendLine("    Adiabatic Coefficient: " & Convert.ToDouble(AdiabaticCoefficient).ToString(numberformat, ci))
-            str.AppendLine("    Polytropic Coefficient: " & Convert.ToDouble(PolytropicCoefficient).ToString(numberformat, ci))
-            str.AppendLine("    Temperature Change: " & SystemsOfUnits.Converter.ConvertFromSI(su.deltaT, DeltaT).ToString(numberformat, ci) & " " & su.deltaT)
-            str.AppendLine("    Power Generated: " & SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, Convert.ToDouble(DeltaQ)).ToString(numberformat, ci) & " " & su.heatflow)
-            str.AppendLine("    Adiabatic Head: " & SystemsOfUnits.Converter.ConvertFromSI(su.distance, Convert.ToDouble(AdiabaticHead)).ToString(numberformat, ci) & " " & su.distance)
-            str.AppendLine("    Polytropic Head: " & SystemsOfUnits.Converter.ConvertFromSI(su.distance, Convert.ToDouble(PolytropicHead)).ToString(numberformat, ci) & " " & su.distance)
+            str.AppendLine(("    " & L10n.T("Outlet Pressure: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.pressure, Convert.ToDouble(POut)).ToString(numberformat, ci), su.pressure)))
+            str.AppendLine(("    " & L10n.T("Pressure Increase: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.deltaP, Convert.ToDouble(DeltaP)).ToString(numberformat, ci), su.deltaP)))
+            str.AppendLine(("    " & L10n.T("Adiabatic Coefficient: {0}", Convert.ToDouble(AdiabaticCoefficient).ToString(numberformat, ci))))
+            str.AppendLine(("    " & L10n.T("Polytropic Coefficient: {0}", Convert.ToDouble(PolytropicCoefficient).ToString(numberformat, ci))))
+            str.AppendLine(("    " & L10n.T("Temperature Change: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.deltaT, DeltaT).ToString(numberformat, ci), su.deltaT)))
+            str.AppendLine(("    " & L10n.T("Power Generated: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, Convert.ToDouble(DeltaQ)).ToString(numberformat, ci), su.heatflow)))
+            str.AppendLine(("    " & L10n.T("Adiabatic Head: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.distance, Convert.ToDouble(AdiabaticHead)).ToString(numberformat, ci), su.distance)))
+            str.AppendLine(("    " & L10n.T("Polytropic Head: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.distance, Convert.ToDouble(PolytropicHead)).ToString(numberformat, ci), su.distance)))
 
             Return str.ToString
 
@@ -1880,103 +1881,103 @@ Namespace UnitOperations
 
             Dim list As New List(Of Tuple(Of ReportItemType, String()))
 
-            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {"Results Report for Compressor '" & Me.GraphicObject?.Tag + "'"}))
-            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.SingleColumn, New String() {"Calculated successfully on " & LastUpdated.ToString}))
+            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {L10n.T("Results Report for Compressor '{0}'", Me.GraphicObject?.Tag)}))
+            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.SingleColumn, New String() {L10n.T("Calculated successfully on {0}", LastUpdated.ToString)}))
 
-            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {"Calculation Parameters"}))
+            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {L10n.T("Calculation Parameters")}))
 
             list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.DoubleColumn,
-                    New String() {"Calculation Mode",
+                    New String() {L10n.T("Calculation Mode"),
                     CalcMode.ToString}))
 
             Select Case CalcMode
                 Case CalculationMode.Delta_P
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Pressure Increase",
+                            New String() {L10n.T("Pressure Increase"),
                             Me.DeltaP.ConvertFromSI(su.deltaP).ToString(nf),
                             su.deltaP}))
                 Case CalculationMode.OutletPressure
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Outlet Pressure",
+                            New String() {L10n.T("Outlet Pressure"),
                             Me.POut.ConvertFromSI(su.pressure).ToString(nf),
                             su.pressure}))
                 Case CalculationMode.PowerRequired, CalculationMode.EnergyStream
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Power Required",
+                            New String() {L10n.T("Power Required"),
                             Me.DeltaQ.ConvertFromSI(su.heatflow).ToString(nf),
                             su.heatflow}))
                 Case CalculationMode.Head
                     If ProcessPath = ProcessPathType.Adiabatic Then
                         list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Compressor Head",
+                            New String() {L10n.T("Compressor Head"),
                             Me.AdiabaticHead.ConvertFromSI(su.distance).ToString(nf),
                             su.distance}))
                     Else
                         list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Compressor Head",
+                            New String() {L10n.T("Compressor Head"),
                             Me.PolytropicHead.ConvertFromSI(su.distance).ToString(nf),
                             su.distance}))
                     End If
                 Case CalculationMode.Curves
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                                    New String() {"Rotation Speed",
+                                    New String() {L10n.T("Rotation Speed"),
                                     Me.Speed.ToString(nf),
                                     "rpm"}))
             End Select
 
             list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.DoubleColumn,
-                    New String() {"Thermodynamic Path",
+                    New String() {L10n.T("Thermodynamic Path"),
                     ProcessPath.ToString}))
 
             list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Adiabatic Efficiency",
+                            New String() {L10n.T("Adiabatic Efficiency"),
                             Me.AdiabaticEfficiency.ToString(nf),
                             "%"}))
 
             list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Polytropic Efficiency",
+                            New String() {L10n.T("Polytropic Efficiency"),
                             Me.PolytropicEfficiency.ToString(nf),
                             "%"}))
 
             list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {"Results"}))
 
             list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                    New String() {"Outlet Pressure",
+                    New String() {L10n.T("Outlet Pressure"),
                     Me.POut.ConvertFromSI(su.pressure).ToString(nf),
                     su.pressure}))
 
             list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Pressure Increase",
+                            New String() {L10n.T("Pressure Increase"),
                             Me.DeltaP.ConvertFromSI(su.deltaP).ToString(nf),
                             su.deltaP}))
 
             list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Adiabatic Coefficient",
+                            New String() {L10n.T("Adiabatic Coefficient"),
                             Me.AdiabaticCoefficient.ToString(nf),
                             ""}))
 
             list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Polytropic Coefficient",
+                            New String() {L10n.T("Polytropic Coefficient"),
                             Me.PolytropicCoefficient.ToString(nf),
                             ""}))
 
             list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Temperature Change",
+                            New String() {L10n.T("Temperature Change"),
                             Me.DeltaT.ConvertFromSI(su.deltaT).ToString(nf),
                             su.deltaT}))
 
             list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Power Required",
+                            New String() {L10n.T("Power Required"),
                             Me.DeltaQ.ConvertFromSI(su.heatflow).ToString(nf),
                             su.heatflow}))
 
             list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Adiabatic Head",
+                            New String() {L10n.T("Adiabatic Head"),
                             Me.AdiabaticHead.ConvertFromSI(su.distance).ToString(nf),
                             su.distance}))
 
             list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Polytropic Head",
+                            New String() {L10n.T("Polytropic Head"),
                             Me.PolytropicHead.ConvertFromSI(su.distance).ToString(nf),
                             su.distance}))
 
@@ -1989,25 +1990,25 @@ Namespace UnitOperations
         ''' <returns>A description string for the property.</returns>
         Public Overrides Function GetPropertyDescription(p As String) As String
             If p.Equals("Calculation Mode") Then
-                Return "Select the variable to specify for the calculation of the Compressor."
+                Return L10n.T("Select the variable to specify for the calculation of the Compressor.")
             ElseIf p.Equals("Pressure Increase") Then
-                Return "If you chose the 'Pressure Variation' calculation mode, enter the desired value for the pressure increase."
+                Return L10n.T("If you chose the 'Pressure Variation' calculation mode, enter the desired value for the pressure increase.")
             ElseIf p.Equals("Outlet Pressure") Then
-                Return "If you chose the 'Outlet Pressure' calculation mode, enter the desired outlet pressure."
+                Return L10n.T("If you chose the 'Outlet Pressure' calculation mode, enter the desired outlet pressure.")
             ElseIf p.Equals("Power Required") Then
-                Return "If you chose the 'Power Required' calculation mode, enter the desired required compressor power."
+                Return L10n.T("If you chose the 'Power Required' calculation mode, enter the desired required compressor power.")
             ElseIf p.Equals("Adiabatic Efficiency (%)") Then
-                Return "Enter the isentropic efficiency of the compressor, if the Thermodynamic Path is Adiabatic."
+                Return L10n.T("Enter the isentropic efficiency of the compressor, if the Thermodynamic Path is Adiabatic.")
             ElseIf p.Equals("Polytropic Efficiency (%)") Then
-                Return "Enter the polytropic efficiency of the compressor, if the Thermodynamic Path is Polytropic."
+                Return L10n.T("Enter the polytropic efficiency of the compressor, if the Thermodynamic Path is Polytropic.")
             ElseIf p.Equals("Adiabatic Head") Then
-                Return "If you chose the 'Known Head' calculation mode and the thermo path is Adiabatic, enter the compressor's Adiabatic Head."
+                Return L10n.T("If you chose the 'Known Head' calculation mode and the thermo path is Adiabatic, enter the compressor's Adiabatic Head.")
             ElseIf p.Equals("Polytropic Head") Then
-                Return "If you chose the 'Known Head' calculation mode and the thermo path is Polytropic, enter the compressor's Polytropic Head."
+                Return L10n.T("If you chose the 'Known Head' calculation mode and the thermo path is Polytropic, enter the compressor's Polytropic Head.")
             ElseIf p.Equals("Thermodynamic Path") Then
-                Return "Select the Thermodynamic Path according to the available data."
+                Return L10n.T("Select the Thermodynamic Path according to the available data.")
             ElseIf p.Equals("Rotation Speed") Then
-                Return "Enter the Rotation Speed of the Equipment in rpm."
+                Return L10n.T("Enter the Rotation Speed of the Equipment in rpm.")
             Else
                 Return p
             End If

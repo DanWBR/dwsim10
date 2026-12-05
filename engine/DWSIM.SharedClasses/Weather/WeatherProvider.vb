@@ -2,6 +2,7 @@
 Imports System.Net
 Imports System.Text
 Imports Newtonsoft.Json
+Imports DWSIM.Localization
 
 Public Class WeatherProvider
 
@@ -17,7 +18,7 @@ Public Class WeatherProvider
         getdata.Wait()
 
         If getdata.Result.results Is Nothing Then
-            Throw New Exception("Unable to get current weather conditions for the specified location.")
+            Throw New Exception(L10n.T("Unable to get current weather conditions for the specified location."))
         End If
 
         Dim result = getdata.Result.results(0)

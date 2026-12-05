@@ -20,6 +20,7 @@
 Imports System.Math
 Imports System.Xml.Serialization
 Imports DWSIM.Interfaces.Enums
+Imports DWSIM.Localization
 
 Namespace PropertyPackages.Auxiliary.FlashAlgorithms
 
@@ -79,8 +80,7 @@ Namespace PropertyPackages.Auxiliary.FlashAlgorithms
             If SolidsWarningTimes.TryGetValue(key, last) AndAlso (Date.Now - last).TotalSeconds < 10.0 Then Exit Sub
             SolidsWarningTimes(key) = Date.Now
 
-            PP.Flowsheet.ShowMessage(String.Format("{0}{1} flash with solids failed ({2}). The fail-safe calculation doesn't handle solids, so the result doesn't have a solid phase. Set the fail-safe mode of the property package to 'None' to get the error instead.",
-                                                   If(tag <> "", tag & ": ", ""), spec, ex?.Message), Interfaces.IFlowsheet.MessageType.Warning)
+            PP.Flowsheet.ShowMessage(L10n.T("{0}{1} flash with solids failed ({2}). The fail-safe calculation doesn't handle solids, so the result doesn't have a solid phase. Set the fail-safe mode of the property package to 'None' to get the error instead.", If(tag <> "", tag & ": ", ""), spec, ex?.Message), Interfaces.IFlowsheet.MessageType.Warning)
 
         End Sub
 
@@ -419,7 +419,7 @@ Namespace PropertyPackages.Auxiliary.FlashAlgorithms
             If Not haderror AndAlso result IsNot Nothing Then
                 Dim Tconv As Double = Convert.ToDouble(DirectCast(result, Object())(4))
                 If Double.IsNaN(Tconv) OrElse Double.IsInfinity(Tconv) OrElse Tconv <= 0.0 Then
-                    ex1 = New Exception("PH flash did not converge on a valid temperature.")
+                    ex1 = New Exception(L10n.T("PH flash did not converge on a valid temperature."))
                     haderror = True
                 End If
             End If
@@ -585,7 +585,7 @@ Namespace PropertyPackages.Auxiliary.FlashAlgorithms
             If result IsNot Nothing Then
                 Dim Tconv As Double = Convert.ToDouble(DirectCast(result, Object())(4))
                 If Double.IsNaN(Tconv) OrElse Double.IsInfinity(Tconv) OrElse Tconv <= 0.0 Then
-                    Throw New Exception("PS flash did not converge on a valid temperature.")
+                    Throw New Exception(L10n.T("PS flash did not converge on a valid temperature."))
                 End If
             End If
 
@@ -688,7 +688,7 @@ Namespace PropertyPackages.Auxiliary.FlashAlgorithms
             If Not haderror AndAlso result IsNot Nothing Then
                 Dim Tconv As Double = Convert.ToDouble(DirectCast(result, Object())(4))
                 If Double.IsNaN(Tconv) OrElse Double.IsInfinity(Tconv) OrElse Tconv <= 0.0 Then
-                    ex1 = New Exception("PV flash did not converge on a valid temperature.")
+                    ex1 = New Exception(L10n.T("PV flash did not converge on a valid temperature."))
                     haderror = True
                 End If
             End If

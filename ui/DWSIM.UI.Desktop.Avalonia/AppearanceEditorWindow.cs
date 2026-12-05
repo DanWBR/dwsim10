@@ -76,7 +76,7 @@ public sealed class AppearanceEditorWindow : Window
             redraw?.Invoke();
         };
 
-        var close = new Button { Content = "Close", Width = 90, IsCancel = true };
+        var close = new Button { Content = "Close", MinWidth = 90, IsCancel = true };
         close.Classes.Add("dialog");
         close.Click += (_, _) => Close();
 

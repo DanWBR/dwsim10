@@ -21,6 +21,7 @@ Imports DWSIM.Interfaces.Enums
 Imports DWSIM.Thermodynamics
 Imports DWSIM.Thermodynamics.Streams
 Imports DWSIM.Thermodynamics.BaseClasses
+Imports DWSIM.Localization
 
 Namespace Reactors
 
@@ -210,7 +211,7 @@ Namespace Reactors
             Dim T = x(vapor)
             Dim tf = context.FlowTolerance(inlet), te = context.EnergyTolerance(inlet)
             Dim e = context.Flash(vapor, T, P, z, True)
-            If e Is Nothing Then Throw New NotSupportedException(GraphicObject.Tag & ": doesn't have any products")
+            If e Is Nothing Then Throw New NotSupportedException(L10n.T("{0}: doesn't have any products", GraphicObject.Tag))
             ' through P = P_in - dP
             Dim addP = Sub(row As Integer, v As Double)
                            add(row, inlet + 1, v)
@@ -465,7 +466,7 @@ Namespace Reactors
             Dim T = x(vapor)
             Dim tf = ctx.FlowTolerance(inlet)
             Dim e = ctx.Flash(vapor, T, P, z, True)
-            If e Is Nothing Then Throw New NotSupportedException("doesn't have any products")
+            If e Is Nothing Then Throw New NotSupportedException(L10n.T("doesn't have any products"))
             ' through P = P_in - dP
             Dim addP = Sub(rw As Integer, v As Double)
                            add(rw, inlet + 1, v)
@@ -675,7 +676,7 @@ Namespace Reactors
             Dim names = context.CompoundNames
             Dim c = names.Length
             Dim pp As PropertyPackages.PropertyPackage = PropertyPackage
-            If Not EOReactorHelpers.SameCompounds(names, GetInletMaterialStream(0)) Then Throw New NotSupportedException(GraphicObject.Tag & ": the package lists the compounds in another order")
+            If Not EOReactorHelpers.SameCompounds(names, GetInletMaterialStream(0)) Then Throw New NotSupportedException(L10n.T("{0}: the package lists the compounds in another order", GraphicObject.Tag))
             Dim ids = EOReactions()
             Dim rxs = ids.Select(Function(id) FlowSheet.Reactions(id)).ToList()
             Dim nr = rxs.Count
@@ -739,7 +740,7 @@ Namespace Reactors
                                Return b
                            End Function
             }
-            If Not m.Prepare(c) Then Throw New NotSupportedException(GraphicObject.Tag & ": the reactions are not independent")
+            If Not m.Prepare(c) Then Throw New NotSupportedException(L10n.T("{0}: the reactions are not independent", GraphicObject.Tag))
             Return m
         End Function
 
@@ -923,7 +924,7 @@ Namespace Reactors
             Dim names = context.CompoundNames
             Dim c = names.Length
             Dim pp As PropertyPackages.PropertyPackage = PropertyPackage
-            If Not EOReactorHelpers.SameCompounds(names, GetInletMaterialStream(0)) Then Throw New NotSupportedException(GraphicObject.Tag & ": the package lists the compounds in another order")
+            If Not EOReactorHelpers.SameCompounds(names, GetInletMaterialStream(0)) Then Throw New NotSupportedException(L10n.T("{0}: the package lists the compounds in another order", GraphicObject.Tag))
             ' the element matrix over the reacting compounds, and a basis of the reactions it allows
             Dim ids = ComponentIDs.ToList()
             Dim els = ids.SelectMany(Function(id) FlowSheet.SelectedCompounds(id).Elements.Keys.Cast(Of String)()).Distinct().ToList()
@@ -936,7 +937,7 @@ Namespace Reactors
             Next
             Dim nullBasis = EOReactorHelpers2.NullSpace(Ael)
             Dim nr = nullBasis.Count
-            If nr = 0 Then Throw New NotSupportedException(GraphicObject.Tag & ": the elements don't allow any reaction")
+            If nr = 0 Then Throw New NotSupportedException(L10n.T("{0}: the elements don't allow any reaction", GraphicObject.Tag))
             Dim S(c - 1, nr - 1) As Double
             For q = 0 To nr - 1
                 For j = 0 To ids.Count - 1
@@ -998,7 +999,7 @@ Namespace Reactors
                                Return b
                            End Function
             }
-            If Not m.Prepare(c) Then Throw New NotSupportedException(GraphicObject.Tag & ": couldn't find a basis of reactions")
+            If Not m.Prepare(c) Then Throw New NotSupportedException(L10n.T("{0}: couldn't find a basis of reactions", GraphicObject.Tag))
             Return m
         End Function
 

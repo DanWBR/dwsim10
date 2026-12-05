@@ -33,6 +33,7 @@ Imports Microsoft.Scripting.Hosting
 Imports Python.Runtime
 Imports DWSIM.Drawing.SkiaSharp.GraphicObjects
 Imports DWSIM.Drawing.SkiaSharp
+Imports DWSIM.Localization
 
 Namespace UnitOperations
 
@@ -596,26 +597,26 @@ Namespace UnitOperations
 
             istr.PropertyPackage.CurrentMaterialStream = istr
 
-            str.AppendLine("Python Script Block: " & Me.GraphicObject.Tag)
-            str.AppendLine("Property Package: " & Me.PropertyPackage.ComponentName)
+            str.AppendLine(L10n.T("Python Script Block: {0}", Me.GraphicObject.Tag))
+            str.AppendLine(L10n.T("Property Package: {0}", Me.PropertyPackage.ComponentName))
             str.AppendLine()
-            str.AppendLine("Calculation parameters")
+            str.AppendLine(L10n.T("Calculation parameters"))
             str.AppendLine()
-            str.AppendLine("    Python Interpreter: " & ExecutionEngine.ToString())
+            str.AppendLine(("    " & L10n.T("Python Interpreter: {0}", ExecutionEngine.ToString())))
             str.AppendLine()
-            str.AppendLine("Input String Variables")
+            str.AppendLine(L10n.T("Input String Variables"))
             str.AppendLine()
             For Each par In InputStringVariables
                 str.AppendLine("    " + par.Key + ": " + par.Value)
             Next
             str.AppendLine()
-            str.AppendLine("Input Numeric Variables")
+            str.AppendLine(L10n.T("Input Numeric Variables"))
             str.AppendLine()
             For Each par In InputVariables
                 str.AppendLine("    " + par.Key + ": " + par.Value.ToString(numberformat))
             Next
             str.AppendLine()
-            str.AppendLine("Output Variables")
+            str.AppendLine(L10n.T("Output Variables"))
             str.AppendLine()
             For Each par In OutputVariables
                 str.AppendLine("    " + par.Key + ": " + par.Value.ToString(numberformat))

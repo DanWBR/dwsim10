@@ -14,6 +14,7 @@ using System.Collections.Generic;
 using System.Linq;
 using OxyPlot;
 using SkiaSharp;
+using DWSIM.Localization;
 
 namespace DWSIM.Drawing.SkiaSharp.Renderers
 {
@@ -658,7 +659,7 @@ namespace DWSIM.Drawing.SkiaSharp.Renderers
                 case LineJoin.Round:
                     return SKStrokeJoin.Round;
                 default:
-                    throw new InvalidOperationException("Invalid join type.");
+                    throw new InvalidOperationException(L10n.T("Invalid join type."));
             }
         }
 

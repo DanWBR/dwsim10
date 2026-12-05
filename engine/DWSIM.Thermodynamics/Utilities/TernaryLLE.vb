@@ -19,6 +19,7 @@
 Imports DWSIM.Thermodynamics.BaseClasses
 Imports DWSIM.Thermodynamics.PropertyPackages
 Imports DWSIM.Thermodynamics.Streams
+Imports DWSIM.Localization
 
 Namespace Utilities.LLE
 
@@ -79,7 +80,7 @@ Namespace Utilities.LLE
                        comp1 As String, comp2 As String, comp3 As String, T As Double, P As Double)
 
             If comp1 = comp2 OrElse comp1 = comp3 OrElse comp2 = comp3 Then
-                Throw New Exception("Select three different compounds.")
+                Throw New Exception(L10n.T("Select three different compounds."))
             End If
 
             _names = {comp1, comp2, comp3}

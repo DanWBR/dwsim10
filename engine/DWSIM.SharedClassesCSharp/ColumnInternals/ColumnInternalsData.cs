@@ -22,6 +22,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Xml.Linq;
+using DWSIM.Localization;
 
 namespace DWSIM.Automation.DynamicRunner.ColumnInternals
 {
@@ -719,7 +720,7 @@ namespace DWSIM.Automation.DynamicRunner.ColumnInternals
         {
             var doc = XDocument.Load(path);
             if (doc.Root == null || doc.Root.Name != "ColumnInternalsCase")
-                throw new InvalidDataException("The file is not a column internals case.");
+                throw new InvalidDataException(L10n.T("The file is not a column internals case."));
             return FromXml(doc.Root);
         }
     }

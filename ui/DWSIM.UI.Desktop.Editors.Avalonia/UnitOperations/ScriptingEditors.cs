@@ -200,7 +200,7 @@ namespace DWSIM.UI.Desktop.Editors
             }
             catch (Exception ex)
             {
-                flowsheet?.ShowMessage("The spreadsheet could not be opened: " + ex.Message, IFlowsheet.MessageType.GeneralError);
+                flowsheet?.ShowMessage(L10n.T("The spreadsheet could not be opened: {0}", ex.Message), IFlowsheet.MessageType.GeneralError);
             }
         }
 

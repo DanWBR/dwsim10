@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using DWSIM.Localization;
 
 namespace DWSIM.Automation.FluentAPI.Diagnostics
 {
@@ -59,39 +60,39 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
         public static readonly IReadOnlyDictionary<string, string> All = new Dictionary<string, string>
         {
             // Readiness
-            { "NO_SCHEDULE", "The flowsheet doesn't have a dynamics schedule." },
-            { "NO_INTEGRATOR", "The schedule doesn't have an integrator assigned." },
-            { "NO_DYNAMIC_MODE", "Dynamic mode is off, so unit operations solve at steady state." },
-            { "NO_MONITORED_VARS", "The integrator doesn't record any variables, so the run doesn't produce any series." },
-            { "NOT_SOLVED_STEADY_STATE", "Some objects have never been solved; dynamics starts from an undefined state." },
-            { "NO_PROPERTY_PACKAGE", "The flowsheet doesn't have a property package, so streams can't be flashed." },
-            { "NO_COMPOUNDS", "The flowsheet doesn't have any compounds." },
-            { "MISSING_INITIAL_STATE", "The schedule starts from a stored state that does not exist." },
-            { "TOO_MANY_STEPS", "Duration divided by step gives an impractical number of steps." },
-            { "NO_PRESSURE_SPEC", "The streams aren't specified by pressure, leaving the pressure-flow network underdetermined." },
-            { "ALL_FLOW_SPECS", "Every stream is specified by flow, so pressure doesn't have anything to resolve against." },
-            { "VALVE_NO_KV", "A valve doesn't have a flow coefficient, so it cannot pass a computed flow." },
-            { "VALVE_PRESSURE_DROP_MODE", "A valve is in a pressure-drop mode, so it cannot compute its own flow." },
-            { "VALVE_OPENING_IGNORED", "A valve passes its full Kv at any opening, so closing it doesn't do anything." },
-            { "VESSEL_NO_VOLUME", "A vessel or tank doesn't have a volume, so it doesn't hold anything up or add any lag." },
-            { "PID_UNBOUND", "A controller is missing its process or manipulated variable." },
-            { "PID_LIMITS_INVALID", "A controller's output minimum is not below its maximum." },
-            { "PID_INACTIVE", "A controller is switched off or in manual, so the loop is open." },
-            { "UNSUPPORTED_OBJECT", "An object doesn't have a dynamic model and is solved at steady state every step." },
-            { "MODE_NOT_SUPPORTED_DYNAMIC", "An object is in a calculation mode its dynamic model refuses, and will throw on the first step." },
-            { "PID_ZERO_SETPOINT", "A controller's setpoint is zero, and its output is scaled by the setpoint, so the loop doesn't have any authority." },
+            { "NO_SCHEDULE", L10n.T("The flowsheet doesn't have a dynamics schedule.") },
+            { "NO_INTEGRATOR", L10n.T("The schedule doesn't have an integrator assigned.") },
+            { "NO_DYNAMIC_MODE", L10n.T("Dynamic mode is off, so unit operations solve at steady state.") },
+            { "NO_MONITORED_VARS", L10n.T("The integrator doesn't record any variables, so the run doesn't produce any series.") },
+            { "NOT_SOLVED_STEADY_STATE", L10n.T("Some objects have never been solved; dynamics starts from an undefined state.") },
+            { "NO_PROPERTY_PACKAGE", L10n.T("The flowsheet doesn't have a property package, so streams can't be flashed.") },
+            { "NO_COMPOUNDS", L10n.T("The flowsheet doesn't have any compounds.") },
+            { "MISSING_INITIAL_STATE", L10n.T("The schedule starts from a stored state that does not exist.") },
+            { "TOO_MANY_STEPS", L10n.T("Duration divided by step gives an impractical number of steps.") },
+            { "NO_PRESSURE_SPEC", L10n.T("The streams aren't specified by pressure, leaving the pressure-flow network underdetermined.") },
+            { "ALL_FLOW_SPECS", L10n.T("Every stream is specified by flow, so pressure doesn't have anything to resolve against.") },
+            { "VALVE_NO_KV", L10n.T("A valve doesn't have a flow coefficient, so it cannot pass a computed flow.") },
+            { "VALVE_PRESSURE_DROP_MODE", L10n.T("A valve is in a pressure-drop mode, so it cannot compute its own flow.") },
+            { "VALVE_OPENING_IGNORED", L10n.T("A valve passes its full Kv at any opening, so closing it doesn't do anything.") },
+            { "VESSEL_NO_VOLUME", L10n.T("A vessel or tank doesn't have a volume, so it doesn't hold anything up or add any lag.") },
+            { "PID_UNBOUND", L10n.T("A controller is missing its process or manipulated variable.") },
+            { "PID_LIMITS_INVALID", L10n.T("A controller's output minimum is not below its maximum.") },
+            { "PID_INACTIVE", L10n.T("A controller is switched off or in manual, so the loop is open.") },
+            { "UNSUPPORTED_OBJECT", L10n.T("An object doesn't have a dynamic model and is solved at steady state every step.") },
+            { "MODE_NOT_SUPPORTED_DYNAMIC", L10n.T("An object is in a calculation mode its dynamic model refuses, and will throw on the first step.") },
+            { "PID_ZERO_SETPOINT", L10n.T("A controller's setpoint is zero, and its output is scaled by the setpoint, so the loop doesn't have any authority.") },
 
             // Post-run
-            { "SOLVER_EXCEPTION", "The solver raised an exception and the run stopped early." },
-            { "NAN_IN_SERIES", "A recorded series contains NaN or infinity." },
-            { "DIVERGENT", "A recorded series grew without bound." },
-            { "SUSTAINED_OSCILLATION", "A series oscillates without decaying." },
-            { "MV_SATURATED", "A controller sat at its output limit for most of the run." },
-            { "STEP_TOO_LARGE_TRANSIENT", "A series jumps by more than half its range between adjacent steps." },
-            { "SLOW_STEP", "Each step took more than a second of wall time." },
-            { "PID_ACTION_INVERTED", "A controller consistently moved its output in the direction that increases the error." },
-            { "RUN_ABORTED", "The run stopped before reaching the configured duration." },
-            { "NOT_SETTLED", "A series had not settled by the end of the run." }
+            { "SOLVER_EXCEPTION", L10n.T("The solver raised an exception and the run stopped early.") },
+            { "NAN_IN_SERIES", L10n.T("A recorded series contains NaN or infinity.") },
+            { "DIVERGENT", L10n.T("A recorded series grew without bound.") },
+            { "SUSTAINED_OSCILLATION", L10n.T("A series oscillates without decaying.") },
+            { "MV_SATURATED", L10n.T("A controller sat at its output limit for most of the run.") },
+            { "STEP_TOO_LARGE_TRANSIENT", L10n.T("A series jumps by more than half its range between adjacent steps.") },
+            { "SLOW_STEP", L10n.T("Each step took more than a second of wall time.") },
+            { "PID_ACTION_INVERTED", L10n.T("A controller consistently moved its output in the direction that increases the error.") },
+            { "RUN_ABORTED", L10n.T("The run stopped before reaching the configured duration.") },
+            { "NOT_SETTLED", L10n.T("A series had not settled by the end of the run.") }
         };
     }
 

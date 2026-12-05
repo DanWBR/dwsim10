@@ -345,12 +345,12 @@ public sealed class ResultsViewerPanel : DockPanel
         try
         {
             File.WriteAllText(path, BuildTable(','), Encoding.UTF8);
-            _flowsheet?.ShowMessage("Results exported to " + Path.GetFileName(path) + ".",
+            _flowsheet?.ShowMessage(L10n.T("Results exported to {0}.", Path.GetFileName(path)),
                 IFlowsheet.MessageType.Information);
         }
         catch (Exception ex)
         {
-            _flowsheet?.ShowMessage("Could not export the results: " + ex.Message,
+            _flowsheet?.ShowMessage(L10n.T("Could not export the results: {0}", ex.Message),
                 IFlowsheet.MessageType.GeneralError);
         }
     }

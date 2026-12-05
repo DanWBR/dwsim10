@@ -273,7 +273,7 @@ public sealed class BlackOilCompoundCreatorWindow : Window
             _tbOutput.Text = path;
 
             _status.Text = L10n.T("Saved to {0}. Restart DWSIM and select the Black Oil property package to use it.", path);
-            _flowsheet?.ShowMessage("Black-oil compound saved to " + path + ".", IFlowsheet.MessageType.Information);
+            _flowsheet?.ShowMessage(L10n.T("Black-oil compound saved to {0}.", path), IFlowsheet.MessageType.Information);
         }
         catch (Exception ex)
         {

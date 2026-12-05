@@ -24,6 +24,7 @@ Imports DWSIM.UnitOperations.UnitOperations.Auxiliary
 Imports DWSIM.Thermodynamics.BaseClasses
 Imports DWSIM.Interfaces.Enums
 Imports System.Linq
+Imports DWSIM.Localization
 
 Namespace SpecialOps
 
@@ -530,11 +531,11 @@ Namespace SpecialOps
 
                         If GraphicObject IsNot Nothing Then
 
-                            Throw New Exception(GraphicObject.Tag + ": error parsing expression - " + ex.Message)
+                            Throw New Exception(L10n.T("{0}: error parsing expression - {1}", GraphicObject.Tag, ex.Message))
 
                         Else
 
-                            Throw New Exception("Spec Logical Op: error parsing expression - " + ex.Message)
+                            Throw New Exception(L10n.T("Spec Logical Op: error parsing expression - {0}", ex.Message))
 
                         End If
 
@@ -559,9 +560,9 @@ Namespace SpecialOps
         ''' <summary>Readable names for the property identifiers, which are the .NET property names.</summary>
         Public Overrides Function GetPropertyDescription(prop As String) As String
             Select Case prop
-                Case "SpecMin" : Return "Target Variable Minimum"
-                Case "SpecMax" : Return "Target Variable Maximum"
-                Case "Expression" : Return "Expression"
+                Case "SpecMin" : Return L10n.T("Target Variable Minimum")
+                Case "SpecMax" : Return L10n.T("Target Variable Maximum")
+                Case "Expression" : Return L10n.T("Expression")
                 Case Else : Return MyBase.GetPropertyDescription(prop)
             End Select
         End Function

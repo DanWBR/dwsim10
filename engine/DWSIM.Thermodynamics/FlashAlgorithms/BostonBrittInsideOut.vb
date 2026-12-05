@@ -24,6 +24,7 @@ Imports DWSIM.MathOps.MathEx.Common
 Imports System.Threading.Tasks
 Imports System.Linq
 Imports DWSIM.SharedClasses
+Imports DWSIM.Localization
 
 Namespace PropertyPackages.Auxiliary.FlashAlgorithms
 
@@ -413,7 +414,7 @@ out:
         Public Overrides Function Flash_PH(ByVal Vz As Double(), ByVal P As Double, ByVal H As Double, ByVal Tref As Double, ByVal PP As PropertyPackages.PropertyPackage, Optional ByVal ReuseKI As Boolean = False, Optional ByVal PrevKi As Double() = Nothing) As Object
 
             If PP.EnthalpyEntropyCpCvCalculationMode = PropertyPackage.EnthalpyEntropyCpCvCalcMode.Ideal Then
-                Throw New Exception("Inside-Out PH Flash doesn't work with 'Ideal' Enthalpy/Cp calculation mode enabled. Please change it to 'Lee-Kesler' or 'Excess', or use another Flash Algorithm.")
+                Throw New Exception(L10n.T("Inside-Out PH Flash doesn't work with 'Ideal' Enthalpy/Cp calculation mode enabled. Please change it to 'Lee-Kesler' or 'Excess', or use another Flash Algorithm."))
             End If
 
             Dim d1, d2 As Date, dt As TimeSpan
@@ -1772,10 +1773,10 @@ final:      d2 = Date.Now
 
             'a single compound skips the loop (T is its saturation temperature) and its K values are 1 by definition
             If Not PP.AUX_IS_SINGLECOMP(Vz) Then
-                If PP.AUX_CheckTrivial(Ki, 0.01, Vz) Then Throw New Exception("PV Flash [IO]: Invalid result: converged to the trivial solution (T = " & T & " ).")
-                If NearTrivialRejected(Vz, P, T, V, Ki, PP) Then Throw New Exception("PV Flash [IO]: Invalid result: converged next to the trivial solution (T = " & T & " ).")
+                If PP.AUX_CheckTrivial(Ki, 0.01, Vz) Then Throw New Exception(L10n.T("PV Flash [IO]: Invalid result: converged to the trivial solution (T = {0} ).", T))
+                If NearTrivialRejected(Vz, P, T, V, Ki, PP) Then Throw New Exception(L10n.T("PV Flash [IO]: Invalid result: converged next to the trivial solution (T = {0} ).", T))
             End If
-            If SaturationPointRejected(Vz, T, P, V, Vx, Vy, PP) Then Throw New Exception("PV Flash [IO]: Invalid result: the feed doesn't have an incipient phase at T = " & T & " K (not a saturation point).")
+            If SaturationPointRejected(Vz, T, P, V, Vx, Vy, PP) Then Throw New Exception(L10n.T("PV Flash [IO]: Invalid result: the feed doesn't have an incipient phase at T = {0} K (not a saturation point).", T))
 
             WriteDebugInfo("PV Flash [IO]: Converged in " & ecount & " iterations. Time taken: " & dt.TotalMilliseconds & " ms. Error function value: " & AbsSum(fx))
 
@@ -2116,10 +2117,10 @@ final:      d2 = Date.Now
 
             'a single compound skips the loop (P is its vapour pressure) and its K values are 1 by definition
             If Not PP.AUX_IS_SINGLECOMP(Vz) Then
-                If PP.AUX_CheckTrivial(Ki, 0.01, Vz) Then Throw New Exception("TV Flash [IO]: Invalid result: converged to the trivial solution (P = " & P & " ).")
-                If NearTrivialRejected(Vz, P, T, V, Ki, PP) Then Throw New Exception("TV Flash [IO]: Invalid result: converged next to the trivial solution (P = " & P & " ).")
+                If PP.AUX_CheckTrivial(Ki, 0.01, Vz) Then Throw New Exception(L10n.T("TV Flash [IO]: Invalid result: converged to the trivial solution (P = {0} ).", P))
+                If NearTrivialRejected(Vz, P, T, V, Ki, PP) Then Throw New Exception(L10n.T("TV Flash [IO]: Invalid result: converged next to the trivial solution (P = {0} ).", P))
             End If
-            If SaturationPointRejected(Vz, T, P, V, Vx, Vy, PP) Then Throw New Exception("TV Flash [IO]: Invalid result: the feed doesn't have an incipient phase at P = " & P & " Pa (not a saturation point).")
+            If SaturationPointRejected(Vz, T, P, V, Vx, Vy, PP) Then Throw New Exception(L10n.T("TV Flash [IO]: Invalid result: the feed doesn't have an incipient phase at P = {0} Pa (not a saturation point).", P))
 
             WriteDebugInfo("TV Flash [IO]: Converged in " & ecount & " iterations. Time taken: " & dt.TotalMilliseconds & " ms. Error function value: " & AbsSum(fx))
 

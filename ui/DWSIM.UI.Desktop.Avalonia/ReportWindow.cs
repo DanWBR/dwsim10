@@ -45,8 +45,8 @@ namespace DWSIM.UI.Desktop.Avalonia
         private readonly TextBox _company = new(), _project = new(), _docNumber = new(), _revision = new(), _author = new(), _footerNote = new();
         private readonly TextBox _accent = new() { Width = 110, Watermark = "#RRGGBB" };
         private readonly Border _accentSwatch = new() { Width = 28, Height = 22, BorderThickness = new Thickness(1), BorderBrush = Brushes.Gray, VerticalAlignment = VerticalAlignment.Center };
-        private readonly ComboBox _pageSize = new() { ItemsSource = new[] { "A4", "Letter" }, HorizontalAlignment = HorizontalAlignment.Stretch };
-        private readonly ComboBox _orientation = new() { ItemsSource = new[] { "Portrait", "Landscape" }, HorizontalAlignment = HorizontalAlignment.Stretch };
+        private readonly ComboBox _pageSize = new() { ItemsSource = new[] { "A4", L10n.T("Letter") }, HorizontalAlignment = HorizontalAlignment.Stretch };
+        private readonly ComboBox _orientation = new() { ItemsSource = new[] { L10n.T("Portrait"), L10n.T("Landscape") }, HorizontalAlignment = HorizontalAlignment.Stretch };
         private readonly ComboBox _units = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
         private readonly ComboBox _font = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
         private readonly ComboBox _numberFormat = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
@@ -68,7 +68,7 @@ namespace DWSIM.UI.Desktop.Avalonia
         private readonly TabControl _sectionTabs = new();
         private readonly CheckBox _enabled = new() { Content = "Include this section" };
         private readonly TextBox _heading = new();
-        private readonly ComboBox _sectionOrientation = new() { ItemsSource = new[] { "Same as the report", "Portrait", "Landscape" }, HorizontalAlignment = HorizontalAlignment.Stretch };
+        private readonly ComboBox _sectionOrientation = new() { ItemsSource = new[] { L10n.T("Same as the report"), L10n.T("Portrait"), L10n.T("Landscape") }, HorizontalAlignment = HorizontalAlignment.Stretch };
         private readonly CheckBox _pageBreak = new() { Content = "Start on a new page" };
         private readonly StackPanel _options = new() { Spacing = 6 };
         private readonly StackPanel _objects = new() { Spacing = 1 };
@@ -84,7 +84,7 @@ namespace DWSIM.UI.Desktop.Avalonia
         private readonly Button _prev = new() { Content = "<", MinWidth = 40 };
         private readonly Button _next = new() { Content = ">", MinWidth = 40 };
         private readonly TextBlock _pageLabel = new() { Text = "Page 0 of 0", VerticalAlignment = VerticalAlignment.Center };
-        private readonly ComboBox _zoom = new() { ItemsSource = new[] { "Fit page", "Fit width", "50%", "75%", "100%", "150%", "200%" }, MinWidth = 120 };
+        private readonly ComboBox _zoom = new() { ItemsSource = new[] { L10n.T("Fit page"), L10n.T("Fit width"), "50%", "75%", "100%", "150%", "200%" }, MinWidth = 120 };
         private readonly Image _image = new() { Stretch = Stretch.Fill, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(8) };
         private readonly ScrollViewer _scroll = new() { HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Background = new SolidColorBrush(Color.FromRgb(160, 160, 160)) };
         private readonly TextBox _warnings = new() { IsReadOnly = true, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MaxHeight = 80, IsVisible = false };
@@ -186,7 +186,7 @@ namespace DWSIM.UI.Desktop.Avalonia
             _delete.Click += (_, _) => Delete();
 
             var reportRow = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Height = TopRowHeight };
-            reportRow.Children.Add(new TextBlock { Text = "Report", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) });
+            reportRow.Children.Add(new TextBlock { Text = L10n.T("Report"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) });
             _report.VerticalAlignment = VerticalAlignment.Center;
             Grid.SetColumn(_report, 1);
             reportRow.Children.Add(_report);
@@ -710,6 +710,7 @@ namespace DWSIM.UI.Desktop.Avalonia
             {
                 var value = entry.Option(opt.Name, opt.Default);
                 var combo = new ComboBox { ItemsSource = opt.Choices.ToList(), HorizontalAlignment = HorizontalAlignment.Stretch };
+                global::DWSIM.UI.Shared.Avalonia.AvaloniaEditorExtensions.TranslateOptions(combo, opt.Choices);
                 combo.SelectedIndex = Math.Max(0, opt.Choices.IndexOf(opt.Choices.Contains(value) ? value : opt.Default));
                 combo.SelectionChanged += (_, _) => { if (_loading || combo.SelectedItem == null) return; entry.Set(opt.Name, combo.SelectedItem); QueuePreview(); };
                 editor = combo;

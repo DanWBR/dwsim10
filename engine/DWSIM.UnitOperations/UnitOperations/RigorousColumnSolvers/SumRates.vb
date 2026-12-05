@@ -23,6 +23,7 @@ Imports DWSIM.UnitOperations.UnitOperations.Auxiliary
 Imports DWSIM.UnitOperations.UnitOperations.Auxiliary.SepOps
 Imports DWSIM.UnitOperations.UnitOperations.Auxiliary.SepOps.SolvingMethods
 Imports System.Math
+Imports DWSIM.Localization
 
 Namespace UnitOperations.Auxiliary.SepOps.SolvingMethods
 
@@ -469,7 +470,7 @@ Namespace UnitOperations.Auxiliary.SepOps.SolvingMethods
                         sumx(i) += lc(i)(j)
                     Next
                     If Double.IsNaN(sumx(i)) Then
-                        Throw New Exception(String.Format("Failed to update liquid phase composition on stage {0}", i))
+                        Throw New Exception(L10n.T("Failed to update liquid phase composition on stage {0}", i))
                     End If
                 Next
 
@@ -964,7 +965,7 @@ Namespace UnitOperations.Auxiliary.SepOps.SolvingMethods
             For Each Ki In K
                 If pp.AUX_CheckTrivial(Ki) Then
                     IObj?.Paragraphs.Add("Invalid result - converged to the trivial solution.")
-                    Throw New Exception("Invalid result - converged to the trivial solution.")
+                    Throw New Exception(L10n.T("Invalid result - converged to the trivial solution."))
                 End If
             Next
 

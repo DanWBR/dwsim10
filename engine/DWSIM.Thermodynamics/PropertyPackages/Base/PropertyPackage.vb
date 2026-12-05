@@ -45,6 +45,7 @@ Imports DWSIM.Interfaces.Enums
 Imports DWSIM.SharedClasses
 
 Imports props = DWSIM.Thermodynamics.PropertyPackages.Auxiliary.PROPS
+Imports DWSIM.Localization
 
 Namespace PropertyPackages
 
@@ -729,22 +730,22 @@ Namespace PropertyPackages
                 For Each c In CurrentMaterialStream.Phases(0).Compounds.Values
                     Dim cp = c.ConstantProperties
                     If cp.Molar_Weight = 0.0 Then
-                        Flowsheet?.ShowMessage(String.Format("Compound '{0}' is missing its Molar Weight, equilibrium calculations may fail", cp.Name), IFlowsheet.MessageType.Warning)
+                        Flowsheet?.ShowMessage(L10n.T("Compound '{0}' is missing its Molar Weight, equilibrium calculations may fail", cp.Name), IFlowsheet.MessageType.Warning)
                     End If
                     If cp.Critical_Temperature = 0.0 Then
-                        Flowsheet?.ShowMessage(String.Format("Compound '{0}' is missing its Critical Temperature, equilibrium calculations may fail", cp.Name), IFlowsheet.MessageType.Warning)
+                        Flowsheet?.ShowMessage(L10n.T("Compound '{0}' is missing its Critical Temperature, equilibrium calculations may fail", cp.Name), IFlowsheet.MessageType.Warning)
                     End If
                     If cp.Critical_Pressure = 0.0 Then
-                        Flowsheet?.ShowMessage(String.Format("Compound '{0}' is missing its Critical Pressure, equilibrium calculations may fail", cp.Name), IFlowsheet.MessageType.Warning)
+                        Flowsheet?.ShowMessage(L10n.T("Compound '{0}' is missing its Critical Pressure, equilibrium calculations may fail", cp.Name), IFlowsheet.MessageType.Warning)
                     End If
                     If cp.Acentric_Factor = 0.0 Then
-                        Flowsheet?.ShowMessage(String.Format("Compound '{0}' is missing its Acentric Factor, equilibrium calculations may fail", cp.Name), IFlowsheet.MessageType.Warning)
+                        Flowsheet?.ShowMessage(L10n.T("Compound '{0}' is missing its Acentric Factor, equilibrium calculations may fail", cp.Name), IFlowsheet.MessageType.Warning)
                     End If
                     If cp.Normal_Boiling_Point = 0.0 Then
-                        Flowsheet?.ShowMessage(String.Format("Compound '{0}' is missing its Normal Boiling Point, equilibrium calculations may fail", cp.Name), IFlowsheet.MessageType.Warning)
+                        Flowsheet?.ShowMessage(L10n.T("Compound '{0}' is missing its Normal Boiling Point, equilibrium calculations may fail", cp.Name), IFlowsheet.MessageType.Warning)
                     End If
                     If cp.TemperatureOfFusion = 0.0 Then
-                        Flowsheet?.ShowMessage(String.Format("Compound '{0}' is missing its Temperature of Fusion, equilibrium calculations with solid phase may fail", cp.Name), IFlowsheet.MessageType.Warning)
+                        Flowsheet?.ShowMessage(L10n.T("Compound '{0}' is missing its Temperature of Fusion, equilibrium calculations with solid phase may fail", cp.Name), IFlowsheet.MessageType.Warning)
                     End If
                 Next
 
@@ -1882,7 +1883,7 @@ Namespace PropertyPackages
         ''' <returns></returns>
         Public Overridable Function DW_CalcFugCoeff(Vz As Double(), T As Double, V As Double) As Double()
 
-            Throw New NotImplementedException("Fugacity coefficient calculation with T and V is not implemented by this Property Package.")
+            Throw New NotImplementedException(L10n.T("Fugacity coefficient calculation with T and V is not implemented by this Property Package."))
 
         End Function
 
@@ -1895,7 +1896,7 @@ Namespace PropertyPackages
         ''' <returns></returns>
         Public Overridable Function DW_CalcP(Vz As Double(), T As Double, V As Double) As Double
 
-            Throw New NotImplementedException("Pressure calculation with T and V is not implemented by this Property Package.")
+            Throw New NotImplementedException(L10n.T("Pressure calculation with T and V is not implemented by this Property Package."))
 
         End Function
 
@@ -2352,14 +2353,14 @@ Namespace PropertyPackages
                             Me.CurrentMaterialStream.Phases(0).Properties.bubbleTemperature = myres(4)
                         End If
                     Catch ex As Exception
-                        Me.CurrentMaterialStream.Flowsheet.ShowMessage("Bubble Temperature calculation error: " & ex.Message.ToString, Interfaces.IFlowsheet.MessageType.GeneralError)
+                        Me.CurrentMaterialStream.Flowsheet.ShowMessage(L10n.T("Bubble Temperature calculation error: {0}", ex.Message.ToString), Interfaces.IFlowsheet.MessageType.GeneralError)
                     End Try
                     Try
                         Dim Vz As Double() = Me.RET_VMOL(Phase.Mixture)
                         result = Me.FlashBase.Flash_PV(Vz, P, 1.0, T, Me)(4)
                         Me.CurrentMaterialStream.Phases(0).Properties.dewTemperature = result
                     Catch ex As Exception
-                        Me.CurrentMaterialStream.Flowsheet.ShowMessage("Dew Temperature calculation error: " & ex.Message.ToString, Interfaces.IFlowsheet.MessageType.GeneralError)
+                        Me.CurrentMaterialStream.Flowsheet.ShowMessage(L10n.T("Dew Temperature calculation error: {0}", ex.Message.ToString), Interfaces.IFlowsheet.MessageType.GeneralError)
                     End Try
                     Try
                         Dim Vz As Double() = Me.RET_VMOL(Phase.Mixture)
@@ -2374,14 +2375,14 @@ Namespace PropertyPackages
                             Me.CurrentMaterialStream.Phases(0).Properties.bubblePressure = myres(4)
                         End If
                     Catch ex As Exception
-                        Me.CurrentMaterialStream.Flowsheet.ShowMessage("Bubble Pressure calculation error: " & ex.Message.ToString, Interfaces.IFlowsheet.MessageType.GeneralError)
+                        Me.CurrentMaterialStream.Flowsheet.ShowMessage(L10n.T("Bubble Pressure calculation error: {0}", ex.Message.ToString), Interfaces.IFlowsheet.MessageType.GeneralError)
                     End Try
                     Try
                         Dim Vz As Double() = Me.RET_VMOL(Phase.Mixture)
                         result = Me.FlashBase.Flash_TV(Vz, T, 1.0, P, Me)(4)
                         Me.CurrentMaterialStream.Phases(0).Properties.dewPressure = result
                     Catch ex As Exception
-                        Me.CurrentMaterialStream.Flowsheet.ShowMessage("Dew Pressure calculation error: " & ex.Message.ToString, Interfaces.IFlowsheet.MessageType.GeneralError)
+                        Me.CurrentMaterialStream.Flowsheet.ShowMessage(L10n.T("Dew Pressure calculation error: {0}", ex.Message.ToString), Interfaces.IFlowsheet.MessageType.GeneralError)
                     End Try
                 End If
             End If
@@ -2886,8 +2887,7 @@ Namespace PropertyPackages
                 maxdev = Math.Max(maxdev, Math.Abs(s - Vz(i)))
             Next
             If maxdev > 0.001 OrElse Double.IsNaN(maxdev) Then
-                Throw New Exception(String.Format("{0}: the PT flash at T = {1} K and P = {2} Pa returned phases that do not add up to the feed (largest mole fraction error {3}).",
-                                                  ComponentName, T, P, maxdev.ToString("G3")))
+                Throw New Exception(L10n.T("{0}: the PT flash at T = {1} K and P = {2} Pa returned phases that do not add up to the feed (largest mole fraction error {3}).", ComponentName, T, P, maxdev.ToString("G3")))
             End If
         End Sub
 
@@ -2946,8 +2946,8 @@ Namespace PropertyPackages
                             T = Me.CurrentMaterialStream.Phases(0).Properties.temperature.GetValueOrDefault
                             P = Me.CurrentMaterialStream.Phases(0).Properties.pressure.GetValueOrDefault
 
-                            If Not T.IsValid Or Not P.IsValid Then Throw New ArgumentException("TP Flash: " & Calculator.GetLocalString("ErrorInvalidFlashSpecValue"))
-                            If Not T.IsPositive Or Not P.IsPositive Then Throw New ArgumentException("TP Flash: " & Calculator.GetLocalString("ErrorInvalidFlashSpecValue"))
+                            If Not T.IsValid Or Not P.IsValid Then Throw New ArgumentException(L10n.T("TP Flash: {0}", Calculator.GetLocalString("ErrorInvalidFlashSpecValue")))
+                            If Not T.IsPositive Or Not P.IsPositive Then Throw New ArgumentException(L10n.T("TP Flash: {0}", Calculator.GetLocalString("ErrorInvalidFlashSpecValue")))
 
                             Dim ige As Double = 0
                             Dim fge As Double = 0
@@ -3097,9 +3097,9 @@ Namespace PropertyPackages
                                     Dim dgtol As Double = Me.FlashBase.FlashSettings(Enums.FlashSetting.ValidationGibbsTolerance).ToDoubleFromInvariant()
 
                                     If dge > 0.0# And Math.Abs(dge / ige * 100) > Math.Abs(dgtol) Then
-                                        Dim ex As New Exception(Calculator.GetLocalString("InvalidFlashResult") & "(DGE = " & dge & " kJ/kg, " & Format(dge / ige * 100, "0.00") & "%)")
-                                        ex.Data.Add("DetailedDescription", "The calculated phase and composition distribution is invalid (increased Gibbs Free Energy).")
-                                        ex.Data.Add("UserAction", "Try another Property Package and/or Flash Algorithm.")
+                                        Dim ex As New Exception(L10n.T("{0}(DGE = {1} kJ/kg, {2}%)", Calculator.GetLocalString("InvalidFlashResult"), dge, Format(dge / ige * 100, "0.00")))
+                                        ex.Data.Add("DetailedDescription", L10n.T("The calculated phase and composition distribution is invalid (increased Gibbs Free Energy)."))
+                                        ex.Data.Add("UserAction", L10n.T("Try another Property Package and/or Flash Algorithm."))
                                         Throw ex
                                     End If
 
@@ -3272,8 +3272,8 @@ Namespace PropertyPackages
                             T = Me.CurrentMaterialStream.Phases(0).Properties.temperature.GetValueOrDefault
                             P = Me.CurrentMaterialStream.Phases(0).Properties.pressure.GetValueOrDefault
 
-                            If Not T.IsValid Or Not xv.IsValid Then Throw New ArgumentException("TVF Flash: " & Calculator.GetLocalString("ErrorInvalidFlashSpecValue"))
-                            If Not T.IsPositive Or xv.IsNegative Then Throw New ArgumentException("TVF Flash: " & Calculator.GetLocalString("ErrorInvalidFlashSpecValue"))
+                            If Not T.IsValid Or Not xv.IsValid Then Throw New ArgumentException(L10n.T("TVF Flash: {0}", Calculator.GetLocalString("ErrorInvalidFlashSpecValue")))
+                            If Not T.IsPositive Or xv.IsNegative Then Throw New ArgumentException(L10n.T("TVF Flash: {0}", Calculator.GetLocalString("ErrorInvalidFlashSpecValue")))
 
                             If Double.IsNaN(P) Or Double.IsInfinity(P) Then P = 0.0#
 
@@ -3429,7 +3429,7 @@ Namespace PropertyPackages
 
                             If Double.IsNaN(H) Or Double.IsInfinity(H) Then H = Me.CurrentMaterialStream.Phases(0).Properties.molar_enthalpy.GetValueOrDefault / Me.CurrentMaterialStream.Phases(0).Properties.molecularWeight.GetValueOrDefault
 
-                            If Not T.IsValid Or Not H.IsValid Then Throw New ArgumentException("PH Flash: " & Calculator.GetLocalString("ErrorInvalidFlashSpecValue"))
+                            If Not T.IsValid Or Not H.IsValid Then Throw New ArgumentException(L10n.T("PH Flash: {0}", Calculator.GetLocalString("ErrorInvalidFlashSpecValue")))
                             'If Not T.IsPositive Then Throw New ArgumentException("PH Flash: " & Calculator.GetLocalString("ErrorInvalidFlashSpecValue"))
 
                             Dim ms_ph = TryCast(Me.CurrentMaterialStream, Streams.MaterialStream)
@@ -3562,7 +3562,7 @@ redirect:                   IObj?.SetCurrent()
 
                             If Double.IsNaN(S) Or Double.IsInfinity(S) Then S = Me.CurrentMaterialStream.Phases(0).Properties.molar_entropy.GetValueOrDefault / Me.CurrentMaterialStream.Phases(0).Properties.molecularWeight.GetValueOrDefault
 
-                            If Not T.IsValid Or Not S.IsValid Then Throw New ArgumentException("PS Flash: " & Calculator.GetLocalString("ErrorInvalidFlashSpecValue"))
+                            If Not T.IsValid Or Not S.IsValid Then Throw New ArgumentException(L10n.T("PS Flash: {0}", Calculator.GetLocalString("ErrorInvalidFlashSpecValue")))
                             'If Not T.IsPositive Then Throw New ArgumentException("PS Flash: " & Calculator.GetLocalString("ErrorInvalidFlashSpecValue"))
 
                             Dim ms_ps = TryCast(Me.CurrentMaterialStream, Streams.MaterialStream)
@@ -3702,8 +3702,8 @@ redirect2:                  IObj?.SetCurrent()
                             T = Me.CurrentMaterialStream.Phases(0).Properties.temperature.GetValueOrDefault
                             P = Me.CurrentMaterialStream.Phases(0).Properties.pressure.GetValueOrDefault
 
-                            If Not P.IsValid Or Not xv.IsValid Then Throw New ArgumentException("PVF Flash: " & Calculator.GetLocalString("ErrorInvalidFlashSpecValue"))
-                            If Not P.IsPositive Or xv.IsNegative Then Throw New ArgumentException("PVF Flash: " & Calculator.GetLocalString("ErrorInvalidFlashSpecValue"))
+                            If Not P.IsValid Or Not xv.IsValid Then Throw New ArgumentException(L10n.T("PVF Flash: {0}", Calculator.GetLocalString("ErrorInvalidFlashSpecValue")))
+                            If Not P.IsPositive Or xv.IsNegative Then Throw New ArgumentException(L10n.T("PVF Flash: {0}", Calculator.GetLocalString("ErrorInvalidFlashSpecValue")))
 
                             Dim Vx, Vx2, Vy, Vs As Double()
 
@@ -3950,52 +3950,52 @@ redirect2:                  IObj?.SetCurrent()
 
         <System.Obsolete>
         Public Overridable Function DW_CalcMassaEspecifica_ISOL(ByVal Phase1 As Phase, ByVal T As Double, ByVal P As Double, Optional ByVal Pvp As Double = 0) As Double
-            Throw New Exception("Obsolete function")
+            Throw New Exception(L10n.T("Obsolete function"))
         End Function
 
         <System.Obsolete>
         Public Overridable Function DW_CalcViscosidadeDinamica_ISOL(ByVal Phase1 As Phase, ByVal T As Double, ByVal P As Double) As Double
-            Throw New Exception("Obsolete function")
+            Throw New Exception(L10n.T("Obsolete function"))
         End Function
 
         <System.Obsolete>
         Public Overridable Function DW_CalcTensaoSuperficial_ISOL(ByVal Phase1 As Phase, ByVal T As Double, ByVal P As Double) As Double
-            Throw New Exception("Obsolete function")
+            Throw New Exception(L10n.T("Obsolete function"))
         End Function
 
         <System.Obsolete>
         Public Overridable Function DW_CalcEquilibrio_ISOL(ByVal spec1 As FlashSpec, ByVal spec2 As FlashSpec, ByVal val1 As Double, ByVal val2 As Double, ByVal estimate As Double) As Object
-            Throw New Exception("Obsolete function")
+            Throw New Exception(L10n.T("Obsolete function"))
         End Function
 
         <System.Obsolete>
         Public Overridable Function DW_CalcEnergyFlowMistura_ISOL(ByVal T As Double, ByVal P As Double) As Double
-            Throw New Exception("Obsolete function")
+            Throw New Exception(L10n.T("Obsolete function"))
         End Function
 
         <System.Obsolete>
         Public Overridable Function DW_CalcCp_ISOL(ByVal Phase1 As PropertyPackages.Phase, ByVal T As Double, ByVal P As Double) As Double
-            Throw New Exception("Obsolete function")
+            Throw New Exception(L10n.T("Obsolete function"))
         End Function
 
         <System.Obsolete>
         Public Overridable Function DW_CalcCv_ISOL(ByVal Phase1 As PropertyPackages.Phase, ByVal T As Double, ByVal P As Double) As Double
-            Throw New Exception("Obsolete function")
+            Throw New Exception(L10n.T("Obsolete function"))
         End Function
 
         <System.Obsolete>
         Public Overridable Function DW_CalcK_ISOL(ByVal Phase1 As PropertyPackages.Phase, ByVal T As Double, ByVal P As Double) As Double
-            Throw New Exception("Obsolete function")
+            Throw New Exception(L10n.T("Obsolete function"))
         End Function
 
         <System.Obsolete>
         Public Overridable Function DW_CalcMM_ISOL(ByVal Phase1 As PropertyPackages.Phase, ByVal T As Double, ByVal P As Double) As Double
-            Throw New Exception("Obsolete function")
+            Throw New Exception(L10n.T("Obsolete function"))
         End Function
 
         <System.Obsolete>
         Public Overridable Function DW_CalcPVAP_ISOL(ByVal T As Double) As Double
-            Throw New Exception("Obsolete function")
+            Throw New Exception(L10n.T("Obsolete function"))
         End Function
 
         Private Sub CalculateCriticalPointForEnvelope(
@@ -5035,7 +5035,7 @@ redirect2:                  IObj?.SetCurrent()
                                         SB1.Add(Me.DW_CalcEntropy(curL1, T, tmp2(4), State.Liquid))
                                         VB1.Add(1 / Me.AUX_LIQDENS(T, curL1) * Me.AUX_MMM(curL1))
                                     Catch ex As Exception
-                                        Flowsheet?.ShowMessage("Phase Envelope generation: Bubble L1 instability flash failed at T=" & T.ToString("G6") & " K: " & ex.Message, IFlowsheet.MessageType.Warning)
+                                        Flowsheet?.ShowMessage(L10n.T("Phase Envelope generation: Bubble L1 instability flash failed at T={0} K: {1}", T.ToString("G6"), ex.Message), IFlowsheet.MessageType.Warning)
                                     End Try
                                     Try
                                         tmp2 = Me.FlashBase.Flash_TV(curL2, T, 0.0#, P * 1.05, Me)
@@ -5045,7 +5045,7 @@ redirect2:                  IObj?.SetCurrent()
                                         SB2.Add(Me.DW_CalcEntropy(curL2, T, tmp2(4), State.Liquid))
                                         VB2.Add(1 / Me.AUX_LIQDENS(T, curL2) * Me.AUX_MMM(curL2))
                                     Catch ex As Exception
-                                        Flowsheet?.ShowMessage("Phase Envelope generation: Bubble L2 instability flash failed at T=" & T.ToString("G6") & " K: " & ex.Message, IFlowsheet.MessageType.Warning)
+                                        Flowsheet?.ShowMessage(L10n.T("Phase Envelope generation: Bubble L2 instability flash failed at T={0} K: {1}", T.ToString("G6"), ex.Message), IFlowsheet.MessageType.Warning)
                                     End Try
                                 End If
                             Else
@@ -5092,7 +5092,7 @@ redirect2:                  IObj?.SetCurrent()
                                 Dim Presult = CDbl(tmp2(4))
                                 Dim bubPdeviation = If(Pguess > 0, Math.Abs(Presult - Pguess) / Pguess, 0.0)
                                 If bubbleNearCP AndAlso bubPdeviation > 0.03 Then
-                                    Flowsheet?.ShowMessage("Phase Envelope generation: Bubble TVF point rejected (P=" & Presult.ToString("G6") & " vs expected " & Pguess.ToString("G6") & ")", IFlowsheet.MessageType.Warning)
+                                    Flowsheet?.ShowMessage(L10n.T("Phase Envelope generation: Bubble TVF point rejected (P={0} vs expected {1})", Presult.ToString("G6"), Pguess.ToString("G6")), IFlowsheet.MessageType.Warning)
                                     consecutiveFailures += 1
                                     If consecutiveFailures >= 10 Then Exit Do
                                     T = (T + TVB(TVB.Count - 1)) / 2.0
@@ -5109,7 +5109,7 @@ redirect2:                  IObj?.SetCurrent()
                                 beta = (Math.Log(PB(PB.Count - 1) / 101325) - Math.Log(PB(PB.Count - 2) / 101325)) / (Math.Log(TVB(TVB.Count - 1)) - Math.Log(TVB(TVB.Count - 2)))
                                 consecutiveFailures = 0
                             Catch ex As Exception
-                                Flowsheet?.ShowMessage("Phase Envelope generation: Bubble TVF flash failed at T=" & T.ToString("G6") & " K: " & ex.Message, IFlowsheet.MessageType.Warning)
+                                Flowsheet?.ShowMessage(L10n.T("Phase Envelope generation: Bubble TVF flash failed at T={0} K: {1}", T.ToString("G6"), ex.Message), IFlowsheet.MessageType.Warning)
                                 consecutiveFailures += 1
                                 If consecutiveFailures >= 10 Then
                                     ' Far from the critical point the liquid can have no bubble point over a whole range
@@ -5231,7 +5231,7 @@ redirect2:                  IObj?.SetCurrent()
                                             VB.Add(1 / Me.AUX_LIQDENS(T, Vz, P, P) * Me.AUX_MMM(Phase.Mixture))
                                             KI = rOk(6)
                                             bubK.Add(DirectCast(KI.Clone(), Double()))
-                                            Flowsheet?.ShowMessage("Phase Envelope generation: the liquid doesn't have a stable bubble point from " & tFail.ToString("G6") & " K down; the bubble line starts at " & tOk.ToString("G6") & " K.", IFlowsheet.MessageType.Warning)
+                                            Flowsheet?.ShowMessage(L10n.T("Phase Envelope generation: the liquid doesn't have a stable bubble point from {0} K down; the bubble line starts at {1} K.", tFail.ToString("G6"), tOk.ToString("G6")), IFlowsheet.MessageType.Warning)
                                             T += options.BubbleCurveDeltaT
                                             beta = 10.0
                                             consecutiveFailures = 0
@@ -5275,7 +5275,7 @@ redirect2:                  IObj?.SetCurrent()
                                 Dim Tresult = CDbl(tmp2(4))
                                 Dim bubTdeviation = If(Tguess > 0, Math.Abs(Tresult - Tguess) / Tguess, 0.0)
                                 If bubbleNearCP AndAlso bubTdeviation > 0.02 Then
-                                    Flowsheet?.ShowMessage("Phase Envelope generation: Bubble PVF point rejected (T=" & Tresult.ToString("G6") & " vs expected " & Tguess.ToString("G6") & ")", IFlowsheet.MessageType.Warning)
+                                    Flowsheet?.ShowMessage(L10n.T("Phase Envelope generation: Bubble PVF point rejected (T={0} vs expected {1})", Tresult.ToString("G6"), Tguess.ToString("G6")), IFlowsheet.MessageType.Warning)
                                     consecutiveFailures += 1
                                     If consecutiveFailures >= 10 Then Exit Do
                                     P = (P + PB(PB.Count - 1)) / 2.0
@@ -5292,7 +5292,7 @@ redirect2:                  IObj?.SetCurrent()
                                 beta = (Math.Log(PB(PB.Count - 1) / 101325) - Math.Log(PB(PB.Count - 2) / 101325)) / (Math.Log(TVB(TVB.Count - 1)) - Math.Log(TVB(TVB.Count - 2)))
                                 consecutiveFailures = 0
                             Catch ex As Exception
-                                Flowsheet?.ShowMessage("Phase Envelope generation: Bubble PVF flash failed at P=" & P.ToString("G6") & " Pa: " & ex.Message, IFlowsheet.MessageType.Warning)
+                                Flowsheet?.ShowMessage(L10n.T("Phase Envelope generation: Bubble PVF flash failed at P={0} Pa: {1}", P.ToString("G6"), ex.Message), IFlowsheet.MessageType.Warning)
                                 consecutiveFailures += 1
                                 If consecutiveFailures >= 10 Then Exit Do
                                 Dim lastGoodP = PB(PB.Count - 1)
@@ -5336,7 +5336,7 @@ redirect2:                  IObj?.SetCurrent()
                                         SB1.Add(Me.DW_CalcEntropy(curL1, T, tmp2(4), State.Liquid))
                                         VB1.Add(1 / Me.AUX_LIQDENS(T, curL1) * Me.AUX_MMM(curL1))
                                     Catch ex As Exception
-                                        Flowsheet?.ShowMessage("Phase Envelope generation: Bubble L1 instability flash failed at T=" & T.ToString("G6") & " K: " & ex.Message, IFlowsheet.MessageType.Warning)
+                                        Flowsheet?.ShowMessage(L10n.T("Phase Envelope generation: Bubble L1 instability flash failed at T={0} K: {1}", T.ToString("G6"), ex.Message), IFlowsheet.MessageType.Warning)
                                     End Try
                                     Try
                                         tmp2 = Me.FlashBase.Flash_TV(curL2, T, 0.0#, P * 1.05, Me)
@@ -5346,7 +5346,7 @@ redirect2:                  IObj?.SetCurrent()
                                         SB2.Add(Me.DW_CalcEntropy(curL2, T, tmp2(4), State.Liquid))
                                         VB2.Add(1 / Me.AUX_LIQDENS(T, curL2) * Me.AUX_MMM(curL2))
                                     Catch ex As Exception
-                                        Flowsheet?.ShowMessage("Phase Envelope generation: Bubble L2 instability flash failed at T=" & T.ToString("G6") & " K: " & ex.Message, IFlowsheet.MessageType.Warning)
+                                        Flowsheet?.ShowMessage(L10n.T("Phase Envelope generation: Bubble L2 instability flash failed at T={0} K: {1}", T.ToString("G6"), ex.Message), IFlowsheet.MessageType.Warning)
                                     End Try
                                 End If
                             Else
@@ -5581,7 +5581,7 @@ redirect2:                  IObj?.SetCurrent()
                                    maxAbsLnK(DirectCast(tmp2(6), Double())) < 0.5 * maxAbsLnK(KI) Then Exit Do
                                 Dim dewPdeviation = If(Pguess > 0, Math.Abs(Presult - Pguess) / Pguess, 0.0)
                                 If dewValidate AndAlso dewPdeviation > 0.03 Then
-                                    Flowsheet?.ShowMessage("Phase Envelope generation: Dew TVF point rejected (P=" & Presult.ToString("G6") & " vs expected " & Pguess.ToString("G6") & ")", IFlowsheet.MessageType.Warning)
+                                    Flowsheet?.ShowMessage(L10n.T("Phase Envelope generation: Dew TVF point rejected (P={0} vs expected {1})", Presult.ToString("G6"), Pguess.ToString("G6")), IFlowsheet.MessageType.Warning)
                                     consecutiveFailures += 1
                                     If consecutiveFailures >= 10 Then Exit Do
                                     T = (T + TVD(TVD.Count - 1)) / 2.0
@@ -5597,7 +5597,7 @@ redirect2:                  IObj?.SetCurrent()
                                 dewK.Add(DirectCast(KI.Clone(), Double()))
                                 consecutiveFailures = 0
                             Catch ex As Exception
-                                Flowsheet?.ShowMessage("Phase Envelope generation: Dew TVF flash failed at T=" & T.ToString("G6") & " K: " & ex.Message, IFlowsheet.MessageType.Warning)
+                                Flowsheet?.ShowMessage(L10n.T("Phase Envelope generation: Dew TVF flash failed at T={0} K: {1}", T.ToString("G6"), ex.Message), IFlowsheet.MessageType.Warning)
                                 consecutiveFailures += 1
                                 If consecutiveFailures >= 10 Then Exit Do
                                 Dim lastGoodT = TVD(TVD.Count - 1)
@@ -5663,7 +5663,7 @@ redirect2:                  IObj?.SetCurrent()
                                 If stopAtCP AndAlso Tresult > TCR AndAlso P < PCR AndAlso TVD(TVD.Count - 1) < TCR Then Exit Do
                                 Dim dewTdeviation = If(Tguess > 0, Math.Abs(Tresult - Tguess) / Tguess, 0.0)
                                 If dewValidate AndAlso dewTdeviation > 0.02 Then
-                                    Flowsheet?.ShowMessage("Phase Envelope generation: Dew PVF point rejected (T=" & Tresult.ToString("G6") & " vs expected " & Tguess.ToString("G6") & ")", IFlowsheet.MessageType.Warning)
+                                    Flowsheet?.ShowMessage(L10n.T("Phase Envelope generation: Dew PVF point rejected (T={0} vs expected {1})", Tresult.ToString("G6"), Tguess.ToString("G6")), IFlowsheet.MessageType.Warning)
                                     consecutiveFailures += 1
                                     If consecutiveFailures >= 10 Then Exit Do
                                     P = (P + PO(PO.Count - 1)) / 2.0
@@ -5679,7 +5679,7 @@ redirect2:                  IObj?.SetCurrent()
                                 dewK.Add(DirectCast(KI.Clone(), Double()))
                                 consecutiveFailures = 0
                             Catch ex As Exception
-                                Flowsheet?.ShowMessage("Phase Envelope generation: Dew PVF flash failed at P=" & P.ToString("G6") & " Pa: " & ex.Message, IFlowsheet.MessageType.Warning)
+                                Flowsheet?.ShowMessage(L10n.T("Phase Envelope generation: Dew PVF flash failed at P={0} Pa: {1}", P.ToString("G6"), ex.Message), IFlowsheet.MessageType.Warning)
                                 consecutiveFailures += 1
                                 If consecutiveFailures >= 10 Then Exit Do
                                 Dim lastGoodP = PO(PO.Count - 1)
@@ -5982,7 +5982,7 @@ redirect2:                  IObj?.SetCurrent()
                             T = TQ(TQ.Count - 1)
                             KI = tmp2(6)
                         Catch ex As Exception
-                            Flowsheet?.ShowMessage("Phase Envelope generation: Quality line flash failed at P=" & P.ToString("G6") & " Pa: " & ex.Message, IFlowsheet.MessageType.Warning)
+                            Flowsheet?.ShowMessage(L10n.T("Phase Envelope generation: Quality line flash failed at P={0} Pa: {1}", P.ToString("G6"), ex.Message), IFlowsheet.MessageType.Warning)
                         Finally
                             If options.QualityValue < 0.5 Then
                                 P = P + options.BubbleCurveDeltaP
@@ -6000,7 +6000,7 @@ redirect2:                  IObj?.SetCurrent()
                                 KI = tmp2(6)
                                 beta = (Math.Log(PQ(PQ.Count - 1) / 101325) - Math.Log(PQ(PQ.Count - 2) / 101325)) / (Math.Log(TQ(TQ.Count - 1)) - Math.Log(TQ(TQ.Count - 2)))
                             Catch ex As Exception
-                                Flowsheet?.ShowMessage("Phase Envelope generation: Quality line TVF flash failed at T=" & T.ToString("G6") & " K: " & ex.Message, IFlowsheet.MessageType.Warning)
+                                Flowsheet?.ShowMessage(L10n.T("Phase Envelope generation: Quality line TVF flash failed at T={0} K: {1}", T.ToString("G6"), ex.Message), IFlowsheet.MessageType.Warning)
                             Finally
                                 If Math.Abs(T - TCR) / TCR < 0.1 And Math.Abs(P - PCR) / PCR < 0.2 Then
                                     If options.QualityValue < 0.5 Then
@@ -6025,7 +6025,7 @@ redirect2:                  IObj?.SetCurrent()
                                 KI = tmp2(6)
                                 beta = (Math.Log(PQ(PQ.Count - 1) / 101325) - Math.Log(PQ(PQ.Count - 2) / 101325)) / (Math.Log(TQ(TQ.Count - 1)) - Math.Log(TQ(TQ.Count - 2)))
                             Catch ex As Exception
-                                Flowsheet?.ShowMessage("Phase Envelope generation: Quality line PVF flash failed at P=" & P.ToString("G6") & " Pa: " & ex.Message, IFlowsheet.MessageType.Warning)
+                                Flowsheet?.ShowMessage(L10n.T("Phase Envelope generation: Quality line PVF flash failed at P={0} Pa: {1}", P.ToString("G6"), ex.Message), IFlowsheet.MessageType.Warning)
                             Finally
                                 If Math.Abs(T - TCR) / TCR < 0.1 And Math.Abs(P - PCR) / PCR < 0.1 Then
                                     If options.QualityValue < 0.5 Then
@@ -7326,9 +7326,9 @@ redirect2:                  IObj?.SetCurrent()
                         Dim ops As ExceptionOperations = engine.GetService(Of ExceptionOperations)()
                         Dim gobj = DirectCast(CurrentMaterialStream, MaterialStream).GraphicObject
                         If gobj IsNot Nothing Then
-                            Throw New Exception("[" & Tag & " / " & gobj.Tag & "] Error calculating overriden Property '" & item.Key & "': " & ops.FormatException(ex).ToString)
+                            Throw New Exception(L10n.T("[{0} / {1}] Error calculating overriden Property '{2}': {3}", Tag, gobj.Tag, item.Key, ops.FormatException(ex).ToString))
                         Else
-                            Throw New Exception("[" & Tag & "] Error calculating overriden property '" & item.Key & "': " & ops.FormatException(ex).ToString)
+                            Throw New Exception(L10n.T("[{0}] Error calculating overriden property '{1}': {2}", Tag, item.Key, ops.FormatException(ex).ToString))
                         End If
                     End Try
 
@@ -8939,7 +8939,7 @@ Final3:
                 result = MathNet.Numerics.RootFinding.Brent.FindRoot(Function(T)
                                                                          pvapt = AUX_PVAPi(comp, T)
                                                                          If Double.IsNaN(pvapt) Or Double.IsNaN(PVAP) Then
-                                                                             Throw New Exception(String.Format("Error calculation vapor pressure for {0} at {1} K.", comp.Name, T))
+                                                                             Throw New Exception(L10n.T("Error calculation vapor pressure for {0} at {1} K.", comp.Name, T))
                                                                          End If
                                                                          Return pvapt - PVAP
                                                                      End Function, 1.0, 2000.0, 1, 1000)
@@ -8952,7 +8952,7 @@ Final3:
                 result = brent.BrentOpt2(1.0, 2000.0, 100, 1, 1000, Function(T)
                                                                         pvapt = AUX_PVAPi(comp, T)
                                                                         If Double.IsNaN(pvapt) Or Double.IsNaN(PVAP) Then
-                                                                            Throw New Exception(String.Format("Error calculation vapor pressure for {0} at {1} K.", comp.Name, T))
+                                                                            Throw New Exception(L10n.T("Error calculation vapor pressure for {0} at {1} K.", comp.Name, T))
                                                                         End If
                                                                         Return pvapt - PVAP
                                                                     End Function)
@@ -8981,7 +8981,7 @@ Final3:
             Return MathNet.Numerics.RootFinding.Brent.FindRoot(Function(T)
                                                                    pvapt = AUX_PSUBLi(index, T)
                                                                    If Double.IsNaN(pvapt) Or Double.IsNaN(PVAP) Then
-                                                                       Throw New Exception(String.Format("Error calculation sublimation pressure for {0} at {1} K.", "", T))
+                                                                       Throw New Exception(L10n.T("Error calculation sublimation pressure for {0} at {1} K.", "", T))
                                                                    End If
                                                                    Return pvapt - PVAP
                                                                End Function, Tmin, Tmax)
@@ -9333,7 +9333,7 @@ Final3:
                     lval = lval * pcorr
                     IObj?.Paragraphs.Add(String.Format("Corrected Liquid Viscosity : {0} Pa.s", Exp(lval)))
                     If Double.IsNaN(lval) Or Double.IsInfinity(lval) And subst.MoleFraction.GetValueOrDefault > 0 Then
-                        Throw New Exception(String.Format("Error calculating viscosity for '{0}'. Temperature: {1} K, Pressure: {2} Pa. Calculated value: {3}", subst.Name, T, P, lval))
+                        Throw New Exception(L10n.T("Error calculating viscosity for '{0}'. Temperature: {1} K, Pressure: {2} Pa. Calculated value: {3}", subst.Name, T, P, lval))
                     End If
                 End If
                 Select Case LiquidViscosity_MixingRule
@@ -11075,7 +11075,7 @@ Final3:
                     val(i) = subst.ConstantProperties.Critical_Volume
                     SyncLock _costaldVStarWarned
                         If _costaldVStarWarned.Add(subst.ConstantProperties.Name) Then
-                            Flowsheet?.ShowMessage(String.Format("Compound '{0}' is missing its COSTALD characteristic volume (V*); falling back to Critical Volume. COSTALD liquid density results will be approximate.", subst.ConstantProperties.Name), IFlowsheet.MessageType.Warning)
+                            Flowsheet?.ShowMessage(L10n.T("Compound '{0}' is missing its COSTALD characteristic volume (V*); falling back to Critical Volume. COSTALD liquid density results will be approximate.", subst.ConstantProperties.Name), IFlowsheet.MessageType.Warning)
                         End If
                     End SyncLock
                 End If
@@ -11098,7 +11098,7 @@ Final3:
                     val(i) = subst.ConstantProperties.Acentric_Factor
                     SyncLock _costaldOmegaSrkWarned
                         If _costaldOmegaSrkWarned.Add(subst.ConstantProperties.Name) Then
-                            Flowsheet?.ShowMessage(String.Format("Compound '{0}' is missing its COSTALD SRK acentric factor; falling back to the standard Acentric Factor. COSTALD liquid density results will be approximate.", subst.ConstantProperties.Name), IFlowsheet.MessageType.Warning)
+                            Flowsheet?.ShowMessage(L10n.T("Compound '{0}' is missing its COSTALD SRK acentric factor; falling back to the standard Acentric Factor. COSTALD liquid density results will be approximate.", subst.ConstantProperties.Name), IFlowsheet.MessageType.Warning)
                         End If
                     End SyncLock
                 End If
@@ -11165,7 +11165,7 @@ Final3:
             For i As Integer = 0 To Vz.Length - 1
                 Tb = props(i).Normal_Boiling_Point
                 If Tb = 0.0 Then Tb = 0.7 * props(i).Critical_Temperature
-                If Tb = 0.0 Then Throw New Exception("Unable to calculate Enthalpy from Liquid Cp data - Normal Boiling Point / Critical Temperature not defined")
+                If Tb = 0.0 Then Throw New Exception(L10n.T("Unable to calculate Enthalpy from Liquid Cp data - Normal Boiling Point / Critical Temperature not defined"))
                 If Vz(i) > 0.0 Then
                     Tv = If(T > Tb, Tb, T)
                     Tvm += Vw(i) * Tv
@@ -11198,7 +11198,7 @@ Final3:
             For i As Integer = 0 To Vz.Length - 1
                 Tb = props(i).Normal_Boiling_Point
                 If Tb = 0.0 Then Tb = 0.7 * props(i).Critical_Temperature
-                If Tb = 0.0 Then Throw New Exception("Unable to calculate Entropy from Liquid Cp data - Normal Boiling Point / Critical Temperature not defined")
+                If Tb = 0.0 Then Throw New Exception(L10n.T("Unable to calculate Entropy from Liquid Cp data - Normal Boiling Point / Critical Temperature not defined"))
                 If Vz(i) > 0.0 Then
                     Tv = If(T > Tb, Tb, T)
                     Tvm += Vw(i) * Tv
@@ -12164,7 +12164,7 @@ Final3:
 
             Catch ex As Exception
 
-                Throw New Exception("Error parsing String For numerical expression: '" + expression + "'. Check temperature-dependent property expressions for the selected compounds and try again.")
+                Throw New Exception(L10n.T("Error parsing String For numerical expression: '{0}'. Check temperature-dependent property expressions for the selected compounds and try again.", expression))
 
             End Try
 
@@ -12699,7 +12699,7 @@ Final3:
                                 End If
                             Case Else
                                 'vals.Add(Double.NaN)
-                                Throw New CapeThrmPropertyNotAvailableException("unsupported property")
+                                Throw New CapeThrmPropertyNotAvailableException(L10n.T("unsupported property"))
                         End Select
                     Next
                 Next
@@ -13344,7 +13344,7 @@ Final3:
                 End Select
 
                 If f = -1 Then
-                    Dim ex As New CapeOpen.CapeInvalidArgumentException("Invalid Phase ID", New ArgumentException, 0)
+                    Dim ex As New CapeOpen.CapeInvalidArgumentException(L10n.T("Invalid Phase ID"), New ArgumentException, 0)
                     Dim hcode As Integer = 0
                     ThrowCAPEException(ex, "Error", ex.Message, "ICapeThermoMaterial", ex.Source, ex.StackTrace, "CalcSinglePhaseProp", hcode)
                 End If
@@ -14073,7 +14073,7 @@ Final3:
                 spec1 = FlashSpec.T
                 spec2 = FlashSpec.VAP
             Else
-                Throw New CapeOpen.CapeLimitedImplException("Flash spec not supported.")
+                Throw New CapeOpen.CapeLimitedImplException(L10n.T("Flash spec not supported."))
             End If
 
             Dim T, P, Hm, Sm As Double
@@ -14814,7 +14814,7 @@ Final3:
 
                     If got <= 0 Then
                         Throw New IO.EndOfStreamException(
-                            String.Format("The stream ended after {0} of {1} bytes.", total, count))
+                            L10n.T("The stream ended after {0} of {1} bytes.", total, count))
                     End If
 
                     Array.Copy(chunk, 0, buffer, total, got)
@@ -14856,7 +14856,7 @@ Final3:
                 Dim length As Integer = BitConverter.ToInt32(ReadExactly(pStm, 4), 0)
 
                 If length < 0 Then Throw New IO.InvalidDataException(
-                    String.Format("The persisted block declares a length of {0} bytes.", length))
+                    L10n.T("The persisted block declares a length of {0} bytes.", length))
 
                 Dim payload = Text.Encoding.UTF8.GetString(ReadExactly(pStm, length)).
                     TrimStart(ChrW(&HFEFF), " "c, CChar(vbCr), CChar(vbLf), CChar(vbTab))

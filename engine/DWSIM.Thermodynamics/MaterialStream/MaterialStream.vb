@@ -32,6 +32,7 @@ Imports DWSIM.Interfaces.Enums.GraphicObjects
 Imports cv = DWSIM.SharedClasses.SystemsOfUnits.Converter
 Imports System.Globalization
 Imports DWSIM.ExtensionMethods
+Imports DWSIM.Localization
 
 ''' <summary>
 ''' Contains the material stream class representing process streams that carry multicomponent,
@@ -488,21 +489,21 @@ Namespace Streams
             If Not Me.GraphicObject Is Nothing Then mytag = Me.GraphicObject.Tag
 
             'temperature
-            If Not Me.Phases(0).Properties.temperature.IsValid Then Throw New ArgumentException(Me.FlowSheet.GetTranslatedString("ErrorInvalidMSSpecValue") & " (stream: " & mytag & ", name: temperature, value: " & Me.Phases(0).Properties.temperature.GetValueOrDefault & ")")
+            If Not Me.Phases(0).Properties.temperature.IsValid Then Throw New ArgumentException(L10n.T("{0} (stream: {1}, name: temperature, value: {2})", Me.FlowSheet.GetTranslatedString("ErrorInvalidMSSpecValue"), mytag, Me.Phases(0).Properties.temperature.GetValueOrDefault))
             'pressure
-            If Not Me.Phases(0).Properties.pressure.IsValid Then Throw New ArgumentException(Me.FlowSheet.GetTranslatedString("ErrorInvalidMSSpecValue") & " (stream: " & mytag & ", name: pressure, value: " & Me.Phases(0).Properties.pressure.GetValueOrDefault & ")")
+            If Not Me.Phases(0).Properties.pressure.IsValid Then Throw New ArgumentException(L10n.T("{0} (stream: {1}, name: pressure, value: {2})", Me.FlowSheet.GetTranslatedString("ErrorInvalidMSSpecValue"), mytag, Me.Phases(0).Properties.pressure.GetValueOrDefault))
             'enthalpy
-            If Not Me.Phases(0).Properties.enthalpy.IsValid Then Throw New ArgumentException(Me.FlowSheet.GetTranslatedString("ErrorInvalidMSSpecValue") & " (stream: " & mytag & ", name: enthalpy, value: " & Me.Phases(0).Properties.enthalpy.GetValueOrDefault & ")")
+            If Not Me.Phases(0).Properties.enthalpy.IsValid Then Throw New ArgumentException(L10n.T("{0} (stream: {1}, name: enthalpy, value: {2})", Me.FlowSheet.GetTranslatedString("ErrorInvalidMSSpecValue"), mytag, Me.Phases(0).Properties.enthalpy.GetValueOrDefault))
             'entropy
-            If Not Me.Phases(0).Properties.entropy.IsValid Then Throw New ArgumentException(Me.FlowSheet.GetTranslatedString("ErrorInvalidMSSpecValue") & " (stream: " & mytag & ", name: entropy, value: " & Me.Phases(0).Properties.entropy.GetValueOrDefault & ")")
+            If Not Me.Phases(0).Properties.entropy.IsValid Then Throw New ArgumentException(L10n.T("{0} (stream: {1}, name: entropy, value: {2})", Me.FlowSheet.GetTranslatedString("ErrorInvalidMSSpecValue"), mytag, Me.Phases(0).Properties.entropy.GetValueOrDefault))
             'composition
             Dim sumx As Double = 0.0
             For Each comp In Me.Phases(0).Compounds.Values
                 Dim x = comp.MoleFraction.GetValueOrDefault
-                If Double.IsNaN(x) OrElse Double.IsInfinity(x) Then Throw New ArgumentException("The composition of stream " & mytag & " is not defined: the mole fraction of " & comp.Name & " is not a number. Enter the composition and normalise it.")
+                If Double.IsNaN(x) OrElse Double.IsInfinity(x) Then Throw New ArgumentException(L10n.T("The composition of stream {0} is not defined: the mole fraction of {1} is not a number. Enter the composition and normalise it.", mytag, comp.Name))
                 sumx += x
             Next
-            If sumx <= 0.0 AndAlso CarriesFlow() Then Throw New ArgumentException("The composition of stream " & mytag & " is not defined: the mole fractions add up to zero. Enter the composition and normalise it.")
+            If sumx <= 0.0 AndAlso CarriesFlow() Then Throw New ArgumentException(L10n.T("The composition of stream {0} is not defined: the mole fractions add up to zero. Enter the composition and normalise it.", mytag))
 
         End Sub
 
@@ -601,7 +602,7 @@ Namespace Streams
 
         Protected Overrides Sub SetPropertyPackageInterface(value As IPropertyPackage)
             Dim pp = TryCast(value, PropertyPackage)
-            If value IsNot Nothing AndAlso pp Is Nothing Then Throw New ArgumentException("A material stream needs a DWSIM property package.")
+            If value IsNot Nothing AndAlso pp Is Nothing Then Throw New ArgumentException(L10n.T("A material stream needs a DWSIM property package."))
             PropertyPackage = pp
         End Sub
 
@@ -1058,7 +1059,7 @@ Namespace Streams
             'empty vessel carries no composition, and a dynamic run starts from exactly that.
             If (Double.IsNaN(comp) OrElse comp <= 0.0) AndAlso CarriesFlow() Then
                 Dim tag = If(GraphicObject IsNot Nothing, GraphicObject.Tag, Name)
-                Throw New ArgumentException("The composition of stream " & tag & " is not defined: the mole fractions add up to " & comp.ToString() & ". Enter the composition and normalise it.")
+                Throw New ArgumentException(L10n.T("The composition of stream {0} is not defined: the mole fractions add up to {1}. Enter the composition and normalise it.", tag, comp.ToString()))
             End If
 
             IObj?.Paragraphs.Add(String.Format("Total Molar Composition: {0}", comp.ToString))
@@ -1148,7 +1149,7 @@ Namespace Streams
                     If ForcePhase <> ForcedPhase.GlobalDef And
                         FlowSheet IsNot Nothing And
                         GraphicObject IsNot Nothing Then
-                        FlowSheet.ShowMessage(String.Format("{0}: stream phase is defined/overriden to '{1}'", GraphicObject.Tag, ForcePhase), IFlowsheet.MessageType.Warning)
+                        FlowSheet.ShowMessage(L10n.T("{0}: stream phase is defined/overriden to '{1}'", GraphicObject.Tag, ForcePhase), IFlowsheet.MessageType.Warning)
                     End If
 
                     IObj?.Paragraphs.Add("Phase Equilibria will be calculated using the currently selected Property Package and Flash Algorithm.")
@@ -1165,7 +1166,7 @@ Namespace Streams
                             IObj?.Paragraphs.Add("<b>WARNING: Stream is single-compound and attached to the outlet of an unit operation. PH flash equilibrium calculation forced.</b>")
                             IObj?.Paragraphs.Add(String.Format("<b>Current State Variables: P = {0} Pa, H = {1} kJ/kg</b>", P, H))
                             If FlowSheet IsNot Nothing Then
-                                FlowSheet.ShowMessage(GraphicObject.Tag + ": Single-compound Stream detected. Switching to PH Flash", IFlowsheet.MessageType.Warning)
+                                FlowSheet.ShowMessage(L10n.T("{0}: Single-compound Stream detected. Switching to PH Flash", GraphicObject.Tag), IFlowsheet.MessageType.Warning)
                             End If
                             .DW_CalcEquilibrium(PropertyPackages.FlashSpec.P, PropertyPackages.FlashSpec.H)
                         Else
@@ -1652,7 +1653,7 @@ Namespace Streams
                 Me.PropertyPackage.DW_ZerarComposicoes(PropertyPackages.Phase.Aqueous)
                 Me.PropertyPackage.DW_ZerarComposicoes(PropertyPackages.Phase.Solid)
             Catch ex As Exception
-                FlowSheet?.ShowMessage("Error: " + ex.Message, IFlowsheet.MessageType.GeneralError)
+                FlowSheet?.ShowMessage(L10n.T("Error: {0}", ex.Message), IFlowsheet.MessageType.GeneralError)
             Finally
                 AtEquilibrium = False
                 MaximumAllowableDynamicMassFlowRate = Nothing
@@ -5816,7 +5817,7 @@ Namespace Streams
             End Select
 
             If f = -1 Then
-                Dim ex As New CapeOpen.CapeInvalidArgumentException("Invalid Phase ID", New ArgumentException, 0)
+                Dim ex As New CapeOpen.CapeInvalidArgumentException(L10n.T("Invalid Phase ID"), New ArgumentException, 0)
                 Dim hcode As Integer = 0
                 ThrowCAPEException(ex, "Error", ex.Message, "ICapeThermoMaterial", ex.Source, ex.StackTrace, "GetOverallTPFraction", hcode)
             End If
@@ -6180,7 +6181,7 @@ Namespace Streams
         Public Sub GetTPFraction(ByVal phaseLabel As String, ByRef temperature As Double, ByRef pressure As Double, ByRef composition As Object) Implements ICapeThermoMaterial.GetTPFraction
 
             If Me.Phases(0).Properties.temperature Is Nothing Or Me.Phases(0).Properties.pressure Is Nothing Then
-                Throw New CapeBadArgumentException("Temperature and/or Pressure not set.", Nothing, 0)
+                Throw New CapeBadArgumentException(L10n.T("Temperature and/or Pressure not set."), Nothing, 0)
             End If
 
             temperature = Me.Phases(0).Properties.temperature
@@ -6451,7 +6452,7 @@ Namespace Streams
             End Select
 
             If f = -1 Then
-                Dim ex As New CapeOpen.CapeInvalidArgumentException("Invalid Phase ID", New ArgumentException, 0)
+                Dim ex As New CapeOpen.CapeInvalidArgumentException(L10n.T("Invalid Phase ID"), New ArgumentException, 0)
                 Dim hcode As Integer = 0
                 ThrowCAPEException(ex, "Error", ex.Message, "ICapeThermoMaterial", ex.Source, ex.StackTrace, "GetOverallTPFraction", hcode)
             End If
@@ -8108,32 +8109,32 @@ Namespace Streams
 
             End If
 
-            results.TextOutput += "Calculation results for Material Stream " & Me.GraphicObject.Tag & vbCrLf & "Compounds: " & PropertyPackage.RET_VNAMES.ToArrayString & System.Environment.NewLine
+            results.TextOutput += L10n.T("Calculation results for Material Stream {0}", Me.GraphicObject.Tag) & vbCrLf & L10n.T("Compounds: {0}", PropertyPackage.RET_VNAMES.ToArrayString) & System.Environment.NewLine
 
             Select Case Me.SpecType
                 Case Enums.StreamSpec.Temperature_and_Pressure
-                    results.TextOutput += "Specification: Temperature and Pressure" & System.Environment.NewLine
+                    results.TextOutput += L10n.T("Specification: Temperature and Pressure") & System.Environment.NewLine
                     results.TextOutput += "Temperature: " & Phases(0).Properties.temperature.GetValueOrDefault.ConvertFromSI(units.temperature).ToString & " " & units.temperature & System.Environment.NewLine
                     results.TextOutput += "Pressure: " & Phases(0).Properties.pressure.GetValueOrDefault.ConvertFromSI(units.pressure).ToString & " " & units.pressure & System.Environment.NewLine
                 Case Enums.StreamSpec.Pressure_and_Enthalpy
-                    results.TextOutput += "Specification: Pressure and Enthalpy" & System.Environment.NewLine
+                    results.TextOutput += L10n.T("Specification: Pressure and Enthalpy") & System.Environment.NewLine
                     results.TextOutput += "Pressure: " & Phases(0).Properties.pressure.GetValueOrDefault.ConvertFromSI(units.pressure).ToString & " " & units.pressure & System.Environment.NewLine
                     results.TextOutput += "Enthalpy: " & Phases(0).Properties.enthalpy.GetValueOrDefault.ConvertFromSI(units.enthalpy).ToString & " " & units.enthalpy & System.Environment.NewLine
                 Case Enums.StreamSpec.Pressure_and_Entropy
-                    results.TextOutput += "Specification: Pressure and Entropy" & System.Environment.NewLine
+                    results.TextOutput += L10n.T("Specification: Pressure and Entropy") & System.Environment.NewLine
                     results.TextOutput += "Pressure: " & Phases(0).Properties.pressure.GetValueOrDefault.ConvertFromSI(units.pressure).ToString & " " & units.pressure & System.Environment.NewLine
                     results.TextOutput += "Entropy: " & Phases(0).Properties.entropy.GetValueOrDefault.ConvertFromSI(units.entropy).ToString & " " & units.entropy & System.Environment.NewLine
                 Case Enums.StreamSpec.Pressure_and_VaporFraction
-                    results.TextOutput += "Specification: Pressure and Vapor Fraction" & System.Environment.NewLine
+                    results.TextOutput += L10n.T("Specification: Pressure and Vapor Fraction") & System.Environment.NewLine
                     results.TextOutput += "Pressure: " & Phases(0).Properties.pressure.GetValueOrDefault.ConvertFromSI(units.pressure).ToString & " " & units.pressure & System.Environment.NewLine
-                    results.TextOutput += "Vapor Fraction: " & Phases(2).Properties.molarfraction.ToString & System.Environment.NewLine
+                    results.TextOutput += L10n.T("Vapor Fraction: {0}", Phases(2).Properties.molarfraction.ToString) & System.Environment.NewLine
                 Case Enums.StreamSpec.Temperature_and_VaporFraction
-                    results.TextOutput += "Specification: Temperature and Vapor Fraction" & System.Environment.NewLine
+                    results.TextOutput += L10n.T("Specification: Temperature and Vapor Fraction") & System.Environment.NewLine
                     results.TextOutput += "Temperature: " & Phases(0).Properties.temperature.GetValueOrDefault.ConvertFromSI(units.temperature).ToString & " " & units.temperature & System.Environment.NewLine
-                    results.TextOutput += "Vapor Fraction: " & Phases(2).Properties.molarfraction.ToString & System.Environment.NewLine
+                    results.TextOutput += L10n.T("Vapor Fraction: {0}", Phases(2).Properties.molarfraction.ToString) & System.Environment.NewLine
             End Select
 
-            results.TextOutput += "Property Package: " & Me.PropertyPackage.ComponentName & System.Environment.NewLine & System.Environment.NewLine
+            results.TextOutput += L10n.T("Property Package: {0}", Me.PropertyPackage.ComponentName) & System.Environment.NewLine & System.Environment.NewLine
 
             For Each d As KeyValuePair(Of String, List(Of Double)) In results.Data
                 Dim id As String = d.Key
@@ -8173,24 +8174,24 @@ Namespace Streams
             Dim nf = GetFlowsheet().FlowsheetOptions.NumberFormat
             Dim nff = GetFlowsheet().FlowsheetOptions.FractionNumberFormat
 
-            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {"Results Report for Material Stream '" & Me.GraphicObject?.Tag + "'"}))
+            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {L10n.T("Results Report for Material Stream '{0}'", Me.GraphicObject?.Tag)}))
 
-            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.SingleColumn, New String() {"Calculated successfully on " & LastUpdated.ToString}))
+            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.SingleColumn, New String() {L10n.T("Calculated successfully on {0}", LastUpdated.ToString)}))
 
             Select Case Me.SpecType
                 Case Enums.StreamSpec.Temperature_and_Pressure
-                    list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.SingleColumn, New String() {"Specification: Temperature and Pressure"}))
+                    list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.SingleColumn, New String() {L10n.T("Specification: Temperature and Pressure")}))
                 Case Enums.StreamSpec.Pressure_and_Enthalpy
-                    list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.SingleColumn, New String() {"Specification: Pressure and Enthalpy"}))
+                    list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.SingleColumn, New String() {L10n.T("Specification: Pressure and Enthalpy")}))
                 Case Enums.StreamSpec.Pressure_and_Entropy
-                    list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.SingleColumn, New String() {"Specification: Pressure and Entropy"}))
+                    list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.SingleColumn, New String() {L10n.T("Specification: Pressure and Entropy")}))
                 Case Enums.StreamSpec.Pressure_and_VaporFraction
-                    list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.SingleColumn, New String() {"Specification: Pressure and Vapor Fraction"}))
+                    list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.SingleColumn, New String() {L10n.T("Specification: Pressure and Vapor Fraction")}))
                 Case Enums.StreamSpec.Temperature_and_VaporFraction
-                    list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.SingleColumn, New String() {"Specification: Temperature and Vapor Fraction"}))
+                    list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.SingleColumn, New String() {L10n.T("Specification: Temperature and Vapor Fraction")}))
             End Select
 
-            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.SingleColumn, New String() {"Property Package: " & Me.PropertyPackage.ComponentName}))
+            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.SingleColumn, New String() {L10n.T("Property Package: {0}", Me.PropertyPackage.ComponentName)}))
 
             Dim ny, nl1, nl2, ns, wy, wl1, wl2, ws, vy, vl1, vl2, vs, vz(), wz(), vnz(), wnz() As Double, i As Integer
 
@@ -8209,28 +8210,28 @@ Namespace Streams
             vl2 = Phases(4).Properties.volumetricFraction.GetValueOrDefault
             vs = Phases(7).Properties.volumetricFraction.GetValueOrDefault
 
-            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {"Main Properties"}))
+            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {L10n.T("Main Properties")}))
             list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                     New String() {"Stream Temperature",
+                     New String() {L10n.T("Stream Temperature"),
                      Me.Phases(0).Properties.temperature.GetValueOrDefault.ConvertFromSI(units.temperature).ToString(nf),
                      units.temperature}))
             list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                     New String() {"Stream Pressure",
+                     New String() {L10n.T("Stream Pressure"),
                      Me.Phases(0).Properties.pressure.GetValueOrDefault.ConvertFromSI(units.pressure).ToString(nf),
                      units.pressure}))
             list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                     New String() {"Mixture Enthalpy",
+                     New String() {L10n.T("Mixture Enthalpy"),
                      Me.Phases(0).Properties.enthalpy.GetValueOrDefault.ConvertFromSI(units.enthalpy).ToString(nf),
                      units.enthalpy}))
             list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                     New String() {"Mixture Entropy",
+                     New String() {L10n.T("Mixture Entropy"),
                      Me.Phases(0).Properties.entropy.GetValueOrDefault.ConvertFromSI(units.entropy).ToString(nf),
                      units.entropy}))
             list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                     New String() {"Vapor Phase Mole Fraction",
+                     New String() {L10n.T("Vapor Phase Mole Fraction"),
                      Me.Phases(2).Properties.molarfraction.GetValueOrDefault.ToString(nf),
                      ""}))
-            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {"Phase Mole Fractions"}))
+            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {L10n.T("Phase Mole Fractions")}))
             list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
                      New String() {"Vapor",
                      ny.ToString(nf),
@@ -8247,7 +8248,7 @@ Namespace Streams
                      New String() {"Solid",
                      ns.ToString(nf),
                      ""}))
-            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {"Phase Mass Fractions"}))
+            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {L10n.T("Phase Mass Fractions")}))
             list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
                      New String() {"Vapor",
                      wy.ToString(nf),
@@ -8264,7 +8265,7 @@ Namespace Streams
                      New String() {"Solid",
                      ws.ToString(nf),
                      ""}))
-            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {"Phase Volumetric Fractions"}))
+            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {L10n.T("Phase Volumetric Fractions")}))
             list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
                      New String() {"Vapor",
                      vy.ToString(nf),
@@ -8286,15 +8287,15 @@ Namespace Streams
 
                 list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {"Overall (Mixture) Flows"}))
                 list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                     New String() {"Mass Flow",
+                     New String() {L10n.T("Mass Flow"),
                      Me.Phases(0).Properties.massflow.GetValueOrDefault.ConvertFromSI(units.massflow).ToString(nf),
                      units.massflow}))
                 list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                     New String() {"Molar Flow",
+                     New String() {L10n.T("Molar Flow"),
                      Me.Phases(0).Properties.molarflow.GetValueOrDefault.ConvertFromSI(units.molarflow).ToString(nf),
                      units.molarflow}))
                 list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                     New String() {"Volumetric Flow",
+                     New String() {L10n.T("Volumetric Flow"),
                      Me.Phases(0).Properties.volumetric_flow.GetValueOrDefault.ConvertFromSI(units.volumetricFlow).ToString(nf),
                      units.volumetricFlow}))
 
@@ -8364,17 +8365,17 @@ Namespace Streams
 
             If ny > 0.00001# Then
 
-                list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {"Vapor Phase Flows"}))
+                list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {L10n.T("Vapor Phase Flows")}))
                 list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                     New String() {"Mass Flow",
+                     New String() {L10n.T("Mass Flow"),
                      Me.Phases(2).Properties.massflow.GetValueOrDefault.ConvertFromSI(units.massflow).ToString(nf),
                      units.massflow}))
                 list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                     New String() {"Molar Flow",
+                     New String() {L10n.T("Molar Flow"),
                      Me.Phases(2).Properties.molarflow.GetValueOrDefault.ConvertFromSI(units.molarflow).ToString(nf),
                      units.molarflow}))
                 list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                     New String() {"Volumetric Flow",
+                     New String() {L10n.T("Volumetric Flow"),
                      Me.Phases(2).Properties.volumetric_flow.GetValueOrDefault.ConvertFromSI(units.volumetricFlow).ToString(nf),
                      units.volumetricFlow}))
 
@@ -8383,7 +8384,7 @@ Namespace Streams
                 vnz = GetSinglePhaseProp2("flow", "mole", "Vapor").ConvertFromSI(units.molarflow).ToArray
                 wnz = GetSinglePhaseProp2("flow", "mass", "Vapor").ConvertFromSI(units.massflow).ToArray
 
-                list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {"Vapor Phase Compound Mole Fractions"}))
+                list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {L10n.T("Vapor Phase Compound Mole Fractions")}))
 
                 i = 0
                 For Each comp As String In comps
@@ -8393,7 +8394,7 @@ Namespace Streams
                     i += 1
                 Next
 
-                list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {"Vapor Phase Compound Mass Fractions"}))
+                list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {L10n.T("Vapor Phase Compound Mass Fractions")}))
 
                 i = 0
                 For Each comp As String In comps
@@ -8403,7 +8404,7 @@ Namespace Streams
                     i += 1
                 Next
 
-                list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {"Vapor Phase Compound Mole Flows (" + units.molarflow + ")"}))
+                list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {L10n.T("Vapor Phase Compound Mole Flows ({0})", units.molarflow)}))
 
                 i = 0
                 For Each comp As String In comps
@@ -8413,7 +8414,7 @@ Namespace Streams
                     i += 1
                 Next
 
-                list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {"Vapor Phase Compound Mass Flows (" + units.massflow + ")"}))
+                list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {L10n.T("Vapor Phase Compound Mass Flows ({0})", units.massflow)}))
 
                 i = 0
                 For Each comp As String In comps
@@ -8428,7 +8429,7 @@ Namespace Streams
                     Dim propval = GetSinglePhaseProp2(p, "mass", "Vapor")
                     If propval.Count > 1 Then
                         list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label,
-                            New String() {"Vapor Phase " + propname.Replace("Coefficient", "Coefficients")}))
+                            New String() {L10n.T("Vapor Phase {0}", propname.Replace("Coefficient", "Coefficients"))}))
                         i = 0
                         For Each item In propval
                             list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
@@ -8440,7 +8441,7 @@ Namespace Streams
                     End If
                 Next
 
-                list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {"Vapor Phase Properties"}))
+                list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {L10n.T("Vapor Phase Properties")}))
 
                 For Each p As String In props
                     Dim propname = TranslateString(p)
@@ -8462,17 +8463,17 @@ Namespace Streams
 
             If nl1 > 0.00001# Then
 
-                list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {"Liquid Phase 1 Flows"}))
+                list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {L10n.T("Liquid Phase 1 Flows")}))
                 list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                     New String() {"Mass Flow",
+                     New String() {L10n.T("Mass Flow"),
                      Me.Phases(3).Properties.massflow.GetValueOrDefault.ConvertFromSI(units.massflow).ToString(nf),
                      units.massflow}))
                 list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                     New String() {"Molar Flow",
+                     New String() {L10n.T("Molar Flow"),
                      Me.Phases(3).Properties.molarflow.GetValueOrDefault.ConvertFromSI(units.molarflow).ToString(nf),
                      units.molarflow}))
                 list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                     New String() {"Volumetric Flow",
+                     New String() {L10n.T("Volumetric Flow"),
                      Me.Phases(3).Properties.volumetric_flow.GetValueOrDefault.ConvertFromSI(units.volumetricFlow).ToString(nf),
                      units.volumetricFlow}))
 
@@ -8481,7 +8482,7 @@ Namespace Streams
                 vnz = GetSinglePhaseProp2("flow", "mole", "Liquid").ConvertFromSI(units.molarflow).ToArray
                 wnz = GetSinglePhaseProp2("flow", "mass", "Liquid").ConvertFromSI(units.massflow).ToArray
 
-                list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {"Liquid Phase 1 Compound Mole Fractions"}))
+                list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {L10n.T("Liquid Phase 1 Compound Mole Fractions")}))
 
                 i = 0
                 For Each comp As String In comps
@@ -8491,7 +8492,7 @@ Namespace Streams
                     i += 1
                 Next
 
-                list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {"Liquid Phase 1 Compound Mass Fractions"}))
+                list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {L10n.T("Liquid Phase 1 Compound Mass Fractions")}))
 
                 i = 0
                 For Each comp As String In comps
@@ -8501,7 +8502,7 @@ Namespace Streams
                     i += 1
                 Next
 
-                list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {"Liquid Phase 1 Compound Mole Flows (" + units.molarflow + ")"}))
+                list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {L10n.T("Liquid Phase 1 Compound Mole Flows ({0})", units.molarflow)}))
 
                 i = 0
                 For Each comp As String In comps
@@ -8511,7 +8512,7 @@ Namespace Streams
                     i += 1
                 Next
 
-                list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {"Liquid Phase 1 Compound Mass Flows (" + units.massflow + ")"}))
+                list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {L10n.T("Liquid Phase 1 Compound Mass Flows ({0})", units.massflow)}))
 
                 i = 0
                 For Each comp As String In comps
@@ -8526,7 +8527,7 @@ Namespace Streams
                     Dim propval = GetSinglePhaseProp2(p, "mass", "Liquid")
                     If propval.Count > 1 Then
                         list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label,
-                            New String() {"Liquid Phase 1 " + propname.Replace("Coefficient", "Coefficients")}))
+                            New String() {L10n.T("Liquid Phase 1 {0}", propname.Replace("Coefficient", "Coefficients"))}))
                         i = 0
                         For Each item In propval
                             list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
@@ -8538,7 +8539,7 @@ Namespace Streams
                     End If
                 Next
 
-                list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {"Liquid Phase 1 Properties"}))
+                list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {L10n.T("Liquid Phase 1 Properties")}))
 
                 For Each p As String In props
                     Dim propname = TranslateString(p)
@@ -8560,17 +8561,17 @@ Namespace Streams
 
             If nl2 > 0.00001# Then
 
-                list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {"Liquid Phase 2 Flows"}))
+                list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {L10n.T("Liquid Phase 2 Flows")}))
                 list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                     New String() {"Mass Flow",
+                     New String() {L10n.T("Mass Flow"),
                      Me.Phases(4).Properties.massflow.GetValueOrDefault.ConvertFromSI(units.massflow).ToString(nf),
                      units.massflow}))
                 list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                     New String() {"Molar Flow",
+                     New String() {L10n.T("Molar Flow"),
                      Me.Phases(4).Properties.molarflow.GetValueOrDefault.ConvertFromSI(units.molarflow).ToString(nf),
                      units.molarflow}))
                 list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                     New String() {"Volumetric Flow",
+                     New String() {L10n.T("Volumetric Flow"),
                      Me.Phases(4).Properties.volumetric_flow.GetValueOrDefault.ConvertFromSI(units.volumetricFlow).ToString(nf),
                      units.volumetricFlow}))
 
@@ -8579,7 +8580,7 @@ Namespace Streams
                 vnz = GetSinglePhaseProp2("flow", "mole", "Liquid2").ConvertFromSI(units.molarflow).ToArray
                 wnz = GetSinglePhaseProp2("flow", "mass", "Liquid2").ConvertFromSI(units.massflow).ToArray
 
-                list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {"Liquid Phase 2 Compound Mole Fractions"}))
+                list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {L10n.T("Liquid Phase 2 Compound Mole Fractions")}))
 
                 i = 0
                 For Each comp As String In comps
@@ -8589,7 +8590,7 @@ Namespace Streams
                     i += 1
                 Next
 
-                list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {"Liquid Phase 2 Compound Mass Fractions"}))
+                list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {L10n.T("Liquid Phase 2 Compound Mass Fractions")}))
 
                 i = 0
                 For Each comp As String In comps
@@ -8599,7 +8600,7 @@ Namespace Streams
                     i += 1
                 Next
 
-                list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {"Liquid Phase 2 Compound Mole Flows (" + units.molarflow + ")"}))
+                list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {L10n.T("Liquid Phase 2 Compound Mole Flows ({0})", units.molarflow)}))
 
                 i = 0
                 For Each comp As String In comps
@@ -8609,7 +8610,7 @@ Namespace Streams
                     i += 1
                 Next
 
-                list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {"Liquid Phase 2 Compound Mass Flows (" + units.massflow + ")"}))
+                list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {L10n.T("Liquid Phase 2 Compound Mass Flows ({0})", units.massflow)}))
 
                 i = 0
                 For Each comp As String In comps
@@ -8624,7 +8625,7 @@ Namespace Streams
                     Dim propval = GetSinglePhaseProp2(p, "mass", "Liquid2")
                     If propval.Count > 1 Then
                         list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label,
-                            New String() {"Liquid Phase 2 " + propname.Replace("Coefficient", "Coefficients")}))
+                            New String() {L10n.T("Liquid Phase 2 {0}", propname.Replace("Coefficient", "Coefficients"))}))
                         i = 0
                         For Each item In propval
                             list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
@@ -8636,7 +8637,7 @@ Namespace Streams
                     End If
                 Next
 
-                list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {"Liquid Phase 2 Properties"}))
+                list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {L10n.T("Liquid Phase 2 Properties")}))
 
                 For Each p As String In props
                     Dim propname = TranslateString(p)
@@ -8657,17 +8658,17 @@ Namespace Streams
 
             If ns > 0.00001# Then
 
-                list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {"Solid Phase Flows"}))
+                list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {L10n.T("Solid Phase Flows")}))
                 list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                     New String() {"Mass Flow",
+                     New String() {L10n.T("Mass Flow"),
                      Me.Phases(7).Properties.massflow.GetValueOrDefault.ConvertFromSI(units.massflow).ToString(nf),
                      units.massflow}))
                 list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                     New String() {"Molar Flow",
+                     New String() {L10n.T("Molar Flow"),
                      Me.Phases(7).Properties.molarflow.GetValueOrDefault.ConvertFromSI(units.molarflow).ToString(nf),
                      units.molarflow}))
                 list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                     New String() {"Volumetric Flow",
+                     New String() {L10n.T("Volumetric Flow"),
                      Me.Phases(7).Properties.volumetric_flow.GetValueOrDefault.ConvertFromSI(units.volumetricFlow).ToString(nf),
                      units.volumetricFlow}))
 
@@ -8676,7 +8677,7 @@ Namespace Streams
                 vnz = GetSinglePhaseProp2("flow", "mole", "Solid").ConvertFromSI(units.molarflow).ToArray
                 wnz = GetSinglePhaseProp2("flow", "mass", "Solid").ConvertFromSI(units.massflow).ToArray
 
-                list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {"Solid Phase Compound Mole Fractions"}))
+                list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {L10n.T("Solid Phase Compound Mole Fractions")}))
 
                 i = 0
                 For Each comp As String In comps
@@ -8686,7 +8687,7 @@ Namespace Streams
                     i += 1
                 Next
 
-                list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {"Solid Phase Compound Mass Fractions"}))
+                list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {L10n.T("Solid Phase Compound Mass Fractions")}))
 
                 i = 0
                 For Each comp As String In comps
@@ -8696,7 +8697,7 @@ Namespace Streams
                     i += 1
                 Next
 
-                list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {"Solid Phase Compound Mole Flows (" + units.molarflow + ")"}))
+                list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {L10n.T("Solid Phase Compound Mole Flows ({0})", units.molarflow)}))
 
                 i = 0
                 For Each comp As String In comps
@@ -8706,7 +8707,7 @@ Namespace Streams
                     i += 1
                 Next
 
-                list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {"Solid Phase Compound Mass Flows (" + units.massflow + ")"}))
+                list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {L10n.T("Solid Phase Compound Mass Flows ({0})", units.massflow)}))
 
                 i = 0
                 For Each comp As String In comps
@@ -8721,7 +8722,7 @@ Namespace Streams
                     Dim propval = GetSinglePhaseProp2(p, "mass", "Solid")
                     If propval.Count > 1 Then
                         list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label,
-                            New String() {"Solid Phase " + propname.Replace("Coefficient", "Coefficients")}))
+                            New String() {L10n.T("Solid Phase {0}", propname.Replace("Coefficient", "Coefficients"))}))
                         i = 0
                         For Each item In propval
                             list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
@@ -8733,7 +8734,7 @@ Namespace Streams
                     End If
                 Next
 
-                list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {"Solid Phase Properties"}))
+                list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {L10n.T("Solid Phase Properties")}))
 
                 For Each p As String In props
                     Dim propname = TranslateString(p)
@@ -9141,23 +9142,23 @@ Namespace Streams
         Public Overrides Function GetPropertyDescription(p As String) As String
 
             If p.Equals("Flash Specification") Then
-                Return "Select a pair of properties to specify the thermodynamic state of the stream's mixture."
+                Return L10n.T("Select a pair of properties to specify the thermodynamic state of the stream's mixture.")
             ElseIf p.Equals("Temperature") Then
-                Return "Enter the temperature of the stream if the Flash Spec is T/P or T/VF, otherwise it will be calculated."
+                Return L10n.T("Enter the temperature of the stream if the Flash Spec is T/P or T/VF, otherwise it will be calculated.")
             ElseIf p.Equals("Pressure") Then
-                Return "Enter the pressure of the stream if the Flash Spec is T/P, P/H, P/S or P/VF, otherwise it will be calculated."
+                Return L10n.T("Enter the pressure of the stream if the Flash Spec is T/P, P/H, P/S or P/VF, otherwise it will be calculated.")
             ElseIf p.Equals("Specific Enthalpy") Then
-                Return "Enter the enthalpy of the stream if the Flash Spec is P/H, otherwise it will be calculated."
+                Return L10n.T("Enter the enthalpy of the stream if the Flash Spec is P/H, otherwise it will be calculated.")
             ElseIf p.Equals("Specific Entropy") Then
-                Return "Enter the entropy of the stream if the Flash Spec is P/S, otherwise it will be calculated."
+                Return L10n.T("Enter the entropy of the stream if the Flash Spec is P/S, otherwise it will be calculated.")
             ElseIf p.Equals("Mass Flow") Then
-                Return "Enter the Mass flow of the stream. Molar and Volumetric ones will be calculated to match this value."
+                Return L10n.T("Enter the Mass flow of the stream. Molar and Volumetric ones will be calculated to match this value.")
             ElseIf p.Equals("Molar Flow") Then
-                Return "Enter the Molar flow of the stream. Mass and Volumetric ones will be calculated to match this value."
+                Return L10n.T("Enter the Molar flow of the stream. Mass and Volumetric ones will be calculated to match this value.")
             ElseIf p.Equals("Volumetric Flow") Then
-                Return "Enter the Volumetric flow of the stream. Molar and Mass ones will be calculated to match this value."
+                Return L10n.T("Enter the Volumetric flow of the stream. Molar and Mass ones will be calculated to match this value.")
             ElseIf p.Equals("Vapor Phase Mole Fraction (spec)") Then
-                Return "If the Flash Spec is T/VF or P/VF, enter the vapor phase mole fraction (quality) of the stream, otherwise it will be calculated."
+                Return L10n.T("If the Flash Spec is T/VF or P/VF, enter the vapor phase mole fraction (quality) of the stream, otherwise it will be calculated.")
             Else
                 Return p
             End If
@@ -10273,7 +10274,7 @@ Namespace Streams
 
                 Case Else
 
-                    Throw New Exception("Unsupported Phase")
+                    Throw New Exception(L10n.T("Unsupported Phase"))
 
             End Select
 

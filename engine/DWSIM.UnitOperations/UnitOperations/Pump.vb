@@ -24,6 +24,7 @@ Imports DWSIM.UnitOperations.UnitOperations.Auxiliary
 Imports DWSIM.Thermodynamics.BaseClasses
 Imports DWSIM.Interfaces.Enums
 Imports DWSIM.MathOps.MathEx.Interpolation
+Imports DWSIM.Localization
 
 ''' <summary>
 ''' Provides auxiliary classes for pump curve and performance data used by the pump unit operation,
@@ -539,7 +540,7 @@ Namespace UnitOperations
                     Dim speed As Integer
                     If xel.Attribute("RotationSpeed") Is Nothing OrElse
                        Not Integer.TryParse(xel.Attribute("RotationSpeed").Value, Globalization.NumberStyles.Integer, Globalization.CultureInfo.InvariantCulture, speed) Then
-                        FlowSheet?.ShowMessage(String.Format("{0}: a performance curve set was stored without a valid speed and was not loaded.", GraphicObject?.Tag),
+                        FlowSheet?.ShowMessage(L10n.T("{0}: a performance curve set was stored without a valid speed and was not loaded.", GraphicObject?.Tag),
                                                IFlowsheet.MessageType.Warning)
                         Continue For
                     End If
@@ -783,17 +784,17 @@ Namespace UnitOperations
         ''' </summary>
         Public Overrides Sub CreateDynamicProperties()
 
-            AddDynamicProperty("Flow Conductance", "Flow Conductance (inverse of Resistance).", 1, UnitOfMeasure.conductance, 1.0.GetType())
-            AddDynamicProperty("Volume", "Internal volume of the pump casing.", 0.01, UnitOfMeasure.volume, 1.0.GetType())
-            AddDynamicProperty("Minimum Pressure", "Minimum dynamic pressure.", 101325.0, UnitOfMeasure.pressure, 1.0.GetType())
-            AddDynamicProperty("Initialize using Inlet Stream", "Initializes the volume content from the inlet stream.", True, UnitOfMeasure.none, True.GetType())
-            AddDynamicProperty("Reset Content", "Discards the current holdup at the next run step and builds it again as on a first run (see Initialize using Inlet Stream).", False, UnitOfMeasure.none, True.GetType())
-            AddDynamicProperty("Rotational Inertia", "Moment of inertia J of the pump+motor assembly (kg.m2). Set to 0 for instantaneous speed changes.", 0.0, UnitOfMeasure.none, 1.0.GetType())
-            AddDynamicProperty("Current Speed", "Current rotational speed (RPM).", 1450.0, UnitOfMeasure.none, 1.0.GetType())
-            AddDynamicProperty("Target Speed", "Target rotational speed (RPM). Speed ramps towards this value based on inertia.", 1450.0, UnitOfMeasure.none, 1.0.GetType())
-            AddDynamicProperty("Motor Torque", "Available motor torque (N.m).", 100.0, UnitOfMeasure.none, 1.0.GetType())
-            AddDynamicProperty("Rated Speed", "Speed (RPM) at which the pump delivers its full pressure rise. The dynamic pressure rise scales with (Current Speed / Rated Speed)^2, so a pump coasting down loses head.", 1450.0, UnitOfMeasure.none, 1.0.GetType())
-            AddDynamicProperty("Integrate Casing Holdup", "Integrates the casing volume as a capacity. When False (default) the pump passes the flow through and adds its head to the inlet pressure.", False, UnitOfMeasure.none, True.GetType())
+            AddDynamicProperty("Flow Conductance", L10n.T("Flow Conductance (inverse of Resistance)."), 1, UnitOfMeasure.conductance, 1.0.GetType())
+            AddDynamicProperty("Volume", L10n.T("Internal volume of the pump casing."), 0.01, UnitOfMeasure.volume, 1.0.GetType())
+            AddDynamicProperty("Minimum Pressure", L10n.T("Minimum dynamic pressure."), 101325.0, UnitOfMeasure.pressure, 1.0.GetType())
+            AddDynamicProperty("Initialize using Inlet Stream", L10n.T("Initializes the volume content from the inlet stream."), True, UnitOfMeasure.none, True.GetType())
+            AddDynamicProperty("Reset Content", L10n.T("Discards the current holdup at the next run step and builds it again as on a first run (see Initialize using Inlet Stream)."), False, UnitOfMeasure.none, True.GetType())
+            AddDynamicProperty("Rotational Inertia", L10n.T("Moment of inertia J of the pump+motor assembly (kg.m2). Set to 0 for instantaneous speed changes."), 0.0, UnitOfMeasure.none, 1.0.GetType())
+            AddDynamicProperty("Current Speed", L10n.T("Current rotational speed (RPM)."), 1450.0, UnitOfMeasure.none, 1.0.GetType())
+            AddDynamicProperty("Target Speed", L10n.T("Target rotational speed (RPM). Speed ramps towards this value based on inertia."), 1450.0, UnitOfMeasure.none, 1.0.GetType())
+            AddDynamicProperty("Motor Torque", L10n.T("Available motor torque (N.m)."), 100.0, UnitOfMeasure.none, 1.0.GetType())
+            AddDynamicProperty("Rated Speed", L10n.T("Speed (RPM) at which the pump delivers its full pressure rise. The dynamic pressure rise scales with (Current Speed / Rated Speed)^2, so a pump coasting down loses head."), 1450.0, UnitOfMeasure.none, 1.0.GetType())
+            AddDynamicProperty("Integrate Casing Holdup", L10n.T("Integrates the casing volume as a capacity. When False (default) the pump passes the flow through and adds its head to the inlet pressure."), False, UnitOfMeasure.none, True.GetType())
 
         End Sub
 
@@ -1132,7 +1133,7 @@ Namespace UnitOperations
         Private Function InterpolateCurve(x As List(Of Double), y As List(Of Double), qli As Double, curvename As String, sratio As Double) As Double
 
             If x.Count = 0 Then
-                Throw New ArgumentException(String.Format("The pump {0} curve is enabled but doesn't have any data points.", curvename))
+                Throw New ArgumentException(L10n.T("The pump {0} curve is enabled but doesn't have any data points.", curvename))
             End If
 
             'the barycentric weights are built for the nodes in ascending order,
@@ -1155,9 +1156,7 @@ Namespace UnitOperations
                 If uom IsNot Nothing AndAlso uom.volumetricFlow <> "" Then vunit = uom.volumetricFlow
                 Dim atspeed = ""
                 If sratio <> 1.0 Then atspeed = String.Format(" at {0} RPM", EffectiveSpeed)
-                Throw New ArgumentException(String.Format("The pump is operating outside the range of its {0} curve{1} (flow rate: {2} {5}, curve range: {3} to {4} {5}).",
-                                                          curvename, atspeed,
-                                                          qli.ConvertFromSI(vunit), qmin.ConvertFromSI(vunit), qmax.ConvertFromSI(vunit), vunit))
+                Throw New ArgumentException(L10n.T("The pump is operating outside the range of its {0} curve{1} (flow rate: {2} {5}, curve range: {3} to {4} {5}).", curvename, atspeed, qli.ConvertFromSI(vunit), qmin.ConvertFromSI(vunit), qmax.ConvertFromSI(vunit), vunit))
             End If
 
             If xs.Length = 1 Then Return ys(0)
@@ -1238,7 +1237,7 @@ Namespace UnitOperations
             Next
 
             If Not chead.Enabled Then
-                Throw New ArgumentException("The head curve must be enabled to run the pump in Curves mode.")
+                Throw New ArgumentException(L10n.T("The head curve must be enabled to run the pump in Curves mode."))
             End If
 
             Dim reading As New CurveReading
@@ -1296,7 +1295,7 @@ Namespace UnitOperations
 
                 If speed > 0.0 AndAlso speed <> PumpCurveSet.ImpellerSpeed Then
                     If PumpCurveSet.ImpellerSpeed <= 0.0 Then
-                        Throw New ArgumentException("The pump has an operating speed but the speed its curves were measured at (Impeller Speed) is not defined, so the curves cannot be scaled.")
+                        Throw New ArgumentException(L10n.T("The pump has an operating speed but the speed its curves were measured at (Impeller Speed) is not defined, so the curves cannot be scaled."))
                     End If
                     sratio = speed / PumpCurveSet.ImpellerSpeed
                 End If
@@ -1316,8 +1315,7 @@ Namespace UnitOperations
                 Dim sratio = speed / nearest.Key
 
                 If sratio <> 1.0 Then
-                    FlowSheet?.ShowMessage(String.Format("{0}: {1} RPM is outside the measured curve sets ({2} to {3} RPM). The set at {4} RPM was scaled with the affinity laws.",
-                                                         GraphicObject?.Tag, speed, lowest.Key, highest.Key, nearest.Key),
+                    FlowSheet?.ShowMessage(L10n.T("{0}: {1} RPM is outside the measured curve sets ({2} to {3} RPM). The set at {4} RPM was scaled with the affinity laws.", GraphicObject?.Tag, speed, lowest.Key, highest.Key, nearest.Key),
                                            IFlowsheet.MessageType.Warning)
                 End If
 
@@ -1456,7 +1454,7 @@ Namespace UnitOperations
             'pump would report zero power and a meaningless outlet, so it stops here instead.
             If msin.Phases(0).Properties.massflow.GetValueOrDefault() > 0.0 AndAlso
                 msin.Phases(1).Properties.massflow.GetValueOrDefault() <= 0.0 Then
-                Throw New ArgumentException("The inlet stream carries no liquid, so there is nothing for a pump to move. Cool or pressurise the feed until it condenses, or use a compressor if it is a gas.")
+                Throw New ArgumentException(L10n.T("The inlet stream doesn't carry any liquid, so the pump doesn't have anything to move. Cool or pressurise the feed until it condenses, or use a compressor if it is a gas."))
             End If
 
             Me.PropertyPackage.CurrentMaterialStream = msin
@@ -1554,7 +1552,7 @@ Namespace UnitOperations
                     End If
 
                     If eff <= 0.0 Then
-                        Throw New ArgumentException(String.Format("The pump efficiency at the operating point must be greater than zero (value: {0} %).", eff * 100))
+                        Throw New ArgumentException(L10n.T("The pump efficiency at the operating point must be greater than zero (value: {0} %).", eff * 100))
                     End If
 
                     If DebugMode Then AppendDebugLine(String.Format("Efficiency: {0} %", eff * 100))
@@ -1739,11 +1737,11 @@ Namespace UnitOperations
                     Me.PropertyPackage.CurrentMaterialStream = msin
 
                     If OperatingSpeed <= 0.0 Then
-                        Throw New ArgumentException("A positive displacement pump needs its operating speed: the flow it delivers is the displacement times the speed.")
+                        Throw New ArgumentException(L10n.T("A positive displacement pump needs its operating speed: the flow it delivers is the displacement times the speed."))
                     End If
 
                     If Displacement <= 0.0 Then
-                        Throw New ArgumentException("A positive displacement pump needs the volume it displaces per revolution.")
+                        Throw New ArgumentException(L10n.T("A positive displacement pump needs the volume it displaces per revolution."))
                     End If
 
                     Dim qd = Displacement * (OperatingSpeed / 60.0) * (VolumetricEfficiency / 100.0)
@@ -1754,7 +1752,7 @@ Namespace UnitOperations
                     P2 = If(Pout > 0.0, Pout, Pi + Me.DeltaP.GetValueOrDefault)
 
                     If ReliefPressure > 0.0 AndAlso P2 > ReliefPressure Then
-                        FlowSheet?.ShowMessage(String.Format("{0}: the system asks for {1:F0} Pa at the discharge, above the relief setting of {2:F0} Pa. The relief holds the discharge at its setting.", GraphicObject?.Tag, P2, ReliefPressure), IFlowsheet.MessageType.Warning)
+                        FlowSheet?.ShowMessage(L10n.T("{0}: the system asks for {1:F0} Pa at the discharge, above the relief setting of {2:F0} Pa. The relief holds the discharge at its setting.", GraphicObject?.Tag, P2, ReliefPressure), IFlowsheet.MessageType.Warning)
                         P2 = ReliefPressure
                     End If
 
@@ -1784,7 +1782,7 @@ Namespace UnitOperations
 
                     If Wi > 0.0 AndAlso Math.Abs(DeliveredMassFlow - Wi) > 0.001 * Wi Then
                         Dim nfeed = OperatingSpeed * Wi / DeliveredMassFlow
-                        FlowSheet?.ShowMessage(String.Format("{0}: the machine displaces {1:G4} kg/s at {2:G4} rpm while the stream feeding it carries {3:G4} kg/s. The steady state passes the feed flow; {4:G4} rpm would deliver it. In a dynamic run the displaced flow sets the line.", GraphicObject?.Tag, DeliveredMassFlow, OperatingSpeed, Wi, nfeed), IFlowsheet.MessageType.Warning)
+                        FlowSheet?.ShowMessage(L10n.T("{0}: the machine displaces {1:G4} kg/s at {2:G4} rpm while the stream feeding it carries {3:G4} kg/s. The steady state passes the feed flow; {4:G4} rpm would deliver it. In a dynamic run the displaced flow sets the line.", GraphicObject?.Tag, DeliveredMassFlow, OperatingSpeed, Wi, nfeed), IFlowsheet.MessageType.Warning)
                     End If
 
                     Try
@@ -2237,35 +2235,35 @@ Namespace UnitOperations
             istr.PropertyPackage.CurrentMaterialStream = istr
 
             str.AppendLine("Pump: " & Me.GraphicObject.Tag)
-            str.AppendLine("Property Package: " & Me.PropertyPackage.ComponentName)
+            str.AppendLine(L10n.T("Property Package: {0}", Me.PropertyPackage.ComponentName))
             str.AppendLine()
-            str.AppendLine("Inlet conditions")
+            str.AppendLine(L10n.T("Inlet conditions"))
             str.AppendLine()
             str.AppendLine("    Temperature: " & SystemsOfUnits.Converter.ConvertFromSI(su.temperature, istr.Phases(0).Properties.temperature.GetValueOrDefault).ToString(numberformat, ci) & " " & su.temperature)
             str.AppendLine("    Pressure: " & SystemsOfUnits.Converter.ConvertFromSI(su.pressure, istr.Phases(0).Properties.pressure.GetValueOrDefault).ToString(numberformat, ci) & " " & su.pressure)
-            str.AppendLine("    Mass flow: " & SystemsOfUnits.Converter.ConvertFromSI(su.massflow, istr.Phases(0).Properties.massflow.GetValueOrDefault).ToString(numberformat, ci) & " " & su.massflow)
-            str.AppendLine("    Volumetric flow: " & SystemsOfUnits.Converter.ConvertFromSI(su.volumetricFlow, istr.Phases(0).Properties.volumetric_flow.GetValueOrDefault).ToString(numberformat, ci) & " " & su.volumetricFlow)
-            str.AppendLine("    Vapor fraction: " & istr.Phases(2).Properties.molarfraction.GetValueOrDefault.ToString(numberformat, ci))
+            str.AppendLine(("    " & L10n.T("Mass flow: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.massflow, istr.Phases(0).Properties.massflow.GetValueOrDefault).ToString(numberformat, ci), su.massflow)))
+            str.AppendLine(("    " & L10n.T("Volumetric flow: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.volumetricFlow, istr.Phases(0).Properties.volumetric_flow.GetValueOrDefault).ToString(numberformat, ci), su.volumetricFlow)))
+            str.AppendLine(("    " & L10n.T("Vapor fraction: {0}", istr.Phases(2).Properties.molarfraction.GetValueOrDefault.ToString(numberformat, ci))))
             str.AppendLine("    Compounds: " & istr.PropertyPackage.RET_VNAMES.ToArrayString)
-            str.AppendLine("    Molar composition: " & istr.PropertyPackage.RET_VMOL(PropertyPackages.Phase.Mixture).ToArrayString(ci))
+            str.AppendLine(("    " & L10n.T("Molar composition: {0}", istr.PropertyPackage.RET_VMOL(PropertyPackages.Phase.Mixture).ToArrayString(ci))))
             str.AppendLine()
-            str.AppendLine("Calculation parameters")
+            str.AppendLine(L10n.T("Calculation parameters"))
             str.AppendLine()
-            str.AppendLine("    Calculation mode: " & CalcMode.ToString)
+            str.AppendLine(("    " & L10n.T("Calculation mode: {0}", CalcMode.ToString)))
             Select Case Me.CalcMode
                 Case CalculationMode.Delta_P
-                    str.AppendLine("    Pressure increase: " & SystemsOfUnits.Converter.ConvertFromSI(su.deltaP, Me.DeltaP).ToString(numberformat, ci) & " " & su.deltaP)
+                    str.AppendLine(("    " & L10n.T("Pressure increase: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.deltaP, Me.DeltaP).ToString(numberformat, ci), su.deltaP)))
                 Case CalculationMode.OutletPressure
-                    str.AppendLine("    Outlet pressure: " & SystemsOfUnits.Converter.ConvertFromSI(su.pressure, Me.Pout).ToString(numberformat, ci) & " " & su.pressure)
+                    str.AppendLine(("    " & L10n.T("Outlet pressure: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.pressure, Me.Pout).ToString(numberformat, ci), su.pressure)))
                 Case CalculationMode.Power
                     str.AppendLine("    Power: " & SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, Me.DeltaQ).ToString(numberformat, ci) & " " & su.heatflow)
                 Case CalculationMode.Curves
-                    str.AppendLine("    Operating speed: " & EffectiveSpeed.ToString(numberformat, ci) & " rpm")
+                    str.AppendLine(("    " & L10n.T("Operating speed: {0} rpm", EffectiveSpeed.ToString(numberformat, ci))))
                     Dim measured = MeasuredCurveSets()
                     If measured.Count = 1 Then
-                        str.AppendLine("    Curves measured at: " & measured(0).Key.ToString(numberformat, ci) & " rpm")
+                        str.AppendLine(("    " & L10n.T("Curves measured at: {0} rpm", measured(0).Key.ToString(numberformat, ci))))
                     Else
-                        str.AppendLine("    Curves measured at: " & String.Join(", ", measured.Select(Function(kvp) kvp.Key.ToString(numberformat, ci))) & " rpm")
+                        str.AppendLine(("    " & L10n.T("Curves measured at: {0} rpm", String.Join(", ", measured.Select(Function(kvp) kvp.Key.ToString(numberformat, ci))))))
                     End If
             End Select
             str.AppendLine("    Efficiency: " & Me.Eficiencia.GetValueOrDefault.ToString(numberformat, ci))
@@ -2274,21 +2272,21 @@ Namespace UnitOperations
             str.AppendLine()
             Select Case Me.CalcMode
                 Case CalculationMode.Delta_P
-                    str.AppendLine("    Outlet pressure: " & SystemsOfUnits.Converter.ConvertFromSI(su.pressure, Me.Pout).ToString(numberformat, ci) & " " & su.pressure)
+                    str.AppendLine(("    " & L10n.T("Outlet pressure: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.pressure, Me.Pout).ToString(numberformat, ci), su.pressure)))
                     str.AppendLine("    Power: " & SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, Me.DeltaQ).ToString(numberformat, ci) & " " & su.heatflow)
                 Case CalculationMode.OutletPressure
-                    str.AppendLine("    Pressure increase: " & SystemsOfUnits.Converter.ConvertFromSI(su.deltaP, Me.DeltaP).ToString(numberformat, ci) & " " & su.deltaP)
+                    str.AppendLine(("    " & L10n.T("Pressure increase: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.deltaP, Me.DeltaP).ToString(numberformat, ci), su.deltaP)))
                     str.AppendLine("    Power: " & SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, Me.DeltaQ).ToString(numberformat, ci) & " " & su.heatflow)
                 Case CalculationMode.Power
-                    str.AppendLine("    Outlet pressure: " & SystemsOfUnits.Converter.ConvertFromSI(su.pressure, Me.Pout).ToString(numberformat, ci) & " " & su.pressure)
-                    str.AppendLine("    Pressure increase: " & SystemsOfUnits.Converter.ConvertFromSI(su.deltaP, Me.DeltaP).ToString(numberformat, ci) & " " & su.deltaP)
+                    str.AppendLine(("    " & L10n.T("Outlet pressure: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.pressure, Me.Pout).ToString(numberformat, ci), su.pressure)))
+                    str.AppendLine(("    " & L10n.T("Pressure increase: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.deltaP, Me.DeltaP).ToString(numberformat, ci), su.deltaP)))
                 Case CalculationMode.Curves
-                    str.AppendLine("    Outlet pressure: " & SystemsOfUnits.Converter.ConvertFromSI(su.pressure, Me.Pout).ToString(numberformat, ci) & " " & su.pressure)
+                    str.AppendLine(("    " & L10n.T("Outlet pressure: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.pressure, Me.Pout).ToString(numberformat, ci), su.pressure)))
                     str.AppendLine("    Power: " & SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, Me.DeltaQ).ToString(numberformat, ci) & " " & su.heatflow)
-                    str.AppendLine("    Required NPSH: " & SystemsOfUnits.Converter.ConvertFromSI(su.distance, Me.CurveNPSHr).ToString(numberformat, ci) & " " & su.distance)
+                    str.AppendLine(("    " & L10n.T("Required NPSH: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.distance, Me.CurveNPSHr).ToString(numberformat, ci), su.distance)))
             End Select
-            str.AppendLine("    Temperature increase: " & SystemsOfUnits.Converter.ConvertFromSI(su.deltaT, Me.DeltaT).ToString(numberformat, ci) & " " & su.deltaT)
-            str.AppendLine("    Available NPSH: " & SystemsOfUnits.Converter.ConvertFromSI(su.distance, Me.NPSH).ToString(numberformat, ci) & " " & su.distance)
+            str.AppendLine(("    " & L10n.T("Temperature increase: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.deltaT, Me.DeltaT).ToString(numberformat, ci), su.deltaT)))
+            str.AppendLine(("    " & L10n.T("Available NPSH: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.distance, Me.NPSH).ToString(numberformat, ci), su.distance)))
             str.AppendLine("    Head: " & SystemsOfUnits.Converter.ConvertFromSI(su.distance, Me.Head).ToString(numberformat, ci) & " " & su.distance)
 
             Return str.ToString
@@ -2307,35 +2305,35 @@ Namespace UnitOperations
 
             Dim list As New List(Of Tuple(Of ReportItemType, String()))
 
-            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {"Results Report for Adiabatic Pump '" & Me.GraphicObject?.Tag + "'"}))
-            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.SingleColumn, New String() {"Calculated successfully on " & LastUpdated.ToString}))
+            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {L10n.T("Results Report for Adiabatic Pump '{0}'", Me.GraphicObject?.Tag)}))
+            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.SingleColumn, New String() {L10n.T("Calculated successfully on {0}", LastUpdated.ToString)}))
 
-            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {"Calculation Parameters"}))
+            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {L10n.T("Calculation Parameters")}))
 
             list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.DoubleColumn,
-                    New String() {"Calculation Mode",
+                    New String() {L10n.T("Calculation Mode"),
                     CalcMode.ToString}))
 
             Select Case CalcMode
                 Case CalculationMode.Delta_P
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Pressure Increase",
+                            New String() {L10n.T("Pressure Increase"),
                             Me.DeltaP.GetValueOrDefault.ConvertFromSI(su.deltaP).ToString(nf),
                             su.deltaP}))
                 Case CalculationMode.OutletPressure
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Outlet Pressure",
+                            New String() {L10n.T("Outlet Pressure"),
                             Me.Pout.ConvertFromSI(su.pressure).ToString(nf),
                             su.pressure}))
                 Case CalculationMode.EnergyStream
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Power Required",
+                            New String() {L10n.T("Power Required"),
                             Me.DeltaQ.GetValueOrDefault.ConvertFromSI(su.heatflow).ToString(nf),
                             su.heatflow}))
             End Select
 
             list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Adiabatic Efficiency",
+                            New String() {L10n.T("Adiabatic Efficiency"),
                             Me.Eficiencia.GetValueOrDefault.ToString(nf),
                             "%"}))
 
@@ -2344,40 +2342,40 @@ Namespace UnitOperations
             Select Case CalcMode
                 Case CalculationMode.Delta_P
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Outlet Pressure",
+                            New String() {L10n.T("Outlet Pressure"),
                             Me.Pout.ConvertFromSI(su.pressure).ToString(nf),
                             su.pressure}))
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Power Required",
+                            New String() {L10n.T("Power Required"),
                             Me.DeltaQ.GetValueOrDefault.ConvertFromSI(su.heatflow).ToString(nf),
                             su.heatflow}))
                 Case CalculationMode.OutletPressure
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Pressure Increase",
+                            New String() {L10n.T("Pressure Increase"),
                             Me.DeltaP.GetValueOrDefault.ConvertFromSI(su.deltaP).ToString(nf),
                             su.deltaP}))
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Power Required",
+                            New String() {L10n.T("Power Required"),
                             Me.DeltaQ.GetValueOrDefault.ConvertFromSI(su.heatflow).ToString(nf),
                             su.heatflow}))
                 Case CalculationMode.EnergyStream
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Outlet Pressure",
+                            New String() {L10n.T("Outlet Pressure"),
                             Me.Pout.ConvertFromSI(su.pressure).ToString(nf),
                             su.pressure}))
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Pressure Increase",
+                            New String() {L10n.T("Pressure Increase"),
                             Me.DeltaP.GetValueOrDefault.ConvertFromSI(su.deltaP).ToString(nf),
                             su.deltaP}))
             End Select
 
             list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Temperature Change",
+                            New String() {L10n.T("Temperature Change"),
                             Me.DeltaT.GetValueOrDefault.ConvertFromSI(su.deltaT).ToString(nf),
                             su.deltaT}))
 
             list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Available NPSH",
+                            New String() {L10n.T("Available NPSH"),
                             NPSH.GetValueOrDefault.ConvertFromSI(su.distance).ToString(nf),
                             su.distance}))
 
@@ -2394,15 +2392,15 @@ Namespace UnitOperations
         ''' <returns>A descriptive string explaining the property and when it is required.</returns>
         Public Overrides Function GetPropertyDescription(p As String) As String
             If p.Equals("Calculation Mode") Then
-                Return "Select the calculation mode of the pump. This will define which variables you need to specify."
+                Return L10n.T("Select the calculation mode of the pump. This will define which variables you need to specify.")
             ElseIf p.Equals("Pressure Increase") Then
-                Return "If you chose 'Pressure Increase' as the calculation mode, enter the desired value. If you chose a different calculation mode, this parameter will be calculated."
+                Return L10n.T("If you chose 'Pressure Increase' as the calculation mode, enter the desired value. If you chose a different calculation mode, this parameter will be calculated.")
             ElseIf p.Equals("Outlet Pressure") Then
-                Return "If you chose 'Outlet Pressure' as the calculation mode, enter the desired value. If you chose a different calculation mode, this parameter will be calculated."
+                Return L10n.T("If you chose 'Outlet Pressure' as the calculation mode, enter the desired value. If you chose a different calculation mode, this parameter will be calculated.")
             ElseIf p.Equals("Power") Then
-                Return "If you chose 'Power' as the calculation mode, enter the desired value."
+                Return L10n.T("If you chose 'Power' as the calculation mode, enter the desired value.")
             ElseIf p.Equals("Efficiency (%)") Then
-                Return "Enter the desired efficiency of the pumping process. This defines how much energy flow is actually added or removed to/from the inlet stream."
+                Return L10n.T("Enter the desired efficiency of the pumping process. This defines how much energy flow is actually added or removed to/from the inlet stream.")
             Else
                 Return p
             End If

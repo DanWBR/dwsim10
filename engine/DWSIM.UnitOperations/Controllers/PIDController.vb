@@ -21,6 +21,7 @@ Imports DWSIM.UnitOperations.SpecialOps.Helpers
 Imports OxyPlot
 Imports OxyPlot.Axes
 Imports OxyPlot.Series
+Imports DWSIM.Localization
 
 Namespace SpecialOps
 
@@ -783,21 +784,21 @@ Namespace SpecialOps
         ''' <summary>Readable names for the property identifiers, which are the .NET property names.</summary>
         Public Overrides Function GetPropertyDescription(prop As String) As String
             Select Case prop
-                Case "Active" : Return "Active"
-                Case "ManualOverride" : Return "Manual Override"
-                Case "LastError" : Return "Previous Error"
-                Case "CurrentError" : Return "Current Error"
-                Case "CumulativeError" : Return "Integral of the Error"
-                Case "SetPointAbs" : Return "Set Point"
-                Case "Kp" : Return "Proportional Gain (Kp)"
-                Case "Ki" : Return "Integral Gain (Ki)"
-                Case "Kd" : Return "Derivative Gain (Kd)"
-                Case "Output" : Return "Controller Output (normalized)"
-                Case "OutputMin" : Return "Controller Output Minimum"
-                Case "OutputMax" : Return "Controller Output Maximum"
-                Case "OutputAbs" : Return "Manipulated Variable Value"
-                Case "Offset" : Return "Manipulated Variable at Zero Output"
-                Case "ManipulatedVariableSpan" : Return "Manipulated Variable Span"
+                Case "Active" : Return L10n.T("Active")
+                Case "ManualOverride" : Return L10n.T("Manual Override")
+                Case "LastError" : Return L10n.T("Previous Error")
+                Case "CurrentError" : Return L10n.T("Current Error")
+                Case "CumulativeError" : Return L10n.T("Integral of the Error")
+                Case "SetPointAbs" : Return L10n.T("Set Point")
+                Case "Kp" : Return L10n.T("Proportional Gain (Kp)")
+                Case "Ki" : Return L10n.T("Integral Gain (Ki)")
+                Case "Kd" : Return L10n.T("Derivative Gain (Kd)")
+                Case "Output" : Return L10n.T("Controller Output (normalized)")
+                Case "OutputMin" : Return L10n.T("Controller Output Minimum")
+                Case "OutputMax" : Return L10n.T("Controller Output Maximum")
+                Case "OutputAbs" : Return L10n.T("Manipulated Variable Value")
+                Case "Offset" : Return L10n.T("Manipulated Variable at Zero Output")
+                Case "ManipulatedVariableSpan" : Return L10n.T("Manipulated Variable Span")
                 Case Else : Return MyBase.GetPropertyDescription(prop)
             End Select
         End Function
@@ -1235,8 +1236,7 @@ Namespace SpecialOps
 
                 If FeedforwardGain <> 0 AndAlso Not FeedforwardActive AndAlso Not FeedforwardWarned Then
                     FeedforwardWarned = True
-                    FlowSheet?.ShowMessage(GraphicObject?.Tag & ": the feedforward gain is " & FeedforwardGain.ToString(Globalization.CultureInfo.InvariantCulture) &
-                        ", but the controller doesn't have a measured disturbance, so the feedforward doesn't act. Choose the disturbance in the controller's editor.",
+                    FlowSheet?.ShowMessage(L10n.T("{0}: the feedforward gain is {1}, but the controller doesn't have a measured disturbance, so the feedforward doesn't act. Choose the disturbance in the controller's editor.", GraphicObject?.Tag, FeedforwardGain.ToString(Globalization.CultureInfo.InvariantCulture)),
                         Interfaces.IFlowsheet.MessageType.Warning)
                 End If
 

@@ -24,6 +24,7 @@ Imports DWSIM.SharedClasses
 Imports DWSIM.UnitOperations.UnitOperations.Auxiliary
 Imports DWSIM.Thermodynamics.BaseClasses
 Imports DWSIM.Interfaces.Enums
+Imports DWSIM.Localization
 
 Namespace UnitOperations
 
@@ -116,9 +117,9 @@ Namespace UnitOperations
         ''' </summary>
         Public Overrides Sub CreateDynamicProperties()
 
-            AddDynamicProperty("Solids Holdup", "Current accumulated solids mass (kg).", 0.0, UnitOfMeasure.mass, 1.0.GetType())
-            AddDynamicProperty("Maximum Solids Holdup", "Maximum solids capacity before discharge (kg). Set to 0 for continuous discharge.", 0.0, UnitOfMeasure.mass, 1.0.GetType())
-            AddDynamicProperty("Discharge Active", "True when solids are being discharged.", False, UnitOfMeasure.none, True.GetType())
+            AddDynamicProperty("Solids Holdup", L10n.T("Current accumulated solids mass (kg)."), 0.0, UnitOfMeasure.mass, 1.0.GetType())
+            AddDynamicProperty("Maximum Solids Holdup", L10n.T("Maximum solids capacity before discharge (kg). Set to 0 for continuous discharge."), 0.0, UnitOfMeasure.mass, 1.0.GetType())
+            AddDynamicProperty("Discharge Active", L10n.T("True when solids are being discharged."), False, UnitOfMeasure.none, True.GetType())
 
         End Sub
 

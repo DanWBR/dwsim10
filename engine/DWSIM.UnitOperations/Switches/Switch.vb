@@ -17,6 +17,7 @@
 
 Imports DWSIM.SharedClasses
 Imports DWSIM.Interfaces.Enums
+Imports DWSIM.Localization
 
 Namespace UnitOperations
 
@@ -145,13 +146,13 @@ Namespace UnitOperations
         ''' <summary>Readable names for the property identifiers, which are the .NET property names.</summary>
         Public Overrides Function GetPropertyDescription(prop As String) As String
             Select Case prop
-                Case "IsOn" : Return "Switch State (1 = On, 0 = Off)"
-                Case "OnValue" : Return "Value When On"
-                Case "OffValue" : Return "Value When Off"
-                Case "AppliedValue" : Return "Applied Value"
-                Case "SelectedObjectTag" : Return "Switched Object"
-                Case "SelectedProperty" : Return "Switched Property"
-                Case "SelectedPropertyUnits" : Return "Value Units"
+                Case "IsOn" : Return L10n.T("Switch State (1 = On, 0 = Off)")
+                Case "OnValue" : Return L10n.T("Value When On")
+                Case "OffValue" : Return L10n.T("Value When Off")
+                Case "AppliedValue" : Return L10n.T("Applied Value")
+                Case "SelectedObjectTag" : Return L10n.T("Switched Object")
+                Case "SelectedProperty" : Return L10n.T("Switched Property")
+                Case "SelectedPropertyUnits" : Return L10n.T("Value Units")
                 Case Else : Return MyBase.GetPropertyDescription(prop)
             End Select
         End Function

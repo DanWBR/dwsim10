@@ -18,6 +18,7 @@
 Imports FileHelpers
 Imports DWSIM.Thermodynamics.PropertyPackages.ThermoPlugs.PR
 Imports DWSIM.MathOps.MathEx.PolySolve
+Imports DWSIM.Localization
 
 Namespace PropertyPackages.Auxiliary
 
@@ -462,7 +463,7 @@ Namespace PropertyPackages.Auxiliary
             Dim _zarray As List(Of Double) = CalcZ2(AG1, BG1)
 
             If _zarray.Count = 0 Then
-                Throw New Exception("PR EOS: unable to calculate a valid compressibility factor.")
+                Throw New Exception(L10n.T("PR EOS: unable to calculate a valid compressibility factor."))
             End If
 
             If TIPO = "L" Then
@@ -1187,9 +1188,9 @@ Namespace PropertyPackages.ThermoPlugs
 
             _zarray = CalcZ2(AG, BG)
             If _zarray.Count = 0 Then
-                Dim ex As New Exception(String.Format("PR EOS: unable to find a root with provided parameters [T = {0} K, P = {1} Pa, MoleFracs={2}]", T.ToString, P.ToString, Vx.ToArrayString))
-                ex.Data.Add("DetailedDescription", "This error occurs when the PR EOS is unable to find a density root with the given parameters.")
-                ex.Data.Add("UserAction", "Check if the parameters are valid (T, P, composition). If this error keeps occuring, try another Property Package or check the Material Stream / Unit Operation properties.")
+                Dim ex As New Exception(L10n.T("PR EOS: unable to find a root with provided parameters [T = {0} K, P = {1} Pa, MoleFracs={2}]", T.ToString, P.ToString, Vx.ToArrayString))
+                ex.Data.Add("DetailedDescription", L10n.T("This error occurs when the PR EOS is unable to find a density root with the given parameters."))
+                ex.Data.Add("UserAction", L10n.T("Check if the parameters are valid (T, P, composition). If this error keeps occuring, try another Property Package or check the Material Stream / Unit Operation properties."))
                 Throw ex
             End If
             If phase = 0 Then

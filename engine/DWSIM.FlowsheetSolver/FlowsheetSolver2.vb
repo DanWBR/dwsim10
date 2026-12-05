@@ -24,6 +24,7 @@ Imports DWSIM.Interfaces.Enums
 Imports DWSIM.ExtensionMethods
 Imports cv = DWSIM.SharedClasses.SystemsOfUnits.Converter
 Imports DWSIM.SharedClasses
+Imports DWSIM.Localization
 
 <System.Serializable()> Public Class FlowsheetSolver2
 
@@ -198,10 +199,10 @@ Imports DWSIM.SharedClasses
 
     Private Sub CheckExceptionForAdditionalInfo(ex As Exception)
         If Not ex.Data.Contains("DetailedDescription") Then
-            ex.Data.Add("DetailedDescription", "This error was raised during the calculation of a Unit Operation or Material Stream.")
+            ex.Data.Add("DetailedDescription", L10n.T("This error was raised during the calculation of a Unit Operation or Material Stream."))
         End If
         If Not ex.Data.Contains("UserAction") Then
-            ex.Data.Add("UserAction", "Check input parameters. If this error keeps occurring, try another Property Package and/or Flash Algorithm.")
+            ex.Data.Add("UserAction", L10n.T("Check input parameters. If this error keeps occurring, try another Property Package and/or Flash Algorithm."))
         End If
     End Sub
 
@@ -429,7 +430,7 @@ Imports DWSIM.SharedClasses
                     End If
                     If lists.Count > 10000 Then
                         lists.Clear()
-                        Throw New Exception("Infinite loop detected while obtaining flowsheet object calculation order. Please insert recycle blocks where needed.")
+                        Throw New Exception(L10n.T("Infinite loop detected while obtaining flowsheet object calculation order. Please insert recycle blocks where needed."))
                     End If
                 Loop
 
@@ -501,7 +502,7 @@ Imports DWSIM.SharedClasses
                                         lists(listidx).Add(c.AttachedConnector.AttachedFrom.Name)
                                         totalobjs += 1
                                         If totalobjs > 10000 Then
-                                            Throw New Exception("Infinite loop detected while obtaining flowsheet object calculation order. Please insert recycle blocks where needed.")
+                                            Throw New Exception(L10n.T("Infinite loop detected while obtaining flowsheet object calculation order. Please insert recycle blocks where needed."))
                                         End If
                                     End If
                                 End If
@@ -903,7 +904,7 @@ Imports DWSIM.SharedClasses
 
                                               fgui.ClearLog()
 
-                                              fgui.ShowMessage("Recycle loop #" & (icount + 1) & ", average recycle error: " & Format(avgerr, "N") & "%", IFlowsheet.MessageType.Information)
+                                              fgui.ShowMessage(L10n.T("Recycle loop #{0}, average recycle error: {1}%", icount + 1, Format(avgerr, "N")), IFlowsheet.MessageType.Information)
 
                                               fgui.UpdateInterface()
 
@@ -1130,7 +1131,7 @@ Imports DWSIM.SharedClasses
                     End If
                 Next
 
-                fgui.ShowMessage(fgui.GetTranslatedString("SimultaneousAdjust") & ": Iteration #" & ic + 1 & ", NSSE: " & il_err, IFlowsheet.MessageType.Information)
+                fgui.ShowMessage(L10n.T("{0}: Iteration #{1}, NSSE: {2}", fgui.GetTranslatedString("SimultaneousAdjust"), ic + 1, il_err), IFlowsheet.MessageType.Information)
 
                 If converged Then Exit Do
 
@@ -1172,7 +1173,7 @@ Imports DWSIM.SharedClasses
                 'the step vanished before the targets were met: the manipulated variables no longer move the
                 'controlled ones, so the targets cannot be reached from here
                 Dim tags = String.Join(", ", fbag.SimulationObjects.Values.Where(Function(a) TypeOf a Is IAdjust AndAlso DirectCast(a, IAdjust).SimultaneousAdjust AndAlso a.GraphicObject.Active).Select(Function(a) a.GraphicObject.Tag))
-                Throw New Exception(String.Format("The simultaneous adjust solver stopped without meeting the targets of {0} (sum of squared errors {1:G4}). The manipulated variables don't change the controlled ones anymore: check that each target can be reached within the range of its manipulated variable.", tags, il_err))
+                Throw New Exception(L10n.T("The simultaneous adjust solver stopped without meeting the targets of {0} (sum of squared errors {1:G4}). The manipulated variables don't change the controlled ones anymore: check that each target can be reached within the range of its manipulated variable.", tags, il_err))
             End If
 
         End If

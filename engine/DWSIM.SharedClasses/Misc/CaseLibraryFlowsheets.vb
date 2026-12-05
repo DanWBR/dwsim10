@@ -4,6 +4,7 @@ Imports System.Net
 Imports System.Text
 Imports Newtonsoft.Json
 Imports Newtonsoft.Json.Linq
+Imports DWSIM.Localization
 
 ''' <summary>
 ''' A single simulation published in the DWSIM Case Library
@@ -186,7 +187,7 @@ Public Class CaseLibraryFlowsheets
         Catch
         End Try
 
-        Throw New Exception("The Case Library could not be reached: " & String.Join("; ", errors) & ".")
+        Throw New Exception(L10n.T("The Case Library could not be reached: {0}.", String.Join("; ", errors)))
 
     End Function
 

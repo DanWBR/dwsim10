@@ -38,6 +38,7 @@ Imports DWSIM.Thermodynamics.PropertyPackages.Auxiliary.FlashAlgorithms
 Imports DWSIM.UnitOperations.UnitOperations.Column
 Imports DWSIM.UnitOperations.Streams
 Imports DWSIM.Thermodynamics.PropertyPackages
+Imports DWSIM.Localization
 
 Namespace UnitOperations
 
@@ -117,11 +118,11 @@ Namespace UnitOperations
             Dim hasreboiler = Not RefluxedAbsorber
 
             If Not hascondenser AndAlso Not hasreboiler Then
-                Throw New Exception("The column doesn't have a condenser or reboiler left to convert.")
+                Throw New Exception(L10n.T("The column doesn't have a condenser or reboiler left to convert."))
             End If
 
             Dim nleft = Stages.Count - If(hascondenser, 1, 0) - If(hasreboiler, 1, 0)
-            If nleft < 2 Then Throw New Exception("The column needs at least two stages besides the condenser and the reboiler to be converted.")
+            If nleft < 2 Then Throw New Exception(L10n.T("The column needs at least two stages besides the condenser and the reboiler to be converted."))
 
             Dim tag = GraphicObject.Tag
             Dim topID = Stages.First().ID
@@ -137,15 +138,14 @@ Namespace UnitOperations
                 If Not moves Then
                     Dim sname = si.StreamID
                     If FlowSheet.SimulationObjects.ContainsKey(si.StreamID) Then sname = FlowSheet.SimulationObjects(si.StreamID).GraphicObject.Tag
-                    Throw New Exception(String.Format("The stream {0} is connected to the {1}. Move it to another stage before converting the column.",
-                                                      sname, If(onCondenser, "condenser", "reboiler")))
+                    Throw New Exception(L10n.T("The stream {0} is connected to the {1}. Move it to another stage before converting the column.", sname, If(onCondenser, "condenser", "reboiler")))
                 End If
             Next
 
             ' the reflux and the boilup come back through two free inlets
             Dim freeInlets = GraphicObject.InputConnectors.Where(Function(c) Not c.IsAttached AndAlso c.Type = GraphicObjects.ConType.ConIn).Count()
             Dim neededInlets = If(hascondenser, 1, 0) + If(hasreboiler, 1, 0)
-            If freeInlets < neededInlets Then Throw New Exception("The column doesn't have a free inlet for the reflux or the boilup.")
+            If freeInlets < neededInlets Then Throw New Exception(L10n.T("The column doesn't have a free inlet for the reflux or the boilup."))
 
             Dim findStream = Function(behavior As StreamInformation.Behavior, energy As Boolean) As ISimulationObject
                              Dim col = If(energy, EnergyStreams.Values, MaterialStreams.Values)
@@ -686,7 +686,7 @@ Namespace UnitOperations
                 End If
                 i += 1
             Next
-            If Not success Then Throw New Exception("A feed port isn't available")
+            If Not success Then Throw New Exception(L10n.T("A feed port isn't available"))
 
         End Sub
 
@@ -821,7 +821,7 @@ Namespace UnitOperations
                 Case "", "m", "mol", "mole", "molar", "mol/mol", "mole fraction", "molar fraction"
                     Return "Molar"
                 Case Else
-                    Throw New ArgumentException(String.Format("'{0}' is not a basis for a component fraction spec. Use ""Molar"" or ""Mass"".", units))
+                    Throw New ArgumentException(L10n.T("'{0}' is not a basis for a component fraction spec. Use ""Molar"" or ""Mass"".", units))
             End Select
         End Function
 
@@ -1319,20 +1319,20 @@ Namespace UnitOperations
 
             Dim str As New Text.StringBuilder
 
-            str.AppendLine("Distillation Column: " & Me.GraphicObject.Tag)
-            str.AppendLine("Property Package: " & Me.PropertyPackage.ComponentName)
+            str.AppendLine(L10n.T("Distillation Column: {0}", Me.GraphicObject.Tag))
+            str.AppendLine(L10n.T("Property Package: {0}", Me.PropertyPackage.ComponentName))
             str.AppendLine()
-            str.AppendLine("Calculation parameters")
+            str.AppendLine(L10n.T("Calculation parameters"))
             str.AppendLine()
-            str.AppendLine("    Condenser type: " & Me.CondenserType.ToString)
-            str.AppendLine("    Number of Stages: " & Me.Stages.Count)
+            str.AppendLine(("    " & L10n.T("Condenser type: {0}", Me.CondenserType.ToString)))
+            str.AppendLine(("    " & L10n.T("Number of Stages: {0}", Me.Stages.Count)))
             str.AppendLine()
             str.AppendLine("Results")
             str.AppendLine()
-            str.AppendLine("    Condenser heat duty: " & SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, Me.CondenserDuty).ToString(numberformat, ci) & " " & su.heatflow)
-            str.AppendLine("    Reboiler heat duty: " & SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, Me.ReboilerDuty).ToString(numberformat, ci) & " " & su.heatflow)
+            str.AppendLine(("    " & L10n.T("Condenser heat duty: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, Me.CondenserDuty).ToString(numberformat, ci), su.heatflow)))
+            str.AppendLine(("    " & L10n.T("Reboiler heat duty: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, Me.ReboilerDuty).ToString(numberformat, ci), su.heatflow)))
             str.AppendLine()
-            str.AppendLine("Column Profiles")
+            str.AppendLine(L10n.T("Column Profiles"))
             str.AppendLine()
             str.AppendLine(("Stage").PadRight(20) & ("Temperature (" & su.temperature & ")").PadRight(20))
             For i As Integer = 0 To Tf.Count - 1
@@ -1344,12 +1344,12 @@ Namespace UnitOperations
                 str.AppendLine(i.ToString.PadRight(20) & SystemsOfUnits.Converter.ConvertFromSI(su.pressure, P0(i)).ToString(numberformat, ci).PadRight(20))
             Next
             str.AppendLine()
-            str.AppendLine(("Stage").PadRight(20) & ("Vapor Flow (" & su.molarflow & ")").PadRight(20))
+            str.AppendLine(("Stage").PadRight(20) & (L10n.T("Vapor Flow ({0})", su.molarflow)).PadRight(20))
             For i As Integer = 0 To Vf.Count - 1
                 str.AppendLine(i.ToString.PadRight(20) & SystemsOfUnits.Converter.ConvertFromSI(su.molarflow, Vf(i)).ToString(numberformat, ci).PadRight(20))
             Next
             str.AppendLine()
-            str.AppendLine(("Stage").PadRight(20) & ("Liquid Flow (" & su.molarflow & ")").PadRight(20))
+            str.AppendLine(("Stage").PadRight(20) & (L10n.T("Liquid Flow ({0})", su.molarflow)).PadRight(20))
             For i As Integer = 0 To Lf.Count - 1
                 str.AppendLine(i.ToString.PadRight(20) & SystemsOfUnits.Converter.ConvertFromSI(su.molarflow, Lf(i)).ToString(numberformat, ci).PadRight(20))
             Next
@@ -1405,7 +1405,7 @@ Namespace UnitOperations
                 End If
                 i += 1
             Next
-            If Not success Then Throw New Exception("A feed port isn't available")
+            If Not success Then Throw New Exception(L10n.T("A feed port isn't available"))
 
         End Sub
 
@@ -1881,14 +1881,14 @@ Namespace UnitOperations
 
             Dim str As New Text.StringBuilder
 
-            str.AppendLine("Absorption Column: " & Me.GraphicObject.Tag)
-            str.AppendLine("Property Package: " & Me.PropertyPackage.ComponentName)
+            str.AppendLine(L10n.T("Absorption Column: {0}", Me.GraphicObject.Tag))
+            str.AppendLine(L10n.T("Property Package: {0}", Me.PropertyPackage.ComponentName))
             str.AppendLine()
-            str.AppendLine("Calculation parameters")
+            str.AppendLine(L10n.T("Calculation parameters"))
             str.AppendLine()
-            str.AppendLine("    Number of Stages: " & Me.Stages.Count)
+            str.AppendLine(("    " & L10n.T("Number of Stages: {0}", Me.Stages.Count)))
             str.AppendLine()
-            str.AppendLine("Column Profiles")
+            str.AppendLine(L10n.T("Column Profiles"))
             str.AppendLine()
             str.AppendLine(("Stage").PadRight(20) & ("Temperature (" & su.temperature & ")").PadRight(20))
             For i As Integer = 0 To Tf.Count - 1
@@ -1900,12 +1900,12 @@ Namespace UnitOperations
                 str.AppendLine(i.ToString.PadRight(20) & SystemsOfUnits.Converter.ConvertFromSI(su.pressure, P0(i)).ToString(numberformat, ci).PadRight(20))
             Next
             str.AppendLine()
-            str.AppendLine(("Stage").PadRight(20) & ("Vapor Flow (" & su.molarflow & ")").PadRight(20))
+            str.AppendLine(("Stage").PadRight(20) & (L10n.T("Vapor Flow ({0})", su.molarflow)).PadRight(20))
             For i As Integer = 0 To Vf.Count - 1
                 str.AppendLine(i.ToString.PadRight(20) & SystemsOfUnits.Converter.ConvertFromSI(su.molarflow, Vf(i)).ToString(numberformat, ci).PadRight(20))
             Next
             str.AppendLine()
-            str.AppendLine(("Stage").PadRight(20) & ("Liquid Flow (" & su.molarflow & ")").PadRight(20))
+            str.AppendLine(("Stage").PadRight(20) & (L10n.T("Liquid Flow ({0})", su.molarflow)).PadRight(20))
             For i As Integer = 0 To Lf.Count - 1
                 str.AppendLine(i.ToString.PadRight(20) & SystemsOfUnits.Converter.ConvertFromSI(su.molarflow, Lf(i)).ToString(numberformat, ci).PadRight(20))
             Next
@@ -1936,23 +1936,23 @@ Namespace UnitOperations
         Public Property BottomsAccumulationStream As MaterialStream
         Public Overrides Sub CreateDynamicProperties()
 
-            AddDynamicProperty("Max. P change (%)", "Maximum Pressure change (in percent) change between iterations", 10, UnitOfMeasure.none, 1.0.GetType())
-            AddDynamicProperty("Max. L change (%)", "Maximum Liquid Flow change (in percent) change between iterations", 10, UnitOfMeasure.none, 1.0.GetType())
-            AddDynamicProperty("Max. V change (%)", "Maximum Vapor Flow change (in percent) change between iterations", 10, UnitOfMeasure.none, 1.0.GetType())
-            AddDynamicProperty("Time step discretization", "Number of sub-steps per integration step for column dynamics.", 1, UnitOfMeasure.none, 1.0.GetType())
-            AddDynamicProperty("Souders-Brown Coefficient", "Souders-Brown coefficient C_SB (m/s) for the flooding check of tray stages. Typical 0.03-0.05 for sieve trays. Set to 0 to disable. Packed stages (marked by the Column Internals tool) are checked with their own packing correlations.", 0.0, UnitOfMeasure.none, 1.0.GetType())
-            AddDynamicProperty("Flooding Alarm", "True when any stage exceeds the flooding velocity limit (tray: Souders-Brown; packed stage: the flood point of its packing correlation).", False, UnitOfMeasure.none, True.GetType())
-            AddDynamicProperty("Weeping Alarm", "True when any tray stage vapor velocity is below minimum for tray support, or a packed stage is below the minimum wetting rate of its packing.", False, UnitOfMeasure.none, True.GetType())
-            AddDynamicProperty("Apply Murphree Efficiency", "Apply stage Murphree efficiency to dynamic simulation. Stage efficiency values are used.", False, UnitOfMeasure.none, True.GetType())
-            AddDynamicProperty("Quasi-Steady Vapor", "Treat the vapor as quasi-steady: a stage keeps the vapor its free volume holds and sends the excess up within the step, the condenser drum is the pressure state and the stage pressures follow from the tray hydraulics top-down. Off, the vapor holdup of every tray is integrated against the pressure-driven flow law, which needs sub-steps of milliseconds on a real column.", False, UnitOfMeasure.none, True.GetType())
-            AddDynamicProperty("Calibrate Tray Coefficients", "When the dynamic holdup is seeded from the steady state, set the dry tray pressure drop coefficient of every tray so the steady-state vapor rate passes through its holes at the steady-state stage pressure drop. Without it the coefficients are whatever the stages carry.", False, UnitOfMeasure.none, True.GetType())
-            AddDynamicProperty("Start Empty", "Seed the first dynamic step with an empty column instead of the steady-state holdup: every stage and the sump hold a film of liquid of the feed composition at the initial temperature and pressure (the sump the initial level), without vapor. The run is then a startup driven by the schedule: feed on, reboiler duty ramp, level controllers to automatic. Quasi-steady vapor and tray weeping on.", False, UnitOfMeasure.none, True.GetType())
-            AddDynamicProperty("Initial Pressure", "Pressure of the empty column at the start (the inert blanket).", 101325.0, UnitOfMeasure.pressure, 1.0.GetType())
-            AddDynamicProperty("Initial Temperature", "Temperature of the empty column at the start.", 298.15, UnitOfMeasure.temperature, 1.0.GetType())
-            AddDynamicProperty("Initial Sump Level", "Liquid of the feed composition in the sump when the column starts empty.", 0.0, UnitOfMeasure.distance, 1.0.GetType())
-            AddDynamicProperty("Minimum Pressure", "The condenser drum pressure cannot fall below this value (an inert blanket, a vent to atmosphere). Zero disables it. Quasi-steady vapor only.", 0.0, UnitOfMeasure.pressure, 1.0.GetType())
-            AddDynamicProperty("Coolant Temperature", "The condenser doesn't remove heat from a holdup colder than this; a duty stage that holds only a film of liquid warms or cools by at most 25 K per sub-step.", 298.15, UnitOfMeasure.temperature, 1.0.GetType())
-            AddDynamicProperty("Tray Weeping", "Liquid weeps through the holes of a sieve tray when the dry pressure drop of the vapor cannot hold the liquid head (Fair criterion): without vapor a tray drains to the stage below, and as the boilup rises the trays begin to hold liquid. Quasi-steady vapor only.", False, UnitOfMeasure.none, True.GetType())
+            AddDynamicProperty("Max. P change (%)", L10n.T("Maximum Pressure change (in percent) change between iterations"), 10, UnitOfMeasure.none, 1.0.GetType())
+            AddDynamicProperty("Max. L change (%)", L10n.T("Maximum Liquid Flow change (in percent) change between iterations"), 10, UnitOfMeasure.none, 1.0.GetType())
+            AddDynamicProperty("Max. V change (%)", L10n.T("Maximum Vapor Flow change (in percent) change between iterations"), 10, UnitOfMeasure.none, 1.0.GetType())
+            AddDynamicProperty("Time step discretization", L10n.T("Number of sub-steps per integration step for column dynamics."), 1, UnitOfMeasure.none, 1.0.GetType())
+            AddDynamicProperty("Souders-Brown Coefficient", L10n.T("Souders-Brown coefficient C_SB (m/s) for the flooding check of tray stages. Typical 0.03-0.05 for sieve trays. Set to 0 to disable. Packed stages (marked by the Column Internals tool) are checked with their own packing correlations."), 0.0, UnitOfMeasure.none, 1.0.GetType())
+            AddDynamicProperty("Flooding Alarm", L10n.T("True when any stage exceeds the flooding velocity limit (tray: Souders-Brown; packed stage: the flood point of its packing correlation)."), False, UnitOfMeasure.none, True.GetType())
+            AddDynamicProperty("Weeping Alarm", L10n.T("True when any tray stage vapor velocity is below minimum for tray support, or a packed stage is below the minimum wetting rate of its packing."), False, UnitOfMeasure.none, True.GetType())
+            AddDynamicProperty("Apply Murphree Efficiency", L10n.T("Apply stage Murphree efficiency to dynamic simulation. Stage efficiency values are used."), False, UnitOfMeasure.none, True.GetType())
+            AddDynamicProperty("Quasi-Steady Vapor", L10n.T("Treat the vapor as quasi-steady: a stage keeps the vapor its free volume holds and sends the excess up within the step, the condenser drum is the pressure state and the stage pressures follow from the tray hydraulics top-down. Off, the vapor holdup of every tray is integrated against the pressure-driven flow law, which needs sub-steps of milliseconds on a real column."), False, UnitOfMeasure.none, True.GetType())
+            AddDynamicProperty("Calibrate Tray Coefficients", L10n.T("When the dynamic holdup is seeded from the steady state, set the dry tray pressure drop coefficient of every tray so the steady-state vapor rate passes through its holes at the steady-state stage pressure drop. Without it the coefficients are whatever the stages carry."), False, UnitOfMeasure.none, True.GetType())
+            AddDynamicProperty("Start Empty", L10n.T("Seed the first dynamic step with an empty column instead of the steady-state holdup: every stage and the sump hold a film of liquid of the feed composition at the initial temperature and pressure (the sump the initial level), without vapor. The run is then a startup driven by the schedule: feed on, reboiler duty ramp, level controllers to automatic. Quasi-steady vapor and tray weeping on."), False, UnitOfMeasure.none, True.GetType())
+            AddDynamicProperty("Initial Pressure", L10n.T("Pressure of the empty column at the start (the inert blanket)."), 101325.0, UnitOfMeasure.pressure, 1.0.GetType())
+            AddDynamicProperty("Initial Temperature", L10n.T("Temperature of the empty column at the start."), 298.15, UnitOfMeasure.temperature, 1.0.GetType())
+            AddDynamicProperty("Initial Sump Level", L10n.T("Liquid of the feed composition in the sump when the column starts empty."), 0.0, UnitOfMeasure.distance, 1.0.GetType())
+            AddDynamicProperty("Minimum Pressure", L10n.T("The condenser drum pressure cannot fall below this value (an inert blanket, a vent to atmosphere). Zero disables it. Quasi-steady vapor only."), 0.0, UnitOfMeasure.pressure, 1.0.GetType())
+            AddDynamicProperty("Coolant Temperature", L10n.T("The condenser doesn't remove heat from a holdup colder than this; a duty stage that holds only a film of liquid warms or cools by at most 25 K per sub-step."), 298.15, UnitOfMeasure.temperature, 1.0.GetType())
+            AddDynamicProperty("Tray Weeping", L10n.T("Liquid weeps through the holes of a sieve tray when the dry pressure drop of the vapor cannot hold the liquid head (Fair criterion): without vapor a tray drains to the stage below, and as the boilup rises the trays begin to hold liquid. Quasi-steady vapor only."), False, UnitOfMeasure.none, True.GetType())
 
         End Sub
         ''' <summary>Seeds the dynamic holdup of every stage and of the sump from the last steady-state solution: the
@@ -2226,14 +2226,14 @@ Namespace UnitOperations
 
             For Each s In Stages
                 If s.AccumulationStream Is Nothing Then
-                    Throw New Exception("Column needs to be (re)initialized")
+                    Throw New Exception(L10n.T("Column needs to be (re)initialized"))
                 End If
                 _Streams.Add(s.AccumulationStream)
                 _StageIDs.Add(s.ID)
             Next
 
             If BottomsAccumulationStream Is Nothing Then
-                Throw New Exception("Column needs to be (re)initialized")
+                Throw New Exception(L10n.T("Column needs to be (re)initialized"))
             End If
 
             _Streams.Add(BottomsAccumulationStream)
@@ -2789,7 +2789,7 @@ Namespace UnitOperations
                 End If
                 i += 1
             Next
-            Throw New Exception("A side connector isn't available for the free water product")
+            Throw New Exception(L10n.T("A side connector isn't available for the free water product"))
         End Sub
 
         Public Shared Function ExternalSolverSupports(name As String, column As Column) As Boolean
@@ -3018,7 +3018,7 @@ Namespace UnitOperations
         ''' <param name="n"></param>
         Public Sub SetNumberOfStages(n As Integer)
 
-            If n <= 3 Then Throw New Exception("Invalid number of stages")
+            If n <= 3 Then Throw New Exception(L10n.T("Invalid number of stages"))
 
             NumberOfStages = n
 
@@ -3049,7 +3049,7 @@ Namespace UnitOperations
                 End While
                 If removed < -dif Then
                     NumberOfStages = Stages.Count
-                    FlowSheet?.ShowMessage(String.Format("{0}: only {1} of {2} stages removed; the others carry feeds, draws or duties. The column keeps {3} stages.", GraphicObject?.Tag, removed, -dif, Stages.Count), IFlowsheet.MessageType.Warning)
+                    FlowSheet?.ShowMessage(L10n.T("{0}: only {1} of {2} stages removed; the others carry feeds, draws or duties. The column keeps {3} stages.", GraphicObject?.Tag, removed, -dif, Stages.Count), IFlowsheet.MessageType.Warning)
                 End If
             ElseIf dif > 0 Then
                 Dim i As Integer
@@ -3412,7 +3412,7 @@ Namespace UnitOperations
 
         Public Sub SetInitialTemperatureEstimates(values As Double())
 
-            If values.Count <> NumberOfStages Then Throw New Exception(String.Format("value vector needs to have {0} elements", NumberOfStages))
+            If values.Count <> NumberOfStages Then Throw New Exception(L10n.T("value vector needs to have {0} elements", NumberOfStages))
 
             UseTemperatureEstimates = True
             InitialEstimates.StageTemps.Clear()
@@ -3424,7 +3424,7 @@ Namespace UnitOperations
 
         Public Sub SetInitialLiquidMolarFlowEstimates(values As Double())
 
-            If values.Count <> NumberOfStages Then Throw New Exception(String.Format("value vector needs to have {0} elements", NumberOfStages))
+            If values.Count <> NumberOfStages Then Throw New Exception(L10n.T("value vector needs to have {0} elements", NumberOfStages))
 
             UseLiquidFlowEstimates = True
             InitialEstimates.LiqMolarFlows.Clear()
@@ -3436,7 +3436,7 @@ Namespace UnitOperations
 
         Public Sub SetInitialVaporMolarFlowEstimates(values As Double())
 
-            If values.Count <> NumberOfStages Then Throw New Exception(String.Format("value vector needs to have {0} elements", NumberOfStages))
+            If values.Count <> NumberOfStages Then Throw New Exception(L10n.T("value vector needs to have {0} elements", NumberOfStages))
 
             UseVaporFlowEstimates = True
             InitialEstimates.VapMolarFlows.Clear()
@@ -3448,10 +3448,10 @@ Namespace UnitOperations
 
         Public Sub SetInitialMolarCompositionEstimates(liqmolarfracs As Double()(), vapmolarfracs As Double()())
 
-            If liqmolarfracs.Count <> NumberOfStages Then Throw New Exception(String.Format("liquid molar fraction value vectors needs to have {0} elements", NumberOfStages))
-            If liqmolarfracs(0).Count <> FlowSheet.SelectedCompounds.Count Then Throw New Exception(String.Format("liquid composition vectors needs to have {0} elements", FlowSheet.SelectedCompounds.Count))
-            If vapmolarfracs.Count <> NumberOfStages Then Throw New Exception(String.Format("vapor molar fraction value vectors needs to have {0} elements", NumberOfStages))
-            If vapmolarfracs(0).Count <> FlowSheet.SelectedCompounds.Count Then Throw New Exception(String.Format("vapor composition vectors needs to have {0} elements", FlowSheet.SelectedCompounds.Count))
+            If liqmolarfracs.Count <> NumberOfStages Then Throw New Exception(L10n.T("liquid molar fraction value vectors needs to have {0} elements", NumberOfStages))
+            If liqmolarfracs(0).Count <> FlowSheet.SelectedCompounds.Count Then Throw New Exception(L10n.T("liquid composition vectors needs to have {0} elements", FlowSheet.SelectedCompounds.Count))
+            If vapmolarfracs.Count <> NumberOfStages Then Throw New Exception(L10n.T("vapor molar fraction value vectors needs to have {0} elements", NumberOfStages))
+            If vapmolarfracs(0).Count <> FlowSheet.SelectedCompounds.Count Then Throw New Exception(L10n.T("vapor composition vectors needs to have {0} elements", FlowSheet.SelectedCompounds.Count))
 
             UseCompositionEstimates = True
             For i = 0 To liqmolarfracs.Count - 1
@@ -3802,7 +3802,7 @@ Namespace UnitOperations
                 Dim n = If(Stages(i).Name, "")
                 If n.Equals(key, StringComparison.OrdinalIgnoreCase) OrElse n.StartsWith(key & " (", StringComparison.OrdinalIgnoreCase) Then Return i
             Next
-            Throw New ArgumentException(String.Format("The column doesn't have a stage named '{0}'. Its stages are Stage1 to Stage{1}.", stageName, Stages.Count))
+            Throw New ArgumentException(L10n.T("The column doesn't have a stage named '{0}'. Its stages are Stage1 to Stage{1}.", stageName, Stages.Count))
         End Function
 
         Public Function StageNameFor(index As Integer, count As Integer) As String
@@ -4712,8 +4712,8 @@ Namespace UnitOperations
                 Case ColType.AbsorptionColumn
                     T1 = FT.First
                     T2 = FT.Last
-                    If (T1 = 0.0) Then Throw New Exception("The absorber needs a feed stream connected to the first stage.")
-                    If (T2 = 0.0) Then Throw New Exception("The absorber needs a feed stream connected to the last stage.")
+                    If (T1 = 0.0) Then Throw New Exception(L10n.T("The absorber needs a feed stream connected to the first stage."))
+                    If (T2 = 0.0) Then Throw New Exception(L10n.T("The absorber needs a feed stream connected to the last stage."))
 
                     'A condensable vapour fed at the bottom does not hold that stage at
                     'its own inlet temperature: it condenses, and the stage settles at
@@ -4955,7 +4955,7 @@ Namespace UnitOperations
                         End If
                     End If
                     If llextractor And pp.AUX_CheckTrivial(Kval(i)) Then
-                        Throw New Exception("Your column is configured as a Liquid-Liquid Extractor, but the Property Package / Flash Algorithm set associated with the column is unable to generate an initial estimate for two liquid phases. Please select a different set or change the Flash Algorithm's Stability Analysis parameters and try again.")
+                        Throw New Exception(L10n.T("Your column is configured as a Liquid-Liquid Extractor, but the Property Package / Flash Algorithm set associated with the column is unable to generate an initial estimate for two liquid phases. Please select a different set or change the Flash Algorithm's Stability Analysis parameters and try again."))
                     End If
                 End If
                 i = i + 1
@@ -5753,8 +5753,8 @@ Namespace UnitOperations
                 Case ColType.AbsorptionColumn
                     T1 = FT.First
                     T2 = FT.Last
-                    If (T1 = 0.0) Then Throw New Exception("The absorber needs a feed stream connected to the first stage.")
-                    If (T2 = 0.0) Then Throw New Exception("The absorber needs a feed stream connected to the last stage.")
+                    If (T1 = 0.0) Then Throw New Exception(L10n.T("The absorber needs a feed stream connected to the first stage."))
+                    If (T2 = 0.0) Then Throw New Exception(L10n.T("The absorber needs a feed stream connected to the last stage."))
 
                     'A condensable vapour fed at the bottom does not hold that stage at
                     'its own inlet temperature: it condenses, and the stage settles at
@@ -6010,7 +6010,7 @@ Namespace UnitOperations
                         End If
                     End If
                     If llextractor And pp.AUX_CheckTrivial(Kval(i)) Then
-                        Throw New Exception("Your column is configured as a Liquid-Liquid Extractor, but the Property Package / Flash Algorithm set associated with the column is unable to generate an initial estimate for two liquid phases. Please select a different set or change the Flash Algorithm's Stability Analysis parameters and try again.")
+                        Throw New Exception(L10n.T("Your column is configured as a Liquid-Liquid Extractor, but the Property Package / Flash Algorithm set associated with the column is unable to generate an initial estimate for two liquid phases. Please select a different set or change the Flash Algorithm's Stability Analysis parameters and try again."))
                     End If
                 End If
                 i = i + 1
@@ -6738,7 +6738,7 @@ Namespace UnitOperations
                     ' IMPROVED: use first/last non-zero feed temperature (not FT(0)/FT(ns))
                     T1 = FT.FirstOrDefault(Function(tx) tx > 0)
                     T2 = FT.LastOrDefault(Function(tx) tx > 0)
-                    If T1 = 0.0 Then Throw New Exception("The absorber needs at least one feed stream connected.")
+                    If T1 = 0.0 Then Throw New Exception(L10n.T("The absorber needs at least one feed stream connected."))
                     If T2 = 0.0 Then T2 = T1
 
                 Case ColType.ReboiledAbsorber
@@ -7033,7 +7033,7 @@ Namespace UnitOperations
                         End If
                     End If
                     If llextractor And pp.AUX_CheckTrivial(Kval(i)) Then
-                        Throw New Exception("Your column is configured as a Liquid-Liquid Extractor, but the Property Package / Flash Algorithm set associated with the column is unable to generate an initial estimate for two liquid phases. Please select a different set or change the Flash Algorithm's Stability Analysis parameters and try again.")
+                        Throw New Exception(L10n.T("Your column is configured as a Liquid-Liquid Extractor, but the Property Package / Flash Algorithm set associated with the column is unable to generate an initial estimate for two liquid phases. Please select a different set or change the Flash Algorithm's Stability Analysis parameters and try again."))
                     End If
                 End If
 
@@ -7300,7 +7300,7 @@ Namespace UnitOperations
             Catch oex As OperationCanceledException
                 Throw
             Catch bpex As Exception
-                FlowSheet.ShowMessage(GraphicObject.Tag + ": the bubble-point solver did not converge (" + bpex.Message + "). DWSIM will solve the column with the Naphtali-Sandholm solver...", IFlowsheet.MessageType.Warning)
+                FlowSheet.ShowMessage(L10n.T("{0}: the bubble-point solver did not converge ({1}). DWSIM will solve the column with the Naphtali-Sandholm solver...", GraphicObject.Tag, bpex.Message), IFlowsheet.MessageType.Warning)
                 Dim nsinput = GetSolverInputData(True, True)
                 nsinput.CalculationMode = 0
                 SetColumnSolver(New SolvingMethods.NaphtaliSandholmMethod())
@@ -7392,8 +7392,7 @@ Namespace UnitOperations
                 Catch oex As OperationCanceledException
                     Throw
                 Catch ex As Exception
-                    FlowSheet?.ShowMessage(GraphicObject?.Tag & ": the column did not converge from the predicted estimates (" & ex.Message &
-                                           "). DWSIM will solve it again from the default estimates.", IFlowsheet.MessageType.Warning)
+                    FlowSheet?.ShowMessage(L10n.T("{0}: the column did not converge from the predicted estimates ({1}). DWSIM will solve it again from the default estimates.", GraphicObject?.Tag, ex.Message), IFlowsheet.MessageType.Warning)
                     _predictorFallback = True
                     Try
                         CalculateFromEstimates(args)
@@ -7512,7 +7511,7 @@ Namespace UnitOperations
                     Catch ex As Exception
                     End Try
                     If solvererror Then
-                        FlowSheet.ShowMessage(GraphicObject.Tag + ": Column Solver did not converge. Will reset some parameters and try again shortly...", IFlowsheet.MessageType.Warning)
+                        FlowSheet.ShowMessage(L10n.T("{0}: Column Solver did not converge. Will reset some parameters and try again shortly...", GraphicObject.Tag), IFlowsheet.MessageType.Warning)
                         'try to solve with auto-generated initial estimates, then with Naphtali-Sandholm.
                         so = SolveBubblePointRetry(New SolvingMethods.WangHenkeMethod2())
                     End If
@@ -7524,7 +7523,7 @@ Namespace UnitOperations
                     Catch ex As Exception
                     End Try
                     If solvererror Then
-                        FlowSheet.ShowMessage(GraphicObject.Tag + ": Column Solver did not converge. Will reset some parameters and try again shortly...", IFlowsheet.MessageType.Warning)
+                        FlowSheet.ShowMessage(L10n.T("{0}: Column Solver did not converge. Will reset some parameters and try again shortly...", GraphicObject.Tag), IFlowsheet.MessageType.Warning)
                         'try to solve with auto-generated initial estimates, then with Naphtali-Sandholm.
                         so = SolveBubblePointRetry(New SolvingMethods.WangHenkeMethod())
                     End If
@@ -7539,7 +7538,7 @@ Namespace UnitOperations
                     Catch ex As Exception
                     End Try
                     If solvererror Then
-                        FlowSheet.ShowMessage(GraphicObject.Tag + ": the column did not converge. DWSIM will try again with a different solver configuration...", IFlowsheet.MessageType.Warning)
+                        FlowSheet.ShowMessage(L10n.T("{0}: the column did not converge. DWSIM will try again with a different solver configuration...", GraphicObject.Tag), IFlowsheet.MessageType.Warning)
                         'try to solve with auto-generated initial estimates, the products split by volatility.
                         inputdata.CalculationMode = 0
                         SetColumnSolver(New SolvingMethods.NaphtaliSandholmMethod())
@@ -7549,7 +7548,7 @@ Namespace UnitOperations
                     If Column.ExternalColumnSolvers.ContainsKey(SolvingMethodName) Then
                         so = Column.ExternalColumnSolvers(SolvingMethodName).SolveColumn(Me, inputdata)
                     Else
-                        Throw New Exception($"Unable to find column solver with name '{SolvingMethodName}'.")
+                        Throw New Exception(L10n.T("Unable to find column solver with name '{0}'.", SolvingMethodName))
                     End If
                 End If
             ElseIf TypeOf Me Is AbsorptionColumn AndAlso ExternalSolverSupports(SolvingMethodName, Me) Then
@@ -7563,7 +7562,7 @@ Namespace UnitOperations
                 End If
                 If llextractor Then
                     If L1trials.Count = 0 Then
-                        Throw New Exception("Unable to find a initial LLE estimate to solve the column.")
+                        Throw New Exception(L10n.T("Unable to find a initial LLE estimate to solve the column."))
                     End If
                     'run all trial compositions until it solves
                     Dim ntrials = L1trials.Count
@@ -7609,7 +7608,7 @@ Namespace UnitOperations
                         Catch ex As Exception
                         End Try
                         If solvererror Then
-                            FlowSheet.ShowMessage(GraphicObject.Tag + ": Column Solver did not converge. Will reset some parameters and try again shortly...", IFlowsheet.MessageType.Warning)
+                            FlowSheet.ShowMessage(L10n.T("{0}: Column Solver did not converge. Will reset some parameters and try again shortly...", GraphicObject.Tag), IFlowsheet.MessageType.Warning)
                             Auxiliary.SepOps.SolvingMethods.BurninghamOttoMethod.RelaxTemperatureUpdates = True
                             Auxiliary.SepOps.SolvingMethods.BurninghamOttoMethod.RelaxCompositionUpdates = True
                             so = Solver.SolveColumn(inputdata)
@@ -7624,7 +7623,7 @@ Namespace UnitOperations
                         Catch ex As Exception
                         End Try
                         If solvererror Then
-                            FlowSheet.ShowMessage(GraphicObject.Tag + ": the column did not converge. DWSIM will try again with a different solver configuration...", IFlowsheet.MessageType.Warning)
+                            FlowSheet.ShowMessage(L10n.T("{0}: the column did not converge. DWSIM will try again with a different solver configuration...", GraphicObject.Tag), IFlowsheet.MessageType.Warning)
                             'try to solve with auto-generated initial estimates.
                             inputdata.CalculationMode = 0
                             so = Solver.SolveColumn(GetSolverInputData(True))
@@ -7658,7 +7657,7 @@ Namespace UnitOperations
             Q = so.StageHeats.ToArray()
             FreeWaterFlow = so.FreeWaterFlow
             If HasFreeWaterProduct() AndAlso Not so.FreeWaterDecanted Then
-                FlowSheet.ShowMessage(GraphicObject.Tag + ": the " + SolvingMethodName + " solver does not decant free water; the free water product is empty and the water stays with the condenser liquid.", IFlowsheet.MessageType.Warning)
+                FlowSheet.ShowMessage(L10n.T("{0}: the {1} solver does not decant free water; the free water product is empty and the water stays with the condenser liquid.", GraphicObject.Tag, SolvingMethodName), IFlowsheet.MessageType.Warning)
             End If
 
             'generate properties profile
@@ -7975,7 +7974,7 @@ Namespace UnitOperations
 
                 If compound_balances.Values.Where(Function(b) Math.Abs(b) > mintol).Count > 0 Then
                     Dim mbal = compound_balances.Where(Function(b) Math.Abs(b.Value) > mintol).FirstOrDefault
-                    Throw New Exception(String.Format("Failed to fulfill mass balance for {0}: Relative Error = {1} [Tolerance = {2}]", mbal.Key, mbal.Value, mintol))
+                    Throw New Exception(L10n.T("Failed to fulfill mass balance for {0}: Relative Error = {1} [Tolerance = {2}]", mbal.Key, mbal.Value, mintol))
                 End If
 
                 'condenser/reboiler duties
@@ -8330,7 +8329,7 @@ Namespace UnitOperations
                         Case StreamInformation.Behavior.Feed
                             If sinf.AssociatedStage = "" Then
                                 Dim fs = FlowSheet.SimulationObjects(sinf.StreamID).GraphicObject.Tag
-                                Throw New Exception(String.Format("Please set the Column Stage for Feed Stream '{0}'.", fs))
+                                Throw New Exception(L10n.T("Please set the Column Stage for Feed Stream '{0}'.", fs))
                             End If
                             feedok = True
                         Case StreamInformation.Behavior.Distillate

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using SkiaSharp;
+using DWSIM.Localization;
 
 namespace DWSIM.Drawing.SkiaSharp.PlantDesigner
 {
@@ -249,13 +250,13 @@ namespace DWSIM.Drawing.SkiaSharp.PlantDesigner
         private static ShortcutGroup CameraGroup()
         {
             return new ShortcutGroup("View",
-                new ShortcutLine("Right drag", "orbit"),
-                new ShortcutLine("Middle drag", "pan"),
-                new ShortcutLine("Wheel", "zoom at the cursor"),
-                new ShortcutLine("1 2 3 4 / 5 6 7", "isometric / plan, front, side"),
-                new ShortcutLine("Q / E", "turn 90°"),
-                new ShortcutLine("F", "fit the drawing"),
-                new ShortcutLine("F1", "hide this card"));
+                new ShortcutLine("Right drag", L10n.T("orbit")),
+                new ShortcutLine("Middle drag", L10n.T("pan")),
+                new ShortcutLine("Wheel", L10n.T("zoom at the cursor")),
+                new ShortcutLine("1 2 3 4 / 5 6 7", L10n.T("isometric / plan, front, side")),
+                new ShortcutLine("Q / E", L10n.T("turn 90°")),
+                new ShortcutLine("F", L10n.T("fit the drawing")),
+                new ShortcutLine("F1", L10n.T("hide this card")));
         }
 
         /// <summary>The shortcuts of the designer's pipe tool.</summary>
@@ -264,16 +265,16 @@ namespace DWSIM.Drawing.SkiaSharp.PlantDesigner
             return new List<ShortcutGroup>
             {
                 new ShortcutGroup("Pipe tool",
-                    new ShortcutLine("Click", "start, then fix each corner"),
-                    new ShortcutLine("Left drag", "pan"),
-                    new ShortcutLine("Type a number, Enter", "exact length (m)"),
-                    new ShortcutLine("H / V", "horizontal / vertical only"),
-                    new ShortcutLine("X / Y / Z", "one axis (again: free)"),
-                    new ShortcutLine("PgUp / PgDn", "working level up / down"),
-                    new ShortcutLine("Esc, right click, double-click", "end the run"),
-                    new ShortcutLine("S", "select tool")),
+                    new ShortcutLine("Click", L10n.T("start, then fix each corner")),
+                    new ShortcutLine("Left drag", L10n.T("pan")),
+                    new ShortcutLine("Type a number, Enter", L10n.T("exact length (m)")),
+                    new ShortcutLine("H / V", L10n.T("horizontal / vertical only")),
+                    new ShortcutLine("X / Y / Z", L10n.T("one axis (again: free)")),
+                    new ShortcutLine("PgUp / PgDn", L10n.T("working level up / down")),
+                    new ShortcutLine("Esc, right click, double-click", L10n.T("end the run")),
+                    new ShortcutLine("S", L10n.T("select tool"))),
                 new ShortcutGroup("Edit",
-                    new ShortcutLine("Ctrl+Z / Ctrl+Y", "undo / redo")),
+                    new ShortcutLine("Ctrl+Z / Ctrl+Y", L10n.T("undo / redo"))),
                 CameraGroup(),
             };
         }
@@ -283,18 +284,18 @@ namespace DWSIM.Drawing.SkiaSharp.PlantDesigner
         {
             var g = kind != null && kind.Inline
                 ? new ShortcutGroup("Place: " + kind.Name,
-                    new ShortcutLine("Click a pipe", "put the block inside it"),
-                    new ShortcutLine("Left drag", "pan"),
-                    new ShortcutLine("Esc / S", "back to the select tool"),
-                    new ShortcutLine("P", "pipe tool"))
+                    new ShortcutLine("Click a pipe", L10n.T("put the block inside it")),
+                    new ShortcutLine("Left drag", L10n.T("pan")),
+                    new ShortcutLine("Esc / S", L10n.T("back to the select tool")),
+                    new ShortcutLine("P", L10n.T("pipe tool")))
                 : new ShortcutGroup("Place: " + (kind != null ? kind.Name : "item"),
-                    new ShortcutLine("Click a pipe end", "put the item there"),
-                    new ShortcutLine("Click a pipe", "split it and put the item there"),
-                    new ShortcutLine("Click the grid", "put the item on a new point"),
-                    new ShortcutLine("Left drag", "pan"),
-                    new ShortcutLine("Esc / S", "back to the select tool"),
-                    new ShortcutLine("P", "pipe tool"));
-            return new List<ShortcutGroup> { g, new ShortcutGroup("Edit", new ShortcutLine("Ctrl+Z / Ctrl+Y", "undo / redo")), CameraGroup() };
+                    new ShortcutLine("Click a pipe end", L10n.T("put the item there")),
+                    new ShortcutLine("Click a pipe", L10n.T("split it and put the item there")),
+                    new ShortcutLine("Click the grid", L10n.T("put the item on a new point")),
+                    new ShortcutLine("Left drag", L10n.T("pan")),
+                    new ShortcutLine("Esc / S", L10n.T("back to the select tool")),
+                    new ShortcutLine("P", L10n.T("pipe tool")));
+            return new List<ShortcutGroup> { g, new ShortcutGroup("Edit", new ShortcutLine("Ctrl+Z / Ctrl+Y", L10n.T("undo / redo"))), CameraGroup() };
         }
 
         /// <summary>The shortcuts of the designer's select tool.</summary>
@@ -303,16 +304,16 @@ namespace DWSIM.Drawing.SkiaSharp.PlantDesigner
             return new List<ShortcutGroup>
             {
                 new ShortcutGroup("Select tool",
-                    new ShortcutLine("Click", "select (Ctrl adds)"),
-                    new ShortcutLine("Drag a point", "move it along an axis"),
-                    new ShortcutLine("H V X Y Z", "lock the move's axis"),
-                    new ShortcutLine("Left drag (empty)", "pan"),
-                    new ShortcutLine("Del", "delete the selection"),
-                    new ShortcutLine("Double-click", "open the block editor"),
-                    new ShortcutLine("P", "pipe tool")),
+                    new ShortcutLine("Click", L10n.T("select (Ctrl adds)")),
+                    new ShortcutLine("Drag a point", L10n.T("move it along an axis")),
+                    new ShortcutLine("H V X Y Z", L10n.T("lock the move's axis")),
+                    new ShortcutLine("Left drag (empty)", L10n.T("pan")),
+                    new ShortcutLine("Del", L10n.T("delete the selection")),
+                    new ShortcutLine("Double-click", L10n.T("open the block editor")),
+                    new ShortcutLine("P", L10n.T("pipe tool"))),
                 new ShortcutGroup("Edit",
-                    new ShortcutLine("Ctrl+Z / Ctrl+Y", "undo / redo"),
-                    new ShortcutLine("Esc", "clear the selection")),
+                    new ShortcutLine("Ctrl+Z / Ctrl+Y", L10n.T("undo / redo")),
+                    new ShortcutLine("Esc", L10n.T("clear the selection"))),
                 CameraGroup(),
             };
         }
@@ -323,21 +324,21 @@ namespace DWSIM.Drawing.SkiaSharp.PlantDesigner
             return new List<ShortcutGroup>
             {
                 new ShortcutGroup("Mouse",
-                    new ShortcutLine("Right drag", "orbit"),
-                    new ShortcutLine("Middle drag", "pan"),
-                    new ShortcutLine("Left drag (empty)", "pan"),
-                    new ShortcutLine("Wheel", "zoom at the cursor"),
-                    new ShortcutLine("Click", "select (Ctrl adds)"),
-                    new ShortcutLine("Double-click", "open the block editor"),
-                    new ShortcutLine("Click the minimap", "go there")),
+                    new ShortcutLine("Right drag", L10n.T("orbit")),
+                    new ShortcutLine("Middle drag", L10n.T("pan")),
+                    new ShortcutLine("Left drag (empty)", L10n.T("pan")),
+                    new ShortcutLine("Wheel", L10n.T("zoom at the cursor")),
+                    new ShortcutLine("Click", L10n.T("select (Ctrl adds)")),
+                    new ShortcutLine("Double-click", L10n.T("open the block editor")),
+                    new ShortcutLine("Click the minimap", L10n.T("go there"))),
                 new ShortcutGroup("Keyboard",
-                    new ShortcutLine("1 2 3 4", "isometric views"),
-                    new ShortcutLine("5 / 6 / 7", "plan / front / side"),
-                    new ShortcutLine("Q / E", "turn 90°"),
-                    new ShortcutLine("F", "fit the drawing"),
-                    new ShortcutLine("L / G", "labels / grid"),
-                    new ShortcutLine("Esc", "clear the selection"),
-                    new ShortcutLine("F1", "hide this card")),
+                    new ShortcutLine("1 2 3 4", L10n.T("isometric views")),
+                    new ShortcutLine("5 / 6 / 7", L10n.T("plan / front / side")),
+                    new ShortcutLine("Q / E", L10n.T("turn 90°")),
+                    new ShortcutLine("F", L10n.T("fit the drawing")),
+                    new ShortcutLine("L / G", L10n.T("labels / grid")),
+                    new ShortcutLine("Esc", L10n.T("clear the selection")),
+                    new ShortcutLine("F1", L10n.T("hide this card"))),
             };
         }
     }

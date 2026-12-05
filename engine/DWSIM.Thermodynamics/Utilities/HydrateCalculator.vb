@@ -18,6 +18,7 @@
 
 Imports DWSIM.Thermodynamics.BaseClasses
 Imports DWSIM.Thermodynamics.Streams
+Imports DWSIM.Localization
 
 Namespace Utilities.Hydrates
 
@@ -89,7 +90,7 @@ Namespace Utilities.Hydrates
             mat.PropertyPackage.CurrentMaterialStream = mat
 
             If Not HasWater(mat) Then
-                Throw New Exception("There isn't any water in the stream, so hydrates can't form.")
+                Throw New Exception(L10n.T("There isn't any water in the stream, so hydrates can't form."))
             End If
 
             Dim n As Integer = mat.Phases(0).Compounds.Count - 1

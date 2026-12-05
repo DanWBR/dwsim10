@@ -20,6 +20,7 @@ Imports DWSIM.SharedClasses
 Imports DWSIM.Thermodynamics.BaseClasses
 Imports DWSIM.Thermodynamics.PropertyPackages
 Imports System.Math
+Imports DWSIM.Localization
 
 
 Namespace PropertyPackages
@@ -115,7 +116,7 @@ Namespace PropertyPackages
                         For i = 2 To 8
                             If ipdata(1, i) IsNot Nothing Then sum += ipdata(1, i)
                         Next
-                        If sum = 0.0 Then Throw New Exception(String.Format("UNIQUAC error: missing interaction parameters for binary pair {0}/{1}.", c.Name, c2.Name))
+                        If sum = 0.0 Then Throw New Exception(L10n.T("UNIQUAC error: missing interaction parameters for binary pair {0}/{1}.", c.Name, c2.Name))
                     End If
                     i2 += 1
                 Next
@@ -278,7 +279,7 @@ Namespace PropertyPackages
                                 Next
 
                                 If fvals.Min > 1.0 Then
-                                    Throw New Exception("Modified UNIFAC (NIST) was unable to estimate a valid set of UNIQUAC parameters")
+                                    Throw New Exception(L10n.T("Modified UNIFAC (NIST) was unable to estimate a valid set of UNIQUAC parameters"))
                                 End If
 
                                 ipset.Value.A12 = xvals(fvals.IndexOf(fvals.Min))(0)
@@ -290,8 +291,7 @@ Namespace PropertyPackages
                                                              comp1.Name, comp2.Name, ipset.Value.A12, ipset.Value.A21))
 
                                     If Flowsheet IsNot Nothing Then
-                                        Flowsheet.ShowMessage(String.Format("Estimated UNIQUAC IP set for {0}/{1}: {2:N2}/{3:N2}",
-                                                             comp1.Name, comp2.Name, ipset.Value.A12, ipset.Value.A21),
+                                        Flowsheet.ShowMessage(L10n.T("Estimated UNIQUAC IP set for {0}/{1}: {2:N2}/{3:N2}", comp1.Name, comp2.Name, ipset.Value.A12, ipset.Value.A21),
                                                              Interfaces.IFlowsheet.MessageType.Information)
                                     End If
 
@@ -303,8 +303,7 @@ Namespace PropertyPackages
                                 ipset.Value.A21 = 0.0000000001
 
                                 If Flowsheet IsNot Nothing Then
-                                    Flowsheet.ShowMessage(String.Format("Could not estimate the UNIQUAC interaction parameters for {0}/{1}: {2}. The pair is treated as ideal; enter its parameters by hand or pick a package with data for it.",
-                                                                        comp1.Name, comp2.Name, ex.Message.TrimEnd("."c)), Interfaces.IFlowsheet.MessageType.Warning)
+                                    Flowsheet.ShowMessage(L10n.T("Could not estimate the UNIQUAC interaction parameters for {0}/{1}: {2}. The pair is treated as ideal; enter its parameters by hand or pick a package with data for it.", comp1.Name, comp2.Name, ex.Message.TrimEnd("."c)), Interfaces.IFlowsheet.MessageType.Warning)
                                 End If
 
                             End Try

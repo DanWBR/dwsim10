@@ -1714,7 +1714,7 @@ public partial class FlowsheetView : UserControl
             if (_syncingInspectorToggle) return;
             var enabled = BtnInspector.IsChecked.GetValueOrDefault();
             DWSIM.GlobalSettings.Settings.InspectorEnabled = enabled;
-            AppendLog($"Inspector {(enabled ? "enabled" : "disabled")}.");
+            AppendLog(enabled ? L10n.T("Inspector enabled.") : L10n.T("Inspector disabled."));
             GlobalSettingsChanged?.Invoke();
         };
         GlobalSettingsChanged += SyncInspectorToggle;
@@ -1758,7 +1758,7 @@ public partial class FlowsheetView : UserControl
             var on = BtnCalculatorActive.IsChecked.GetValueOrDefault();
             DWSIM.GlobalSettings.Settings.CalculatorActivated = on;
             MenuCalculatorActive.IsChecked = on;
-            AppendLog("Flowsheet calculator " + (on ? "activated." : "deactivated."));
+            AppendLog(on ? L10n.T("Flowsheet calculator activated.") : L10n.T("Flowsheet calculator deactivated."));
         };
         MenuCalculatorActive.Click += (_, _) =>
             BtnCalculatorActive.IsChecked = MenuCalculatorActive.IsChecked;
@@ -2759,7 +2759,7 @@ public partial class FlowsheetView : UserControl
                     ? Interfaces.Enums.GraphicObjects.Status.Idle
                     : Interfaces.Enums.GraphicObjects.Status.Inactive;
                 Canvas.Refresh();
-                AppendLog($"{obj.Tag}: {(obj.Active ? "activated" : "deactivated")}.");
+                AppendLog(obj.Active ? L10n.T("{0}: activated.", obj.Tag) : L10n.T("{0}: deactivated.", obj.Tag));
             };
             ctx.Items.Add(toggleActive);
 
@@ -2872,7 +2872,7 @@ public partial class FlowsheetView : UserControl
                         simObj.DebugMode = false;
                         return r;
                     });
-                    var okBtn = new Button { Content = "OK", IsDefault = true, Width = 80 };
+                    var okBtn = new Button { Content = "OK", IsDefault = true, MinWidth = 80 };
                     okBtn.Classes.Add("dialog");
                     var okPanel = new StackPanel
                     {
@@ -3146,9 +3146,9 @@ public partial class FlowsheetView : UserControl
     {
         string? result = null;
         var tb   = new TextBox { Text = defaultValue };
-        var cancel = new Button { Content = "Cancel", Width = 80, IsCancel  = true };
+        var cancel = new Button { Content = "Cancel", MinWidth = 80, IsCancel  = true };
         cancel.Classes.Add("dialog");
-        var ok     = new Button { Content = "OK",     Width = 80, IsDefault = true };
+        var ok     = new Button { Content = "OK",     MinWidth = 80, IsDefault = true };
         ok.Classes.Add("dialog");
 
         var btnPanel = new StackPanel
@@ -3849,9 +3849,10 @@ public partial class FlowsheetView : UserControl
         try { _flowsheet?.RegisterSnapshot(DWSIM.Interfaces.Enums.SnapshotType.ObjectLayout); } catch { }
         foreach (var o in objects) o.PositionLocked = locked;
         Canvas.Refresh();
-        AppendLog(objects.Count == 1
-            ? $"{objects[0].Tag}: position {(locked ? "locked" : "unlocked")}."
-            : $"{objects.Count} objects: position {(locked ? "locked" : "unlocked")}.");
+        if (objects.Count == 1)
+            AppendLog(locked ? L10n.T("{0}: position locked.", objects[0].Tag) : L10n.T("{0}: position unlocked.", objects[0].Tag));
+        else
+            AppendLog(locked ? L10n.T("{0} objects: position locked.", objects.Count) : L10n.T("{0} objects: position unlocked.", objects.Count));
     }
 
     /// <summary>The background color and grid of the drawing, from the context menu of an empty area.</summary>
@@ -4172,9 +4173,9 @@ public partial class FlowsheetView : UserControl
     public async Task<bool> ConfirmCloseAsync()
     {
         bool? result = null;
-        var no  = new Button { Content = "No",  Width = 80, IsDefault = true };
+        var no  = new Button { Content = "No",  MinWidth = 80, IsDefault = true };
         no.Classes.Add("dialog");
-        var yes = new Button { Content = "Yes", Width = 80 };
+        var yes = new Button { Content = "Yes", MinWidth = 80 };
         yes.Classes.Add("dialog");
 
         var btnPanel = new StackPanel

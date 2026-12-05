@@ -21,6 +21,11 @@ msgid "Starting the DWSIM Assistant..."
 msgstr "正在启动 DWSIM 助手..."
 
 #: extensions/DWSIM.Extensions.AI.Assistant/Extension.vb
+#, csharp-format
+msgid "The assistant could not reach the simulation: {0}"
+msgstr "助手无法访问该模拟：{0}"
+
+#: extensions/DWSIM.Extensions.AI.Assistant/Extension.vb
 msgid "The DWSIM Assistant server did not start. Check that AIAssistantFiles sits next to the extension."
 msgstr "DWSIM 助手服务器未能启动。请检查 AIAssistantFiles 是否位于扩展旁边。"
 
@@ -442,6 +447,21 @@ msgstr "3D 装置模型：无法写入网页查看器（{0}）。"
 
 #: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
 #, csharp-format
+msgid "3D plant model: line {0} passes through {1} ({2:0.##} m inside)."
+msgstr "3D工厂模型：管线{0}穿过{1}（深入{2:0.##} m）。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: lines {0} and {1} meet (they cut {2:0} mm into each other)."
+msgstr "3D工厂模型：管线{0}和{1}相交（相互切入{2:0} mm）。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: {0} and {1} overlap ({2:0} mm)."
+msgstr "3D工厂模型：{0}和{1}重叠（{2:0} mm）。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
 msgid "3D plant model: {0} more clashes, listed in {1} - clashes.csv."
 msgstr "3D 装置模型：另有 {0} 处碰撞，已列在 {1} - clashes.csv 中。"
 
@@ -508,8 +528,22 @@ msgid "3D plant model: the current flow asks for another size on {0} lines: {1}.
 msgstr "3D 装置模型：当前流量要求 {0} 条管线采用另一种尺寸：{1}。它们在模型中保持已绘制的尺寸；请重新导出模型以重新绘制。"
 
 #: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "the labels keep the values the model was exported with: export it again to have labels that follow the data"
+msgstr "标签保留模型导出时的值：请重新导出模型，使标签随数据更新"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
 msgid "Sending the data to SolidCraft"
 msgstr "正在向 SolidCraft 发送数据"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: the operating data of {0} items and lines were sent to the model open in SolidCraft"
+msgstr "3D工厂模型：{0}个设备和管线的操作数据已发送到在SolidCraft中打开的模型"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "({0} not in the model: export it again)"
+msgstr "（{0}不在模型中：请重新导出）"
 
 #: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
 #, csharp-format
@@ -524,6 +558,11 @@ msgstr "{0} 中尚无已导出的 3D 模型：请先导出。"
 #: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
 msgid "SolidCraft: writing the data into the saved design"
 msgstr "SolidCraft：正在将数据写入已保存的设计"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: {0}; the data were written into the saved model ({1}.sc)"
+msgstr "3D工厂模型：{0}；数据已写入已保存的模型（{1}.sc）"
 
 #: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
 #, csharp-format
@@ -547,8 +586,28 @@ msgstr "{0}：另有 {1} 个绘图步骤已省略。"
 
 #: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
 #, csharp-format
+msgid "CADCraft could not draw the P&ID: {0}"
+msgstr "CADCraft无法绘制P&ID：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "CADCraft could not draw the process flow diagram: {0}"
+msgstr "CADCraft无法绘制工艺流程图：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
 msgid "{0}: {1} items and {2} lines on an {3} sheet ({4}), saved to {5} (DXF{6}{7}{8})."
 msgstr "{0}：{3} 图幅（{4}）上的 {1} 个项目和 {2} 条管线，已保存到 {5}（DXF{6}{7}{8}）。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "{0}: the drawing is lettered in osifont, the free ISO 3098 font for CAD, which isn't installed on this computer, so CADCraft used its own lettering."
+msgstr "{0}：图纸使用osifont字体标注，这是用于CAD的免费ISO 3098字体，但本计算机上未安装该字体，因此CADCraft使用了自带的字体。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "Install {0} to see it in CADCraft and in other CAD programs, then export again."
+msgstr "请安装{0}以便在CADCraft和其他CAD程序中显示，然后重新导出。"
 
 #: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
 #, csharp-format
@@ -666,8 +725,29 @@ msgstr "DEXPI P&ID 导出：无法写入模型：{0}"
 
 #: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
 #, csharp-format
+msgid "3D plant model: the layout follows the flowsheet drawing again; the last design was kept as {0}. Save the simulation to keep the change."
+msgstr "3D工厂模型：布局重新跟随流程图绘图；上一个设计已保留为{0}。请保存模拟以保留此更改。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "3D plant model: the layout follows the flowsheet drawing again. Save the simulation to keep the change."
+msgstr "3D工厂模型：布局重新跟随流程图绘图。请保存模拟以保留此更改。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
 msgid "3D plant model: the layout was reset, but the last design could not be set aside ({0}); close it in SolidCraft before the next export."
 msgstr "3D 装置模型：布局已重置，但无法将上一个设计移到一边（{0}）；请在下次导出之前在 SolidCraft 中关闭它。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "{0} label shows the new values"
+msgid_plural "{0} labels show the new values"
+msgstr[0] "{0}个标签显示新值"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "{0} item not in it"
+msgid_plural "{0} items not in it"
+msgstr[0] "{0}个项目不在其中"
 
 #: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
 msgctxt "Menu/CAD Tools"
@@ -1698,10 +1778,6 @@ msgid "The checks against the bill of materials and the elevations, and the sect
 msgstr "与材料清单和标高的核对结果，以及管段所得的分段。请选择管段并生成其水力剖面。"
 
 #: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
-msgid "Line"
-msgstr "管线"
-
-#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
 msgid "Nominal size"
 msgstr "公称尺寸"
 
@@ -1772,3 +1848,6 @@ msgstr "录制 3D 飞越视频 (DWSIM 3D)"
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DSession.cs
 msgid "The 3D view of this flowsheet is open already."
 msgstr "此流程图的 3D 视图已经打开。"
+
+#~ msgid "Line"
+#~ msgstr "管线"

@@ -30,6 +30,7 @@ Imports OxyPlot.Axes
 Imports System.Dynamic
 Imports cv = DWSIM.SharedClasses.SystemsOfUnits.Converter
 Imports System.IO
+Imports DWSIM.Localization
 
 Namespace UnitOperations
 
@@ -449,7 +450,7 @@ Namespace UnitOperations
         ''' <summary>Creates the additional properties required for dynamic simulation mode.</summary>
         Public Overrides Sub CreateDynamicProperties()
 
-            AddDynamicProperty("Time step discretization", "Divides the current time step by this value for enhanced precision", 10, UnitOfMeasure.none, 1.GetType())
+            AddDynamicProperty("Time step discretization", L10n.T("Divides the current time step by this value for enhanced precision"), 10, UnitOfMeasure.none, 1.GetType())
 
         End Sub
 
@@ -469,7 +470,7 @@ Namespace UnitOperations
 
             Select Case Specification
                 Case Specmode.OutletPressure, Specmode.OutletTemperature
-                    Throw New Exception("This calculation mode is not supported while in Dynamic Mode.")
+                    Throw New Exception(L10n.T("This calculation mode is not supported while in Dynamic Mode."))
             End Select
 
             Dim integratorID = FlowSheet.DynamicsManager.ScheduleList(FlowSheet.DynamicsManager.CurrentSchedule).CurrentIntegrator
@@ -1960,7 +1961,7 @@ Namespace UnitOperations
 
                 countext += 1
 
-                If countext > 50 Then Throw New Exception("Nmeromximodeiteraesa3")
+                If countext > 50 Then Throw New Exception(L10n.T("Nmeromximodeiteraesa3"))
 
                 IObj2?.Paragraphs.Add(String.Format("Calculated outlet pressure: {0} Pa", Pout))
                 IObj2?.Paragraphs.Add(String.Format("Calculated outlet temperature: {0} Pa", Tout))
@@ -2428,7 +2429,7 @@ Namespace UnitOperations
                         kp = cv.ConvertToSI(FlowSheet.FlowsheetOptions.SelectedUnitSystem.thermalConductivity,
                                             _expressions.GetCompiled("T", section.PipeWallThermalConductivityExpression).Evaluate)
                     Catch ex As Exception
-                        Throw New Exception("Invalid expression for thermal conductivity at Pipe Section #" & section.Indice, ex)
+                        Throw New Exception(L10n.T("Invalid expression for thermal conductivity at Pipe Section #{0}", section.Indice), ex)
                     End Try
             End Select
 
@@ -3377,7 +3378,7 @@ Namespace UnitOperations
                         End Select
                     End If
                 Catch ex As Exception
-                    FlowSheet.ShowMessage("Error setting Property '" + prop + "': " + ex.Message, IFlowsheet.MessageType.GeneralError)
+                    FlowSheet.ShowMessage(L10n.T("Error setting Property '{0}': {1}", prop, ex.Message), IFlowsheet.MessageType.GeneralError)
                 End Try
             End If
 
@@ -3609,39 +3610,39 @@ Namespace UnitOperations
 
             If istr IsNot Nothing And ostr IsNot Nothing Then
                 istr.PropertyPackage.CurrentMaterialStream = istr
-                str.AppendLine("Pipe Segment: " & GraphicObject?.Tag)
-                str.AppendLine("Property Package: " & PropertyPackage.ComponentName)
+                str.AppendLine(L10n.T("Pipe Segment: {0}", GraphicObject?.Tag))
+                str.AppendLine(L10n.T("Property Package: {0}", PropertyPackage.ComponentName))
                 str.AppendLine()
-                str.AppendLine("Inlet conditions")
+                str.AppendLine(L10n.T("Inlet conditions"))
                 str.AppendLine()
                 str.AppendLine("    Temperature: " & SystemsOfUnits.Converter.ConvertFromSI(su.temperature, istr.Mixture.Properties.temperature.GetValueOrDefault).ToString(numberformat, ci) & " " & su.temperature)
                 str.AppendLine("    Pressure: " & SystemsOfUnits.Converter.ConvertFromSI(su.pressure, istr.Mixture.Properties.pressure.GetValueOrDefault).ToString(numberformat, ci) & " " & su.pressure)
-                str.AppendLine("    Mass flow: " & SystemsOfUnits.Converter.ConvertFromSI(su.massflow, istr.Mixture.Properties.massflow.GetValueOrDefault).ToString(numberformat, ci) & " " & su.massflow)
-                str.AppendLine("    Volumetric flow: " & SystemsOfUnits.Converter.ConvertFromSI(su.volumetricFlow, istr.Mixture.Properties.volumetric_flow.GetValueOrDefault).ToString(numberformat, ci) & " " & su.volumetricFlow)
-                str.AppendLine("    Vapor fraction: " & istr.Phases(2).Properties.molarfraction.GetValueOrDefault.ToString(numberformat, ci))
+                str.AppendLine(("    " & L10n.T("Mass flow: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.massflow, istr.Mixture.Properties.massflow.GetValueOrDefault).ToString(numberformat, ci), su.massflow)))
+                str.AppendLine(("    " & L10n.T("Volumetric flow: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.volumetricFlow, istr.Mixture.Properties.volumetric_flow.GetValueOrDefault).ToString(numberformat, ci), su.volumetricFlow)))
+                str.AppendLine(("    " & L10n.T("Vapor fraction: {0}", istr.Phases(2).Properties.molarfraction.GetValueOrDefault.ToString(numberformat, ci))))
                 str.AppendLine("    Compounds: " & istr.PropertyPackage.RET_VNAMES.ToArrayString)
-                str.AppendLine("    Molar composition: " & istr.PropertyPackage.RET_VMOL(PropertyPackages.Phase.Mixture).ToArrayString(ci))
+                str.AppendLine(("    " & L10n.T("Molar composition: {0}", istr.PropertyPackage.RET_VMOL(PropertyPackages.Phase.Mixture).ToArrayString(ci))))
                 str.AppendLine()
-                str.AppendLine("Outlet conditions")
+                str.AppendLine(L10n.T("Outlet conditions"))
                 str.AppendLine()
                 ostr.PropertyPackage.CurrentMaterialStream = ostr
                 str.AppendLine("    Temperature: " & SystemsOfUnits.Converter.ConvertFromSI(su.temperature, ostr.Mixture.Properties.temperature.GetValueOrDefault).ToString(numberformat, ci) & " " & su.temperature)
                 str.AppendLine("    Pressure: " & SystemsOfUnits.Converter.ConvertFromSI(su.pressure, ostr.Mixture.Properties.pressure.GetValueOrDefault).ToString(numberformat, ci) & " " & su.pressure)
-                str.AppendLine("    Mass flow: " & SystemsOfUnits.Converter.ConvertFromSI(su.massflow, ostr.Mixture.Properties.massflow.GetValueOrDefault).ToString(numberformat, ci) & " " & su.massflow)
-                str.AppendLine("    Volumetric flow: " & SystemsOfUnits.Converter.ConvertFromSI(su.volumetricFlow, ostr.Mixture.Properties.volumetric_flow.GetValueOrDefault).ToString(numberformat, ci) & " " & su.volumetricFlow)
-                str.AppendLine("    Vapor fraction: " & ostr.Phases(2).Properties.molarfraction.GetValueOrDefault.ToString(numberformat, ci))
+                str.AppendLine(("    " & L10n.T("Mass flow: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.massflow, ostr.Mixture.Properties.massflow.GetValueOrDefault).ToString(numberformat, ci), su.massflow)))
+                str.AppendLine(("    " & L10n.T("Volumetric flow: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.volumetricFlow, ostr.Mixture.Properties.volumetric_flow.GetValueOrDefault).ToString(numberformat, ci), su.volumetricFlow)))
+                str.AppendLine(("    " & L10n.T("Vapor fraction: {0}", ostr.Phases(2).Properties.molarfraction.GetValueOrDefault.ToString(numberformat, ci))))
             End If
             str.AppendLine("Results")
             str.AppendLine()
-            str.AppendLine("    Pressure Change: " & SystemsOfUnits.Converter.ConvertFromSI(su.deltaP, DeltaP.GetValueOrDefault).ToString(numberformat, ci) & " " & su.deltaP)
-            str.AppendLine("    Temperature Change: " & SystemsOfUnits.Converter.ConvertFromSI(su.deltaT, DeltaT.GetValueOrDefault).ToString(numberformat, ci) & " " & su.deltaT)
-            str.AppendLine("    Heat balance: " & SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, DeltaQ.GetValueOrDefault).ToString(numberformat, ci) & " " & su.heatflow)
+            str.AppendLine(("    " & L10n.T("Pressure Change: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.deltaP, DeltaP.GetValueOrDefault).ToString(numberformat, ci), su.deltaP)))
+            str.AppendLine(("    " & L10n.T("Temperature Change: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.deltaT, DeltaT.GetValueOrDefault).ToString(numberformat, ci), su.deltaT)))
+            str.AppendLine(("    " & L10n.T("Heat balance: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, DeltaQ.GetValueOrDefault).ToString(numberformat, ci), su.heatflow)))
             str.AppendLine()
 
             Dim comp_ant As Double = 0
 
             str.AppendLine()
-            str.AppendLine("Elevation Profile")
+            str.AppendLine(L10n.T("Elevation Profile"))
             str.AppendLine()
             str.AppendLine("Length (" & su.distance & ")" & vbTab & "Elevation (" & su.distance & ")")
             comp_ant = 0
@@ -3654,7 +3655,7 @@ Namespace UnitOperations
             Next
 
             str.AppendLine()
-            str.AppendLine("Pressure Profile")
+            str.AppendLine(L10n.T("Pressure Profile"))
             str.AppendLine()
             str.AppendLine("Length (" & su.distance & ")" & vbTab & "Pressure (" & su.pressure & ")")
             comp_ant = 0
@@ -3667,7 +3668,7 @@ Namespace UnitOperations
             Next
 
             str.AppendLine()
-            str.AppendLine("Friction Pressure Drop Profile")
+            str.AppendLine(L10n.T("Friction Pressure Drop Profile"))
             str.AppendLine()
             str.AppendLine("Length (" & su.distance & ")" & vbTab & "Pressure Drop (" & su.deltaP & ")")
             comp_ant = 0
@@ -3680,7 +3681,7 @@ Namespace UnitOperations
             Next
 
             str.AppendLine()
-            str.AppendLine("Hydrostatic Pressure Drop Profile")
+            str.AppendLine(L10n.T("Hydrostatic Pressure Drop Profile"))
             str.AppendLine()
             str.AppendLine("Length (" & su.distance & ")" & vbTab & "Pressure Drop (" & su.deltaP & ")")
             comp_ant = 0
@@ -3693,7 +3694,7 @@ Namespace UnitOperations
             Next
 
             str.AppendLine()
-            str.AppendLine("Temperature Profile")
+            str.AppendLine(L10n.T("Temperature Profile"))
             str.AppendLine()
             str.AppendLine("Length (" & su.distance & ")" & vbTab & "Temperature (" & su.temperature & ")")
             comp_ant = 0
@@ -3706,7 +3707,7 @@ Namespace UnitOperations
             Next
 
             str.AppendLine()
-            str.AppendLine("External Temperature Profile")
+            str.AppendLine(L10n.T("External Temperature Profile"))
             str.AppendLine()
             str.AppendLine("Length (" & su.distance & ")" & vbTab & "Temperature (" & su.temperature & ")")
             comp_ant = 0
@@ -3719,7 +3720,7 @@ Namespace UnitOperations
             Next
 
             str.AppendLine()
-            str.AppendLine("Liquid Velocity Profile")
+            str.AppendLine(L10n.T("Liquid Velocity Profile"))
             str.AppendLine()
             str.AppendLine("Length (" & su.distance & ")" & vbTab & "Liquid Velocity (" & su.velocity & ")")
             comp_ant = 0
@@ -3732,7 +3733,7 @@ Namespace UnitOperations
             Next
 
             str.AppendLine()
-            str.AppendLine("Vapor Velocity Profile")
+            str.AppendLine(L10n.T("Vapor Velocity Profile"))
             str.AppendLine()
             str.AppendLine("Length (" & su.distance & ")" & vbTab & "Vapor Velocity (" & su.velocity & ")")
             comp_ant = 0
@@ -3745,7 +3746,7 @@ Namespace UnitOperations
             Next
 
             str.AppendLine()
-            str.AppendLine("Mach Number Profile")
+            str.AppendLine(L10n.T("Mach Number Profile"))
             str.AppendLine()
             str.AppendLine("Length (" & su.distance & ")" & vbTab & "Mach Number")
             comp_ant = 0
@@ -3758,7 +3759,7 @@ Namespace UnitOperations
             Next
 
             str.AppendLine()
-            str.AppendLine("Liquid Reynolds Number Profile")
+            str.AppendLine(L10n.T("Liquid Reynolds Number Profile"))
             str.AppendLine()
             str.AppendLine("Length (" & su.distance & ")" & vbTab & "Liquid Re")
             comp_ant = 0
@@ -3771,7 +3772,7 @@ Namespace UnitOperations
             Next
 
             str.AppendLine()
-            str.AppendLine("Vapor Reynolds Number Profile")
+            str.AppendLine(L10n.T("Vapor Reynolds Number Profile"))
             str.AppendLine()
             str.AppendLine("Length (" & su.distance & ")" & vbTab & "Vapor Re")
             comp_ant = 0
@@ -3784,7 +3785,7 @@ Namespace UnitOperations
             Next
 
             str.AppendLine()
-            str.AppendLine("Liquid Holdup Profile")
+            str.AppendLine(L10n.T("Liquid Holdup Profile"))
             str.AppendLine()
             str.AppendLine("Length (" & su.distance & ")" & vbTab & "Liquid Holdup")
             comp_ant = 0
@@ -3797,7 +3798,7 @@ Namespace UnitOperations
             Next
 
             str.AppendLine()
-            str.AppendLine("Flow Pattern Profile")
+            str.AppendLine(L10n.T("Flow Pattern Profile"))
             str.AppendLine()
             str.AppendLine("Length (" & su.distance & ")" & vbTab & "Flow Pattern")
             comp_ant = 0
@@ -3810,7 +3811,7 @@ Namespace UnitOperations
             Next
 
             str.AppendLine()
-            str.AppendLine("Heat Exchange Profile")
+            str.AppendLine(L10n.T("Heat Exchange Profile"))
             str.AppendLine()
             str.AppendLine("Length (" & su.distance & ")" & vbTab & "Heat Exchanged (" & su.heatflow & ")")
             comp_ant = 0
@@ -3823,7 +3824,7 @@ Namespace UnitOperations
             Next
 
             str.AppendLine()
-            str.AppendLine("Overall HTC Profile")
+            str.AppendLine(L10n.T("Overall HTC Profile"))
             str.AppendLine()
             str.AppendLine("Length (" & su.distance & ")" & vbTab & "Overall HTC (" & su.heat_transf_coeff & ")")
             comp_ant = 0
@@ -3836,7 +3837,7 @@ Namespace UnitOperations
             Next
 
             str.AppendLine()
-            str.AppendLine("Internal HTC Profile")
+            str.AppendLine(L10n.T("Internal HTC Profile"))
             str.AppendLine()
             str.AppendLine("Length (" & su.distance & ")" & vbTab & "Internal HTC (" & su.heat_transf_coeff & ")")
             comp_ant = 0
@@ -3849,7 +3850,7 @@ Namespace UnitOperations
             Next
 
             str.AppendLine()
-            str.AppendLine("Pipe Wall HTC Profile")
+            str.AppendLine(L10n.T("Pipe Wall HTC Profile"))
             str.AppendLine()
             str.AppendLine("Length (" & su.distance & ")" & vbTab & "Pipe Wall HTC (" & su.heat_transf_coeff & ")")
             comp_ant = 0
@@ -3862,7 +3863,7 @@ Namespace UnitOperations
             Next
 
             str.AppendLine()
-            str.AppendLine("Insulation HTC Profile")
+            str.AppendLine(L10n.T("Insulation HTC Profile"))
             str.AppendLine()
             str.AppendLine("Length (" & su.distance & ")" & vbTab & "Insulation HTC (" & su.heat_transf_coeff & ")")
             comp_ant = 0
@@ -3875,7 +3876,7 @@ Namespace UnitOperations
             Next
 
             str.AppendLine()
-            str.AppendLine("External HTC Profile")
+            str.AppendLine(L10n.T("External HTC Profile"))
             str.AppendLine()
             str.AppendLine("Length (" & su.distance & ")" & vbTab & "External HTC (" & su.heat_transf_coeff & ")")
             comp_ant = 0
@@ -3888,7 +3889,7 @@ Namespace UnitOperations
             Next
 
             str.AppendLine()
-            str.AppendLine("Energy Flow Profile")
+            str.AppendLine(L10n.T("Energy Flow Profile"))
             str.AppendLine()
             str.AppendLine("Length (" & su.distance & ")" & vbTab & "Energy Flow (" & su.heatflow & ")")
             comp_ant = 0
@@ -3907,17 +3908,17 @@ Namespace UnitOperations
         ''' <summary>Returns a human-readable description of the specified property.</summary>
         Public Overrides Function GetPropertyDescription(p As String) As String
             If p.Equals("Calculation Mode") Then
-                Return "Select the calculation mode of this pipe segment model. 'Specify Length' is the default one and will calculate outlet pressure and temperature for a defined hydraulic profile. 'Specify Outlet Pressure/Temperature' will calculate the length for a single straight tube segment that results in the specified variable  (outlet P or T) value."
+                Return L10n.T("Select the calculation mode of this pipe segment model. 'Specify Length' is the default one and will calculate outlet pressure and temperature for a defined hydraulic profile. 'Specify Outlet Pressure/Temperature' will calculate the length for a single straight tube segment that results in the specified variable  (outlet P or T) value.")
             ElseIf p.Equals("Outlet Pressure") Then
-                Return "If the calculation mode is 'Outlet Pressure', enter the desired value."
+                Return L10n.T("If the calculation mode is 'Outlet Pressure', enter the desired value.")
             ElseIf p.Equals("Outlet Temperature") Then
-                Return "If the calculation mode is 'Outlet Temperature', enter the desired value."
+                Return L10n.T("If the calculation mode is 'Outlet Temperature', enter the desired value.")
             ElseIf p.Equals("Pressure Convergence Tolerance") Then
-                Return "Define the tolerance for the pressure loop convergence of a segment."
+                Return L10n.T("Define the tolerance for the pressure loop convergence of a segment.")
             ElseIf p.Equals("Temperature Convergence Tolerance") Then
-                Return "Define the tolerance for the temperature loop convergence of a segment."
+                Return L10n.T("Define the tolerance for the temperature loop convergence of a segment.")
             ElseIf p.Equals("Include Joule-Thomson Effect") Then
-                Return "Includes the Joule-Thomson effect in the calculation of the fluid temperature as it flows through the pipe."
+                Return L10n.T("Includes the Joule-Thomson effect in the calculation of the fluid temperature as it flows through the pipe.")
             Else
                 Return p
             End If

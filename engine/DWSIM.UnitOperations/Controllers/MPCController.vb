@@ -22,6 +22,7 @@ Imports DWSIM.UnitOperations.SpecialOps.Helpers
 Imports OxyPlot
 Imports OxyPlot.Axes
 Imports OxyPlot.Series
+Imports DWSIM.Localization
 
 Namespace SpecialOps
 
@@ -386,13 +387,13 @@ Namespace SpecialOps
         ''' <summary>Returns the display name for this controller type.</summary>
         ''' <returns>The name "MPC Controller".</returns>
         Public Overrides Function GetDisplayName() As String
-            Return "MPC Controller"
+            Return L10n.T("MPC Controller")
         End Function
 
         ''' <summary>Returns the description string for this controller type.</summary>
         ''' <returns>The description "Model Predictive Controller (DMC)".</returns>
         Public Overrides Function GetDisplayDescription() As String
-            Return "Model Predictive Controller (DMC)"
+            Return L10n.T("Model Predictive Controller (DMC)")
         End Function
 
         ''' <summary>Returns the raw bytes of the icon image for this controller.</summary>

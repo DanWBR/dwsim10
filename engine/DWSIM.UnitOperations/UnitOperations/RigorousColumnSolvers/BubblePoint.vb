@@ -27,6 +27,7 @@ Imports DWSIM.UnitOperations.UnitOperations.Auxiliary.SepOps
 Imports DWSIM.UnitOperations.UnitOperations.Auxiliary.SepOps.SolvingMethods
 Imports DWSIM.UnitOperations.UnitOperations.Column
 Imports System.Math
+Imports DWSIM.Localization
 
 Namespace UnitOperations.Auxiliary.SepOps.SolvingMethods
 
@@ -600,7 +601,7 @@ Namespace UnitOperations.Auxiliary.SepOps.SolvingMethods
                 End If
 
                 If searchReflux Then
-                    If rspec.SpecValue <= 0.0 Then Throw New Exception("the distillate rate specified is not below what the feeds supply after the side draws")
+                    If rspec.SpecValue <= 0.0 Then Throw New Exception(L10n.T("the distillate rate specified is not below what the feeds supply after the side draws"))
                     Dim rr0 As Double
                     If specs("C").InitialEstimate.HasValue Then
                         rr0 = specs("C").InitialEstimate.GetValueOrDefault()
@@ -838,7 +839,7 @@ Namespace UnitOperations.Auxiliary.SepOps.SolvingMethods
 
             Dim xa As Double = b0
             Dim fa As Double = fsafe(xa)
-            If Double.IsNaN(fa) Then Throw New Exception("the column did not converge at the starting bottoms rate")
+            If Double.IsNaN(fa) Then Throw New Exception(L10n.T("the column did not converge at the starting bottoms rate"))
             If Math.Abs(fa) <= tol Then Return xa
 
             ' a second point a tenth of the way to the upper end (or the lower, if that one fails)
@@ -848,7 +849,7 @@ Namespace UnitOperations.Auxiliary.SepOps.SolvingMethods
                 hi = xb
                 xb = xa - 0.1 * (xa - lo)
                 fb = fsafe(xb)
-                If Double.IsNaN(fb) Then Throw New Exception("the column did not converge either side of the starting bottoms rate")
+                If Double.IsNaN(fb) Then Throw New Exception(L10n.T("the column did not converge either side of the starting bottoms rate"))
             End If
 
             ' walk until the residual changes sign; xb is always the better of the two points
@@ -859,7 +860,7 @@ Namespace UnitOperations.Auxiliary.SepOps.SolvingMethods
                     xa = xb : fa = fb
                     xb = xt : fb = ft
                 End If
-                If evals > maxits OrElse fails > 8 Then Throw New Exception("couldn't find a bottoms rate in reach that meets the reboiler specification")
+                If evals > maxits OrElse fails > 8 Then Throw New Exception(L10n.T("couldn't find a bottoms rate in reach that meets the reboiler specification"))
                 Dim dir As Integer = Math.Sign(xb - xa)
                 Dim xend As Double = If(dir > 0, hi, lo)
                 Dim xmax As Double = xb + 0.5 * (xend - xb)
@@ -868,7 +869,7 @@ Namespace UnitOperations.Auxiliary.SepOps.SolvingMethods
                     Dim xs As Double = xb - fb * (xb - xa) / (fb - fa)
                     If (xs - xb) * dir > 0 AndAlso (xs - xmax) * dir < 0 Then xn = xs
                 End If
-                If Math.Abs(xn - xb) < 0.000000001 * (bhi - blo) Then Throw New Exception("couldn't find a bottoms rate in reach that meets the reboiler specification")
+                If Math.Abs(xn - xb) < 0.000000001 * (bhi - blo) Then Throw New Exception(L10n.T("couldn't find a bottoms rate in reach that meets the reboiler specification"))
                 Dim fn As Double = fsafe(xn)
                 If Double.IsNaN(fn) Then
                     If dir > 0 Then hi = xn Else lo = xn
@@ -881,14 +882,14 @@ Namespace UnitOperations.Auxiliary.SepOps.SolvingMethods
             ' bracketed: regula falsi with the Illinois correction
             Dim side As Integer = 0
             Do
-                If evals > maxits OrElse fails > 8 Then Throw New Exception("the bottoms rate search did not converge")
+                If evals > maxits OrElse fails > 8 Then Throw New Exception(L10n.T("the bottoms rate search did not converge"))
                 Dim xn As Double = xb - fb * (xb - xa) / (fb - fa)
                 If Double.IsNaN(xn) OrElse Double.IsInfinity(xn) Then xn = 0.5 * (xa + xb)
                 Dim fn As Double = fsafe(xn)
                 If Double.IsNaN(fn) Then
                     xn = 0.5 * (xa + xb)
                     fn = fsafe(xn)
-                    If Double.IsNaN(fn) Then Throw New Exception("the column did not converge inside the bracket on the bottoms rate")
+                    If Double.IsNaN(fn) Then Throw New Exception(L10n.T("the column did not converge inside the bracket on the bottoms rate"))
                 End If
                 If Math.Abs(fn) <= tol Then Return xn
                 If Math.Sign(fn) = Math.Sign(fb) Then
@@ -941,7 +942,7 @@ Namespace UnitOperations.Auxiliary.SepOps.SolvingMethods
             Do
                 If _trelax <= 0.1 Then Exit Do
                 _trelax = If(_trelax > 0.25, 0.25, 0.1)
-                pp.Flowsheet?.ShowMessage(rc.GraphicObject.Tag + ": [BP Solver] did not converge, retrying with the temperature step relaxed to " + _trelax.ToString("0.00"), IFlowsheet.MessageType.Information)
+                pp.Flowsheet?.ShowMessage(L10n.T("{0}: [BP Solver] did not converge, retrying with the temperature step relaxed to {1}", rc.GraphicObject.Tag, _trelax.ToString("0.00")), IFlowsheet.MessageType.Information)
                 Try
                     Return Solve_Internal(rc, nc, ns, fbmaxits, tolerance, F, V, Q, L, VSS, LSS, Kval, x, y, z, fc, HF, T, P, condt, stopatitnumber, eff, coltype, pp, specs, IdealK, IdealH, 0, flashalgs)
                 Catch ex As Exception
@@ -2121,7 +2122,7 @@ Namespace UnitOperations.Auxiliary.SepOps.SolvingMethods
                     reporter?.AppendLine()
                     reporter?.AppendLine("Could not converge to a valid solution. Please check the column specs")
                     If rc.CreateSolverConvergengeReport Then rc.ColumnSolverConvergenceReport = reporter.ToString()
-                    Throw New Exception("Could not converge to a valid solution. Please check the column specs")
+                    Throw New Exception(L10n.T("Could not converge to a valid solution. Please check the column specs"))
                 End If
             Next
 

@@ -9,6 +9,10 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 
 #: engine/DWSIM.Reports/Definition/ReportEditor.cs
+msgid "Report"
+msgstr "报告"
+
+#: engine/DWSIM.Reports/Definition/ReportEditor.cs
 msgid "PDF document (*.pdf)|*.pdf|Word document (*.docx)|*.docx|Excel workbook (*.xlsx)|*.xlsx|Web page (*.html)|*.html|Comma separated values (*.csv)|*.csv|Plain text (*.txt)|*.txt"
 msgstr "PDF 文档 (*.pdf)|*.pdf|Word 文档 (*.docx)|*.docx|Excel 工作簿 (*.xlsx)|*.xlsx|网页 (*.html)|*.html|逗号分隔值 (*.csv)|*.csv|纯文本 (*.txt)|*.txt"
 

@@ -22,6 +22,7 @@ Imports DWSIM.UnitOperations.UnitOperations.Auxiliary
 Imports DWSIM.Thermodynamics.BaseClasses
 Imports DWSIM.Interfaces.Enums
 Imports System.Linq
+Imports DWSIM.Localization
 
 Namespace SpecialOps
 
@@ -313,15 +314,15 @@ Namespace SpecialOps
         ''' <summary>Readable names for the property identifiers.</summary>
         Public Overrides Function GetPropertyDescription(prop As String) As String
             Select Case prop
-                Case "CarriedValue" : Return "Carried Value"
-                Case "SourceObjectTag" : Return "Source Object"
-                Case "SourceProperty" : Return "Source Property"
-                Case "TargetObjectTag" : Return "Target Object"
-                Case "TargetProperty" : Return "Target Property"
-                Case "TargetObject2Tag" : Return "Target Object 2"
-                Case "TargetProperty2" : Return "Target Property 2"
-                Case "TargetObject3Tag" : Return "Target Object 3"
-                Case "TargetProperty3" : Return "Target Property 3"
+                Case "CarriedValue" : Return L10n.T("Carried Value")
+                Case "SourceObjectTag" : Return L10n.T("Source Object")
+                Case "SourceProperty" : Return L10n.T("Source Property")
+                Case "TargetObjectTag" : Return L10n.T("Target Object")
+                Case "TargetProperty" : Return L10n.T("Target Property")
+                Case "TargetObject2Tag" : Return L10n.T("Target Object 2")
+                Case "TargetProperty2" : Return L10n.T("Target Property 2")
+                Case "TargetObject3Tag" : Return L10n.T("Target Object 3")
+                Case "TargetProperty3" : Return L10n.T("Target Property 3")
                 Case Else : Return MyBase.GetPropertyDescription(prop)
             End Select
         End Function

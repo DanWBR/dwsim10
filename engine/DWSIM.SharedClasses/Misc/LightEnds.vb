@@ -1,4 +1,5 @@
-﻿'    Petroleum Assay Light Ends
+﻿Imports DWSIM.Localization
+'    Petroleum Assay Light Ends
 '    Copyright 2026 Daniel Wagner O. de Medeiros
 '
 '    This file is part of DWSIM.
@@ -66,7 +67,7 @@ Namespace Utilities.PetroleumCharacterization.Assay
 
             If lightFractions Is Nothing Then lightFractions = New Double() {}
             If pseudoMoleFractions Is Nothing OrElse pseudoMoleFractions.Length = 0 Then
-                Throw New ArgumentException("There aren't any pseudocomponents to combine the light ends with.")
+                Throw New ArgumentException(L10n.T("There aren't any pseudocomponents to combine the light ends with."))
             End If
 
             Dim m = lightFractions.Length
@@ -134,8 +135,7 @@ Namespace Utilities.PetroleumCharacterization.Assay
 
             Else
 
-                Throw New ArgumentException("Unknown light ends basis '" & basis &
-                                            "'. It has to be Mole, Mass or Volume.")
+                Throw New ArgumentException(L10n.T("Unknown light ends basis '{0}'. It has to be Mole, Mass or Volume.", basis))
 
             End If
 
@@ -185,7 +185,7 @@ Namespace Utilities.PetroleumCharacterization.Assay
                     pseudo += pseudoMoleFractions(p) * pseudoMW(p) / pseudoSG(p)
                 Next
             Else
-                Throw New ArgumentException("Unknown basis '" & basis & "'. It has to be Mole, Mass or Volume.")
+                Throw New ArgumentException(L10n.T("Unknown basis '{0}'. It has to be Mole, Mass or Volume.", basis))
             End If
 
             If light + pseudo <= 0.0 Then Return 0.0
@@ -201,15 +201,13 @@ Namespace Utilities.PetroleumCharacterization.Assay
 
             Dim total = 0.0
             For Each f In fractions
-                If f < 0.0 Then Throw New ArgumentException("A light end cannot have a negative fraction.")
+                If f < 0.0 Then Throw New ArgumentException(L10n.T("A light end cannot have a negative fraction."))
                 total += f
             Next
 
             If total >= 1.0 Then
                 Throw New ArgumentException(
-                    "The light ends add up to " & (total * 100).ToString("N2") &
-                    " % of the crude, which doesn't leave anything for the distillation curve. They are " &
-                    "fractions of the whole crude, not of the light ends themselves.")
+                    L10n.T("The light ends add up to {0} % of the crude, which doesn't leave anything for the distillation curve. They are fractions of the whole crude, not of the light ends themselves.", (total * 100).ToString("N2")))
             End If
 
             Return total
@@ -427,13 +425,11 @@ Namespace Utilities.PetroleumCharacterization.Assay
 
         Private Shared Sub RequirePositive(values As Double(), count As Integer, what As String, whose As String)
             If values Is Nothing OrElse values.Length < count Then
-                Throw New ArgumentException("The " & what & " of every " & whose &
-                                            " is needed to convert the light ends to mole fractions.")
+                Throw New ArgumentException(L10n.T("The {0} of every {1} is needed to convert the light ends to mole fractions.", what, whose))
             End If
             For i = 0 To count - 1
                 If values(i) <= 0.0 Then
-                    Throw New ArgumentException("The " & what & " of " & whose & " " & (i + 1).ToString() &
-                                                " is missing, and it is needed to convert the light ends to mole fractions.")
+                    Throw New ArgumentException(L10n.T("The {0} of {1} {2} is missing, and it is needed to convert the light ends to mole fractions.", what, whose, (i + 1).ToString()))
                 End If
             Next
         End Sub

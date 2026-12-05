@@ -1,6 +1,7 @@
 ﻿Imports DWSIM.SharedClasses
 Imports DWSIM.Thermodynamics.BaseClasses
 Imports DWSIM.Thermodynamics.PropertyPackages
+Imports DWSIM.Localization
 
 Public Partial Class WilsonPropertyPackage
 
@@ -59,7 +60,7 @@ Public Partial Class WilsonPropertyPackage
                     For i = 2 To 3
                         If ipdata(1, i) IsNot Nothing Then sum += ipdata(1, i)
                     Next
-                    If sum = 0.0 Then Throw New Exception(String.Format("Wilson error: missing interaction parameters for binary pair {0}/{1}.", c.Name, c2.Name))
+                    If sum = 0.0 Then Throw New Exception(L10n.T("Wilson error: missing interaction parameters for binary pair {0}/{1}.", c.Name, c2.Name))
                 End If
                 i2 += 1
             Next
@@ -253,7 +254,7 @@ Public Partial Class WilsonPropertyPackage
                                 Next
 
                                 If fvals.Min > 1.0 Then
-                                    Throw New Exception("UNIFAC was unable to estimate a valid set of Wilson parameters")
+                                    Throw New Exception(L10n.T("UNIFAC was unable to estimate a valid set of Wilson parameters"))
                                 End If
 
                                 ipset.Value(0) = xvals(fvals.IndexOf(fvals.Min))(0)
@@ -265,8 +266,7 @@ Public Partial Class WilsonPropertyPackage
                                                                  comp1.Name, comp2.Name, ipset.Value(0), ipset.Value(1)))
 
                                     If Flowsheet IsNot Nothing Then
-                                        Flowsheet.ShowMessage(String.Format("Estimated Wilson IP set for {0}/{1}: {2:N2}/{3:N2}",
-                                                                 comp1.Name, comp2.Name, ipset.Value(0), ipset.Value(1)),
+                                        Flowsheet.ShowMessage(L10n.T("Estimated Wilson IP set for {0}/{1}: {2:N2}/{3:N2}", comp1.Name, comp2.Name, ipset.Value(0), ipset.Value(1)),
                                                                  Interfaces.IFlowsheet.MessageType.Information)
                                     End If
 
@@ -278,8 +278,7 @@ Public Partial Class WilsonPropertyPackage
                                 ipset.Value(1) = 0.0000000001
 
                                 If Flowsheet IsNot Nothing Then
-                                    Flowsheet.ShowMessage(String.Format("Could not estimate the Wilson interaction parameters for {0}/{1}: {2}. The pair is treated as ideal; enter its parameters by hand or pick a package with data for it.",
-                                                                        comp1.Name, comp2.Name, ex.Message.TrimEnd("."c)), Interfaces.IFlowsheet.MessageType.Warning)
+                                    Flowsheet.ShowMessage(L10n.T("Could not estimate the Wilson interaction parameters for {0}/{1}: {2}. The pair is treated as ideal; enter its parameters by hand or pick a package with data for it.", comp1.Name, comp2.Name, ex.Message.TrimEnd("."c)), Interfaces.IFlowsheet.MessageType.Warning)
                                 End If
 
                             End Try

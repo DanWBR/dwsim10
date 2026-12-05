@@ -20,6 +20,11 @@ msgid "Starting the DWSIM Assistant..."
 msgstr "Iniciando o Assistente do DWSIM..."
 
 #: extensions/DWSIM.Extensions.AI.Assistant/Extension.vb
+#, csharp-format
+msgid "The assistant could not reach the simulation: {0}"
+msgstr "O assistente não conseguiu acessar a simulação: {0}"
+
+#: extensions/DWSIM.Extensions.AI.Assistant/Extension.vb
 msgid "The DWSIM Assistant server did not start. Check that AIAssistantFiles sits next to the extension."
 msgstr "O servidor do Assistente do DWSIM não iniciou. Verifique se a pasta AIAssistantFiles está ao lado da extensão."
 
@@ -442,6 +447,21 @@ msgstr "Modelo 3D da planta: não foi possível gravar o visualizador web ({0}).
 
 #: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
 #, csharp-format
+msgid "3D plant model: line {0} passes through {1} ({2:0.##} m inside)."
+msgstr "Modelo 3D da planta: a linha {0} atravessa {1} ({2:0.##} m dentro)."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: lines {0} and {1} meet (they cut {2:0} mm into each other)."
+msgstr "Modelo 3D da planta: as linhas {0} e {1} se encontram (uma penetra {2:0} mm na outra)."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: {0} and {1} overlap ({2:0} mm)."
+msgstr "Modelo 3D da planta: {0} e {1} se sobrepõem ({2:0} mm)."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
 msgid "3D plant model: {0} more clashes, listed in {1} - clashes.csv."
 msgstr "Modelo 3D da planta: mais {0} interferências, listadas em {1} - clashes.csv."
 
@@ -508,8 +528,22 @@ msgid "3D plant model: the current flow asks for another size on {0} lines: {1}.
 msgstr "Modelo 3D da planta: a vazão atual pede outro diâmetro em {0} linhas: {1}. Elas mantêm o diâmetro desenhado no modelo; exporte o modelo de novo para redesenhá-las."
 
 #: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "the labels keep the values the model was exported with: export it again to have labels that follow the data"
+msgstr "os rótulos mantêm os valores com que o modelo foi exportado: exporte-o novamente para ter rótulos que acompanham os dados"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
 msgid "Sending the data to SolidCraft"
 msgstr "Enviando os dados ao SolidCraft"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: the operating data of {0} items and lines were sent to the model open in SolidCraft"
+msgstr "Modelo 3D da planta: os dados de operação de {0} itens e linhas foram enviados ao modelo aberto no SolidCraft"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "({0} not in the model: export it again)"
+msgstr "({0} fora do modelo: exporte-o novamente)"
 
 #: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
 #, csharp-format
@@ -524,6 +558,11 @@ msgstr "Ainda não há um modelo 3D exportado em {0}: exporte-o antes."
 #: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
 msgid "SolidCraft: writing the data into the saved design"
 msgstr "SolidCraft: escrevendo os dados no projeto salvo"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: {0}; the data were written into the saved model ({1}.sc)"
+msgstr "Modelo 3D da planta: {0}; os dados foram gravados no modelo salvo ({1}.sc)"
 
 #: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
 #, csharp-format
@@ -547,8 +586,28 @@ msgstr "{0}: mais {1} etapas do desenho deixadas de fora."
 
 #: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
 #, csharp-format
+msgid "CADCraft could not draw the P&ID: {0}"
+msgstr "O CADCraft não conseguiu desenhar o P&ID: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "CADCraft could not draw the process flow diagram: {0}"
+msgstr "O CADCraft não conseguiu desenhar o diagrama de fluxo de processo: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
 msgid "{0}: {1} items and {2} lines on an {3} sheet ({4}), saved to {5} (DXF{6}{7}{8})."
 msgstr "{0}: {1} itens e {2} linhas numa folha {3} ({4}), salvos em {5} (DXF{6}{7}{8})."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "{0}: the drawing is lettered in osifont, the free ISO 3098 font for CAD, which isn't installed on this computer, so CADCraft used its own lettering."
+msgstr "{0}: o desenho usa a fonte osifont, a fonte livre ISO 3098 para CAD, que não está instalada neste computador, então o CADCraft usou sua própria fonte."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "Install {0} to see it in CADCraft and in other CAD programs, then export again."
+msgstr "Instale {0} para vê-la no CADCraft e em outros programas de CAD e, em seguida, exporte novamente."
 
 #: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
 #, csharp-format
@@ -666,8 +725,31 @@ msgstr "Exportação DEXPI do P&ID: não foi possível gravar o modelo: {0}"
 
 #: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
 #, csharp-format
+msgid "3D plant model: the layout follows the flowsheet drawing again; the last design was kept as {0}. Save the simulation to keep the change."
+msgstr "Modelo 3D da planta: o leiaute volta a seguir o desenho do fluxograma; o último projeto foi mantido como {0}. Salve a simulação para manter a alteração."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "3D plant model: the layout follows the flowsheet drawing again. Save the simulation to keep the change."
+msgstr "Modelo 3D da planta: o leiaute volta a seguir o desenho do fluxograma. Salve a simulação para manter a alteração."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
 msgid "3D plant model: the layout was reset, but the last design could not be set aside ({0}); close it in SolidCraft before the next export."
 msgstr "Modelo 3D da planta: o arranjo foi redefinido, mas não foi possível pôr de lado o último projeto ({0}); feche-o no SolidCraft antes da próxima exportação."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "{0} label shows the new values"
+msgid_plural "{0} labels show the new values"
+msgstr[0] "{0} rótulo mostra os novos valores"
+msgstr[1] "{0} rótulos mostram os novos valores"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "{0} item not in it"
+msgid_plural "{0} items not in it"
+msgstr[0] "{0} item fora dele"
+msgstr[1] "{0} itens fora dele"
 
 #: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
 msgctxt "Menu/CAD Tools"
@@ -1698,10 +1780,6 @@ msgid "The checks against the bill of materials and the elevations, and the sect
 msgstr "As verificações em relação à lista de materiais e às elevações, e as seções que o segmento de tubulação recebe. Escolha o segmento de tubulação e faça o seu perfil hidráulico."
 
 #: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
-msgid "Line"
-msgstr "Linha"
-
-#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
 msgid "Nominal size"
 msgstr "Diâmetro nominal"
 
@@ -1772,3 +1850,6 @@ msgstr "Gravar Vídeo de Sobrevoo 3D (DWSIM 3D)"
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DSession.cs
 msgid "The 3D view of this flowsheet is open already."
 msgstr "A vista 3D deste fluxograma já está aberta."
+
+#~ msgid "Line"
+#~ msgstr "Linha"

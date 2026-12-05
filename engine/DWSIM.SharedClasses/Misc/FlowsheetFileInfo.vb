@@ -5,6 +5,7 @@ Imports System.IO.Compression
 Imports System.Linq
 Imports System.Text.RegularExpressions
 Imports System.Xml
+Imports DWSIM.Localization
 
 ''' <summary>
 ''' What the welcome screens show about a simulation file without loading it: the name, author and
@@ -95,7 +96,7 @@ Public Class FlowsheetFileInfo
             Dim readme = CaseLibraryFlowsheets.DownloadString(item.DownloadUrl.Substring(0, slash + 1) & "README.md")
             ParseReadme(readme, info)
         Catch ex As Exception
-            info.ErrorMessage = "The case description couldn't be downloaded (" & ex.Message & ")."
+            info.ErrorMessage = L10n.T("The case description couldn't be downloaded ({0}).", ex.Message)
         End Try
 
         info.PatreonComponents.AddRange(item.PatreonComponents)
@@ -182,7 +183,7 @@ Public Class FlowsheetFileInfo
     Public Shared Function Read(path As String) As FlowsheetFileInfo
 
         Dim fi As New FileInfo(path)
-        If Not fi.Exists Then Return New FlowsheetFileInfo With {.FilePath = path, .ErrorMessage = "The file doesn't exist."}
+        If Not fi.Exists Then Return New FlowsheetFileInfo With {.FilePath = path, .ErrorMessage = L10n.T("The file doesn't exist.")}
 
         Dim cached As FlowsheetFileInfo = Nothing
         If Cache.TryGetValue(path, cached) AndAlso cached.SizeBytes = fi.Length AndAlso cached.LastModified = fi.LastWriteTime Then
@@ -200,7 +201,7 @@ Public Class FlowsheetFileInfo
                         ReadXml(fs, info)
                     End Using
                 Case Else
-                    info.ErrorMessage = "Details aren't available for this kind of file."
+                    info.ErrorMessage = L10n.T("Details aren't available for this kind of file.")
             End Select
         Catch ex As Exception
             info.ErrorMessage = ex.Message
@@ -216,7 +217,7 @@ Public Class FlowsheetFileInfo
         Using za = ZipFile.OpenRead(path)
             Dim xmlEntry = za.Entries.FirstOrDefault(Function(e) e.Name.EndsWith(".xml", StringComparison.OrdinalIgnoreCase))
             If xmlEntry Is Nothing Then
-                info.ErrorMessage = "The file doesn't contain a simulation."
+                info.ErrorMessage = L10n.T("The file doesn't contain a simulation.")
                 Return
             End If
             Try
@@ -226,7 +227,7 @@ Public Class FlowsheetFileInfo
             Catch ex As InvalidDataException
                 ' entries written with a password can't be opened without it
                 info.IsPasswordProtected = True
-                info.ErrorMessage = "The file is protected with a password."
+                info.ErrorMessage = L10n.T("The file is protected with a password.")
                 Return
             End Try
             Dim png = za.Entries.FirstOrDefault(Function(e) e.Name.Equals(PreviewEntryName, StringComparison.OrdinalIgnoreCase))

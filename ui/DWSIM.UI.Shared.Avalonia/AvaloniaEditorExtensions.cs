@@ -1,10 +1,12 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Templates;
 using Avalonia.Layout;
 using Avalonia.Media;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Globalization;
 using DWSIM.Localization;
 
@@ -395,6 +397,7 @@ public static class AvaloniaEditorExtensions
     {
         var cb = new ComboBox { Width = ControlWidth };
         foreach (var item in options) cb.Items.Add(item);
+        cb.TranslateOptions(options);
         if (options.Count > 0 && position >= 0 && position < options.Count)
             cb.SelectedIndex = position;
 
@@ -410,6 +413,7 @@ public static class AvaloniaEditorExtensions
     {
         var cb = new ComboBox { Width = ControlWidth };
         foreach (var item in options) cb.Items.Add(item);
+        cb.TranslateOptions(options);
         var idx = options.IndexOf(selectedItem);
         if (idx >= 0) cb.SelectedIndex = idx;
 
@@ -425,6 +429,7 @@ public static class AvaloniaEditorExtensions
     {
         var cb = new ComboBox { Width = ddwidth };
         foreach (var item in options) cb.Items.Add(item);
+        cb.TranslateOptions(options);
         if (options.Count > 0 && position >= 0 && position < options.Count)
             cb.SelectedIndex = position;
 
@@ -444,12 +449,32 @@ public static class AvaloniaEditorExtensions
     {
         if (cb.ItemsSource != null)
         {
-            cb.ItemsSource = new List<string>(options);
+            var list = new List<string>(options);
+            cb.ItemsSource = list;
+            cb.TranslateOptions(list);
             return;
         }
         cb.Items.Clear();
-        foreach (var o in options) cb.Items.Add(o);
+        var all = new List<string>(options);
+        foreach (var o in all) cb.Items.Add(o);
+        cb.TranslateOptions(all);
     }
+
+    /// <summary>
+    /// Shows a list of fixed options in the interface language, while the items stay in English for the
+    /// code that reads SelectedItem. A list whose items aren't all interface texts (compounds, streams)
+    /// keeps its names.
+    /// </summary>
+    public static void TranslateOptions(this ComboBox cb, IEnumerable<string> options)
+    {
+        var all = options.ToList();
+        var translate = all.Count > 0 && all.All(o => !string.IsNullOrEmpty(o)
+            && ((L10n.TryTranslate(o, out var t) && !string.IsNullOrEmpty(t)) || L10n.IsTranslation(o)));
+        cb.ItemTemplate = translate ? OptionTemplate : null;
+    }
+
+    static readonly IDataTemplate OptionTemplate = new FuncDataTemplate<object>((o, _) =>
+        new TextBlock { Text = o is string s && L10n.TryTranslate(s, out var t) && !string.IsNullOrEmpty(t) ? t : o?.ToString() });
 
     public static AutoCompleteBox CreateAndAddEditableDropDownRow(this AvaloniaEditorPanel panel,
         string label, List<string> options, int position,

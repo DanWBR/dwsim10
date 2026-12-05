@@ -32,6 +32,7 @@ Imports System.Text.RegularExpressions
 Imports Mages.Core.EngineExtensions
 Imports Mages.Core.FunctionExtensions
 Imports DWSIM.SharedClasses
+Imports DWSIM.Localization
 
 ''' <summary>
 ''' Contains the core thermodynamic data classes used throughout DWSIM, including compound
@@ -357,17 +358,13 @@ Namespace BaseClasses
                     Dim raw As Object = KFunc.Invoke(New Object() {T})
 
                     If raw Is Nothing OrElse Not TypeOf raw Is Double Then
-                        Throw New ArgumentException(String.Format(
-                            "Reaction '{0}': the equilibrium constant expression '{1}' did not evaluate to a number at T = {2:F2} K.",
-                            Name, Expression, T))
+                        Throw New ArgumentException(L10n.T("Reaction '{0}': the equilibrium constant expression '{1}' did not evaluate to a number at T = {2:F2} K.", Name, Expression, T))
                     End If
 
                     Dim lnK As Double = DirectCast(raw, Double)
 
                     If Double.IsNaN(lnK) OrElse Double.IsInfinity(lnK) Then
-                        Throw New ArgumentException(String.Format(
-                            "Reaction '{0}': the equilibrium constant expression '{1}' evaluated to {2} at T = {3:F2} K.",
-                            Name, Expression, lnK, T))
+                        Throw New ArgumentException(L10n.T("Reaction '{0}': the equilibrium constant expression '{1}' evaluated to {2} at T = {3:F2} K.", Name, Expression, lnK, T))
                     End If
 
                     Return Math.Exp(lnK)
@@ -431,8 +428,7 @@ Namespace BaseClasses
         Private Function CompileKExpression(engine As Mages.Core.Engine) As Mages.Core.Function
 
             If String.IsNullOrWhiteSpace(Expression) Then
-                Throw New ArgumentException(String.Format(
-                    "Reaction '{0}': the equilibrium constant expression is empty.", Name))
+                Throw New ArgumentException(L10n.T("Reaction '{0}': the equilibrium constant expression is empty.", Name))
             End If
 
             Dim translated As String = IdentifierRegex.Replace(Expression,
@@ -1031,7 +1027,7 @@ Namespace BaseClasses
         ''' the Reaction Package implementor’s responsibility to provide documentation for the parameters so that an enduser
         ''' can understand how they are used.</remarks>
         Public Function GetReactionParameters(ByVal reacId As String) As Object Implements CapeOpen.ICapeReactionChemistry.GetReactionParameters
-            Throw New CapeOpen.CapeNoImplException("GetReactionParameters not implemented.")
+            Throw New CapeOpen.CapeNoImplException(L10n.T("GetReactionParameters not implemented."))
         End Function
 
         ''' <summary>

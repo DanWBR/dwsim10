@@ -18,6 +18,7 @@
 
 Imports System.Math
 Imports DWSIM.Interfaces
+Imports DWSIM.Localization
 
 Namespace PropertyPackages.Auxiliary
 
@@ -52,7 +53,7 @@ Namespace PropertyPackages.Auxiliary
         Public Function LnSaturationActivity(pp As PropertyPackage, cp As ICompoundConstantProperties, T As Double) As Double
             Dim Tf = cp.TemperatureOfFusion, Hf = cp.EnthalpyOfFusionAtTf
             If Tf <= 0.0 OrElse Hf <= 0.0 Then
-                Throw New InvalidOperationException("'" & cp.Name & "' does not have a melting point and an enthalpy of fusion.")
+                Throw New InvalidOperationException(L10n.T("'{0}' does not have a melting point and an enthalpy of fusion.", cp.Name))
             End If
             If T >= Tf Then Return 0.0
             Return -Hf * 1000.0 / R / T * (1.0 - T / Tf) + pp.AUX_SolidFusionCpTerm(cp, T)
@@ -125,7 +126,7 @@ Namespace PropertyPackages.Auxiliary
                 pure(solute) = 1.0
                 Dim lnphiPure = Log(pp.DW_CalcFugCoeff(pure, T, P, State.Liquid)(solute))
                 If Double.IsNaN(lnphiPure) OrElse Double.IsInfinity(lnphiPure) Then
-                    Throw New InvalidOperationException("The property package did not return a liquid fugacity for pure '" & cp.Name & "' at " & T.ToString("0.##") & " K.")
+                    Throw New InvalidOperationException(L10n.T("The property package did not return a liquid fugacity for pure '{0}' at {1} K.", cp.Name, T.ToString("0.##")))
                 End If
                 lnGamma = Function(x1) Log(pp.DW_CalcFugCoeff(Mixture(solute, solvent, x1), T, P, State.Liquid)(solute)) - lnphiPure
             End If
@@ -135,14 +136,14 @@ Namespace PropertyPackages.Auxiliary
             Const scan As Integer = 48
             Dim lxLow = Log(0.00000000000001), lxHigh = 0.0
             Dim a = lxLow, fa = f(a)
-            If Double.IsNaN(fa) Then Throw New InvalidOperationException("The property package did not return an activity coefficient for '" & cp.Name & "'.")
+            If Double.IsNaN(fa) Then Throw New InvalidOperationException(L10n.T("The property package did not return an activity coefficient for '{0}'.", cp.Name))
             Dim b = a, fb = fa
             Dim found = fa >= 0.0
             If Not found Then
                 For k = 1 To scan
                     b = lxLow + (lxHigh - lxLow) * k / scan
                     fb = If(k = scan, -lnasat, f(b))
-                    If Double.IsNaN(fb) Then Throw New InvalidOperationException("The property package did not return an activity coefficient for '" & cp.Name & "'.")
+                    If Double.IsNaN(fb) Then Throw New InvalidOperationException(L10n.T("The property package did not return an activity coefficient for '{0}'.", cp.Name))
                     If fb >= 0.0 Then
                         found = True
                         Exit For
@@ -151,7 +152,7 @@ Namespace PropertyPackages.Auxiliary
                     fa = fb
                 Next
             End If
-            If Not found Then Throw New InvalidOperationException("No saturated solution found for '" & cp.Name & "'.")
+            If Not found Then Throw New InvalidOperationException(L10n.T("No saturated solution found for '{0}'.", cp.Name))
 
             If fa >= 0.0 Then
                 'saturated below the lowest fraction scanned: practically insoluble

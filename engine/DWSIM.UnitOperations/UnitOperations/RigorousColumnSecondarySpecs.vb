@@ -20,6 +20,7 @@ Imports DWSIM.Interfaces.Enums
 Imports DWSIM.Thermodynamics.Streams
 Imports DWSIM.Thermodynamics.Utilities.PetroleumProperties
 Imports DWSIM.UnitOperations.UnitOperations.Auxiliary.SepOps
+Imports DWSIM.Localization
 
 Namespace UnitOperations.Auxiliary.SepOps
 
@@ -144,7 +145,7 @@ Namespace UnitOperations
                 End If
                 i += 1
             Next
-            If Not success Then Throw New Exception("A side draw port isn't available")
+            If Not success Then Throw New Exception(L10n.T("A side draw port isn't available"))
 
         End Sub
 
@@ -163,8 +164,7 @@ Namespace UnitOperations
             Dim sideDraws = MaterialStreams.Values.Where(Function(s) s.StreamBehavior = StreamInformation.Behavior.Sidedraw).Count()
 
             If active.Count > 2 + sideDraws Then
-                Throw New Exception(String.Format("{0}: {1} secondary specifications are active, but the column has only {2} free variables (condenser, reboiler and side draws).",
-                                                  GraphicObject.Tag, active.Count, 2 + sideDraws))
+                Throw New Exception(L10n.T("{0}: {1} secondary specifications are active, but the column has only {2} free variables (condenser, reboiler and side draws).", GraphicObject.Tag, active.Count, 2 + sideDraws))
             End If
 
             Dim used As New HashSet(Of String)
@@ -172,21 +172,21 @@ Namespace UnitOperations
                 Dim label = If(s.Name <> "", s.Name, s.PropertyName)
                 Dim info = SecondarySpecStream(s.ProductStreamID)
                 If info Is Nothing OrElse Not products.Contains(info.StreamBehavior) Then
-                    Throw New Exception(String.Format("{0}: the secondary specification '{1}' names a stream that is not a product of the column.", GraphicObject.Tag, label))
+                    Throw New Exception(L10n.T("{0}: the secondary specification '{1}' names a stream that is not a product of the column.", GraphicObject.Tag, label))
                 End If
                 If String.IsNullOrWhiteSpace(s.PropertyName) Then
-                    Throw New Exception(String.Format("{0}: the secondary specification '{1}' doesn't have a property.", GraphicObject.Tag, label))
+                    Throw New Exception(L10n.T("{0}: the secondary specification '{1}' doesn't have a property.", GraphicObject.Tag, label))
                 End If
                 Dim key = s.ManipulatedVariable.ToString()
                 If s.ManipulatedVariable = ColumnSecondarySpec.ManipulatedVariableType.SideDrawRate Then
                     Dim sd = SecondarySpecStream(s.ManipulatedStreamID)
                     If sd Is Nothing OrElse sd.StreamBehavior <> StreamInformation.Behavior.Sidedraw Then
-                        Throw New Exception(String.Format("{0}: the secondary specification '{1}' moves a side draw that the column does not have.", GraphicObject.Tag, label))
+                        Throw New Exception(L10n.T("{0}: the secondary specification '{1}' moves a side draw that the column does not have.", GraphicObject.Tag, label))
                     End If
                     key &= s.ManipulatedStreamID
                 End If
                 If Not used.Add(key) Then
-                    Throw New Exception(String.Format("{0}: two secondary specifications move the same variable.", GraphicObject.Tag))
+                    Throw New Exception(L10n.T("{0}: two secondary specifications move the same variable.", GraphicObject.Tag))
                 End If
             Next
 
@@ -341,7 +341,7 @@ Namespace UnitOperations
                 Dim u = active.Select(Function(s) GetSecondaryManipulated(s)).ToArray()
                 Dim r0 = residuals()
                 If r0.Any(Function(v) Double.IsNaN(v) OrElse Double.IsInfinity(v)) Then
-                    Throw New Exception(GraphicObject.Tag & ": a secondary specification property could not be calculated on the products.")
+                    Throw New Exception(L10n.T("{0}: a secondary specification property could not be calculated on the products.", GraphicObject.Tag))
                 End If
 
                 Dim bestU = u.ToArray(), bestR = r0.ToArray()
@@ -360,7 +360,7 @@ Namespace UnitOperations
                             up(c) = Clip(active(c), u(c) - h, u(c))
                             rp = evaluate(up)
                         End If
-                        If rp Is Nothing OrElse up(c) = u(c) Then Throw New Exception(GraphicObject.Tag & ": the column did not solve when its secondary specification variables were moved.")
+                        If rp Is Nothing OrElse up(c) = u(c) Then Throw New Exception(L10n.T("{0}: the column did not solve when its secondary specification variables were moved.", GraphicObject.Tag))
                         For rr = 0 To n - 1
                             J(rr, c) = (rp(rr) - r0(rr)) / (up(c) - u(c))
                         Next
@@ -430,7 +430,7 @@ Namespace UnitOperations
 
                 Dim missed = active.Where(Function(s) Not s.Converged).Select(Function(s) If(s.Name <> "", s.Name, s.PropertyName)).ToList()
                 If missed.Count > 0 Then
-                    FlowSheet.ShowMessage(GraphicObject.Tag & ": secondary specifications not met: " & String.Join(", ", missed) & ". The column carries the closest solution found.",
+                    FlowSheet.ShowMessage(L10n.T("{0}: secondary specifications not met: {1}. The column carries the closest solution found.", GraphicObject.Tag, String.Join(", ", missed)),
                                           Interfaces.IFlowsheet.MessageType.Warning)
                 End If
 

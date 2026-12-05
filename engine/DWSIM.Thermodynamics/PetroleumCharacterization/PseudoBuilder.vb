@@ -4,6 +4,7 @@ Imports DWSIM.Thermodynamics.BaseClasses
 Imports DWSIM.Thermodynamics.PropertyPackages.Auxiliary
 Imports DWSIM.Thermodynamics.PetroleumCharacterization.Methods
 Imports System.Linq
+Imports DWSIM.Localization
 
 Namespace Utilities.PetroleumCharacterization.Methods
 
@@ -171,7 +172,7 @@ Namespace Utilities.PetroleumCharacterization.Methods
                         Try
                             fw = .MinimizeError()
                         Catch ex As Exception
-                            flowsheet?.ShowMessage("Error fitting the acentric factor of " & c.Name & ": " & ex.Message, IFlowsheet.MessageType.GeneralError)
+                            flowsheet?.ShowMessage(L10n.T("Error fitting the acentric factor of {0}: {1}", c.Name, ex.Message), IFlowsheet.MessageType.GeneralError)
                         End Try
                     End With
                     With c.ConstantProperties
@@ -191,7 +192,7 @@ Namespace Utilities.PetroleumCharacterization.Methods
                         Try
                             fzra = .MinimizeError()
                         Catch ex As Exception
-                            flowsheet?.ShowMessage("Error fitting the Rackett parameter of " & c.Name & ": " & ex.Message, IFlowsheet.MessageType.GeneralError)
+                            flowsheet?.ShowMessage(L10n.T("Error fitting the Rackett parameter of {0}: {1}", c.Name, ex.Message), IFlowsheet.MessageType.GeneralError)
                         End Try
                     End With
                     With c.ConstantProperties

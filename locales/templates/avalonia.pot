@@ -1531,6 +1531,11 @@ msgstr ""
 msgid "Saved to {0}. Restart DWSIM to load the new compound."
 msgstr ""
 
+#: ui/DWSIM.UI.Desktop.Avalonia/BiomassCompoundCreatorWindow.cs
+#, csharp-format
+msgid "Biomass compound saved to {0}."
+msgstr ""
+
 #: ui/DWSIM.UI.Desktop.Avalonia/BiomassCompoundCreatorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/BlackOilCompoundCreatorWindow.cs
 #, csharp-format
 msgid "Could not save: {0}"
@@ -1697,6 +1702,11 @@ msgstr ""
 #: ui/DWSIM.UI.Desktop.Avalonia/BlackOilCompoundCreatorWindow.cs
 #, csharp-format
 msgid "Saved to {0}. Restart DWSIM and select the Black Oil property package to use it."
+msgstr ""
+
+#: ui/DWSIM.UI.Desktop.Avalonia/BlackOilCompoundCreatorWindow.cs
+#, csharp-format
+msgid "Black-oil compound saved to {0}."
 msgstr ""
 
 #: ui/DWSIM.UI.Desktop.Avalonia/BlackOilCompoundCreatorWindow.cs
@@ -4666,6 +4676,13 @@ msgstr[1] ""
 
 #: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
 #, csharp-format
+msgid "Dynamics Wizard applied {0} change."
+msgid_plural "Dynamics Wizard applied {0} changes."
+msgstr[0] ""
+msgstr[1] ""
+
+#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
+#, csharp-format
 msgid "The run stopped after {0} step: {1}"
 msgid_plural "The run stopped after {0} steps: {1}"
 msgstr[0] ""
@@ -5833,6 +5850,22 @@ msgid "Solver strategy: {0}."
 msgstr ""
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+msgid "Inspector enabled."
+msgstr ""
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+msgid "Inspector disabled."
+msgstr ""
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+msgid "Flowsheet calculator activated."
+msgstr ""
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+msgid "Flowsheet calculator deactivated."
+msgstr ""
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
 #, csharp-format
 msgid "Stored the current flowsheet state as '{0}'."
 msgstr ""
@@ -5981,6 +6014,16 @@ msgid "Could not read that file as an image: {0}"
 msgstr ""
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+#, csharp-format
+msgid "{0}: activated."
+msgstr ""
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+#, csharp-format
+msgid "{0}: deactivated."
+msgstr ""
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
 msgid "Data copied to clipboard."
 msgstr ""
 
@@ -6074,6 +6117,26 @@ msgstr ""
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
 msgid "The flowsheet layout is locked. Turn off Lock Layout on the drawing toolbar to arrange the objects."
+msgstr ""
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+#, csharp-format
+msgid "{0}: position locked."
+msgstr ""
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+#, csharp-format
+msgid "{0}: position unlocked."
+msgstr ""
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+#, csharp-format
+msgid "{0} objects: position locked."
+msgstr ""
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+#, csharp-format
+msgid "{0} objects: position unlocked."
 msgstr ""
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
@@ -6965,6 +7028,16 @@ msgstr ""
 #: ui/DWSIM.UI.Desktop.Avalonia/MaterialStreamListPanel.cs
 #, csharp-format
 msgid "Updated on: {0}"
+msgstr ""
+
+#: ui/DWSIM.UI.Desktop.Avalonia/MaterialStreamListPanel.cs
+#, csharp-format
+msgid "Material streams exported to {0}."
+msgstr ""
+
+#: ui/DWSIM.UI.Desktop.Avalonia/MaterialStreamListPanel.cs
+#, csharp-format
+msgid "Could not export the table: {0}"
 msgstr ""
 
 #: ui/DWSIM.UI.Desktop.Avalonia/MaterialStreamListPanel.cs ui/DWSIM.UI.Desktop.Avalonia/ResultsViewerPanel.cs
@@ -9090,6 +9163,34 @@ msgid "Downloading Phase-Equilibrium Database"
 msgstr ""
 
 #: ui/DWSIM.UI.Desktop.Avalonia/ReportWindow.cs
+msgid "Letter"
+msgstr ""
+
+#: ui/DWSIM.UI.Desktop.Avalonia/ReportWindow.cs
+msgid "Portrait"
+msgstr ""
+
+#: ui/DWSIM.UI.Desktop.Avalonia/ReportWindow.cs
+msgid "Landscape"
+msgstr ""
+
+#: ui/DWSIM.UI.Desktop.Avalonia/ReportWindow.cs
+msgid "Same as the report"
+msgstr ""
+
+#: ui/DWSIM.UI.Desktop.Avalonia/ReportWindow.cs
+msgid "Fit page"
+msgstr ""
+
+#: ui/DWSIM.UI.Desktop.Avalonia/ReportWindow.cs
+msgid "Fit width"
+msgstr ""
+
+#: ui/DWSIM.UI.Desktop.Avalonia/ReportWindow.cs ui/DWSIM.UI.Desktop.Avalonia/ResultsViewerPanel.cs
+msgid "Report"
+msgstr ""
+
+#: ui/DWSIM.UI.Desktop.Avalonia/ReportWindow.cs
 msgid "Logo set"
 msgstr ""
 
@@ -9156,10 +9257,6 @@ msgstr ""
 
 #: ui/DWSIM.UI.Desktop.Avalonia/ReportWindow.cs
 msgid "Save Template..."
-msgstr ""
-
-#: ui/DWSIM.UI.Desktop.Avalonia/ReportWindow.cs ui/DWSIM.UI.Desktop.Avalonia/ResultsViewerPanel.cs
-msgid "Report"
 msgstr ""
 
 #: ui/DWSIM.UI.Desktop.Avalonia/ReportWindow.cs
@@ -9230,6 +9327,16 @@ msgstr ""
 #: ui/DWSIM.UI.Desktop.Avalonia/ResultsViewerPanel.cs
 #, csharp-format
 msgid "Could not write the report: {0}"
+msgstr ""
+
+#: ui/DWSIM.UI.Desktop.Avalonia/ResultsViewerPanel.cs
+#, csharp-format
+msgid "Results exported to {0}."
+msgstr ""
+
+#: ui/DWSIM.UI.Desktop.Avalonia/ResultsViewerPanel.cs
+#, csharp-format
+msgid "Could not export the results: {0}"
 msgstr ""
 
 #: ui/DWSIM.UI.Desktop.Avalonia/ResultsViewerPanel.cs
@@ -11287,6 +11394,15 @@ msgid "A utility attached here follows the object: it is stored with the simulat
 msgstr ""
 
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/AttachedUtilitiesEditor.cs
+msgid "This utility is not available in this build."
+msgstr ""
+
+#: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/AttachedUtilitiesEditor.cs
+#, csharp-format
+msgid "Error updating {0}: {1}"
+msgstr ""
+
+#: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/AttachedUtilitiesEditor.cs
 msgid "Attached Utilities"
 msgstr ""
 
@@ -11312,10 +11428,6 @@ msgstr ""
 
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/AttachedUtilitiesEditor.cs
 msgid "Open the column internals tool..."
-msgstr ""
-
-#: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/AttachedUtilitiesEditor.cs
-msgid "This utility is not available in this build."
 msgstr ""
 
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/BioEditors.cs
@@ -12486,6 +12598,11 @@ msgstr ""
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/GeneralAvalonia.cs
 #, csharp-format
 msgid "Element {0}"
+msgstr ""
+
+#: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/GeneralAvalonia.cs
+#, csharp-format
+msgid "Could not rebuild the element matrix: {0}"
 msgstr ""
 
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/GeneralAvalonia.cs
@@ -14736,6 +14853,11 @@ msgstr ""
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ScriptingEditors.cs
 #, csharp-format
 msgid "The spreadsheet file '{0}' does not exist."
+msgstr ""
+
+#: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ScriptingEditors.cs
+#, csharp-format
+msgid "The spreadsheet could not be opened: {0}"
 msgstr ""
 
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ScriptingEditors.cs

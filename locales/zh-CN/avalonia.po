@@ -1596,6 +1596,11 @@ msgstr "每 C-mol，以 CO2 / H2O / NH3 / SO4 为参考（Roels-Heijnen）：4 +
 msgid "Saved to {0}. Restart DWSIM to load the new compound."
 msgstr "已保存到 {0}。请重新启动 DWSIM 以加载新组分。"
 
+#: ui/DWSIM.UI.Desktop.Avalonia/BiomassCompoundCreatorWindow.cs
+#, csharp-format
+msgid "Biomass compound saved to {0}."
+msgstr "生物质化合物已保存到{0}。"
+
 #: ui/DWSIM.UI.Desktop.Avalonia/BiomassCompoundCreatorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/BlackOilCompoundCreatorWindow.cs
 #, csharp-format
 msgid "Could not save: {0}"
@@ -1763,6 +1768,11 @@ msgstr "校准错误：{0}"
 #, csharp-format
 msgid "Saved to {0}. Restart DWSIM and select the Black Oil property package to use it."
 msgstr "已保存到 {0}。请重新启动 DWSIM 并选择 Black Oil 物性包以使用它。"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/BlackOilCompoundCreatorWindow.cs
+#, csharp-format
+msgid "Black-oil compound saved to {0}."
+msgstr "黑油化合物已保存到{0}。"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/BlackOilCompoundCreatorWindow.cs
 msgid "Black Oil Properties"
@@ -4732,6 +4742,12 @@ msgstr[0] "{0} 条警告"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
 #, csharp-format
+msgid "Dynamics Wizard applied {0} change."
+msgid_plural "Dynamics Wizard applied {0} changes."
+msgstr[0] "动态向导应用了{0}项更改。"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
+#, csharp-format
 msgid "The run stopped after {0} step: {1}"
 msgid_plural "The run stopped after {0} steps: {1}"
 msgstr[0] "运行在 {0} 步后停止：{1}"
@@ -5897,6 +5913,22 @@ msgid "Solver strategy: {0}."
 msgstr "求解器策略：{0}。"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+msgid "Inspector enabled."
+msgstr "检查器已启用。"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+msgid "Inspector disabled."
+msgstr "检查器已禁用。"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+msgid "Flowsheet calculator activated."
+msgstr "流程图计算器已激活。"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+msgid "Flowsheet calculator deactivated."
+msgstr "流程图计算器已停用。"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
 #, csharp-format
 msgid "Stored the current flowsheet state as '{0}'."
 msgstr "已将当前流程图状态存储为'{0}'。"
@@ -6045,6 +6077,16 @@ msgid "Could not read that file as an image: {0}"
 msgstr "无法将该文件读取为图像：{0}"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+#, csharp-format
+msgid "{0}: activated."
+msgstr "{0}：已激活。"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+#, csharp-format
+msgid "{0}: deactivated."
+msgstr "{0}：已停用。"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
 msgid "Data copied to clipboard."
 msgstr "数据已复制到剪贴板。"
 
@@ -6139,6 +6181,26 @@ msgstr "Patreon {0}级单元操作，已包含在您的会员资格中"
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
 msgid "The flowsheet layout is locked. Turn off Lock Layout on the drawing toolbar to arrange the objects."
 msgstr "流程图布局已锁定。请在绘图工具栏上关闭“锁定布局”以排列对象。"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+#, csharp-format
+msgid "{0}: position locked."
+msgstr "{0}：位置已锁定。"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+#, csharp-format
+msgid "{0}: position unlocked."
+msgstr "{0}：位置已解锁。"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+#, csharp-format
+msgid "{0} objects: position locked."
+msgstr "{0}个对象：位置已锁定。"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+#, csharp-format
+msgid "{0} objects: position unlocked."
+msgstr "{0}个对象：位置已解锁。"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
 msgid "The spreadsheet is not available."
@@ -7038,6 +7100,16 @@ msgstr "更新时间：{0}(没有物流)"
 #, csharp-format
 msgid "Updated on: {0}"
 msgstr "更新时间：{0}"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/MaterialStreamListPanel.cs
+#, csharp-format
+msgid "Material streams exported to {0}."
+msgstr "物流已导出到{0}。"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/MaterialStreamListPanel.cs
+#, csharp-format
+msgid "Could not export the table: {0}"
+msgstr "无法导出表格：{0}"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/MaterialStreamListPanel.cs ui/DWSIM.UI.Desktop.Avalonia/ResultsViewerPanel.cs
 msgid "Export to Spreadsheet"
@@ -9171,6 +9243,34 @@ msgid "Downloading Phase-Equilibrium Database"
 msgstr "正在下载相平衡数据库"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/ReportWindow.cs
+msgid "Letter"
+msgstr "Letter"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/ReportWindow.cs
+msgid "Portrait"
+msgstr "纵向"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/ReportWindow.cs
+msgid "Landscape"
+msgstr "横向"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/ReportWindow.cs
+msgid "Same as the report"
+msgstr "与报告相同"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/ReportWindow.cs
+msgid "Fit page"
+msgstr "适合页面"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/ReportWindow.cs
+msgid "Fit width"
+msgstr "适合宽度"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/ReportWindow.cs ui/DWSIM.UI.Desktop.Avalonia/ResultsViewerPanel.cs
+msgid "Report"
+msgstr "报告"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/ReportWindow.cs
 msgid "Logo set"
 msgstr "已设置徽标"
 
@@ -9238,10 +9338,6 @@ msgstr "加载模板..."
 #: ui/DWSIM.UI.Desktop.Avalonia/ReportWindow.cs
 msgid "Save Template..."
 msgstr "保存模板..."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/ReportWindow.cs ui/DWSIM.UI.Desktop.Avalonia/ResultsViewerPanel.cs
-msgid "Report"
-msgstr "报告"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/ReportWindow.cs
 msgid "Choose..."
@@ -9312,6 +9408,16 @@ msgstr "上次成功的流程图计算：{0}"
 #, csharp-format
 msgid "Could not write the report: {0}"
 msgstr "无法写入报告：{0}"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/ResultsViewerPanel.cs
+#, csharp-format
+msgid "Results exported to {0}."
+msgstr "结果已导出到{0}。"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/ResultsViewerPanel.cs
+#, csharp-format
+msgid "Could not export the results: {0}"
+msgstr "无法导出结果：{0}"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/ResultsViewerPanel.cs
 msgid "Last successful flowsheet calculation: --"
@@ -11368,6 +11474,15 @@ msgid "A utility attached here follows the object: it is stored with the simulat
 msgstr "在此处附加的实用工具会跟随对象：它随模拟一起保存，其计算结果会显示在对象的性质中。"
 
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/AttachedUtilitiesEditor.cs
+msgid "This utility is not available in this build."
+msgstr "此版本中没有该实用工具。"
+
+#: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/AttachedUtilitiesEditor.cs
+#, csharp-format
+msgid "Error updating {0}: {1}"
+msgstr "更新{0}时出错：{1}"
+
+#: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/AttachedUtilitiesEditor.cs
 msgid "Attached Utilities"
 msgstr "附加的实用工具"
 
@@ -11394,10 +11509,6 @@ msgstr "打开蒸馏曲线工具..."
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/AttachedUtilitiesEditor.cs
 msgid "Open the column internals tool..."
 msgstr "打开塔内件工具..."
-
-#: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/AttachedUtilitiesEditor.cs
-msgid "This utility is not available in this build."
-msgstr "此版本中没有该实用工具。"
 
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/BioEditors.cs
 msgid "The particulate compounds (cells, debris, solids) are recovered by Stokes settling over the effective Sigma; the other compounds keep the recovery fractions. The Sigma factor is the value at the reference speed (0 = at the bowl speed) and scales with the square of the speed."
@@ -12568,6 +12679,11 @@ msgstr "您尚未选择反应组分"
 #, csharp-format
 msgid "Element {0}"
 msgstr "元素 {0}"
+
+#: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/GeneralAvalonia.cs
+#, csharp-format
+msgid "Could not rebuild the element matrix: {0}"
+msgstr "无法重建元素矩阵：{0}"
 
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/GeneralAvalonia.cs
 #, csharp-format
@@ -14818,6 +14934,11 @@ msgstr "嵌入的电子表格已复制到 {0}。对该副本所做的更改不�
 #, csharp-format
 msgid "The spreadsheet file '{0}' does not exist."
 msgstr "电子表格文件 '{0}' 不存在。"
+
+#: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ScriptingEditors.cs
+#, csharp-format
+msgid "The spreadsheet could not be opened: {0}"
+msgstr "无法打开电子表格：{0}"
 
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ScriptingEditors.cs
 #, csharp-format

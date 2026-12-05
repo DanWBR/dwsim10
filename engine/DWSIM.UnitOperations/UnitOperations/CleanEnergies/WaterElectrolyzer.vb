@@ -8,6 +8,7 @@ Imports SkiaSharp
 Imports DWSIM.UI.Shared.Avalonia
 Imports System.Globalization
 Imports DWSIM.SharedClasses
+Imports DWSIM.Localization
 
 Namespace UnitOperations
 
@@ -52,12 +53,12 @@ Namespace UnitOperations
 
         ''' <summary>Returns the display name for this unit operation.</summary>
         Public Overrides Function GetDisplayName() As String
-            Return "Water Electrolyzer"
+            Return L10n.T("Water Electrolyzer")
         End Function
 
         ''' <summary>Returns the display description for this unit operation.</summary>
         Public Overrides Function GetDisplayDescription() As String
-            Return "Water Electrolyzer"
+            Return L10n.T("Water Electrolyzer")
         End Function
 
         ''' <summary>Gets or sets the default name prefix for this unit operation.</summary>
@@ -374,7 +375,7 @@ Namespace UnitOperations
             Dim msout2 = GetOutletMaterialStream(1)
 
             If msout2 Is Nothing Then
-                Throw New Exception("Please update your model and connect a second outlet stream to this electrolyzer.")
+                Throw New Exception(L10n.T("Please update your model and connect a second outlet stream to this electrolyzer."))
             End If
 
             Dim esin = GetInletEnergyStream(1)
@@ -385,17 +386,17 @@ Namespace UnitOperations
             Dim wid, hid As String
 
             If names.Contains("HeavyWater") Then
-                If Not names.Contains("Deuterium") Then Throw New Exception("Needs Deuterium compound.")
+                If Not names.Contains("Deuterium") Then Throw New Exception(L10n.T("Needs Deuterium compound."))
                 wid = "HeavyWater"
                 hid = "Deuterium"
             Else
-                If Not names.Contains("Water") Then Throw New Exception("Needs Water compound.")
-                If Not names.Contains("Hydrogen") Then Throw New Exception("Needs Hydrogen compound.")
+                If Not names.Contains("Water") Then Throw New Exception(L10n.T("Needs Water compound."))
+                If Not names.Contains("Hydrogen") Then Throw New Exception(L10n.T("Needs Hydrogen compound."))
                 wid = "Water"
                 hid = "Hydrogen"
             End If
 
-            If Not names.Contains("Oxygen") Then Throw New Exception("Needs Oxygen compound.")
+            If Not names.Contains("Oxygen") Then Throw New Exception(L10n.T("Needs Oxygen compound."))
 
             Dim pp = DirectCast(PropertyPackage, Thermodynamics.PropertyPackages.PropertyPackage)
 
@@ -443,7 +444,7 @@ Namespace UnitOperations
                 h2r = ElectronTransfer / 4 * 2 'mol/s
                 o2r = ElectronTransfer / 4 'mol/s
                 CellVoltage = Voltage / NumberOfCells
-                If CellVoltage < Vrev Then Throw New Exception("Total Voltage too low.")
+                If CellVoltage < Vrev Then Throw New Exception(L10n.T("Total Voltage too low."))
 
                 Dim overV = CellVoltage - Vth
 
@@ -484,7 +485,7 @@ Namespace UnitOperations
                 If names(i) = wid Then
                     widx = i
                     Nf(i) = N0(i) - waterr
-                    If (Nf(i) < 0.0) Then Throw New Exception(String.Format("Negative {0} molar flow calculated. Increase water rate in inlet stream or reduce power.", wid))
+                    If (Nf(i) < 0.0) Then Throw New Exception(L10n.T("Negative {0} molar flow calculated. Increase water rate in inlet stream or reduce power.", wid))
                 ElseIf names(i) = hid Then
                     hidx = i
                     Nf(i) = N0(i) + h2r
@@ -535,7 +536,7 @@ Namespace UnitOperations
             Nf(hidx) = 0.0
             Nf(widx) -= NH20sat
 
-            If (Nf(widx) < 0.0) Then Throw New Exception("Negative Water molar flow calculated. Increase water rate in inlet stream or reduce power.")
+            If (Nf(widx) < 0.0) Then Throw New Exception(L10n.T("Negative Water molar flow calculated. Increase water rate in inlet stream or reduce power."))
 
             msout2.Clear()
             msout2.ClearAllProps()

@@ -1,4 +1,5 @@
-﻿'    Button Graphic Object
+﻿Imports DWSIM.Localization
+'    Button Graphic Object
 '    Copyright 2021 Daniel Wagner O. de Medeiros
 '
 '    This file is part of DWSIM.
@@ -115,7 +116,7 @@ Namespace GraphicObjects.Shapes
                 Try
                     Flowsheet?.RunScript(SelectedScript)
                 Catch ex As Exception
-                    Flowsheet.ShowMessage(String.Format("Error running script '{0}': {1}", SelectedScript, ex.Message), Interfaces.IFlowsheet.MessageType.GeneralError)
+                    Flowsheet.ShowMessage(L10n.T("Error running script '{0}': {1}", SelectedScript, ex.Message), Interfaces.IFlowsheet.MessageType.GeneralError)
                 End Try
             End If
 
