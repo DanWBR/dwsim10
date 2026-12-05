@@ -86,6 +86,86 @@ Namespace MathEx.Optimization
         Private _stalledX As Double() = Nothing
         Private _stalledResidual As Double = Double.MaxValue
 
+        ''' <summary>
+        ''' Shamanskii steps: after each Newton step, up to ShamanskiiSteps further steps on the same Jacobian (its
+        ''' factorisation kept), each taken only when it lowers the residual, the second and later ones only while the
+        ''' previous one at least halved it. A step on a Jacobian already built costs one or two evaluations of F where a
+        ''' new one costs 2n. Off by default: callers whose equations have a single root near the iteration switch it on
+        ''' (the Naphtali-Sandholm column, the Gibbs reactor). Not for the Equilibrium reactor: its ideal-extent equation
+        ''' can have two roots with a valley of zero slope between them, and faster steps can cross the valley to the
+        ''' root its outer loop cannot close from.
+        ''' </summary>
+        Public Property UseShamanskii As Boolean = False
+
+        ''' <summary>The most Shamanskii steps after one Newton step (see UseShamanskii).</summary>
+        Public Property ShamanskiiSteps As Integer = 3
+
+        ' after two rejected Shamanskii steps in a row none is tried for five iterations: where the Jacobian goes stale at
+        ' once (a column that is not converging) every extra step costs evaluations and buys nothing
+        Private _shamRejected As Integer = 0
+        Private _shamPause As Integer = 0
+
+        ' the last point F was evaluated at, and its value
+        Private _lastX As Double() = Nothing
+        Private _lastF As Double() = Nothing
+
+        ''' <summary>
+        ''' F, handing back the value of the last call when it is asked at the same point again without calling F: the
+        ''' line search evaluates the point it accepts and the next iteration used to evaluate it once more. Only the
+        ''' last call is kept, so a reuse means that F's own state (a column's profiles, a reactor's compositions) is
+        ''' already the one of this point.
+        ''' </summary>
+        Private Function ReusingLastEvaluation(f As Func(Of Double(), Double())) As Func(Of Double(), Double())
+            _lastX = Nothing
+            _lastF = Nothing
+            Return Function(xx As Double()) As Double()
+                       If _lastX IsNot Nothing AndAlso _lastF IsNot Nothing AndAlso xx.Length = _lastX.Length Then
+                           Dim same As Boolean = True
+                           For i = 0 To xx.Length - 1
+                               If xx(i) <> _lastX(i) Then
+                                   same = False
+                                   Exit For
+                               End If
+                           Next
+                           If same Then Return CType(_lastF.Clone(), Double())
+                       End If
+                       Dim r = f(xx)
+                       If r IsNot Nothing Then
+                           _lastX = CType(xx.Clone(), Double())
+                           _lastF = CType(r.Clone(), Double())
+                       End If
+                       Return r
+                   End Function
+        End Function
+
+        ''' <summary>The cap solve_internal puts on a Newton step, applied to dx in place.</summary>
+        Private Sub CapStep(x As Double(), dx As Double())
+            If ScaleWholeStep Then
+                Dim xmax As Double = 0.0
+                For i = 0 To x.Length - 1
+                    If Math.Abs(x(i)) > xmax Then xmax = Math.Abs(x(i))
+                Next
+                Dim floor As Double = 0.001 * xmax
+                Dim worst As Double = 0.0
+                For i = 0 To x.Length - 1
+                    Dim r As Double = Math.Abs(dx(i)) / Math.Max(Math.Abs(x(i)), floor)
+                    If r > worst Then worst = r
+                Next
+                If worst > MaximumDelta Then
+                    Dim sc As Double = MaximumDelta / worst
+                    For i = 0 To x.Length - 1
+                        dx(i) *= sc
+                    Next
+                End If
+            Else
+                For i = 0 To x.Length - 1
+                    If Math.Abs(x(i)) >= 1.0E-20 AndAlso Math.Abs(dx(i) / x(i)) > MaximumDelta Then
+                        dx(i) = Math.Sign(dx(i)) * Math.Abs(x(i)) * MaximumDelta
+                    End If
+                Next
+            End If
+        End Sub
+
         Public ReadOnly Property Jacobian As Double(,)
             Get
                 Return _jac
@@ -138,6 +218,8 @@ Namespace MathEx.Optimization
 
             Dim dfacs As Double() = New Double() {0.1, 0.2, 0.4, 0.6, 0.8, 1.0}
             Dim epsilons As Double() = New Double() {0.000000000001, 0.00000001, 0.0001, 0.001, 0.01, 0.1}
+
+            functionbody = ReusingLastEvaluation(functionbody)
 
             Dim leave As Boolean = False
             Dim finalx As Double() = vars
@@ -197,6 +279,8 @@ Namespace MathEx.Optimization
 
             Dim dfacs As Double() = New Double() {0.1, 0.2, 0.4, 0.6, 0.8, 1.0}
             Dim epsilons As Double() = New Double() {0.000000000001, 0.00000001, 0.0001, 0.001, 0.01, 0.1}
+
+            functionbody = ReusingLastEvaluation(functionbody)
 
             Dim leave As Boolean = False
             Dim finalx As Double() = vars
@@ -365,6 +449,8 @@ Namespace MathEx.Optimization
         Private Function solve_internal(mindamp As Double, epsilon As Double, functionbody As Func(Of Double(), Double()), vars As Double()) As Double()
 
             fxb = functionbody
+            _shamRejected = 0
+            _shamPause = 0
 
             Dim fx(), x(), dx(), dfdx(,), df, fxsum, fxsum0 As Double
             Dim success As Boolean = False
@@ -422,6 +508,7 @@ Namespace MathEx.Optimization
                     cscale(c) = If(mcol > 0.0, 1.0 / mcol, 1.0)
                 Next
                 Dim ase(nrc - 1, nrc - 1), bse(nrc - 1) As Double
+                Dim luSham As MathNet.Numerics.LinearAlgebra.Factorization.LU(Of Double) = Nothing
                 For r As Integer = 0 To nrc - 1
                     bse(r) = rscale(r) * fx(r)
                     For c As Integer = 0 To nrc - 1
@@ -595,6 +682,67 @@ Namespace MathEx.Optimization
                 '    Next
 
                 'End If
+
+                If UseShamanskii Then
+                    If _shamPause > 0 Then
+                        _shamPause -= 1
+                    Else
+                        Dim sPrev As Double = fxsum
+                        For shamStep As Integer = 1 To Math.Max(1, ShamanskiiSteps)
+                            Dim f2 = fxb.Invoke(x)
+                            Dim s2 = MathEx.Common.SumSqr(f2)
+                            If s2 < Tolerance OrElse Double.IsNaN(s2) Then Exit For
+                            If shamStep > 1 AndAlso s2 > 0.25 * sPrev Then Exit For
+                            sPrev = s2
+                            Dim taken As Boolean = False
+                            Try
+                                Dim b2(nrc - 1) As Double
+                                For r As Integer = 0 To nrc - 1
+                                    b2(r) = rscale(r) * f2(r)
+                                Next
+                                ' the same solve as the Newton step: block by block when the matrix has that structure (a
+                                ' column's stages), the dense factorisation - built once per Jacobian - only otherwise
+                                Dim z2 As Double() = Nothing
+                                If BlockSize > 0 Then z2 = SolveBlockTridiagonal(ase, b2, BlockSize)
+                                If z2 Is Nothing Then
+                                    If luSham Is Nothing Then luSham = MathNet.Numerics.LinearAlgebra.Matrix(Of Double).Build.DenseOfArray(ase).LU()
+                                    z2 = luSham.Solve(MathNet.Numerics.LinearAlgebra.Vector(Of Double).Build.DenseOfArray(b2)).ToArray()
+                                End If
+                                Dim d2(nrc - 1) As Double
+                                Dim finite As Boolean = True
+                                For c As Integer = 0 To nrc - 1
+                                    d2(c) = cscale(c) * z2(c)
+                                    If Double.IsNaN(d2(c)) OrElse Double.IsInfinity(d2(c)) Then finite = False
+                                Next
+                                If finite Then
+                                    CapStep(x, d2)
+                                    Dim x2(x.Length - 1) As Double
+                                    For k As Integer = 0 To x.Length - 1
+                                        x2(k) = x(k) - d2(k)
+                                    Next
+                                    If MathEx.Common.SumSqr(fxb.Invoke(x2)) <= s2 * (1.0 - 2.0 * ArmijoC1) Then
+                                        x = x2
+                                        taken = True
+                                    End If
+                                End If
+                            Catch exs As Exception
+                                taken = False
+                            End Try
+                            If shamStep = 1 Then
+                                If taken Then
+                                    _shamRejected = 0
+                                Else
+                                    _shamRejected += 1
+                                    If _shamRejected >= 2 Then
+                                        _shamPause = 5
+                                        _shamRejected = 0
+                                    End If
+                                End If
+                            End If
+                            If Not taken Then Exit For
+                        Next
+                    End If
+                End If
 
                 _Iterations += 1
 
