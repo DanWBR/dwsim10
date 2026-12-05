@@ -89,8 +89,10 @@ Namespace Reactors
         ''' <summary>Gets or sets whether the solver uses the previous solution as a starting point.</summary>
         Public Property UsePreviousSolution As Boolean = False
 
-        ''' <summary>Gets or sets the convergence tolerance for the inner (reaction-extent) optimisation loop.</summary>
-        Public Property InternalLoopTolerance As Double = 0.001
+        ''' <summary>Gets or sets the convergence tolerance for the inner (reaction-extent) optimisation loop.
+        ''' A new reactor starts at 1e-7 (it was 1e-3, which left the outlet up to a few 1e-3 mole fraction away from
+        ''' equilibrium at the same cost); a saved file keeps its own value.</summary>
+        Public Property InternalLoopTolerance As Double = 0.0000001
 
         ''' <summary>Gets or sets the convergence tolerance for the outer (energy-balance) iteration loop.</summary>
         Public Property ExternalLoopTolerance As Double = 0.01

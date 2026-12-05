@@ -107,5 +107,21 @@ namespace DWSIM.Engine.SmokeTests
             Assert.That(reactor.InternalLoopTolerance, Is.EqualTo(1e-6));
             Assert.That(reactor.ExternalLoopTolerance, Is.EqualTo(0.05));
         }
+
+        // A new reactor starts at an internal tolerance of 1e-7: at 1e-3 the outlet stayed up to a few 1e-3
+        // mole fraction away from equilibrium, at the same cost. A saved reactor keeps the value of its file.
+        // https://github.com/DanWBR/dwsim11/issues/170
+        [Test]
+        public void ANewReactorHasTheTightToleranceAndASavedOneKeepsItsOwn()
+        {
+            var fresh = new Reactor_Equilibrium();
+            Assert.That(fresh.InternalLoopTolerance, Is.EqualTo(1e-7));
+            Assert.That(fresh.ExternalLoopTolerance, Is.EqualTo(0.01));
+
+            var saved = new Reactor_Equilibrium { InternalLoopTolerance = 0.001 };
+            var loaded = new Reactor_Equilibrium();
+            loaded.LoadData(saved.SaveData());
+            Assert.That(loaded.InternalLoopTolerance, Is.EqualTo(0.001));
+        }
     }
 }

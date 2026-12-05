@@ -106,6 +106,7 @@ Version 11.0.0
 - [NEW] AI assistant in the DWSIM 3D window: the Ask button or Shift+Enter asks about the selected item, and F12 opens a chat panel that talks to the same assistant as DWSIM
 - [NEW] AI assistant: routes a pipe from directions in words, with an elbow at each new corner, lists its fittings and draws a picture of the route
 - [CHG] Recycle, Global Broyden: the tear vector now carries each compound's flow and is scaled, so the flowsheet's flow and composition converge too; flowsheets saved on Global Broyden converge in a different number of passes than before
+- [CHG] Equilibrium Reactor: a new reactor starts with an internal loop tolerance of 1e-7 (it was 1e-3, which left the outlet up to a few 1e-3 mole fraction away from equilibrium at the same cost); files saved before keep their tolerances and their results
 - [CHG] Update check at startup: reads the latest published release of the running edition on GitHub (open edition or Patreon Edition), skips release candidates and shows its list of changes; opens the release page when download and install is off
 - [CHG] Help and Tutorials site: the forum links point to the GitHub Discussions
 - [CHG] Bayer, Pulp, Sugar and Soybean Stream Analysis: Copy table puts the table of the stream on the clipboard, Export... writes it to a CSV or tab-separated text file, and Export all streams... writes one table with a column for each material stream
