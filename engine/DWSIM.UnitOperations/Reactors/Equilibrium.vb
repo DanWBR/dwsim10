@@ -925,6 +925,8 @@ Namespace Reactors
             'PenaltyValueScheme = 0
             'Calculate_Relaxation()
 
+            Dim dynamics As Boolean = args IsNot Nothing AndAlso CBool(args)
+
             Dim HasError As Boolean = True
             Try
                 PenaltyValueScheme = 0
@@ -933,6 +935,17 @@ Namespace Reactors
             Catch ex As Exception
                 HasError = True
             End Try
+            If HasError AndAlso UsePreviousSolution AndAlso Not dynamics AndAlso PreviousReactionExtents.Count > 0 Then
+                ' the previous solution led the solver nowhere: start again from the default estimates
+                PreviousReactionExtents.Clear()
+                Try
+                    PenaltyValueScheme = 0
+                    Calculate_Internal(args)
+                    HasError = False
+                Catch ex As Exception
+                    HasError = True
+                End Try
+            End If
             If HasError Then
                 Try
                     PenaltyValueScheme = 1
@@ -1379,6 +1392,11 @@ Namespace Reactors
             niter = 0
             NoPenVal = False
 
+            ' a pass that starts where the last one ended and doesn't lower the error repeats it, so the
+            ' loop stops after three such passes in a row instead of running to the maximum iterations
+            Dim errprev As Double = Double.MaxValue
+            Dim stalledPasses As Integer = 0
+
             Try
 
                 Do
@@ -1471,7 +1489,10 @@ Namespace Reactors
 
                     IObj3?.Close()
 
-                Loop Until errval < InternalLoopTolerance Or niter >= InternalLoopMaximumIterations
+                    If errval > 0.999 * errprev Then stalledPasses += 1 Else stalledPasses = 0
+                    errprev = errval
+
+                Loop Until errval < InternalLoopTolerance Or niter >= InternalLoopMaximumIterations Or stalledPasses >= 3
 
             Catch ex As Exception
 
@@ -1504,6 +1525,7 @@ Namespace Reactors
             End Try
 
             If niter >= InternalLoopMaximumIterations Then Throw New Exception(FlowSheet.GetTranslatedString("Nmeromximodeiteraesa3"))
+            If stalledPasses >= 3 AndAlso errval >= InternalLoopTolerance Then Throw New Exception(FlowSheet.GetTranslatedString("Nmeromximodeiteraesa3"))
 
             penval = Math.Abs(ReturnPenaltyValue())
 
