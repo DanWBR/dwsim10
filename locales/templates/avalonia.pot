@@ -8075,6 +8075,11 @@ msgid "Scales the whole interface - fonts, controls and menu icons. For example,
 msgstr ""
 
 #: ui/DWSIM.UI.Desktop.Avalonia/PreferencesWindow.axaml.cs
+#, csharp-format
+msgid "System language: {0}"
+msgstr ""
+
+#: ui/DWSIM.UI.Desktop.Avalonia/PreferencesWindow.axaml.cs
 msgid "Language"
 msgstr ""
 

@@ -42,7 +42,12 @@ The library is `engine/DWSIM.Localization`, and its entry point is the `L10n` cl
   interface, such as a report that the user wants in English.
 
 The host sets the language once at start, with `L10n.SetLanguage(Settings.UILanguage)`, so a
-change of language takes effect when DWSIM restarts. If the language is pt-BR, the translator looks
+change of language takes effect when DWSIM restarts. Until the user chooses a language in the
+settings, `Settings.UILanguageFollowsSystem` is true, and the host first sets `Settings.UILanguage`
+to `L10n.SystemLanguage()`: the display language of the system when a catalog serves it (pt-PT
+reads pt-BR, es-MX reads es), and English otherwise. The settings file keeps the choice in
+`[Localization] FollowSystemLanguage`; a file that an older version wrote follows the system when
+its language is English. If the language is pt-BR, the translator looks
 in the pt-BR catalogs first, then in the pt catalogs, and gives back the English text when neither
 has it. Fuzzy and empty entries count as missing.
 

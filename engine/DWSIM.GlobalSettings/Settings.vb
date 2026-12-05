@@ -194,6 +194,13 @@ Public Class Settings
     ''' </summary>
     Public Shared Property UILanguage As String = "en"
 
+    ''' <summary>
+    ''' True when the user hasn't chosen a language: the interface then follows the language of
+    ''' the system, and the hosts set <see cref="UILanguage"/> to it when they start. The settings
+    ''' file keeps it in [Localization] FollowSystemLanguage.
+    ''' </summary>
+    Public Shared Property UILanguageFollowsSystem As Boolean = True
+
     ''' <summary>The old name of <see cref="UILanguage"/>; it reads and writes the same value.</summary>
     Public Shared Property CultureInfo As String
         Get
@@ -787,6 +794,10 @@ Public Class Settings
                     ElseIf cfg.Contains("CultureInfo") Then
                         target.Set("UILanguage", cfg.Get("CultureInfo"))
                     End If
+                    ' a language that the site file pins doesn't follow the system, unless the file says so
+                    If (cfg.Contains("UILanguage") OrElse cfg.Contains("CultureInfo")) AndAlso Not cfg.Contains("FollowSystemLanguage") Then
+                        target.Set("FollowSystemLanguage", False)
+                    End If
                 End If
             Next
             SiteSettingsFile = path
@@ -808,6 +819,20 @@ Public Class Settings
         If old <> "" AndAlso old <> ui Then Return old
         If ui <> "" Then Return ui
         Return "en"
+    End Function
+
+    ''' <summary>
+    ''' Whether the [Localization] section follows the language of the system. When an older version
+    ''' changed the language last (the two keys differ), the user chose that language. A file without
+    ''' FollowSystemLanguage comes from a version that didn't offer the choice: its English is the
+    ''' language that nobody chose, and any other language was a choice.
+    ''' </summary>
+    Friend Shared Function ReadFollowsSystem(config As IniConfig, language As String) As Boolean
+        Dim ui = If(config.Contains("UILanguage"), config.Get("UILanguage"), "")
+        Dim old = If(config.Contains("CultureInfo"), config.Get("CultureInfo"), "")
+        If ui <> "" AndAlso old <> "" AndAlso old <> ui Then Return False
+        If config.Contains("FollowSystemLanguage") Then Return config.GetBoolean("FollowSystemLanguage", True)
+        Return String.IsNullOrWhiteSpace(language) OrElse language.StartsWith("en", StringComparison.OrdinalIgnoreCase)
     End Function
 
     Shared Sub LoadSettings(Optional ByVal configfile As String = "")
@@ -866,6 +891,7 @@ Public Class Settings
         If source.Configs("Localization") Is Nothing Then source.AddConfig("Localization")
 
         UILanguage = ReadUILanguage(source.Configs("Localization"))
+        UILanguageFollowsSystem = ReadFollowsSystem(source.Configs("Localization"), UILanguage)
 
         'ChemSepDatabasePath = source.Configs("Databases").Get("ChemSepDBPath", "")
         'ReplaceComps = source.Configs("Databases").GetBoolean("ReplaceComps", True)
@@ -1017,6 +1043,7 @@ Public Class Settings
         source.Configs("Localization").Set("UILanguage", UILanguage)
         ' older versions read the language from CultureInfo
         source.Configs("Localization").Set("CultureInfo", UILanguage)
+        source.Configs("Localization").Set("FollowSystemLanguage", UILanguageFollowsSystem)
 
         'source.Configs("Databases").Set("ChemSepDBPath", ChemSepDatabasePath)
         'source.Configs("Databases").Set("ReplaceComps", ReplaceComps)

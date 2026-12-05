@@ -78,7 +78,9 @@ public class App : Application
             RequestedThemeVariant = ThemeVariant.Dark;
 
         // The language of the interface, before any text is translated. A change in the settings
-        // takes effect at the next start.
+        // takes effect at the next start. Until the user chooses one, DWSIM follows the system.
+        if (DWSIM.GlobalSettings.Settings.UILanguageFollowsSystem)
+            DWSIM.GlobalSettings.Settings.UILanguage = DWSIM.Localization.L10n.SystemLanguage();
         DWSIM.UI.Shared.Avalonia.Localization.SetCulture(DWSIM.GlobalSettings.Settings.UILanguage);
         InstallTranslator();
 

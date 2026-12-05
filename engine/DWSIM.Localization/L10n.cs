@@ -170,6 +170,64 @@ namespace DWSIM.Localization
         }
 
         /// <summary>
+        /// The language of the system when DWSIM has a catalog for it, or English. The hosts use it
+        /// when the user hasn't chosen a language, so that DWSIM starts in the language of the system.
+        /// </summary>
+        public static string SystemLanguage()
+        {
+            return Match(SystemCulture(), AvailableLanguages());
+        }
+
+        /// <summary>
+        /// The language among <paramref name="available"/> that a user of <paramref name="culture"/>
+        /// reads: the same code or a broader one ("pt-BR", "de" for "de-AT"), then another variant of
+        /// the same language ("pt-BR" for "pt-PT", "es" for "es-MX"). The Simplified Chinese catalog
+        /// doesn't serve the Traditional Chinese cultures. When nothing matches, the result is English.
+        /// </summary>
+        public static string Match(string culture, IEnumerable<string> available)
+        {
+            if (string.IsNullOrWhiteSpace(culture)) return SourceLanguage;
+            var list = available.Select(Normalize)
+                .Where(c => !string.Equals(c, PseudoLanguage, StringComparison.OrdinalIgnoreCase)).ToList();
+            culture = Normalize(culture);
+            foreach (var code in FallbackChain(culture))
+                foreach (var a in list)
+                    if (string.Equals(a, code, StringComparison.OrdinalIgnoreCase)) return a;
+            var parts = culture.Split('-');
+            if (parts[0] == "zh" && parts.Skip(1).Any(p => p == "Hant" || p == "TW" || p == "HK" || p == "MO"))
+                return SourceLanguage;
+            foreach (var a in list)
+                if (string.Equals(a.Split('-')[0], parts[0], StringComparison.OrdinalIgnoreCase)) return a;
+            return SourceLanguage;
+        }
+
+        /// <summary>
+        /// The display language of the user's system. On Windows it comes from the system and not
+        /// from the culture of the thread, because the classic interface sets that one to English
+        /// before it reads the settings. Elsewhere it comes from LC_ALL, LC_MESSAGES or LANG.
+        /// </summary>
+        private static string SystemCulture()
+        {
+            try
+            {
+                if (Environment.OSVersion.Platform == PlatformID.Win32NT)
+                    return new CultureInfo(GetUserDefaultUILanguage()).Name;
+            }
+            catch (Exception) { }
+            foreach (var variable in new[] { "LC_ALL", "LC_MESSAGES", "LANG" })
+            {
+                var value = Environment.GetEnvironmentVariable(variable);
+                if (string.IsNullOrWhiteSpace(value)) continue;
+                value = value.Split('.', '@')[0];
+                return value == "C" || value == "POSIX" ? SourceLanguage : value;
+            }
+            return CultureInfo.CurrentUICulture.Name;
+        }
+
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")]
+        private static extern ushort GetUserDefaultUILanguage();
+
+        /// <summary>
         /// The header of a .po file that says how far its translations were reviewed. The value
         /// <see cref="MachineTranslation"/> marks the catalogs that a language model wrote and that
         /// nobody has reviewed yet: the language lists show them with a notice.

@@ -8146,6 +8146,11 @@ msgid "Scales the whole interface - fonts, controls and menu icons. For example,
 msgstr "缩放整个界面，包括字体、控件和菜单图标。例如，1.25会使所有内容放大25%。下次启动应用程序时生效。"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/PreferencesWindow.axaml.cs
+#, csharp-format
+msgid "System language: {0}"
+msgstr "系统语言：{0}"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/PreferencesWindow.axaml.cs
 msgid "Language"
 msgstr "语言"
 

@@ -8153,6 +8153,11 @@ msgid "Scales the whole interface - fonts, controls and menu icons. For example,
 msgstr "Escala toda la interfaz - fuentes, controles e iconos de menú. Por ejemplo, 1.25 hace que todo sea un 25% más grande. Surte efecto la próxima vez que se inicie la aplicación."
 
 #: ui/DWSIM.UI.Desktop.Avalonia/PreferencesWindow.axaml.cs
+#, csharp-format
+msgid "System language: {0}"
+msgstr "Idioma del sistema: {0}"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/PreferencesWindow.axaml.cs
 msgid "Language"
 msgstr "Idioma"
 

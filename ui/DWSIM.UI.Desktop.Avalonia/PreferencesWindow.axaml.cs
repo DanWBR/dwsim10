@@ -567,13 +567,18 @@ public partial class PreferencesWindow : Window
         _theme = page.CreateAndAddDropDownRow("Theme", themes, currentTheme, null);
         page.CreateAndAddDescriptionRow("The theme is applied as soon as the settings are accepted.");
 
-        // English and the languages that have a catalog, each in its own name
+        // the language of the system (an empty code), then English and the languages that have a
+        // catalog, each in its own name
         _languageCodes.Clear();
+        _languageCodes.Add("");
         _languageCodes.AddRange(L10n.AvailableLanguages());
-        var current = L10n.Normalize(string.IsNullOrWhiteSpace(S.UILanguage) ? L10n.SourceLanguage : S.UILanguage);
+        var current = S.UILanguageFollowsSystem ? "" : L10n.Normalize(string.IsNullOrWhiteSpace(S.UILanguage) ? L10n.SourceLanguage : S.UILanguage);
         if (current == L10n.PseudoLanguage && !_languageCodes.Contains(current)) _languageCodes.Add(current);
-        _culture = page.CreateAndAddDropDownRow("Language", _languageCodes.Select(LanguageName).ToList(),
-            Math.Max(0, _languageCodes.IndexOf(current)), null);
+        // the drop-down is wide enough for the longest name, such as the system language with its notice
+        var names = _languageCodes.Select(LanguageName).ToList();
+        var widest = names.Max(n => new global::Avalonia.Media.TextFormatting.TextLayout(n, new global::Avalonia.Media.Typeface(FontFamily), FontSize, null).Width);
+        _culture = page.CreateAndAddDropDownRow("Language", names, Math.Max(0, _languageCodes.IndexOf(current)), null,
+            (int)Math.Max(160, Math.Ceiling(widest) + 48));
         UiTranslator.SetNoTranslate(_culture, true);
         page.CreateAndAddDescriptionRow("DWSIM shows the new language after it restarts.");
 
@@ -585,7 +590,8 @@ public partial class PreferencesWindow : Window
     // -------------------------------------------------------------------------
 
     /// <summary>The name of a language in that language: "English", "Português (Brasil)", with the machine translation notice.</summary>
-    private static string LanguageName(string code) => L10n.LanguageName(code);
+    private static string LanguageName(string code) =>
+        code == "" ? L10n.T("System language: {0}", L10n.LanguageName(L10n.SystemLanguage())) : L10n.LanguageName(code);
 
     private async void OnOK(object? sender, RoutedEventArgs e)
     {
@@ -654,8 +660,10 @@ public partial class PreferencesWindow : Window
         var languageChanged = false;
         if (_culture.SelectedIndex >= 0 && _culture.SelectedIndex < _languageCodes.Count)
         {
-            var language = _languageCodes[_culture.SelectedIndex];
+            var code = _languageCodes[_culture.SelectedIndex];
+            var language = code == "" ? L10n.SystemLanguage() : code;
             languageChanged = language != L10n.Language;
+            S.UILanguageFollowsSystem = code == "";
             S.UILanguage = language;
         }
 

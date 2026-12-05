@@ -27,18 +27,21 @@ namespace DWSIM.GlobalSettings.Tests
     {
         private string _path;
         private string _saved;
+        private bool _savedFollows;
 
         [SetUp]
         public void SetUp()
         {
             _path = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName() + ".ini");
             _saved = Settings.UILanguage;
+            _savedFollows = Settings.UILanguageFollowsSystem;
         }
 
         [TearDown]
         public void TearDown()
         {
             Settings.UILanguage = _saved;
+            Settings.UILanguageFollowsSystem = _savedFollows;
             if (File.Exists(_path)) File.Delete(_path);
         }
 
@@ -76,6 +79,56 @@ namespace DWSIM.GlobalSettings.Tests
         public void AnOlderVersionThatChangedTheLanguageLastWins()
         {
             Assert.That(Load("[Localization]", "UILanguage = pt-BR", "CultureInfo = de"), Is.EqualTo("de"));
+        }
+
+        [Test]
+        public void AFileWithoutALanguageFollowsTheSystem()
+        {
+            Load("[Misc]", "EnableParallelProcessing = True");
+            Assert.That(Settings.UILanguageFollowsSystem, Is.True);
+        }
+
+        [Test]
+        public void TheEnglishOfAnOlderVersionFollowsTheSystem()
+        {
+            Load("[Localization]", "CultureInfo = en-US");
+            Assert.That(Settings.UILanguageFollowsSystem, Is.True);
+        }
+
+        [Test]
+        public void AnotherLanguageOfAnOlderVersionIsAChoice()
+        {
+            Load("[Localization]", "CultureInfo = pt-BR");
+            Assert.That(Settings.UILanguageFollowsSystem, Is.False);
+        }
+
+        [Test]
+        public void AChosenEnglishStaysChosen()
+        {
+            Assert.That(Load("[Localization]", "UILanguage = en", "CultureInfo = en", "FollowSystemLanguage = False"), Is.EqualTo("en"));
+            Assert.That(Settings.UILanguageFollowsSystem, Is.False);
+        }
+
+        [Test]
+        public void ALanguageThatAnOlderVersionChangedLastIsAChoice()
+        {
+            Load("[Localization]", "UILanguage = pt-BR", "CultureInfo = de", "FollowSystemLanguage = True");
+            Assert.That(Settings.UILanguageFollowsSystem, Is.False);
+        }
+
+        [Test]
+        public void SavingKeepsTheChoiceToFollowTheSystem()
+        {
+            Load("[Localization]", "CultureInfo = en");
+            Settings.UILanguage = "es";
+            Settings.UILanguageFollowsSystem = true;
+            Settings.SaveSettings(_path);
+            Assert.That(Load(File.ReadAllLines(_path)), Is.EqualTo("es"));
+            Assert.That(Settings.UILanguageFollowsSystem, Is.True);
+            Settings.UILanguageFollowsSystem = false;
+            Settings.SaveSettings(_path);
+            Load(File.ReadAllLines(_path));
+            Assert.That(Settings.UILanguageFollowsSystem, Is.False);
         }
 
         [Test]
