@@ -750,7 +750,12 @@ out:        WriteDebugInfo("PT Flash [NL]: Converged in " & ecount & " iteration
             Dim n As Integer = Vz.Length - 1
 
             Dim split As Boolean = V > 0.0# AndAlso V < 1.0#
-            If Not split AndAlso Not PP.AUX_CheckTrivial(Ki, 0.1, Vz) Then Return Nothing
+            'an all-vapour result on K values away from unity is also tested when the feed is below its dew point
+            'on those K values: natural gas with 0.44 % water and 55 % nitrogen (Peng-Robinson, 30.65 bar) lost
+            'its water-rich liquid below 40 C, where the loop drifted to a hydrocarbon-rich liquid that vanished,
+            'and ended as vapour with sum(z/K) = 2.27 at 35 C
+            If Not split AndAlso Not PP.AUX_CheckTrivial(Ki, 0.1, Vz) AndAlso
+                Not (V >= 1.0# AndAlso EOSDewSum(Vz, Ki, T, P, PP) > 1.0#) Then Return Nothing
 
             'single compounds, solids and salts are left to the existing code
             If PP.AUX_IS_SINGLECOMP(Vz) Then Return Nothing
