@@ -645,7 +645,8 @@ Namespace SpecialOps
             End If
 
             ' what the log says so far: reported once per solve when the loop reaches its noise floor, added to the
-            ' message when the iterations run out, and the end of the solve if StopAtNoiseFloor asks for it
+            ' message when the iterations run out, and the end of a solve that has not converged if StopAtNoiseFloor asks
+            ' for it (below, after the convergence test)
             Dim diag = Diagnose()
             If Me.IterationCount = 0 Then
                 m_NoiseFloorReported = False
@@ -657,10 +658,6 @@ Namespace SpecialOps
                     m_NoiseFloorPass = Me.IterationCount + 1
                     IObj?.Paragraphs.Add(diag.Message)
                     FlowSheet?.ShowMessage(diag.Message, IFlowsheet.MessageType.Warning)
-                End If
-                If StopAtNoiseFloor Then
-                    Me.IterationCount = 0
-                    Throw New TimeoutException(diag.Message)
                 End If
             End If
 
@@ -697,6 +694,13 @@ Namespace SpecialOps
             Else
 
                 Me.Converged = False
+
+                ' the end of the solve at the noise floor only for a pass that has not converged: one that meets the
+                ' tolerances by chance while the floor is detected converges
+                If StopAtNoiseFloor AndAlso diag.State = Helpers.Recycle.ConvergenceDiagnosis.DiagnosisState.NoiseFloor Then
+                    Me.IterationCount = 0
+                    Throw New TimeoutException(diag.Message)
+                End If
 
             End If
 

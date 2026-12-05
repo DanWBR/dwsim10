@@ -76,6 +76,7 @@ namespace DWSIM.FluentAPI.Tests
         [Test] public void TheColumnTestCasesSolve() => ColumnCasesTest.Run();
 
         [Test] public void AColumnPredictorCleansUpWhatItPredicts() => ColumnPredictorsTest.RunSanitize();
+        [Test] public void ColumnSolutionsAreKeptOnlyWhereAPredictorIsUsed() => ColumnPredictorsTest.RunCollectionOnlyWithAPredictor();
 
         [Test] public void AColumnPredictorKeepsColumnsOfDifferentStructuresApart() => ColumnPredictorsTest.RunStructureKey();
 
