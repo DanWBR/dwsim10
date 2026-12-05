@@ -1,0 +1,3238 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: DWSIM viewer3d\n"
+"Language: zh-TW\n"
+"X-Translation-Review: machine\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: scripts/assistant_chat.gd
+msgid "The assistant can't be reached: %s. \"Open in DWSIM\" asks it in the DWSIM window."
+msgstr "無法連線到助手：%s。「在 DWSIM 中開啟」會在 DWSIM 視窗中提出該問題。"
+
+#: scripts/assistant_chat.gd
+msgid "DWSIM didn't give its address"
+msgstr "DWSIM 未提供其地址"
+
+#: scripts/assistant_chat.gd
+msgid "The assistant can't be reached (error %d)."
+msgstr "無法連線到助手（錯誤 %d）。"
+
+#: scripts/assistant_chat.gd
+msgid "This flowsheet's conversation continues here (%d messages before)."
+msgstr "此流程圖的對話在此繼續（此前有 %d 條訊息）。"
+
+#: scripts/assistant_chat.gd
+msgid "Tool: %s"
+msgstr "工具：%s"
+
+#: scripts/assistant_chat.gd
+msgid "Running %s..."
+msgstr "正在執行 %s..."
+
+#: scripts/assistant_chat.gd
+msgid "Save %s to %s?"
+msgstr "將 %s 儲存到 %s？"
+
+#: scripts/assistant_chat.gd
+msgid "a file"
+msgstr "一個檔案"
+
+#: scripts/assistant_chat.gd
+msgid "The assistant failed."
+msgstr "助手執行失敗。"
+
+#: scripts/assistant_chat.gd
+msgid "[b]You:[/b] %s"
+msgstr "[b]您：[/b]%s"
+
+#: scripts/assistant_chat.gd
+msgid "The assistant is still answering; Stop ends the answer."
+msgstr "助手仍在回答；「停止」會結束回答。"
+
+#: scripts/assistant_chat.gd
+msgid "The assistant didn't accept the connection."
+msgstr "助手未接受連線。"
+
+#: scripts/assistant_chat.gd
+msgid "The connection to the assistant closed; the next question opens it again."
+msgstr "與助手的連線已關閉；下一個問題會重新開啟連線。"
+
+#: scripts/assistant_chat.gd scripts/field_station.gd
+msgid "Stopped."
+msgstr "已停止。"
+
+#: scripts/assistant_chat.gd
+msgid "Saved."
+msgstr "已儲存。"
+
+#: scripts/assistant_chat.gd
+msgid "Not saved."
+msgstr "未儲存。"
+
+#: scripts/assistant_chat.gd
+msgid "Thinking..."
+msgstr "正在思考..."
+
+#: scripts/assistant_chat.gd
+msgid "Writing..."
+msgstr "正在撰寫..."
+
+#: scripts/assistant_chat.gd
+msgid "The assistant asks before it saves a file."
+msgstr "助手在儲存檔案之前會先詢問。"
+
+#: scripts/assistant_chat.gd
+msgid "Starting the assistant in DWSIM..."
+msgstr "正在 DWSIM 中啟動助手..."
+
+#: scripts/assistant_chat.gd
+msgid "Connecting to the assistant..."
+msgstr "正在連線助手..."
+
+#: scripts/assistant_chat.gd
+msgid "Ready."
+msgstr "就緒。"
+
+#: scripts/assistant_chat.gd
+msgid "DWSIM Assistant"
+msgstr "DWSIM 助手"
+
+#: scripts/assistant_chat.gd
+msgid "Open in DWSIM"
+msgstr "在 DWSIM 中開啟"
+
+#: scripts/assistant_chat.gd
+msgid "Opens the assistant's page in the DWSIM window with a question about the selection, for a long answer, a report or a file."
+msgstr "在 DWSIM 視窗中開啟助手頁面，並附帶一個關於所選內容的問題，適用於較長的回答、報告或檔案。"
+
+#: scripts/assistant_chat.gd scripts/cloud_bridge.gd scripts/cloud_check.gd scripts/cloud_tools.gd scripts/main.gd scripts/model_review.gd
+msgid "Close"
+msgstr "關閉"
+
+#: scripts/assistant_chat.gd
+msgid "Closes the panel (F12 opens it again); the conversation stays."
+msgstr "關閉面板（按 F12 可再次開啟）；對話會保留。"
+
+#: scripts/assistant_chat.gd scripts/site_builder.gd
+msgid "Save"
+msgstr "儲存"
+
+#: scripts/assistant_chat.gd
+msgid "Don't save"
+msgstr "不儲存"
+
+#: scripts/assistant_chat.gd
+msgid "Ask about the plant, then Enter (Esc leaves the box)"
+msgstr "詢問有關工廠的問題，然後按 Enter（Esc 離開輸入框）"
+
+#: scripts/assistant_chat.gd scripts/twin3d.gd
+msgid "Send"
+msgstr "傳送"
+
+#: scripts/assistant_chat.gd scripts/field_station.gd
+msgid "Stop"
+msgstr "停止"
+
+#: scripts/build_tools.gd
+msgid "Search: %s"
+msgstr "搜尋：%s"
+
+#: scripts/build_tools.gd
+msgid "Click on the ground to place the %s (Esc cancels)."
+msgstr "點選地面以放置 %s（Esc 取消）。"
+
+#: scripts/build_tools.gd
+msgid "Now click the other nozzle, or the ground for a product stream (Esc cancels)."
+msgstr "現在點選另一個管口，或點選地面以建立產品物流（Esc 取消）。"
+
+#: scripts/build_tools.gd
+msgid "Now click the other nozzle, or the ground for a feed stream (Esc cancels)."
+msgstr "現在點選另一個管口，或點選地面以建立進料物流（Esc 取消）。"
+
+#: scripts/build_tools.gd
+msgid "Click a nozzle to start a connection."
+msgstr "點選一個管口以開始連線。"
+
+#: scripts/build_tools.gd
+msgid "That nozzle already carries a stream."
+msgstr "該管口已連線有物流。"
+
+#: scripts/build_tools.gd
+msgid "Join an outlet to a free inlet of another item, material to material, energy to energy."
+msgstr "將一個出口連線到另一個裝置的空閒入口，物料連物料，能量連能量。"
+
+#: scripts/build_tools.gd scripts/command_search.gd
+msgid "Nothing matches the search."
+msgstr "沒有與搜尋匹配的結果。"
+
+#: scripts/build_tools.gd
+msgid "Click a nozzle (green: outlet, blue: inlet, orange: energy), then another nozzle, or the ground for a feed or a product stream."
+msgstr "點選一個管口（綠色：出口，藍色：入口，橙色：能量），然後點選另一個管口，或點選地面以建立進料物流或產品物流。"
+
+#: scripts/cloud_bridge.gd
+msgid "a fitted shape"
+msgstr "一個擬合形狀"
+
+#: scripts/cloud_bridge.gd
+msgid "Find plant has not run on this cloud yet, so there is not a line to take. The button is in Settings, on the row of the point cloud."
+msgstr "「查詢工廠」尚未在此點雲上執行，因此沒有可採用的管線。該按鈕位於「設定」中點雲所在的行。"
+
+#: scripts/cloud_bridge.gd
+msgid "The extraction did not find a line in this cloud."
+msgstr "提取未在此點雲中找到管線。"
+
+#: scripts/cloud_bridge.gd
+msgid "[b]%.2f m[/b] of %s, %.2f m of rise"
+msgstr "[b]%.2f m[/b] 的 %s，高差 %.2f m"
+
+#: scripts/cloud_bridge.gd
+msgid "and"
+msgstr "和"
+
+#: scripts/cloud_bridge.gd
+msgid "elbow of 90°"
+msgstr "90° 彎頭"
+
+#: scripts/cloud_bridge.gd
+msgid "elbows of 90°"
+msgstr "90° 彎頭"
+
+#: scripts/cloud_bridge.gd
+msgid "elbow of 45°"
+msgstr "45° 彎頭"
+
+#: scripts/cloud_bridge.gd
+msgid "elbows of 45°"
+msgstr "45° 彎頭"
+
+#: scripts/cloud_bridge.gd
+msgid "reducer"
+msgstr "變徑管"
+
+#: scripts/cloud_bridge.gd
+msgid "reducers"
+msgstr "變徑管"
+
+#: scripts/cloud_bridge.gd
+msgid "tee"
+msgstr "三通"
+
+#: scripts/cloud_bridge.gd
+msgid "tees"
+msgstr "三通"
+
+#: scripts/cloud_bridge.gd
+msgid "It joins %s and %s, as %s does in the flowsheet."
+msgstr "它連線 %s 和 %s，與 %s 在流程圖中的連線相同。"
+
+#: scripts/cloud_bridge.gd
+msgid "%s has now %.2f m, %.2f m of rise and %.1f mm inside."
+msgstr "%s 現在長 %.2f m，高差 %.2f m，內徑 %.1f mm。"
+
+#: scripts/cloud_bridge.gd
+msgid "Its ends do not reach a piece of equipment of the scan."
+msgstr "其兩端未到達掃描中的任何裝置。"
+
+#: scripts/cloud_bridge.gd
+msgid "It reaches %s; the flowsheet does not join the same two objects."
+msgstr "它到達 %s；流程圖並未連線這兩個相同的物件。"
+
+#: scripts/cloud_bridge.gd
+msgid "fills it"
+msgstr "接收該剖面"
+
+#: scripts/cloud_bridge.gd
+msgid "a new Pipe Segment in its place"
+msgstr "在其位置新建一個管段"
+
+#: scripts/cloud_bridge.gd scripts/cloud_check.gd scripts/cloud_tools.gd
+msgid "Import a point cloud first."
+msgstr "請先匯入點雲。"
+
+#: scripts/cloud_bridge.gd
+msgid "Open the 3D window from DWSIM to compare a point cloud with the simulation."
+msgstr "請從 DWSIM 開啟 3D 視窗，以將點雲與模擬進行比較。"
+
+#: scripts/cloud_bridge.gd
+msgid "Select one stream or one Pipe Segment of the flowsheet first."
+msgstr "請先選擇流程圖中的一股物流或一個管段。"
+
+#: scripts/cloud_bridge.gd
+msgid "Tick the quantities the object takes from the field first."
+msgstr "請先勾選該物件從現場取值的量。"
+
+#: scripts/cloud_bridge.gd
+msgid "Closes the comparison."
+msgstr "關閉比較。"
+
+#: scripts/cloud_bridge.gd scripts/cloud_tools.gd
+msgid "Apply"
+msgstr "應用"
+
+#: scripts/cloud_bridge.gd
+msgid "Writes the profile of the line to the Pipe Segment (Ctrl+Z takes it back). Its sections take the place of the ones the Pipe Segment has."
+msgstr "將管線的剖面寫入管段（Ctrl+Z 可撤銷）。管線的分段將取代管段原有的分段。"
+
+#: scripts/cloud_bridge.gd
+msgid "Write"
+msgstr "寫入"
+
+#: scripts/cloud_bridge.gd
+msgid "Gives the object the field values of the quantities ticked (Ctrl+Z takes it back). The others keep what the simulation has."
+msgstr "將所勾選各量的現場值賦給該物件（Ctrl+Z 可撤銷）。其餘的量保持模擬中的值。"
+
+#: scripts/cloud_bridge.gd
+msgid "Line"
+msgstr "管線"
+
+#: scripts/cloud_bridge.gd
+msgid "Schedule"
+msgstr "時間表"
+
+#: scripts/cloud_bridge.gd scripts/cloud_tools.gd scripts/dock.gd scripts/main.gd
+msgid "Insulation"
+msgstr "保溫"
+
+#: scripts/cloud_bridge.gd
+msgid "Goes to"
+msgstr "去向"
+
+#: scripts/cloud_bridge.gd
+msgid "Object"
+msgstr "物件"
+
+#: scripts/cloud_bridge.gd
+msgid "From the field to the simulation"
+msgstr "從現場到模擬"
+
+#: scripts/cloud_bridge.gd
+msgid "The lines Find plant made of the pipes of the cloud. A line that joins two pieces of equipment the flowsheet also joins comes first, with the object its profile would go to."
+msgstr "「查詢工廠」用點雲中的管道組成的管線。連線兩個裝置且流程圖也連線這兩個裝置的管線排在最前，並顯示將接收其剖面的物件。"
+
+#: scripts/cloud_bridge.gd
+msgid "The schedule of the pipe. The scan only sees the outside of the pipe, so the wall, and with it the inside diameter, comes from the schedule chosen here."
+msgstr "管道的壁厚等級（schedule）。由於掃描只能看到管道外側，壁厚以及由此得到的內逕取決於此處選擇的壁厚等級。"
+
+#: scripts/cloud_bridge.gd
+msgid "The Pipe Segment that takes the profile. A stream takes a new Pipe Segment in its place: the stream feeds it, and a new stream goes on from it."
+msgstr "接收剖面的管段。物流會在其位置接收一個新管段：該物流向其供料，一股新物流從它繼續流出。"
+
+#: scripts/cloud_bridge.gd
+msgid "The objects of the flowsheet that a piece of equipment of the scan stands for."
+msgstr "流程圖中由掃描裡的某個裝置所代表的物件。"
+
+#: scripts/cloud_bridge.gd
+msgid "The selected stream or Pipe Segment"
+msgstr "所選的物流或管段"
+
+#: scripts/cloud_bridge.gd
+msgid "An object appears here once a piece of equipment of the scan stands for it: accept it in the review of the plant model, or give it a fitted shape in Measure."
+msgstr "當掃描中的某個裝置代表某個物件時，該物件會出現在此處：請在工廠模型審閱中接受它，或在「測量」中為其指定擬合形狀。"
+
+#: scripts/cloud_bridge.gd scripts/main.gd
+msgid "Simulation"
+msgstr "模擬"
+
+#: scripts/cloud_bridge.gd
+msgid "Field"
+msgstr "現場"
+
+#: scripts/cloud_bridge.gd
+msgid "Take"
+msgstr "採用"
+
+#: scripts/cloud_bridge.gd
+msgid "Ticked, Write gives the object the field value of this quantity."
+msgstr "勾選後，「寫入」會將此量的現場值賦給該物件。"
+
+#: scripts/cloud_bridge.gd
+msgid "known"
+msgstr "已知"
+
+#: scripts/cloud_bridge.gd
+msgid "Ticked, the thickness beside it is taken off the measured diameter before the nominal size is read. Unticked, DWSIM reads the insulation from the measure itself."
+msgstr "勾選後，會先從測得的直徑中扣除旁邊的厚度，再讀取公稱尺寸。未勾選時，DWSIM 會根據測量值本身推算保溫層。"
+
+#: scripts/cloud_bridge.gd
+msgid "The thickness of the insulation on the line. The scan measures the outside of the insulation."
+msgstr "管線上保溫層的厚度。掃描測量的是保溫層外側。"
+
+#: scripts/cloud_bridge.gd
+msgid "the fluid goes from the end of the line to its start"
+msgstr "流體從管線末端流向起點"
+
+#: scripts/cloud_bridge.gd
+msgid "A scan does not say which way the fluid goes. DWSIM takes the way of the flowsheet when it knows the two ends; turn the line round here when it does not."
+msgstr "掃描無法說明流體的流向。當 DWSIM 已知兩端時，會採用流程圖的流向；未知時，請在此處反轉管線。"
+
+#: scripts/cloud_bridge.gd
+msgid "Diameter"
+msgstr "直徑"
+
+#: scripts/cloud_bridge.gd
+msgid "Length"
+msgstr "長度"
+
+#: scripts/cloud_bridge.gd
+msgid "Orientation"
+msgstr "方向"
+
+#: scripts/cloud_bridge.gd scripts/layout_editor.gd
+msgid "Elevation"
+msgstr "標高"
+
+#: scripts/cloud_check.gd
+msgid "A point cloud takes %d hidden volumes at most; restore one first."
+msgstr "一個點雲最多可容納 %d 個隱藏體積；請先恢復一個。"
+
+#: scripts/cloud_check.gd
+msgid "line"
+msgstr "管線"
+
+#: scripts/cloud_check.gd scripts/model_review.gd scripts/plant_model.gd
+msgid "equipment"
+msgstr "裝置"
+
+#: scripts/cloud_check.gd
+msgid "%s (%s): %d points inside, up to %d mm deep"
+msgstr "%s (%s)：內部有 %d 個點，最深達 %d mm"
+
+#: scripts/cloud_check.gd scripts/point_cloud.gd
+msgid "%s (%s points)"
+msgstr "%s (%s 個點)"
+
+#: scripts/cloud_check.gd
+msgid "Open the 3D window from DWSIM to check the plant against a point cloud."
+msgstr "請從 DWSIM 開啟 3D 視窗，以將工廠與點雲進行核對。"
+
+#: scripts/cloud_check.gd
+msgid "Turn the clip box on and put it round what is to be hidden (Settings, Clip box)."
+msgstr "請開啟剪下框並將其放在要隱藏的部分周圍（設定，剪下框）。"
+
+#: scripts/cloud_check.gd scripts/main.gd
+msgid "A screen of the control room looks; the field operator walks the plant."
+msgstr "控制室的螢幕只能觀看；在工廠中行走的是現場操作員。"
+
+#: scripts/cloud_check.gd
+msgid "Closes the checks of the plant against its scan."
+msgstr "關閉工廠與其掃描的核對。"
+
+#: scripts/cloud_check.gd
+msgid "Restore"
+msgstr "恢復"
+
+#: scripts/cloud_check.gd
+msgid "Shows the points of the volume picked beside again (Ctrl+Z takes it back)."
+msgstr "重新顯示旁邊所選體積的點（Ctrl+Z 可撤銷）。"
+
+#: scripts/cloud_check.gd
+msgid "Hide the clip box"
+msgstr "隱藏剪下框"
+
+#: scripts/cloud_check.gd
+msgid "Hides the points of the cloud inside the clip box: what was demolished, or what stands in the way of what is checked (Ctrl+Z takes it back). Put the clip box round it first, in Settings; the cuts by height bound it above and below."
+msgstr "隱藏點雲中位於剪下框內的點：已拆除的部分，或妨礙所核對物件的部分（Ctrl+Z 可撤銷）。請先在「設定」中將剪下框放在其周圍；按高度的切割從上下兩側限定它。"
+
+#: scripts/cloud_check.gd
+msgid "Restore all"
+msgstr "全部恢復"
+
+#: scripts/cloud_check.gd
+msgid "Shows the points of every hidden volume of the cloud again (Ctrl+Z takes it back)."
+msgstr "重新顯示點雲中所有隱藏體積的點（Ctrl+Z 可撤銷）。"
+
+#: scripts/cloud_check.gd
+msgid "Compare"
+msgstr "比較"
+
+#: scripts/cloud_check.gd
+msgid "DWSIM measures the distance of every point of the cloud to the reference and keeps it beside the cache of the cloud; the cloud is then coloured by it (Cloud colour, Deviation). The simulation is not changed."
+msgstr "DWSIM 測量點雲中每個點到參考的距離，並將其儲存在點雲快取旁；之後點雲按該距離著色（點雲顏色，偏差）。模擬不會改變。"
+
+#: scripts/cloud_check.gd scripts/model_review.gd
+msgid "Clear"
+msgstr "清除"
+
+#: scripts/cloud_check.gd
+msgid "Takes the deviation map of the cloud away."
+msgstr "移除點雲的偏差圖。"
+
+#: scripts/cloud_check.gd
+msgid "Check clashes"
+msgstr "檢查碰撞"
+
+#: scripts/cloud_check.gd
+msgid "Tests the new equipment and lines of the flowsheet against the clouds on show: the equipment the scan did not see, and the lines that start or end at one of them. The points of the hidden volumes are left out."
+msgstr "將流程圖中新增的裝置和管線與顯示的點雲進行檢測：掃描未見到的裝置，以及起點或終點在其中某個裝置上的管線。隱藏體積的點不計入。"
+
+#: scripts/cloud_check.gd
+msgid "Go"
+msgstr "前往"
+
+#: scripts/cloud_check.gd
+msgid "Takes the view to the place where the scanner stood."
+msgstr "將檢視移到掃描器所在的位置。"
+
+#: scripts/cloud_check.gd
+msgid "Walk"
+msgstr "行走"
+
+#: scripts/cloud_check.gd
+msgid "The field operator starts from the place where the scanner stood, and sees the plant as the scan saw it."
+msgstr "現場操作員從掃描器所在位置出發，所見的工廠與掃描所見相同。"
+
+#: scripts/cloud_check.gd
+msgid "Hidden"
+msgstr "已隱藏"
+
+#: scripts/cloud_check.gd
+msgid "Compare with"
+msgstr "比較物件"
+
+#: scripts/cloud_check.gd
+msgid "Range"
+msgstr "範圍"
+
+#: scripts/cloud_check.gd
+msgid "Tolerance"
+msgstr "容差"
+
+#: scripts/cloud_check.gd
+msgid "Scan"
+msgstr "掃描"
+
+#: scripts/cloud_check.gd
+msgid "Existing plant"
+msgstr "現有工廠"
+
+#: scripts/cloud_check.gd
+msgid "The new equipment and lines of the flowsheet have not been tested yet."
+msgstr "流程圖中新增的裝置和管線尚未檢測。"
+
+#: scripts/cloud_check.gd
+msgid "The volumes of the picked cloud whose points are left out: of the drawing, of the clicks, of the clash list and of the deviation map. The flowsheet keeps them with the cloud."
+msgstr "所選點雲中其點不計入的體積：不計入繪製、點選、碰撞列表和偏差圖。流程圖會將它們與點雲一起儲存。"
+
+#: scripts/cloud_check.gd
+msgid "What the cloud is measured against: the solids of the equipment and the lines of the flowsheet, or the triangles of the plant model the flowsheet has."
+msgstr "點雲的比較物件：流程圖中裝置的實體和管線，或流程圖所具有的工廠模型的三角面。"
+
+#: scripts/cloud_check.gd
+msgid "The places where the scanner stood, when the file of the cloud says them (an E57 with the pose of each scan, a PTX)."
+msgstr "掃描器所在的位置，當點雲檔案給出這些位置時可用（帶有每次掃描位姿的 E57、PTX）。"
+
+#: scripts/cloud_check.gd
+msgid "The distance the colours go over: blue on the reference, red at this distance from it. A point farther than this is grey."
+msgstr "顏色所覆蓋的距離：參考處為藍色，距參考此距離處為紅色。比此更遠的點為灰色。"
+
+#: scripts/cloud_check.gd
+msgid "A point of the cloud counts when it lies deeper than this under the surface of an object, so that what touches the plant (a support on the ground, a nozzle on a shell) is not a clash."
+msgstr "當點雲中的點位於物件表面之下且深於此值時才計入，這樣僅與工廠接觸的部分（地面上的支架、殼體上的管口）就不會算作碰撞。"
+
+#: scripts/cloud_check.gd scripts/environment.gd
+msgid "None"
+msgstr "無"
+
+#: scripts/cloud_check.gd
+msgid "The file does not say"
+msgstr "檔案未說明"
+
+#: scripts/cloud_check.gd
+msgid "Flowsheet"
+msgstr "流程圖"
+
+#: scripts/cloud_check.gd scripts/plant_model.gd
+msgid "Plant model"
+msgstr "工廠模型"
+
+#: scripts/cloud_check.gd
+msgid "Testing the new equipment and lines against the cloud..."
+msgstr "正在將新增裝置和管線與點雲進行檢測..."
+
+#: scripts/cloud_check.gd
+msgid "The cloud does not have a deviation map yet."
+msgstr "點雲尚無偏差圖。"
+
+#: scripts/cloud_check.gd
+msgid "The objects with points of the cloud inside them, the one with the most points first. A click takes the view there."
+msgstr "內部含有點雲點的物件，點數最多的排在最前。點選會將檢視移到該處。"
+
+#: scripts/cloud_tools.gd
+msgid "DWSIM could not fit the shape."
+msgstr "DWSIM 無法擬合該形狀。"
+
+#: scripts/cloud_tools.gd
+msgid "outside the sizes of the table"
+msgstr "超出表中的尺寸範圍"
+
+#: scripts/cloud_tools.gd
+msgid "between %s and %s"
+msgstr "介於 %s 與 %s 之間"
+
+#: scripts/cloud_tools.gd
+msgid "Outside diameter [b]%s[/b]"
+msgstr "外徑 [b]%s[/b]"
+
+#: scripts/cloud_tools.gd
+msgid "Between nominal sizes: insulated? [b]%s[/b]"
+msgstr "介於公稱尺寸之間：有保溫？[b]%s[/b]"
+
+#: scripts/cloud_tools.gd
+msgid "or %s"
+msgstr "或 %s"
+
+#: scripts/cloud_tools.gd
+msgid "Nominal size [b]%s[/b]"
+msgstr "公稱尺寸 [b]%s[/b]"
+
+#: scripts/cloud_tools.gd
+msgid "Length [b]%s[/b]"
+msgstr "長度 [b]%s[/b]"
+
+#: scripts/cloud_tools.gd
+msgid "Upright, %.1f° from the vertical, from %s to %s"
+msgstr "直立，偏離垂直方向 %.1f°，從 %s 到 %s"
+
+#: scripts/cloud_tools.gd
+msgid "Lying, %.1f° from the horizontal, axis at %s"
+msgstr "橫臥，偏離水平方向 %.1f°，軸線位於 %s"
+
+#: scripts/cloud_tools.gd
+msgid "Fit within %.1f mm over %d points, %d %% of the turn seen"
+msgstr "擬合誤差在 %.1f mm 以內，基於 %d 個點，可見圓周的 %d %%"
+
+#: scripts/cloud_tools.gd
+msgid "Length along the centre line [b]%s[/b]"
+msgstr "沿中心線的長度 [b]%s[/b]"
+
+#: scripts/cloud_tools.gd
+msgid "%d straight runs, %d bends"
+msgstr "%d 段直管，%d 個彎頭"
+
+#: scripts/cloud_tools.gd
+msgid "From %s to %s of elevation"
+msgstr "標高從 %s 到 %s"
+
+#: scripts/cloud_tools.gd
+msgid "Elevation [b]%s[/b]"
+msgstr "標高 [b]%s[/b]"
+
+#: scripts/cloud_tools.gd
+msgid "Tilt %.2f° from the horizontal"
+msgstr "相對水平方向傾斜 %.2f°"
+
+#: scripts/cloud_tools.gd
+msgid "Fit within %.1f mm over %d points, %s round the click"
+msgstr "擬合誤差在 %.1f mm 以內，基於 %d 個點，點選處周圍 %s"
+
+#: scripts/cloud_tools.gd
+msgid "Diameter [b]%s[/b]"
+msgstr "直徑 [b]%s[/b]"
+
+#: scripts/cloud_tools.gd
+msgid "Centre east %s, north %s, elevation %s"
+msgstr "中心：東 %s，北 %s，標高 %s"
+
+#: scripts/cloud_tools.gd
+msgid "Fit within %.1f mm over %d points"
+msgstr "擬合誤差在 %.1f mm 以內，基於 %d 個點"
+
+#: scripts/cloud_tools.gd
+msgid "East %s, north %s"
+msgstr "東 %s，北 %s"
+
+#: scripts/cloud_tools.gd
+msgid "Distance [b]%s[/b]"
+msgstr "距離 [b]%s[/b]"
+
+#: scripts/cloud_tools.gd
+msgid "On the plan %s"
+msgstr "平面上 %s"
+
+#: scripts/cloud_tools.gd
+msgid "Height difference [b]%s%s[/b]"
+msgstr "高差 [b]%s%s[/b]"
+
+#: scripts/cloud_tools.gd
+msgid "Angle [b]%.1f°[/b]"
+msgstr "角度 [b]%.1f°[/b]"
+
+#: scripts/cloud_tools.gd
+msgid "Legs of %s and %s"
+msgstr "%s 和 %s 的兩邊"
+
+#: scripts/cloud_tools.gd
+msgid "%d of %d points. Esc starts again."
+msgstr "%d / %d 個點。按 Esc 重新開始。"
+
+#: scripts/cloud_tools.gd
+msgid "bare pipe %s"
+msgstr "無保溫管 %s"
+
+#: scripts/cloud_tools.gd
+msgid "DWSIM did not answer."
+msgstr "DWSIM 沒有響應。"
+
+#: scripts/cloud_tools.gd
+msgid "Open the 3D window from DWSIM to measure on a point cloud."
+msgstr "請從 DWSIM 開啟 3D 視窗，以在點雲上測量。"
+
+#: scripts/cloud_tools.gd
+msgid "The click did not land on a point of the cloud."
+msgstr "點選未落在點雲的點上。"
+
+#: scripts/cloud_tools.gd
+msgid "Select one object of the flowsheet first."
+msgstr "請先選擇流程圖中的一個物件。"
+
+#: scripts/cloud_tools.gd
+msgid "Leaves the measuring (Esc)."
+msgstr "退出測量（Esc）。"
+
+#: scripts/cloud_tools.gd
+msgid "Create"
+msgstr "建立"
+
+#: scripts/cloud_tools.gd
+msgid "Adds the unit operation to the flowsheet where the shape stands, with its diameter and length (Ctrl+Z takes it back)."
+msgstr "在形狀所在位置將該單元操作新增到流程圖，並採用其直徑和長度（Ctrl+Z 可撤銷）。"
+
+#: scripts/cloud_tools.gd
+msgid "Give to the selected object"
+msgstr "賦給所選物件"
+
+#: scripts/cloud_tools.gd
+msgid "The selected object of the flowsheet takes the place and the size of the measured shape."
+msgstr "流程圖中所選物件採用所測形狀的位置和尺寸。"
+
+#: scripts/cloud_tools.gd
+msgid "Put this height at zero"
+msgstr "將此高度設為零"
+
+#: scripts/cloud_tools.gd
+msgid "Moves the point cloud up or down so that what was measured is at the elevation zero of the plant."
+msgstr "上下移動點雲，使所測物件位於工廠的零標高。"
+
+#: scripts/cloud_tools.gd
+msgid "Moves and turns the point cloud (Ctrl+Z takes it back)."
+msgstr "移動並旋轉點雲（Ctrl+Z 可撤銷）。"
+
+#: scripts/cloud_tools.gd
+msgid "Tool"
+msgstr "工具"
+
+#: scripts/cloud_tools.gd
+msgid "Where the cloud stands in the plant"
+msgstr "點雲在工廠中的位置"
+
+#: scripts/cloud_tools.gd
+msgid "East"
+msgstr "東"
+
+#: scripts/cloud_tools.gd
+msgid "North"
+msgstr "北"
+
+#: scripts/cloud_tools.gd
+msgid "Up"
+msgstr "上"
+
+#: scripts/cloud_tools.gd
+msgid "Turn"
+msgstr "旋轉"
+
+#: scripts/cloud_tools.gd
+msgid "of the cloud picked in Settings"
+msgstr "在「設定」中所選的點雲"
+
+#: scripts/cloud_tools.gd
+msgid "The thickness of the insulation on the line. The scan measures the outside of the insulation, so the bare pipe is that much smaller on each side."
+msgstr "管線上保溫層的厚度。掃描測量的是保溫層外側，因此無保溫管的兩側各小這麼多。"
+
+#: scripts/cloud_tools.gd
+msgid "The move of the cloud to the east."
+msgstr "點雲向東的位移。"
+
+#: scripts/cloud_tools.gd
+msgid "The move of the cloud to the north."
+msgstr "點雲向北的位移。"
+
+#: scripts/cloud_tools.gd
+msgid "The move of the cloud upward."
+msgstr "點雲向上的位移。"
+
+#: scripts/cloud_tools.gd
+msgid "The turn of the cloud about the vertical, anticlockwise seen from above."
+msgstr "點雲繞垂直軸的旋轉，從上方看為逆時針。"
+
+#: scripts/cloud_tools.gd
+msgid "Looking in the cloud..."
+msgstr "正在點雲中查詢..."
+
+#: scripts/cloud_tools.gd
+msgid "Measure on the point cloud"
+msgstr "在點雲上測量"
+
+#: scripts/cloud_tools.gd
+msgid "The kind of unit operation the measured shape becomes."
+msgstr "所測形狀將變成的單元操作型別。"
+
+#: scripts/cloud_tools.gd
+msgid "Point"
+msgstr "點"
+
+#: scripts/cloud_tools.gd
+msgid "Click on a point for its place and elevation."
+msgstr "點選一個點以檢視其位置和標高。"
+
+#: scripts/cloud_tools.gd
+msgid "Distance"
+msgstr "距離"
+
+#: scripts/cloud_tools.gd
+msgid "Click on two points for the distance and the height difference."
+msgstr "點選兩個點以檢視距離和高差。"
+
+#: scripts/cloud_tools.gd
+msgid "Angle"
+msgstr "角度"
+
+#: scripts/cloud_tools.gd
+msgid "Click on three points for the angle at the second one."
+msgstr "點選三個點以檢視第二個點處的角度。"
+
+#: scripts/cloud_tools.gd
+msgid "Pipe or shell"
+msgstr "管道或殼體"
+
+#: scripts/cloud_tools.gd
+msgid "Click on the side of a pipe or of a vessel for its diameter and length."
+msgstr "點選管道或容器的側面以檢視其直徑和長度。"
+
+#: scripts/cloud_tools.gd
+msgid "Follow line"
+msgstr "跟蹤管線"
+
+#: scripts/cloud_tools.gd
+msgid "Click on a straight stretch of a pipe to follow it through its bends."
+msgstr "點選管道的直管段，沿其彎頭跟蹤。"
+
+#: scripts/cloud_tools.gd
+msgid "Plane"
+msgstr "平面"
+
+#: scripts/cloud_tools.gd
+msgid "Click on a floor, a wall or a plate for its elevation and tilt."
+msgstr "點選地面、牆或板以檢視標高和傾斜度。"
+
+#: scripts/cloud_tools.gd
+msgid "Sphere"
+msgstr "球體"
+
+#: scripts/cloud_tools.gd
+msgid "Click on a spherical tank or on a head for its diameter."
+msgstr "點選球罐或封頭以檢視直徑。"
+
+#: scripts/cloud_tools.gd
+msgid "Separator vessel"
+msgstr "分離罐"
+
+#: scripts/cloud_tools.gd
+msgid "Tank"
+msgstr "儲罐"
+
+#: scripts/cloud_tools.gd
+msgid "Distillation column"
+msgstr "精餾塔"
+
+#: scripts/cloud_tools.gd
+msgid "Absorption column"
+msgstr "吸收塔"
+
+#: scripts/command_search.gd
+msgid "Left bar"
+msgstr "左側欄"
+
+#: scripts/command_search.gd
+msgid "Bottom row"
+msgstr "底部欄"
+
+#: scripts/command_search.gd
+msgid "%s, menu"
+msgstr "%s，選單"
+
+#: scripts/command_search.gd
+msgid "Place %s"
+msgstr "放置 %s"
+
+#: scripts/command_search.gd
+msgid "Equipment, %s"
+msgstr "裝置，%s"
+
+#: scripts/command_search.gd
+msgid "Line on the plant"
+msgstr "工廠中的管線"
+
+#: scripts/command_search.gd
+msgid "On the plant"
+msgstr "在工廠中"
+
+#: scripts/command_search.gd
+msgid "(edit mode)"
+msgstr "（編輯模式）"
+
+#: scripts/command_search.gd scripts/main.gd
+msgid "Simulation mode: the layout is locked. Press F3 to edit it."
+msgstr "模擬模式：佈局已鎖定。按 F3 進行編輯。"
+
+#: scripts/command_search.gd
+msgid "Search commands, equipment and tags"
+msgstr "搜尋命令、裝置和位號"
+
+#: scripts/control_room.gd
+msgid "CONTROL ROOM"
+msgstr "控制室"
+
+#: scripts/crew.gd
+msgid "Engineer %d"
+msgstr "工程師 %d"
+
+#: scripts/crew.gd
+msgid "Operator %d"
+msgstr "操作員 %d"
+
+#: scripts/crew.gd
+msgid "%s: alarm, reported to the control room"
+msgstr "%s：報警，已報告控制室"
+
+#: scripts/crew.gd
+msgid "%s: calculation error, to check"
+msgstr "%s：計算錯誤，待檢查"
+
+#: scripts/crew.gd
+msgid "%s: looked over, normal"
+msgstr "%s：已巡檢，正常"
+
+#: scripts/crew.gd
+msgid "%s: %s, normal"
+msgstr "%s：%s，正常"
+
+#: scripts/crew.gd
+msgid "Rounds and maintenance"
+msgstr "巡檢與維護"
+
+#: scripts/dock.gd
+msgid "Equipment"
+msgstr "裝置"
+
+#: scripts/dock.gd extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Site"
+msgstr "場地"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Layers"
+msgstr "圖層"
+
+#: scripts/dock.gd
+msgid "All labels"
+msgstr "全部標籤"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Values on the plant"
+msgstr "工廠中的數值"
+
+#: scripts/dock.gd
+msgid "Live gauges and twin labels"
+msgstr "即時儀表和孿生標籤"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Pipe rack"
+msgstr "管廊"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Grid"
+msgstr "網格"
+
+#: scripts/dock.gd
+msgid "Animation"
+msgstr "動畫"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Surroundings"
+msgstr "周邊環境"
+
+#: scripts/dock.gd
+msgid "Night"
+msgstr "夜晚"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Next weather"
+msgstr "下一種天氣"
+
+#: scripts/dock.gd scripts/environment.gd
+msgid "Sound"
+msgstr "聲音"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Edit mode"
+msgstr "編輯模式"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Selection"
+msgstr "選擇"
+
+#: scripts/dock.gd
+msgid "Open the editor"
+msgstr "開啟編輯器"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Frame the selection"
+msgstr "縮放到所選內容"
+
+#: scripts/dock.gd
+msgid "Ask the DWSIM Assistant"
+msgstr "詢問DWSIM助手"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Turn the selection"
+msgstr "旋轉所選內容"
+
+#: scripts/dock.gd
+msgid "Turn it back"
+msgstr "轉回"
+
+#: scripts/dock.gd
+msgid "Raise 0.5 m"
+msgstr "升高 0.5 m"
+
+#: scripts/dock.gd
+msgid "Lower 0.5 m"
+msgstr "降低 0.5 m"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Clear the selection"
+msgstr "清除選擇"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "View"
+msgstr "檢視"
+
+#: scripts/dock.gd
+msgid "Isometric, south-east"
+msgstr "等軸測，東南"
+
+#: scripts/dock.gd
+msgid "Isometric, south-west"
+msgstr "等軸測，西南"
+
+#: scripts/dock.gd
+msgid "Isometric, north-west"
+msgstr "等軸測，西北"
+
+#: scripts/dock.gd
+msgid "Isometric, north-east"
+msgstr "等軸測，東北"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Plan"
+msgstr "平面圖"
+
+#: scripts/dock.gd
+msgid "Front"
+msgstr "正檢視"
+
+#: scripts/dock.gd
+msgid "Right side"
+msgstr "右側檢視"
+
+#: scripts/dock.gd
+msgid "Turn 90 degrees left"
+msgstr "向左旋轉 90 度"
+
+#: scripts/dock.gd
+msgid "Turn 90 degrees right"
+msgstr "向右旋轉 90 度"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Fit the plant"
+msgstr "適合工廠"
+
+#: scripts/dock.gd
+msgid "Zoom in"
+msgstr "放大"
+
+#: scripts/dock.gd
+msgid "Zoom out"
+msgstr "縮小"
+
+#: scripts/dock.gd
+msgid "Labels hidden for lack of room"
+msgstr "因空間不足而隱藏的標籤"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Walk the plant (field operator)"
+msgstr "在工廠中行走（現場操作員）"
+
+#: scripts/dock.gd
+msgid "Flyby of the plant"
+msgstr "工廠飛越"
+
+#: scripts/dock.gd
+msgid "Follow a person"
+msgstr "跟隨一個人"
+
+#: scripts/dock.gd
+msgid "Chat with the DWSIM Assistant"
+msgstr "與 DWSIM 助手對話"
+
+#: scripts/dock.gd scripts/twin3d.gd
+msgid "Round from the twin"
+msgstr "來自孿生的巡檢"
+
+#: scripts/dock.gd
+msgid "Fold the panels down to their titles"
+msgstr "將面板摺疊到只顯示標題"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Search the commands, the equipment and the tags"
+msgstr "搜尋命令、裝置和位號"
+
+#: scripts/dock.gd
+msgid "Keys and mouse"
+msgstr "按鍵和滑鼠"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Connect nozzles"
+msgstr "連線管口"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Delete the selection"
+msgstr "刪除所選內容"
+
+#: scripts/dock.gd
+msgid "Undo"
+msgstr "撤銷"
+
+#: scripts/dock.gd
+msgid "Redo"
+msgstr "重做"
+
+#: scripts/dock.gd
+msgid "Demolish"
+msgstr "拆除"
+
+#: scripts/dock.gd scripts/site_builder.gd
+msgid "Site budget"
+msgstr "場地預算"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "The site around the plant"
+msgstr "工廠周圍的場地"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Rounds and maintenance log"
+msgstr "巡檢與維護日誌"
+
+#: scripts/dock.gd
+msgid "Show or hide the bars"
+msgstr "顯示或隱藏欄"
+
+#: scripts/dock.gd
+msgid "Edit mode: the layout can change. Click (or F3) to lock it."
+msgstr "編輯模式：佈局可以更改。點選（或按 F3）將其鎖定。"
+
+#: scripts/dock.gd
+msgid "Simulation mode: the layout is locked. Click (or F3) to edit it."
+msgstr "模擬模式：佈局已鎖定。點選（或按 F3）進行編輯。"
+
+#: scripts/dock.gd
+msgid "Edit mode only: F3 (or the lock at the bottom) unlocks the layout."
+msgstr "僅限編輯模式：按 F3（或底部的鎖）可解鎖佈局。"
+
+#: scripts/dock.gd
+msgid "Search equipment (name or function)"
+msgstr "搜尋裝置（名稱或功能）"
+
+#: scripts/environment.gd
+msgid "s per unit"
+msgstr "秒/單位"
+
+#: scripts/environment.gd
+msgid "Hour"
+msgstr "小時"
+
+#: scripts/environment.gd
+msgid "Brightness"
+msgstr "亮度"
+
+#: scripts/environment.gd
+msgid "Contrast"
+msgstr "對比度"
+
+#: scripts/environment.gd
+msgid "Day cycle"
+msgstr "日夜迴圈"
+
+#: scripts/environment.gd
+msgid "Weather"
+msgstr "天氣"
+
+#: scripts/environment.gd
+msgid "Quality"
+msgstr "質量"
+
+#: scripts/environment.gd
+msgid "Style"
+msgstr "風格"
+
+#: scripts/environment.gd
+msgid "Mascot"
+msgstr "吉祥物"
+
+#: scripts/environment.gd
+msgid "Labels"
+msgstr "標籤"
+
+#: scripts/environment.gd
+msgid "HDR display"
+msgstr "HDR 顯示"
+
+#: scripts/environment.gd
+msgid "Flow"
+msgstr "流量"
+
+#: scripts/environment.gd
+msgid "Flow speed"
+msgstr "流動速度"
+
+#: scripts/environment.gd
+msgid "Flyby stop"
+msgstr "飛越停留"
+
+#: scripts/environment.gd
+msgid "Makes the whole picture brighter or darker, by day and by night."
+msgstr "使整個畫面更亮或更暗，白天和夜晚都適用。"
+
+#: scripts/environment.gd
+msgid "Sets the light and dark parts of the picture further apart (more contrast) or closer together (less)."
+msgstr "使畫面的亮部與暗部相距更遠（對比度更高）或更近（對比度更低）。"
+
+#: scripts/environment.gd
+msgid "24 h in 4 min"
+msgstr "24 h 壓縮為 4 min"
+
+#: scripts/environment.gd
+msgid "Stylized draws the people and the site with low-poly models; Realistic draws the people with realistic models."
+msgstr "「風格化」用低多邊形模型繪製人物和場地；「寫實」用寫實模型繪製人物。"
+
+#: scripts/environment.gd
+msgid "name"
+msgstr "名稱"
+
+#: scripts/environment.gd
+msgid "The name on the mascot's badge and over its house."
+msgstr "吉祥物胸牌和狗屋上的名字。"
+
+#: scripts/environment.gd
+msgid "A pet that lives in a doghouse by the control room door."
+msgstr "住在控制室門邊狗屋裡的寵物。"
+
+#: scripts/environment.gd
+msgid "PPE"
+msgstr "防護裝備"
+
+#: scripts/environment.gd
+msgid "A small hard hat, a high-visibility vest and a badge on its collar."
+msgstr "一頂小安全帽、一件高可見度背心和項圈上的一塊牌子。"
+
+#: scripts/environment.gd
+msgid "all (L)"
+msgstr "全部 (L)"
+
+#: scripts/environment.gd
+msgid "Shows the tag of every item. When it is off, only the selected items show their tags."
+msgstr "顯示每個專案的位號。關閉時，只有選中的專案顯示位號。"
+
+#: scripts/environment.gd scripts/point_cloud.gd
+msgid "on"
+msgstr "開"
+
+#: scripts/environment.gd
+msgid "not on this display"
+msgstr "此顯示器不支援"
+
+#: scripts/environment.gd
+msgid "Sends the picture to the display in high dynamic range, so lamps, flames and the sun can be brighter than white."
+msgstr "以高動態範圍向顯示器輸出畫面，使燈、火焰和太陽可以比白色更亮。"
+
+#: scripts/environment.gd
+msgid "Draws the flow moving along the lines, at the velocity and with the phases of each one."
+msgstr "繪製沿管線移動的流動，速度和相態與各管線一致。"
+
+#: scripts/environment.gd
+msgid "How strong the flow shows over the pipes."
+msgstr "流動在管道上顯示的強度。"
+
+#: scripts/environment.gd
+msgid "How fast the fastest flow of the plant moves on the screen. The other phases move in proportion to their velocities."
+msgstr "工廠中最快流動在螢幕上的移動速度。其他相態按各自速度的比例移動。"
+
+#: scripts/environment.gd
+msgctxt "weather"
+msgid "Clear"
+msgstr "晴"
+
+#: scripts/environment.gd
+msgctxt "weather"
+msgid "Cloudy"
+msgstr "多雲"
+
+#: scripts/environment.gd
+msgctxt "weather"
+msgid "Rain"
+msgstr "雨"
+
+#: scripts/environment.gd
+msgctxt "weather"
+msgid "Storm"
+msgstr "暴風雨"
+
+#: scripts/environment.gd
+msgctxt "weather"
+msgid "Snow"
+msgstr "雪"
+
+#: scripts/environment.gd
+msgctxt "weather"
+msgid "Fog"
+msgstr "霧"
+
+#: scripts/environment.gd
+msgid "Low"
+msgstr "低"
+
+#: scripts/environment.gd
+msgid "Medium"
+msgstr "中等"
+
+#: scripts/environment.gd
+msgid "High"
+msgstr "高"
+
+#: scripts/environment.gd
+msgid "Stylized"
+msgstr "風格化"
+
+#: scripts/environment.gd
+msgid "Realistic"
+msgstr "寫實"
+
+#: scripts/field_connect.gd
+msgid "Computer"
+msgstr "計算機"
+
+#: scripts/field_connect.gd
+msgid "Screen name"
+msgstr "螢幕名稱"
+
+#: scripts/field_connect.gd
+msgid "Your name"
+msgstr "您的姓名"
+
+#: scripts/field_connect.gd
+msgid "Password"
+msgstr "密碼"
+
+#: scripts/field_connect.gd
+msgid "Control room screen"
+msgstr "控制室螢幕"
+
+#: scripts/field_connect.gd scripts/field_station.gd
+msgid "Field station"
+msgstr "現場站"
+
+#: scripts/field_connect.gd
+msgid "Connect to the simulation DWSIM runs on another computer, to watch it. Its 3D window shows the address and the password under Screens."
+msgstr "連線到 DWSIM 在另一臺計算機上執行的模擬，以便觀看。該 DWSIM 的 3D 視窗在「螢幕」下顯示地址和密碼。"
+
+#: scripts/field_connect.gd
+msgid "Connect to the simulation the board operator runs in DWSIM. The board's 3D window shows the address and the password under Field station."
+msgstr "連線到當班操作員在 DWSIM 中執行的模擬。該控制台的 3D 視窗在「現場站」下顯示地址和密碼。"
+
+#: scripts/field_connect.gd
+msgid "Port"
+msgstr "埠"
+
+#: scripts/field_connect.gd
+msgid "Encrypted (TLS)"
+msgstr "加密 (TLS)"
+
+#: scripts/field_connect.gd
+msgid "When DWSIM started them with TLS. Copy link.crt from DWSIM's computer and start this window with --tls-cert=link.crt to check its certificate too."
+msgstr "當 DWSIM 使用 TLS 啟動它們時適用。從 DWSIM 所在計算機複製 link.crt，並使用 --tls-cert=link.crt 啟動此視窗，以同時驗證其證書。"
+
+#: scripts/field_connect.gd
+msgid "Connect"
+msgstr "連線"
+
+#: scripts/field_connect.gd
+msgid "Type the computer, the screen's name and the password."
+msgstr "請輸入計算機、螢幕名稱和密碼。"
+
+#: scripts/field_connect.gd
+msgid "Type the computer, your name and the password."
+msgstr "請輸入計算機、您的姓名和密碼。"
+
+#: scripts/field_connect.gd
+msgid "Connecting..."
+msgstr "正在連線..."
+
+#: scripts/field_mode.gd
+msgid "W A S D walk, Shift runs, E: valve or dial, T: radio, P: PPE at the door, right mouse looks, wheel zooms, Esc leaves"
+msgstr "W A S D 行走，Shift 奔跑，E：閥門或錶盤，T：對講，P：門口防護裝備，滑鼠右鍵環視，滾輪縮放，Esc 退出"
+
+#: scripts/field_ops.gd
+msgid "%s bypass"
+msgstr "%s 旁通"
+
+#: scripts/field_ops.gd
+msgid "%s: %d %%   W / S turn it open or shut, E or Esc lets go"
+msgstr "%s：%d %%   W / S 開啟或關閉，E 或 Esc 鬆開"
+
+#: scripts/field_ops.gd
+msgid "E: read %s"
+msgstr "E：讀取 %s"
+
+#: scripts/field_ops.gd
+msgid "E: turn %s"
+msgstr "E：轉動 %s"
+
+#: scripts/field_ops.gd
+msgid "%s: type what the gauge in the plant reads"
+msgstr "%s：輸入工廠中儀表的讀數"
+
+#: scripts/field_ops.gd
+msgid "%s: type a number"
+msgstr "%s：輸入一個數字"
+
+#: scripts/field_ops.gd
+msgid "Value on the dial, then Enter"
+msgstr "輸入錶盤上的值，然後按 Enter"
+
+#: scripts/field_ops.gd
+msgid "Round log"
+msgstr "巡檢記錄"
+
+#: scripts/field_ops.gd
+msgid "(nothing yet)"
+msgstr "（暫無）"
+
+#: scripts/field_ppe.gd
+msgid "H2S AREA"
+msgstr "H2S 區域"
+
+#: scripts/field_ppe.gd
+msgid "NOISE AREA"
+msgstr "噪聲區域"
+
+#: scripts/field_ppe.gd
+msgid "PPE AREA"
+msgstr "防護裝備區域"
+
+#: scripts/field_ppe.gd
+msgid "H2S area"
+msgstr "H2S 區域"
+
+#: scripts/field_ppe.gd
+msgid "Noise area"
+msgstr "噪聲區域"
+
+#: scripts/field_ppe.gd
+msgid "PPE area"
+msgstr "防護裝備區域"
+
+#: scripts/field_ppe.gd
+msgid "%s: you have what it asks for"
+msgstr "%s：您已具備所要求的裝備"
+
+#: scripts/field_ppe.gd
+msgid "%s. Missing: %s"
+msgstr "%s。缺少：%s"
+
+#: scripts/field_ppe.gd
+msgid "The protective equipment is changed at the control room door"
+msgstr "防護裝備在控制室門口更換"
+
+#: scripts/field_ppe.gd
+msgid "Protective equipment for the field"
+msgstr "現場防護裝備"
+
+#: scripts/field_ppe.gd
+msgid "Go out"
+msgstr "外出"
+
+#: scripts/field_ppe.gd
+msgid "Helmet"
+msgstr "安全帽"
+
+#: scripts/field_ppe.gd
+msgid "Safety glasses"
+msgstr "防護眼鏡"
+
+#: scripts/field_ppe.gd
+msgid "High-visibility vest"
+msgstr "高可見度背心"
+
+#: scripts/field_ppe.gd
+msgid "Cotton gloves"
+msgstr "棉手套"
+
+#: scripts/field_ppe.gd
+msgid "H2S gas detector"
+msgstr "H2S 氣體檢測儀"
+
+#: scripts/field_ppe.gd
+msgid "Ear protection"
+msgstr "護耳器"
+
+#: scripts/field_radio.gd
+msgid "You"
+msgstr "您"
+
+#: scripts/field_radio.gd
+msgid "Board"
+msgstr "控制台"
+
+#: scripts/field_radio.gd
+msgid "Radio to the board"
+msgstr "對講呼叫控制台"
+
+#: scripts/field_radio.gd
+msgid "Or type a message, then Enter (Esc closes)"
+msgstr "或輸入訊息，然後按 Enter（Esc 關閉）"
+
+#: scripts/field_radio.gd
+msgid "On my way."
+msgstr "正在趕去。"
+
+#: scripts/field_radio.gd
+msgid "In the area."
+msgstr "已到該區域。"
+
+#: scripts/field_radio.gd
+msgid "Valve opened."
+msgstr "閥門已開啟。"
+
+#: scripts/field_radio.gd
+msgid "Valve closed."
+msgstr "閥門已關閉。"
+
+#: scripts/field_radio.gd
+msgid "Reading taken."
+msgstr "已讀數。"
+
+#: scripts/field_radio.gd
+msgid "I see a leak."
+msgstr "我看到洩漏。"
+
+#: scripts/field_radio.gd
+msgid "Say again, please."
+msgstr "請再說一遍。"
+
+#: scripts/field_radio.gd
+msgid "Copy."
+msgstr "收到。"
+
+#: scripts/field_station.gd
+msgid "Screens connect at %s: %s watching."
+msgstr "螢幕在 %s 連線：%s 正在觀看。"
+
+#: scripts/field_station.gd
+msgid "Screens connect at %s; none yet."
+msgstr "螢幕在 %s 連線；暫無已連線的螢幕。"
+
+#: scripts/field_station.gd
+msgid "TLS certificate %s, fingerprint %s."
+msgstr "TLS 證書 %s，指紋 %s。"
+
+#: scripts/field_station.gd
+msgid "%s is in the field (connect at %s)."
+msgstr "%s 在現場（連線地址 %s）。"
+
+#: scripts/field_station.gd
+msgid "The field operator"
+msgstr "現場操作員"
+
+#: scripts/field_station.gd
+msgid "Waiting for the field operator at %s."
+msgstr "正在 %s 等待現場操作員。"
+
+#: scripts/field_station.gd
+msgid "Open the 3D window from DWSIM to start the screens."
+msgstr "請從 DWSIM 開啟 3D 視窗以啟動螢幕。"
+
+#: scripts/field_station.gd
+msgid "Open the 3D window from DWSIM to start a field station."
+msgstr "請從 DWSIM 開啟 3D 視窗以啟動現場站。"
+
+#: scripts/field_station.gd
+msgid "The port the field operator's 3D window connects to."
+msgstr "現場操作員的 3D 視窗所連線的埠。"
+
+#: scripts/field_station.gd
+msgid "password"
+msgstr "密碼"
+
+#: scripts/field_station.gd
+msgid "The password the field operator types (4 characters or more)."
+msgstr "現場操作員輸入的密碼（4 個字元或更多）。"
+
+#: scripts/field_station.gd
+msgid "Start"
+msgstr "啟動"
+
+#: scripts/field_station.gd
+msgid "Lets the 3D window of a field operator on another computer connect to this simulation over the network."
+msgstr "允許另一臺計算機上現場操作員的 3D 視窗通過網路連線到此模擬。"
+
+#: scripts/field_station.gd
+msgid "Screens"
+msgstr "螢幕"
+
+#: scripts/field_station.gd
+msgid "The port the screens of the control room connect to."
+msgstr "控制室螢幕所連線的埠。"
+
+#: scripts/field_station.gd
+msgid "The password the screens use (4 characters or more)."
+msgstr "螢幕使用的密碼（4 個字元或更多）。"
+
+#: scripts/field_station.gd
+msgid "TLS"
+msgstr "TLS"
+
+#: scripts/field_station.gd
+msgid "Encrypts the link to the screens with DWSIM's own certificate."
+msgstr "使用 DWSIM 自帶的證書加密與螢幕的連線。"
+
+#: scripts/field_station.gd
+msgid "Lets read-only 3D windows on other computers (the screens of a control room) watch this simulation."
+msgstr "允許其他計算機上的只讀 3D 視窗（控制室的螢幕）觀看此模擬。"
+
+#: scripts/flyby.gd
+msgid "Unit %d of %d, in process order"
+msgstr "單元 %d / %d，按工藝順序"
+
+#: scripts/follow_cam.gd
+msgid "a person"
+msgstr "一個人"
+
+#: scripts/follow_cam.gd
+msgid "Following %s (J: next, Shift+J: third person, Esc: back)"
+msgstr "正在跟隨 %s（J：下一個，Shift+J：第三人稱，Esc：返回）"
+
+#: scripts/follow_cam.gd
+msgid "Following %s (J: next, Shift+J: first person, Esc: back)"
+msgstr "正在跟隨 %s（J：下一個，Shift+J：第一人稱，Esc：返回）"
+
+#: scripts/follow_cam.gd
+msgid "Nobody is out on the plant now. The rounds and the maintenance jobs (K) bring people out."
+msgstr "目前工廠裡沒有人在外面。巡檢和維護工作 (K) 會讓人員出來。"
+
+#: scripts/follow_cam.gd
+msgid "First person"
+msgstr "第一人稱"
+
+#: scripts/follow_cam.gd
+msgid "Third person"
+msgstr "第三人稱"
+
+#: scripts/follow_cam.gd
+msgid "The person went back inside, and nobody else is out on the plant."
+msgstr "該人員已回到室內，工廠裡也沒有其他人在外面。"
+
+#: scripts/layout_editor.gd
+msgid "Turn -90"
+msgstr "旋轉 -90"
+
+#: scripts/layout_editor.gd
+msgid "Turn +90"
+msgstr "旋轉 +90"
+
+#: scripts/layout_editor.gd
+msgid "Follow drawing"
+msgstr "跟隨圖紙"
+
+#: scripts/layout_editor.gd
+msgid "Size from flowsheet"
+msgstr "流程圖尺寸"
+
+#: scripts/layout_editor.gd
+msgid "Align X"
+msgstr "對齊 X"
+
+#: scripts/layout_editor.gd
+msgid "Align Y"
+msgstr "對齊 Y"
+
+#: scripts/layout_editor.gd
+msgid "Align elevation"
+msgstr "對齊標高"
+
+#: scripts/layout_editor.gd
+msgid "Place (m)"
+msgstr "位置 (m)"
+
+#: scripts/layout_editor.gd
+msgid "Tag"
+msgstr "標籤"
+
+#: scripts/layout_editor.gd
+msgid "Size (m)"
+msgstr "尺寸 (m)"
+
+#: scripts/layout_editor.gd
+msgid "Kept in the 3D model"
+msgstr "保留在 3D 模型中"
+
+#: scripts/layout_editor.gd
+msgid "From the flowsheet (kept once placed)"
+msgstr "來自流程圖（放置後保留）"
+
+#: scripts/link.gd
+msgid "TLS, certificate checked"
+msgstr "TLS，已驗證證書"
+
+#: scripts/link.gd
+msgid "TLS, certificate not checked"
+msgstr "TLS，未驗證證書"
+
+#: scripts/live.gd
+msgid "%s  %s to %s %s at the optimum"
+msgstr "%s  %s 到 %s %s，最優點"
+
+#: scripts/live.gd
+msgid "max %s"
+msgstr "最大 %s"
+
+#: scripts/live.gd
+msgid "min %s"
+msgstr "最小 %s"
+
+#: scripts/live.gd
+msgid "%s  at its limit (%s %s) at the optimum"
+msgstr "%s  最優點處於其極限 (%s %s)"
+
+#: scripts/live.gd
+msgid "%s  ~%s %s (model)"
+msgstr "%s  ~%s %s（模型）"
+
+#: scripts/live.gd
+msgid "reconciled %s (%.1f sigmas)"
+msgstr "已協調 %s（%.1f 個 sigma）"
+
+#: scripts/live.gd
+msgid "suspect (reconciliation)"
+msgstr "可疑（協調）"
+
+#: scripts/live.gd
+msgid "+%d more"
+msgstr "另有 %d 個"
+
+#: scripts/live.gd
+msgid "%s  %.0f %% of nominal"
+msgstr "%s  佔額定值的 %.0f %%"
+
+#: scripts/live.gd
+msgid "%s  %.0f %% of nominal (waiting)"
+msgstr "%s  佔額定值的 %.0f %%（等待中）"
+
+#: scripts/live.gd
+msgid "(now %s)"
+msgstr "（當前 %s）"
+
+#: scripts/live.gd
+msgid "at its limit"
+msgstr "達到極限"
+
+#: scripts/live.gd
+msgid "No history yet"
+msgstr "暫無歷史"
+
+#: scripts/live.gd
+msgid "plant"
+msgstr "工廠"
+
+#: scripts/live.gd scripts/plant_model.gd
+msgid "model"
+msgstr "模型"
+
+#: scripts/live.gd
+msgid "forecast"
+msgstr "預測"
+
+#: scripts/live.gd
+msgid "what-if"
+msgstr "假設分析"
+
+#: scripts/live.gd
+msgid "%s  -  plant and model"
+msgstr "%s  -  工廠與模型"
+
+#: scripts/live.gd
+msgid "%s  -  trend"
+msgstr "%s  -  趨勢"
+
+#: scripts/main.gd
+msgid "(label)"
+msgstr "（標籤）"
+
+#: scripts/main.gd
+msgid "%d more: zoom in to see them"
+msgstr "還有 %d 個：放大以檢視"
+
+#: scripts/main.gd
+msgid "about %s"
+msgstr "約 %s"
+
+#: scripts/main.gd
+msgid "Tell me what %s does in the process, how it is doing in the simulation and what I should check about it."
+msgstr "請告訴我 %s 在工藝中的作用、它在模擬中的表現，以及我應該檢查它的哪些方面。"
+
+#: scripts/main.gd
+msgid "Give me an overview of the plant and tell me what I should check."
+msgstr "請概述一下工廠，並告訴我應該檢查什麼。"
+
+#: scripts/main.gd
+msgid "Ask the assistant about %s (Shift+Enter), in a chat panel of this window (F12 opens it too)."
+msgstr "在本視窗的聊天面板中向助手詢問關於%s的問題（Shift+Enter，按F12也可開啟）。"
+
+#: scripts/main.gd
+msgid "Ask the assistant about the plant (Shift+Enter), in a chat panel of this window (F12 opens it too)."
+msgstr "在本視窗的聊天面板中向助手詢問關於裝置的問題（Shift+Enter，按F12也可開啟）。"
+
+#: scripts/main.gd
+msgid "Ask the assistant about %s (Shift+Enter), in the DWSIM window."
+msgstr "在DWSIM視窗中向助手詢問關於%s的問題（Shift+Enter）。"
+
+#: scripts/main.gd
+msgid "Ask the assistant about the plant (Shift+Enter), in the DWSIM window."
+msgstr "在DWSIM視窗中向助手詢問關於裝置的問題（Shift+Enter）。"
+
+#: scripts/main.gd
+msgid "Field station: %s  (%s)"
+msgstr "現場站：%s  (%s)"
+
+#: scripts/main.gd
+msgid "Control room: %s  (%s)%s"
+msgstr "控制室：%s  (%s)%s"
+
+#: scripts/main.gd
+msgid "%d items, %d lines"
+msgstr "%d 個專案，%d 條線路"
+
+#: scripts/main.gd
+msgid "plant model %s"
+msgstr "裝置模型 %s"
+
+#: scripts/main.gd
+msgid "(loading)"
+msgstr "（正在載入）"
+
+#: scripts/main.gd
+msgid "(file not found)"
+msgstr "（未找到檔案）"
+
+#: scripts/main.gd
+msgid "%d warnings"
+msgstr "%d 條警告"
+
+#: scripts/main.gd
+msgid "and %d more selected"
+msgstr "另有 %d 個已選中"
+
+#: scripts/main.gd
+msgid "The DWSIM Assistant opened in the DWSIM window with your question."
+msgstr "DWSIM 助手已在 DWSIM 視窗中開啟，並帶有您的問題。"
+
+#: scripts/main.gd
+msgid "There is no unit to fly over."
+msgstr "沒有可以飛越的單元。"
+
+#: scripts/main.gd
+msgid "This DWSIM doesn't have the DWSIM Assistant."
+msgstr "此 DWSIM 不包含 DWSIM 助手。"
+
+#: scripts/main.gd
+msgid "This line belongs to its item; open the item's editor."
+msgstr "此線路屬於它所在的專案，請開啟該專案的編輯器。"
+
+#: scripts/main.gd
+msgid "A field station or a screen of the control room does not edit the plant."
+msgstr "現場站或控制室的螢幕不會編輯裝置。"
+
+#: scripts/main.gd
+msgid "The connection to DWSIM closed. Check the computer, the port and the password, and that the field station runs there."
+msgstr "與 DWSIM 的連線已關閉。請檢查計算機、埠和密碼，並確認現場站正在那裡執行。"
+
+#: scripts/main.gd
+msgid "Settings"
+msgstr "設定"
+
+#: scripts/main.gd
+msgid "DWSIM 3D Designer/Viewer"
+msgstr "DWSIM 3D Designer/Viewer"
+
+#: scripts/main.gd
+msgid "DWSIM 3D Designer/Viewer - recording a flyby"
+msgstr "DWSIM 3D Designer/Viewer - 正在錄製飛越"
+
+#: scripts/main.gd
+msgid "Equipment can be moved, turned, added, connected and deleted. Click (or F3) to go back to simulation mode."
+msgstr "裝置可以移動、旋轉、新增、連線和刪除。單擊（或按 F3）可返回模擬模式。"
+
+#: scripts/main.gd
+msgid "The layout is locked, so that a drag moves the view and does not move the equipment. Click (or F3) to edit the layout."
+msgstr "佈局已鎖定，因此拖動會移動檢視而不是裝置。單擊（或按 F3）可編輯佈局。"
+
+#: scripts/main.gd
+msgid "Open every panel again"
+msgstr "重新開啟所有面板"
+
+#: scripts/main.gd
+msgid "Fold every panel down to its title, to see more of the plant"
+msgstr "將所有面板摺疊到只剩標題，以便看到更多裝置"
+
+#: scripts/main.gd
+msgid "Fold this panel"
+msgstr "摺疊此面板"
+
+#: scripts/main.gd
+msgid "Open this panel"
+msgstr "開啟此面板"
+
+#: scripts/main.gd
+msgid "Close the 3D window?"
+msgstr "關閉 3D 視窗嗎？"
+
+#: scripts/main.gd
+msgid "DWSIM 3D"
+msgstr "DWSIM 3D"
+
+#: scripts/main.gd
+msgid "Isometric views"
+msgstr "等軸測檢視"
+
+#: scripts/main.gd
+msgid "Front / right side"
+msgstr "正面 / 右側"
+
+#: scripts/main.gd
+msgid "Turn 90 degrees"
+msgstr "旋轉 90 度"
+
+#: scripts/main.gd
+msgid "Move the view (Shift or Alt: turn it)"
+msgstr "移動檢視（Shift 或 Alt：旋轉）"
+
+#: scripts/main.gd
+msgid "Move the plant / zoom, when the selection stays put (Shift: turn and tilt, Ctrl+↑↓: up and down)"
+msgstr "移動裝置 / 縮放，當選擇保持不動時（Shift：旋轉和傾斜，Ctrl+↑↓：上升和下降）"
+
+#: scripts/main.gd
+msgid "Drag the ground"
+msgstr "拖動地面"
+
+#: scripts/main.gd
+msgid "Open the editor (Enter too)"
+msgstr "開啟編輯器（也可按 Enter）"
+
+#: scripts/main.gd
+msgid "Ask the DWSIM Assistant about the selection (or the plant)"
+msgstr "就所選內容（或裝置）向 DWSIM 助手提問"
+
+#: scripts/main.gd
+msgid "Chat with the DWSIM Assistant in this window"
+msgstr "在本視窗中與 DWSIM 助手聊天"
+
+#: scripts/main.gd
+msgid "Double click"
+msgstr "雙擊"
+
+#: scripts/main.gd
+msgid "Edit mode (F3)"
+msgstr "編輯模式 (F3)"
+
+#: scripts/main.gd
+msgid "Edit mode on / off"
+msgstr "編輯模式 開 / 關"
+
+#: scripts/main.gd
+msgid "Equipment menu (the palette)"
+msgstr "裝置選單（面板）"
+
+#: scripts/main.gd
+msgid "Site menu (build the site)"
+msgstr "廠區選單（建造廠區）"
+
+#: scripts/main.gd
+msgid "Move on a 0.5 m grid (Alt: free)"
+msgstr "在 0.5 m 網格上移動（Alt：自由）"
+
+#: scripts/main.gd
+msgid "Nudge the selection 0.5 m (Shift: 0.1 m)"
+msgstr "微移所選內容 0.5 m（Shift：0.1 m）"
+
+#: scripts/main.gd
+msgid "Raise / lower 0.5 m"
+msgstr "升高 / 降低 0.5 m"
+
+#: scripts/main.gd
+msgid "Undo / redo"
+msgstr "撤銷 / 重做"
+
+#: scripts/main.gd
+msgid "Drag"
+msgstr "拖動"
+
+#: scripts/main.gd
+msgid "Arrows"
+msgstr "方向鍵"
+
+#: scripts/main.gd
+msgid "Modes"
+msgstr "模式"
+
+#: scripts/main.gd
+msgid "Flyby of the plant (Esc stops)"
+msgstr "裝置飛越（Esc 停止）"
+
+#: scripts/main.gd
+msgid "Follow a person / first or third person (Esc: back)"
+msgstr "跟隨一個人 / 第一人稱或第三人稱（Esc：返回）"
+
+#: scripts/main.gd
+msgid "All labels (else the selected ones)"
+msgstr "所有標籤（否則為所選標籤）"
+
+#: scripts/main.gd
+msgid "Live gauges, twin labels and trends"
+msgstr "即時儀表、孿生標籤和趨勢"
+
+#: scripts/main.gd
+msgid "Animation on / off"
+msgstr "動畫 開 / 關"
+
+#: scripts/main.gd
+msgid "Noon / night"
+msgstr "正午 / 夜晚"
+
+#: scripts/main.gd
+msgid "Sound on / off"
+msgstr "聲音 開 / 關"
+
+#: scripts/main.gd
+msgid "This help"
+msgstr "此幫助"
+
+#: scripts/maintenance.gd
+msgid "work order from the twin, %s at %.0f %% of nominal"
+msgstr "來自孿生的工單，%s 為標稱值的 %.0f %%"
+
+#: scripts/maintenance.gd
+msgid "Maintenance %d"
+msgstr "維護 %d"
+
+#: scripts/maintenance.gd
+msgid "%s: %s, done"
+msgstr "%s：%s，已完成"
+
+#: scripts/maintenance.gd
+msgid "welding"
+msgstr "焊接"
+
+#: scripts/maintenance.gd
+msgid "grinding"
+msgstr "打磨"
+
+#: scripts/maintenance.gd
+msgid "hammering"
+msgstr "錘擊"
+
+#: scripts/maintenance.gd
+msgid "bolting"
+msgstr "緊固螺栓"
+
+#: scripts/maintenance.gd
+msgid "welding a pipe support"
+msgstr "正在焊接管道支架"
+
+#: scripts/maintenance.gd
+msgid "grinding a weld"
+msgstr "正在打磨焊縫"
+
+#: scripts/maintenance.gd
+msgid "straightening a bracket"
+msgstr "正在校直支架"
+
+#: scripts/maintenance.gd
+msgid "tightening the flange bolts"
+msgstr "正在擰緊法蘭螺栓"
+
+#: scripts/mascot.gd
+msgid "Shiba Inu"
+msgstr "柴犬"
+
+#: scripts/mascot.gd
+msgid "Cat (calico)"
+msgstr "貓（三花貓）"
+
+#: scripts/model_review.gd
+msgid "%d equipment groups: %d chosen, %d proposed."
+msgstr "%d 個裝置組：已選 %d 個，建議 %d 個。"
+
+#: scripts/model_review.gd
+msgid "%.1f m long, %.2f m across, %d island"
+msgstr "長 %.1f m，寬 %.2f m，%d 個孤島"
+
+#: scripts/model_review.gd
+msgid "%.1f m long, %.2f m across, %d islands"
+msgstr "長 %.1f m，寬 %.2f m，%d 個孤島"
+
+#: scripts/model_review.gd
+msgid "Stands for [b]%s[/b]"
+msgstr "代表 [b]%s[/b]"
+
+#: scripts/model_review.gd
+msgid "Proposed: %s, %d %% sure (%s)"
+msgstr "建議：%s，把握度 %d %%（%s）"
+
+#: scripts/model_review.gd
+msgid "%d groups selected"
+msgstr "已選中 %d 個組"
+
+#: scripts/model_review.gd
+msgid "%d island picked to split off"
+msgstr "已選擇 %d 個孤島進行拆分"
+
+#: scripts/model_review.gd
+msgid "%d islands picked to split off"
+msgstr "已選擇 %d 個孤島進行拆分"
+
+#: scripts/model_review.gd
+msgid "Import a plant model first."
+msgstr "請先匯入裝置模型。"
+
+#: scripts/model_review.gd
+msgid "Open the 3D window from DWSIM to change the plant model."
+msgstr "請從 DWSIM 開啟 3D 視窗以更改裝置模型。"
+
+#: scripts/model_review.gd
+msgid "Select one group."
+msgstr "請選擇一個組。"
+
+#: scripts/model_review.gd
+msgid "Pick a connection in the list."
+msgstr "請在列表中選擇一個連線。"
+
+#: scripts/model_review.gd
+msgid "Select the islands or the group to cut."
+msgstr "請選擇要切割的孤島或組。"
+
+#: scripts/model_review.gd
+msgid "Accept"
+msgstr "接受"
+
+#: scripts/model_review.gd
+msgid "The group stands for the object the matching proposes."
+msgstr "該組將代表匹配所建議的物件。"
+
+#: scripts/model_review.gd
+msgid "The group stops standing for a flowsheet object."
+msgstr "該組不再代表流程圖中的物件。"
+
+#: scripts/model_review.gd
+msgid "Create in flowsheet"
+msgstr "在流程圖中建立"
+
+#: scripts/model_review.gd
+msgid "Adds a flowsheet object of the group's kind, where the group stands, and the group stands for it."
+msgstr "在該組所在位置新增一個與該組型別相同的流程圖物件，並使該組代表它。"
+
+#: scripts/model_review.gd
+msgid "Assign"
+msgstr "指定"
+
+#: scripts/model_review.gd
+msgid "The selected group stands for the object chosen here (instead of the one it had)."
+msgstr "所選組將代表此處選擇的物件（而不是原來的物件）。"
+
+#: scripts/model_review.gd
+msgid "Add"
+msgstr "新增"
+
+#: scripts/model_review.gd
+msgid "The selected group stands for the object chosen here too, as when the flowsheet draws one exchanger as two objects."
+msgstr "所選組也將代表此處選擇的物件，例如流程圖把一臺換熱器畫成兩個物件的情況。"
+
+#: scripts/model_review.gd
+msgid "Set role"
+msgstr "設定角色"
+
+#: scripts/model_review.gd
+msgid "What the selected groups are: equipment, piping, structure, civil (scenery) or hidden."
+msgstr "所選組是什麼：裝置、管道、結構、土建（場景）或隱藏。"
+
+#: scripts/model_review.gd
+msgid "Join"
+msgstr "合併"
+
+#: scripts/model_review.gd
+msgid "The selected groups become one."
+msgstr "所選組合併為一個組。"
+
+#: scripts/model_review.gd
+msgid "Split"
+msgstr "拆分"
+
+#: scripts/model_review.gd
+msgid "The islands picked with Alt+click become a group of their own."
+msgstr "用 Alt+單擊選擇的孤島將成為單獨的組。"
+
+#: scripts/model_review.gd
+msgid "Back to the plant."
+msgstr "返回裝置。"
+
+#: scripts/model_review.gd
+msgid "Cut"
+msgstr "切割"
+
+#: scripts/model_review.gd
+msgid "Cuts the selected islands (or the selected groups) by the plane: what lies beyond it becomes new islands, for a scan or a fused mesh that one region kept together."
+msgstr "用平面切割所選孤島（或所選組）：平面另一側的部分成為新的孤島，適用於某個區域被掃描或融合網格連在一起的情況。"
+
+#: scripts/model_review.gd
+msgid "Connect ->"
+msgstr "連線 ->"
+
+#: scripts/model_review.gd
+msgid "Adds a stream from the first object to the second."
+msgstr "新增一條從第一個物件到第二個物件的物流。"
+
+#: scripts/model_review.gd
+msgid "Connect <-"
+msgstr "連線 <-"
+
+#: scripts/model_review.gd
+msgid "Adds a stream from the second object to the first."
+msgstr "新增一條從第二個物件到第一個物件的物流。"
+
+#: scripts/model_review.gd
+msgid "pipes"
+msgstr "管道"
+
+#: scripts/model_review.gd
+msgid "structure"
+msgstr "結構"
+
+#: scripts/model_review.gd
+msgid "civil"
+msgstr "土建"
+
+#: scripts/model_review.gd
+msgid "Plant model review"
+msgstr "裝置模型檢查"
+
+#: scripts/model_review.gd
+msgid "Horizontal"
+msgstr "臥式"
+
+#: scripts/model_review.gd
+msgid "Across X"
+msgstr "垂直於 X"
+
+#: scripts/model_review.gd
+msgid "Across Y"
+msgstr "垂直於 Y"
+
+#: scripts/model_review.gd
+msgid "The plane of the cut: level, or upright across the X or the Y axis of the plant."
+msgstr "切割平面：水平，或豎直並垂直於裝置的 X 軸或 Y 軸。"
+
+#: scripts/model_review.gd
+msgid "Where the plane goes across the selection."
+msgstr "平面穿過所選內容的位置。"
+
+#: scripts/model_review.gd
+msgid "Missing connections (a pipe of the model, no stream)"
+msgstr "缺失的連線（模型中有管道，但沒有物流）"
+
+#: scripts/model_review.gd
+msgid "Click: a group. Ctrl+click: more groups. Alt+click: single islands. Double click: frame. Cut: the plane splits the selection."
+msgstr "單擊：一個組。Ctrl+單擊：更多組。Alt+單擊：單個孤島。雙擊：框選。切割：平面分割所選內容。"
+
+#: scripts/model_review.gd
+msgid "piping"
+msgstr "管道"
+
+#: scripts/model_review.gd
+msgid "scenery"
+msgstr "場景"
+
+#: scripts/model_review.gd
+msgid "hidden"
+msgstr "隱藏"
+
+#: scripts/plant_model.gd
+msgid "The 3D window could not read the plant model's view file."
+msgstr "3D 視窗無法讀取裝置模型的檢視檔案。"
+
+#: scripts/plant_model.gd
+msgid "%d equipment, %d proposed, %d chosen"
+msgstr "%d 臺裝置，建議 %d 臺，已選 %d 臺"
+
+#: scripts/plant_model.gd
+msgid "%d equipment, %d proposed"
+msgstr "%d 臺裝置，建議 %d 臺"
+
+#: scripts/plant_model.gd
+msgid "Open the 3D window from DWSIM to import a plant model."
+msgstr "請從 DWSIM 開啟 3D 視窗以匯入裝置模型。"
+
+#: scripts/plant_model.gd
+msgid "Show"
+msgstr "顯示"
+
+#: scripts/plant_model.gd
+msgid "Shows the imported plant model. The equipment it stands for shows as the model; without it, as DWSIM draws it."
+msgstr "顯示匯入的裝置模型。它所代表的裝置顯示為該模型；沒有模型時，按 DWSIM 的繪製方式顯示。"
+
+#: scripts/plant_model.gd
+msgid "Shows the equipment and the lines DWSIM builds from the flowsheet."
+msgstr "顯示 DWSIM 根據流程圖構建的裝置和線路。"
+
+#: scripts/plant_model.gd scripts/point_cloud.gd
+msgid "Import..."
+msgstr "匯入..."
+
+#: scripts/plant_model.gd
+msgid "Imports a 3D model of the plant (3D DWF, IFC, glTF, FBX, OBJ, STL, PLY, and STEP, IGES, Rhino and FreeCAD through SolidCraft) and shows it round the equipment. The model stays in its own file; the flowsheet keeps a reference to it."
+msgstr "匯入裝置的 3D 模型（3D DWF、IFC、glTF、FBX、OBJ、STL、PLY，以及通過 SolidCraft 匯入的 STEP、IGES、Rhino 和 FreeCAD），並顯示在裝置周圍。模型保留在其自己的檔案中；流程圖儲存對它的引用。"
+
+#: scripts/plant_model.gd scripts/point_cloud.gd
+msgid "Remove"
+msgstr "刪除"
+
+#: scripts/plant_model.gd
+msgid "The flowsheet stops using the plant model (Ctrl+Z brings it back)."
+msgstr "流程圖不再使用該裝置模型（Ctrl+Z 可恢復）。"
+
+#: scripts/plant_model.gd
+msgid "Match"
+msgstr "匹配"
+
+#: scripts/plant_model.gd
+msgid "Proposes again which flowsheet object each equipment of the model stands for (after the flowsheet changed). The choices already made stay."
+msgstr "在流程圖發生變化後，重新建議模型中每臺裝置所代表的流程圖物件。已經做出的選擇會保留。"
+
+#: scripts/plant_model.gd
+msgid "Review"
+msgstr "檢查"
+
+#: scripts/plant_model.gd
+msgid "Shows the model's groups coloured by what they are, with the equipment list and the tools to choose, join, split and create flowsheet objects."
+msgstr "按組的型別著色顯示模型的組，並提供裝置列表以及用於選擇、合併、拆分和建立流程圖物件的工具。"
+
+#: scripts/plant_model.gd
+msgid "Import a 3D model of the plant"
+msgstr "匯入裝置的 3D 模型"
+
+#: scripts/point_cloud.gd
+msgid "%s (%s points, being prepared)"
+msgstr "%s（%s 個點，準備中）"
+
+#: scripts/point_cloud.gd
+msgid "%s (%s points, not on this computer)"
+msgstr "%s（%s 個點，不在此計算機上）"
+
+#: scripts/point_cloud.gd
+msgid "%s (%s points, hidden)"
+msgstr "%s（%s 個點，已隱藏）"
+
+#: scripts/point_cloud.gd
+msgid "point cloud %s"
+msgstr "點雲 %s"
+
+#: scripts/point_cloud.gd
+msgid "point clouds %s"
+msgstr "點雲 %s"
+
+#: scripts/point_cloud.gd
+msgid ""
+"The flowsheet has the plant model %s.\n"
+"What DWSIM finds in the cloud takes its place (Ctrl+Z brings it back)."
+msgstr ""
+"流程圖包含裝置模型 %s。\n"
+"DWSIM 在點雲中找到的內容將取代它（Ctrl+Z 可恢復）。"
+
+#: scripts/point_cloud.gd
+msgid "Open the 3D window from DWSIM to import a point cloud."
+msgstr "請從 DWSIM 開啟 3D 視窗以匯入點雲。"
+
+#: scripts/point_cloud.gd
+msgid "Open the 3D window from DWSIM to find the plant in a point cloud."
+msgstr "請從 DWSIM 開啟 3D 視窗以在點雲中查詢裝置。"
+
+#: scripts/point_cloud.gd
+msgid "Point cloud"
+msgstr "點雲"
+
+#: scripts/point_cloud.gd
+msgid "Field data"
+msgstr "現場資料"
+
+#: scripts/point_cloud.gd
+msgid "Cloud"
+msgstr "點雲"
+
+#: scripts/point_cloud.gd
+msgid "Cloud colour"
+msgstr "點雲顏色"
+
+#: scripts/point_cloud.gd
+msgid "Point size"
+msgstr "點大小"
+
+#: scripts/point_cloud.gd
+msgid "Cut below"
+msgstr "切除下方"
+
+#: scripts/point_cloud.gd
+msgid "Cut above"
+msgstr "切除上方"
+
+#: scripts/point_cloud.gd
+msgid "Clip box"
+msgstr "裁剪框"
+
+#: scripts/point_cloud.gd
+msgid "The size of a point on the screen. The points grow up to four times this size where the view is close, so that surfaces close up."
+msgstr "點在螢幕上的大小。在檢視靠近的位置，點最多會放大到此大小的四倍，使表面在近處閉合。"
+
+#: scripts/point_cloud.gd
+msgid "Leaves out the points below this height, so that a floor or the ground is seen without what is under it."
+msgstr "忽略低於此高度的點，這樣可以看到地板或地面，而看不到其下方的內容。"
+
+#: scripts/point_cloud.gd
+msgid "Leaves out the points above this height, so that what is under a pipe rack or a roof is seen."
+msgstr "忽略高於此高度的點，這樣可以看到管廊或屋頂下方的內容。"
+
+#: scripts/point_cloud.gd
+msgid "show"
+msgstr "顯示"
+
+#: scripts/point_cloud.gd
+msgid "Shows the point cloud. The flowsheet keeps the choice."
+msgstr "顯示點雲。流程圖會儲存該選擇。"
+
+#: scripts/point_cloud.gd
+msgid "Shows only the points inside a box on the ground."
+msgstr "只顯示地面上一個框內的點。"
+
+#: scripts/point_cloud.gd
+msgid "Adds a point cloud of the plant (a laser scan in E57, LAS, PTS, PTX, XYZ or PLY) to check the plant against. DWSIM indexes the file once; the cloud stays in its own file and the flowsheet keeps a reference to it."
+msgstr "新增裝置的點雲（E57、LAS、PTS、PTX、XYZ 或 PLY 格式的雷射掃描），用於核對裝置。DWSIM 只對檔案建立一次索引；點雲保留在其自己的檔案中，流程圖儲存對它的引用。"
+
+#: scripts/point_cloud.gd
+msgid "The flowsheet stops using the point cloud picked below (Ctrl+Z brings it back). Its file stays where it is."
+msgstr "流程圖不再使用下方所選的點雲（Ctrl+Z 可恢復）。其檔案保留在原處。"
+
+#: scripts/point_cloud.gd
+msgid "Measure"
+msgstr "測量"
+
+#: scripts/point_cloud.gd
+msgid "Opens the measuring on the cloud: points, distances and angles, the diameter of a pipe or of a shell from a click, a line followed through its bends, and a unit operation made from what was measured."
+msgstr "開啟點雲上的測量功能：點、距離和角度，由一次單擊得到的管道或殼體直徑，沿彎頭跟蹤的管線，以及根據測量結果建立的單元操作。"
+
+#: scripts/point_cloud.gd
+msgid "Find plant"
+msgstr "查詢裝置"
+
+#: scripts/point_cloud.gd
+msgid "DWSIM looks for the plant in the cloud picked below: the ground, walls and platforms, the pipes joined into lines, vessels, columns and spheres. What it finds opens in the review of the plant model, where you accept what each piece of equipment stands for; the simulation is not changed. While it runs, this button cancels it."
+msgstr "DWSIM 在下方所選的點雲中查詢裝置：地面、牆壁和平臺，連成管線的管道，容器、塔和球罐。找到的內容會在裝置模型檢查中開啟，您可以在那裡接受每臺裝置所代表的物件；模擬不會被更改。執行期間，此按鈕用於取消。"
+
+#: scripts/point_cloud.gd
+msgid "To the simulation..."
+msgstr "到模擬..."
+
+#: scripts/point_cloud.gd
+msgid "Opens what Find plant found beside what the flowsheet has: a line of the field gives the hydraulic profile of a Pipe Segment (you choose the schedule), and a piece of equipment gives its diameter, length, orientation and elevation. DWSIM writes to an object only what you accept."
+msgstr "將「查詢裝置」的結果與流程圖現有內容並排開啟：現場的一條管線給出管段的水力剖面（由您選擇管表號），一臺裝置給出其直徑、長度、方向和標高。DWSIM 只會把您接受的內容寫入物件。"
+
+#: scripts/point_cloud.gd
+msgid "Existing plant..."
+msgstr "現有裝置..."
+
+#: scripts/point_cloud.gd
+msgid "Opens the checks of an existing plant against its scan: volumes of the cloud to hide (what was demolished), the deviation map (each point coloured by its distance to the equipment or to the plant model), the new equipment and lines that have points of the cloud inside them, and the places where the scanner stood."
+msgstr "開啟現有裝置與其掃描結果的核對：要隱藏的點雲體積（已拆除的部分），偏差圖（每個點按其到裝置或裝置模型的距離著色），點雲點落在其內部的新裝置和新線路，以及掃描器所在的位置。"
+
+#: scripts/point_cloud.gd
+msgid "The point cloud that Remove and the show box act on."
+msgstr "「移除」和顯示框所作用的點雲。"
+
+#: scripts/point_cloud.gd
+msgid "What colours the points: the colour the scanner took, the intensity of the return (grey), the height (blue at the bottom, red at the top), or the class Find plant gave each point (ground brown, walls and platforms grey, pipes green, shells blue, spheres violet, bodies orange, fittings yellow; dark grey for what it left), or the deviation map made under Existing plant (blue on the equipment, red at the range of the map, grey beyond it)."
+msgstr "點的著色依據：掃描器採集的顏色、回波強度（灰色）、高度（底部藍色，頂部紅色）、「查詢裝置」給每個點的分類（地面棕色，牆壁和平臺灰色，管道綠色，殼體藍色，球罐紫色，本體橙色，管件黃色；未歸類的為深灰色），或在「現有裝置」下生成的偏差圖（裝置上為藍色，圖的量程處為紅色，超出為灰色）。"
+
+#: scripts/point_cloud.gd
+msgid "Around selection"
+msgstr "所選內容周圍"
+
+#: scripts/point_cloud.gd
+msgid "Puts the clip box round the selected items, with 2 m to spare; with nothing selected, round the middle of the view."
+msgstr "將裁剪框放在所選專案周圍，留出 2 m 餘量；沒有選擇時，放在檢視中心周圍。"
+
+#: scripts/point_cloud.gd scripts/twin3d.gd
+msgid "Cancel"
+msgstr "取消"
+
+#: scripts/point_cloud.gd
+msgid "Import a point cloud of the plant"
+msgstr "匯入裝置的點雲"
+
+#: scripts/point_cloud.gd
+msgid "Find the plant in the point cloud"
+msgstr "在點雲中查詢裝置"
+
+#: scripts/point_cloud.gd
+msgid "Replace"
+msgstr "替換"
+
+#: scripts/point_cloud.gd
+msgid "Colour"
+msgstr "顏色"
+
+#: scripts/point_cloud.gd
+msgid "Intensity"
+msgstr "強度"
+
+#: scripts/point_cloud.gd
+msgid "Height"
+msgstr "高度"
+
+#: scripts/point_cloud.gd
+msgid "Class"
+msgstr "分類"
+
+#: scripts/point_cloud.gd
+msgid "Deviation"
+msgstr "偏差"
+
+#: scripts/site_builder.gd
+msgid "Site: %s"
+msgstr "廠區：%s"
+
+#: scripts/site_builder.gd
+msgid "%s, %.1f m high. Right-click to change it or take it out of the library."
+msgstr "%s，高 %.1f m。右鍵單擊可更改它或將其從庫中移除。"
+
+#: scripts/site_builder.gd
+msgid "(not here)"
+msgstr "（此處不可用）"
+
+#: scripts/site_builder.gd
+msgid "This simulation uses %s, which is not in the library of this computer: it shows as a box of its size."
+msgstr "此模擬使用了 %s，它不在這臺計算機的庫中：將顯示為與其尺寸相同的方框。"
+
+#: scripts/site_builder.gd
+msgid "The size of the brush: it shapes the ground within %d m of where you press"
+msgstr "畫筆大小：它會塑造您按下位置周圍 %d m 以內的地形"
+
+#: scripts/site_builder.gd
+msgid "Terrain, %s: %s. Hold the left button and move over the ground; the plant's platform stays flat. Esc stops."
+msgstr "地形，%s：%s。按住滑鼠左鍵並在地面上移動；裝置的平臺保持平整。按 Esc 停止。"
+
+#: scripts/site_builder.gd
+msgid "Building: %s, about %s. Click to build, R turns it, V changes its look, Esc or the right button stops."
+msgstr "正在建造：%s，約 %s。單擊建造，按 R 旋轉，按 V 更改外觀，按 Esc 或右鍵停止。"
+
+#: scripts/site_builder.gd
+msgid "Building: %s, about %s. Click to build, R turns it, Esc or the right button stops."
+msgstr "正在建造：%s，約 %s。單擊建造，按 R 旋轉，按 Esc 或右鍵停止。"
+
+#: scripts/site_builder.gd
+msgid "%s: %d m, about %s."
+msgstr "%s：%d m，約 %s。"
+
+#: scripts/site_builder.gd
+msgid "%s: %d m2, about %s."
+msgstr "%s：%d m2，約 %s。"
+
+#: scripts/site_builder.gd
+msgid "%s: press and drag for a straight run, or click point after point."
+msgstr "%s：按下並拖動可畫直線段，或逐點單擊。"
+
+#: scripts/site_builder.gd
+msgid "%s: drag a rectangle, or click the corners of an outline."
+msgstr "%s：拖動畫出矩形，或單擊輪廓的各個角點。"
+
+#: scripts/site_builder.gd
+msgid "Release to build."
+msgstr "鬆開以建造。"
+
+#: scripts/site_builder.gd
+msgid "Click to add a point, double click or Enter to finish, Backspace takes a point back, Esc cancels."
+msgstr "單擊新增一個點，雙擊或按 Enter 結束，Backspace 退回一個點，Esc 取消。"
+
+#: scripts/site_builder.gd
+msgid "Esc or the right button stops."
+msgstr "按 Esc 或右鍵停止。"
+
+#: scripts/site_builder.gd
+msgid "It would cross the equipment."
+msgstr "這會與裝置交叉。"
+
+#: scripts/site_builder.gd
+msgid "There is no room for it there."
+msgstr "那裡沒有足夠的空間。"
+
+#: scripts/site_builder.gd
+msgid "The bulldozer leaves the equipment alone; Del takes it out of the flowsheet."
+msgstr "推土機不會動裝置；按 Del 可將裝置從流程圖中移除。"
+
+#: scripts/site_builder.gd
+msgid "Open the 3D window from DWSIM to change your objects."
+msgstr "請從 DWSIM 開啟 3D 視窗以更改您的物件。"
+
+#: scripts/site_builder.gd
+msgid "Open the 3D window from DWSIM to import an object."
+msgstr "請從 DWSIM 開啟 3D 視窗以匯入物件。"
+
+#: scripts/site_builder.gd
+msgid "Total"
+msgstr "全部"
+
+#: scripts/site_builder.gd
+msgid "Embodied CO2e"
+msgstr "隱含 CO2e"
+
+#: scripts/site_builder.gd
+msgid "Name"
+msgstr "名稱"
+
+#: scripts/site_builder.gd
+msgid "Category"
+msgstr "類別"
+
+#: scripts/site_builder.gd
+msgid "Cost (USD)"
+msgstr "成本 (USD)"
+
+#: scripts/site_builder.gd
+msgid "Height (m)"
+msgstr "高度 (m)"
+
+#: scripts/site_builder.gd
+msgid "The estimated cost of the site (USD, 2026)"
+msgstr "廠區的估算成本（USD，2026 年）"
+
+#: scripts/site_builder.gd
+msgid "Rough estimates in US dollars of 2026, for planning; not a quote."
+msgstr "2026 年美元的粗略估算，用於規劃；不是報價。"
+
+#: scripts/site_builder.gd
+msgid ""
+"Import...\n"
+"3D model"
+msgstr ""
+"匯入...\n"
+"3D 模型"
+
+#: scripts/site_builder.gd
+msgid "Brings a 3D model (glTF, FBX, OBJ, STL, PLY, IFC, DWF, or STEP, IGES, Rhino and FreeCAD through SolidCraft) into your library of objects. The model stays on this computer; a simulation keeps only its name and size."
+msgstr "將 3D 模型（glTF、FBX、OBJ、STL、PLY、IFC、DWF，以及通過 SolidCraft 匯入的 STEP、IGES、Rhino 和 FreeCAD）匯入您的物件庫。模型保留在這臺計算機上；模擬只儲存其名稱和尺寸。"
+
+#: scripts/site_builder.gd
+msgid "Demolish: click an object of the site, or drag a rectangle over several. The equipment stays. Esc stops."
+msgstr "拆除：單擊廠區的一個物件，或拖動矩形框選多個物件。裝置保持不變。按 Esc 停止。"
+
+#: scripts/site_builder.gd
+msgid "Import a 3D model as an object of the site"
+msgstr "將 3D 模型匯入為廠區物件"
+
+#: scripts/site_builder.gd
+msgid "The line of the budget (and of the TEA) the object counts in."
+msgstr "該物件計入的預算（和 TEA）科目。"
+
+#: scripts/site_builder.gd
+msgid "The model is scaled to this height, the same in every direction."
+msgstr "模型按此高度縮放，各方向比例相同。"
+
+#: scripts/site_builder.gd
+msgid "Take out of the library"
+msgstr "從庫中移除"
+
+#: scripts/site_builder.gd
+msgid "The simulations that use it keep a box of its size in its place."
+msgstr "使用它的模擬會在其位置保留一個與其尺寸相同的方框。"
+
+#: scripts/site_builder.gd extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Buildings"
+msgstr "建築物"
+
+#: scripts/site_builder.gd extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Roads and paving"
+msgstr "道路和鋪裝"
+
+#: scripts/site_builder.gd extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Fences and barriers"
+msgstr "圍欄和屏障"
+
+#: scripts/site_builder.gd extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Nature"
+msgstr "自然景觀"
+
+#: scripts/site_builder.gd extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Vehicles"
+msgstr "車輛"
+
+#: scripts/site_builder.gd extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Safety"
+msgstr "安全"
+
+#: scripts/site_builder.gd extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Utilities"
+msgstr "實用工具"
+
+#: scripts/site_builder.gd
+msgid "My objects"
+msgstr "我的物件"
+
+#: scripts/site_builder.gd
+msgid "Terrain"
+msgstr "地形"
+
+#: scripts/site_builder.gd
+msgid "Roads"
+msgstr "道路"
+
+#: scripts/site_builder.gd
+msgid "Fences"
+msgstr "圍欄"
+
+#: scripts/site_builder.gd
+msgid "Mine"
+msgstr "我的"
+
+#: scripts/site_builder.gd
+msgid "Earthworks (m3)"
+msgstr "土方工程 (m3)"
+
+#: scripts/site_builder.gd
+msgid "Raise"
+msgstr "抬升"
+
+#: scripts/site_builder.gd
+msgid "Builds the ground up"
+msgstr "將地面堆高"
+
+#: scripts/site_builder.gd
+msgid "Lower"
+msgstr "下限"
+
+#: scripts/site_builder.gd
+msgid "Digs the ground down"
+msgstr "將地面挖低"
+
+#: scripts/site_builder.gd
+msgid "Level"
+msgstr "整平"
+
+#: scripts/site_builder.gd
+msgid "Brings the ground to the height where you press"
+msgstr "將地面調整到您按下位置的高度"
+
+#: scripts/site_builder.gd
+msgid "Smooth"
+msgstr "平滑"
+
+#: scripts/site_builder.gd
+msgid "Evens out bumps and steps"
+msgstr "抹平凸起和臺階"
+
+#: scripts/site_builder.gd
+msgid "Pond"
+msgstr "池塘"
+
+#: scripts/site_builder.gd
+msgid "Digs a bowl and fills it with water up to the height where you press"
+msgstr "挖出一個盆地，並注水至您按下位置的高度"
+
+#: scripts/site_builder.gd
+msgid "Drain"
+msgstr "排水"
+
+#: scripts/site_builder.gd
+msgid "Takes the water away"
+msgstr "排掉水"
+
+#: scripts/site_builder.gd
+msgctxt "brush"
+msgid "Small"
+msgstr "小"
+
+#: scripts/site_builder.gd
+msgctxt "brush"
+msgid "Medium"
+msgstr "中"
+
+#: scripts/site_builder.gd
+msgctxt "brush"
+msgid "Large"
+msgstr "大"
+
+#: scripts/site_objects.gd
+msgid "ADMINISTRATION"
+msgstr "行政樓"
+
+#: scripts/site_objects.gd
+msgid "MAINTENANCE WORKSHOP"
+msgstr "維修車間"
+
+#: scripts/site_objects.gd
+msgid "WAREHOUSE"
+msgstr "倉庫"
+
+#: scripts/site_objects.gd
+msgid "SUBSTATION"
+msgstr "變電所"
+
+#: scripts/site_objects.gd
+msgid "CANTEEN"
+msgstr "食堂"
+
+#: scripts/site_objects.gd
+msgid "GATE"
+msgstr "門衛室"
+
+#: scripts/twin3d.gd
+msgid "Digital twin following %s"
+msgstr "數字孿生正在跟蹤 %s"
+
+#: scripts/twin3d.gd
+msgid "Digital twin connected to %s"
+msgstr "數字孿生已連線到 %s"
+
+#: scripts/twin3d.gd
+msgid "the plant"
+msgstr "裝置"
+
+#: scripts/twin3d.gd
+msgid "plant %s"
+msgstr "裝置 %s"
+
+#: scripts/twin3d.gd
+msgid "model %.1f %% off"
+msgstr "模型偏離 %.1f %%"
+
+#: scripts/twin3d.gd
+msgid "Reconciliation %s:"
+msgstr "資料校正 %s："
+
+#: scripts/twin3d.gd
+msgid "no global test (too few measured tags for the inputs it adjusts)"
+msgstr "沒有全域性檢驗（被調整的輸入對應的測量位號太少）"
+
+#: scripts/twin3d.gd
+msgid "the plant data agrees with the model (%s within %s, %d degrees of freedom)"
+msgstr "裝置資料與模型一致（%s 在 %s 以內，自由度 %d）"
+
+#: scripts/twin3d.gd
+msgid "the plant data disagrees with the model (%s over %s)"
+msgstr "裝置資料與模型不一致（%s 超過 %s）"
+
+#: scripts/twin3d.gd
+msgid "Check %s: it reads %s %s, the reconciled value is %s (%s sigmas)"
+msgstr "請檢查 %s：讀數為 %s %s，校正值為 %s（%s 個 sigma）"
+
+#: scripts/twin3d.gd
+msgid "Go to %s"
+msgstr "轉到 %s"
+
+#: scripts/twin3d.gd
+msgid "objective"
+msgstr "目標"
+
+#: scripts/twin3d.gd
+msgid "Optimum %s: %s %s to %s %s (%s %% better)"
+msgstr "最優點 %s：%s %s 到 %s %s（改善 %s %%）"
+
+#: scripts/twin3d.gd
+msgid "%s %s to %s %s"
+msgstr "%s %s 到 %s %s"
+
+#: scripts/twin3d.gd
+msgid "held by %s"
+msgstr "受 %s 限制"
+
+#: scripts/twin3d.gd
+msgid "Waiting on the Write-back tab."
+msgstr "正在「回寫」選項卡上等待。"
+
+#: scripts/twin3d.gd
+msgid "Not worth recommending."
+msgstr "不值得推薦。"
+
+#: scripts/twin3d.gd
+msgid "The reading went to the twin."
+msgstr "讀數已傳送給孿生。"
+
+#: scripts/twin3d.gd
+msgid "Digital twin: %s"
+msgstr "數字孿生：%s"
+
+#: scripts/twin3d.gd
+msgid "Round from the twin: %s"
+msgstr "來自孿生的巡檢：%s"
+
+#: scripts/twin3d.gd
+msgid "Proposed at %s and not taken yet."
+msgstr "於 %s 提出，尚未接手。"
+
+#: scripts/twin3d.gd
+msgid "%s took it at %s."
+msgstr "%s 於 %s 接手。"
+
+#: scripts/twin3d.gd
+msgid "Someone"
+msgstr "某人"
+
+#: scripts/twin3d.gd
+msgid "Read %s %s by %s."
+msgstr "%s %s 的讀數，讀取人 %s。"
+
+#: scripts/twin3d.gd
+msgid "Waiting for the reconciliation."
+msgstr "正在等待資料校正。"
+
+#: scripts/twin3d.gd
+msgid "Cancelled."
+msgstr "已取消。"
+
+#: scripts/twin3d.gd
+msgid "%s: a field reading (the clipboard at the bottom)"
+msgstr "%s：一個現場讀數（底部的記錄板）"
+
+#: scripts/twin3d.gd
+msgid "%s: the verdict (the clipboard at the bottom)"
+msgstr "%s：判定結果（底部的記錄板）"
+
+#: scripts/twin3d.gd
+msgid "Follow the path on the ground to %s."
+msgstr "沿地面上的路徑前往 %s。"
+
+#: scripts/twin3d.gd
+msgid "%.0f m from you"
+msgstr "距您 %.0f m"
+
+#: scripts/twin3d.gd
+msgid "You are there: read the gauge."
+msgstr "您已到達：請讀取儀表。"
+
+#: scripts/twin3d.gd
+msgid "%s back"
+msgstr "%s 前"
+
+#: scripts/twin3d.gd
+msgid "forecast %s ahead"
+msgstr "向前預測 %s"
+
+#: scripts/twin3d.gd
+msgid "Drag back to see the plant as the twin recorded it, ahead to see the forecast (%s)."
+msgstr "向後拖動可檢視孿生所記錄的裝置，向前拖動可檢視預測（%s）。"
+
+#: scripts/twin3d.gd
+msgid "Drag back to see the plant as the twin recorded it, ahead to see the forecast."
+msgstr "向後拖動可檢視孿生所記錄的裝置，向前拖動可檢視預測。"
+
+#: scripts/twin3d.gd
+msgid "Viewing %s (history): the plant and the model as the twin recorded them. Now goes back to the live twin."
+msgstr "正在檢視 %s（歷史）：孿生所記錄的裝置和模型。「現在」將返回即時孿生。"
+
+#: scripts/twin3d.gd
+msgid "%s  history"
+msgstr "%s  歷史"
+
+#: scripts/twin3d.gd
+msgid "Forecast for %s, in purple over the plant: %s."
+msgstr "%s 的預測，以紫色顯示在裝置上：%s。"
+
+#: scripts/twin3d.gd
+msgid "%s  forecast"
+msgstr "%s  預測"
+
+#: scripts/twin3d.gd
+msgid "What-if at %s, in purple over the plant: %s."
+msgstr "在 %s 的 What-if，以紫色顯示在裝置上：%s。"
+
+#: scripts/twin3d.gd
+msgid "What-if %s"
+msgstr "What-if %s"
+
+#: scripts/twin3d.gd
+msgid "The latest optimum, in purple over the plant: %s."
+msgstr "最新的最優點，以紫色顯示在裝置上：%s。"
+
+#: scripts/twin3d.gd
+msgid "the values stay where they are"
+msgstr "各值保持不變"
+
+#: scripts/twin3d.gd
+msgid "1 value moves"
+msgstr "1 個值變化"
+
+#: scripts/twin3d.gd
+msgid "%d values move"
+msgstr "%d 個值變化"
+
+#: scripts/twin3d.gd
+msgid "Work orders (%d)"
+msgstr "工單 (%d)"
+
+#: scripts/twin3d.gd
+msgid "Maintenance notes from the twin: each tracked parameter's health in the historian and when it reaches %.0f %% of nominal."
+msgstr "來自孿生的維護記錄：資料歷史庫中每個被跟蹤引數的健康狀況，以及它何時達到標稱值的 %.0f %%。"
+
+#: scripts/twin3d.gd
+msgid "Work order  %s"
+msgstr "工單  %s"
+
+#: scripts/twin3d.gd
+msgid "%s at %.0f %% of nominal, falling %.1f %% a day"
+msgstr "%s 為標稱值的 %.0f %%，每天下降 %.1f %%"
+
+#: scripts/twin3d.gd
+msgid "%s at %.0f %% of nominal, rising %.1f %% a day"
+msgstr "%s 為標稱值的 %.0f %%，每天上升 %.1f %%"
+
+#: scripts/twin3d.gd
+msgid "%s at %.0f %% of nominal"
+msgstr "%s 為標稱值的 %.0f %%"
+
+#: scripts/twin3d.gd
+msgid "Past the limit of %.0f %%: clean or repair it"
+msgstr "已超過 %.0f %% 的限值：請清洗或修理"
+
+#: scripts/twin3d.gd
+msgid "Reaches %.0f %% about %s (%s)"
+msgstr "約在 %s 達到 %.0f %%（%s）"
+
+#: scripts/twin3d.gd
+msgid "%s alarm on %s: %s %s since %s"
+msgstr "%s 報警，位於 %s：%s %s，自 %s 起"
+
+#: scripts/twin3d.gd
+msgid "Type the reading as a number."
+msgstr "請以數字形式輸入讀數。"
+
+#: scripts/twin3d.gd
+msgid "Show me"
+msgstr "顯示給我看"
+
+#: scripts/twin3d.gd
+msgid "Glides the view to the point to read."
+msgstr "將檢視滑動到要讀數的位置。"
+
+#: scripts/twin3d.gd
+msgid "I'm going"
+msgstr "我去"
+
+#: scripts/twin3d.gd
+msgid "Tells the twin that you take the round."
+msgstr "告知孿生您接手這次巡檢。"
+
+#: scripts/twin3d.gd
+msgid "Drops the round."
+msgstr "放棄這次巡檢。"
+
+#: scripts/twin3d.gd
+msgid "Sends the reading to the twin: the next reconciliation uses it."
+msgstr "將讀數傳送給孿生：下一次資料校正會使用它。"
+
+#: scripts/twin3d.gd
+msgid "Now"
+msgstr "當前"
+
+#: scripts/twin3d.gd
+msgid "Back to the live twin."
+msgstr "返回即時孿生。"
+
+#: scripts/twin3d.gd
+msgid "What-if"
+msgstr "What-if"
+
+#: scripts/twin3d.gd
+msgid "Lays the latest what-if over the plant: where it ends, in purple."
+msgstr "將最新的 what-if 疊加在裝置上：以紫色顯示它的終點。"
+
+#: scripts/twin3d.gd
+msgid "Optimum"
+msgstr "最優點"
+
+#: scripts/twin3d.gd
+msgid "Lays the latest optimum over the plant, in purple."
+msgstr "將最新的最優點以紫色疊加在裝置上。"
+
+#: scripts/twin3d.gd
+msgid "The maintenance notes of the twin: when each piece of equipment reaches its cleaning limit."
+msgstr "孿生的維護記錄：每臺裝置何時達到其清洗限值。"
+
+#: scripts/twin3d.gd
+msgid "Fold the details of the twin"
+msgstr "摺疊孿生的詳細資訊"
+
+#: scripts/twin3d.gd
+msgid "The state of the twin, the latest reconciliation and the latest optimum"
+msgstr "孿生的狀態、最新的資料校正和最新的最優點"
+
+#: scripts/twin3d.gd
+msgid "reading"
+msgstr "讀數"
+
+#: scripts/twin3d.gd
+msgid "Time"
+msgstr "時間"
+
+#: scripts/twin3d.gd
+msgid "Follow HH/LL alarms"
+msgstr "跟蹤 HH/LL 報警"
+
+#: scripts/twin3d.gd
+msgid "When a very high or very low alarm comes in, the view goes to the instrument and the banner flashes."
+msgstr "當出現高高或低低報警時，檢視會轉到該儀表，橫幅會閃爍。"
+
+#: scripts/twin3d.gd
+msgid "Maintenance notes"
+msgstr "維護記錄"
+
+#: scripts/twin3d.gd
+msgid "Shows the equipment."
+msgstr "顯示裝置。"
+
+#: scripts/view_cube.gd
+msgid "Click a face for the plan or an elevation, a top corner for an isometric view, an edge for the view between two faces; drag to orbit."
+msgstr "單擊一個面可得到平面圖或立面圖，單擊頂部角點可得到等軸測檢視，單擊一條邊可得到兩個面之間的檢視；拖動可環繞觀察。"
+
+#: scripts/view_cube.gd
+msgid "TOP"
+msgstr "頂"
+
+#: scripts/view_cube.gd
+msgid "BOTTOM"
+msgstr "底"
+
+#: scripts/view_cube.gd
+msgid "FRONT"
+msgstr "前"
+
+#: scripts/view_cube.gd
+msgid "BACK"
+msgstr "後"
+
+#: scripts/view_cube.gd
+msgid "RIGHT"
+msgstr "右"
+
+#: scripts/view_cube.gd
+msgid "LEFT"
+msgstr "左"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Pressure changers"
+msgstr "增減壓裝置"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Exchangers"
+msgstr "換熱裝置"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Separators"
+msgstr "分離器"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Mixers and splitters"
+msgstr "混合器和分流器"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Columns"
+msgstr "塔"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Reactors"
+msgstr "反應器"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Lines"
+msgstr "管線"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Logical blocks"
+msgstr "邏輯模組"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Solids"
+msgstr "固體"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Clean energy"
+msgstr "清潔能源"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Refining"
+msgstr "煉製"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Biochemical"
+msgstr "生物化學"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Premium"
+msgstr "高階版"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "User models"
+msgstr "使用者模型"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Other"
+msgstr "其他"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Earthworks"
+msgstr "土方工程"
+
+#: scripts/main.gd
+msgid "offline"
+msgstr "離線"
+
+#: scripts/main.gd
+msgid "connecting"
+msgstr "正在連線"
+
+#: scripts/main.gd
+msgid "failed"
+msgstr "失敗"
+
+#: scripts/main.gd
+msgid "closed"
+msgstr "已關閉"
+
+#: scripts/layout_editor.gd
+msgid "Width"
+msgstr "寬度"

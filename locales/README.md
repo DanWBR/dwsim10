@@ -160,7 +160,11 @@ The first catalogs of Spanish (`es`), German (`de`) and Simplified Chinese (`zh-
 by a language model with the glossary of each language, and they carry the header
 `X-Translation-Review: machine`. While a catalog of a language has that header, the language lists
 of DWSIM show the language with the notice "machine translation" (`L10n.IsMachineTranslation`).
-Their entries aren't fuzzy, so DWSIM uses them. When a reviewer has gone through the catalogs of a
+Their entries aren't fuzzy, so DWSIM uses them. The Traditional Chinese (Taiwan) catalogs
+(`zh-TW`) and their glossary were converted from the `zh-CN` ones with OpenCC (`s2twp`, which also
+uses the terms of Taiwan, such as 軟體 and 檔案), and the quotes became 「」; they carry the same
+header. A Chinese catalog serves only the systems of its own script, so a system in zh-HK starts in
+`zh-TW`, and a system in zh-SG starts in `zh-CN`. When a reviewer has gone through the catalogs of a
 language, the header changes to `X-Translation-Review: reviewed` in all of them, and the notice
 goes away.
 

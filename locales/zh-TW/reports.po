@@ -1,0 +1,994 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: DWSIM reports\n"
+"Language: zh-TW\n"
+"X-Translation-Review: machine\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: engine/DWSIM.Reports/Definition/ReportEditor.cs
+msgid "Report"
+msgstr "報告"
+
+#: engine/DWSIM.Reports/Definition/ReportEditor.cs
+msgid "PDF document (*.pdf)|*.pdf|Word document (*.docx)|*.docx|Excel workbook (*.xlsx)|*.xlsx|Web page (*.html)|*.html|Comma separated values (*.csv)|*.csv|Plain text (*.txt)|*.txt"
+msgstr "PDF 文件 (*.pdf)|*.pdf|Word 文件 (*.docx)|*.docx|Excel 工作簿 (*.xlsx)|*.xlsx|網頁 (*.html)|*.html|逗號分隔值 (*.csv)|*.csv|純文本 (*.txt)|*.txt"
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+#, csharp-format
+msgid "The system of units '{0}' was not found, so the report uses the one of the simulation."
+msgstr "未找到單位制 '{0}'，因此報告使用模擬的單位制。"
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+#, csharp-format
+msgid "The section '{0}' is not available in this installation."
+msgstr "此安裝中沒有可用的 '{0}' 部分。"
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+#, csharp-format
+msgid "The report format '{0}' is not supported. Use .pdf, .docx, .xlsx, .html, .csv or .txt."
+msgstr "不支援報告格式 '{0}'。請使用 .pdf、.docx、.xlsx、.html、.csv 或 .txt。"
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+msgid "Simulation Report"
+msgstr "模擬報告"
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+#, csharp-format
+msgid "Rev. {0}"
+msgstr "版本 {0}"
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+msgid "{title}, page {page} of {pages}"
+msgstr "{title}，第 {page} 頁，共 {pages} 頁"
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+msgid "Contents"
+msgstr "目錄"
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+msgid "Company"
+msgstr "公司"
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+msgid "Project"
+msgstr "專案"
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+msgid "Document"
+msgstr "文件"
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+msgid "Revision"
+msgstr "修訂版"
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Author"
+msgstr "作者"
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+msgid "Date"
+msgstr "日期"
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+msgid "Simulation file"
+msgstr "模擬檔案"
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+#, csharp-format
+msgid "This section could not be built: {0}"
+msgstr "無法生成此部分：{0}"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+msgid "Fixed, 0 decimals"
+msgstr "固定，0 位小數"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+msgid "Fixed, 1 decimal"
+msgstr "固定，1 位小數"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+msgid "Fixed, 2 decimals"
+msgstr "固定，2 位小數"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+msgid "Fixed, 3 decimals"
+msgstr "固定，3 位小數"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+msgid "Fixed, 4 decimals"
+msgstr "固定，4 位小數"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+msgid "Fixed, 6 decimals"
+msgstr "固定，6 位小數"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+msgid "Fixed, 8 decimals"
+msgstr "固定，8 位小數"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+msgid "4 significant digits"
+msgstr "4 位有效數字"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+msgid "6 significant digits"
+msgstr "6 位有效數字"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+msgid "8 significant digits"
+msgstr "8 位有效數字"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+msgid "Up to 4 decimals"
+msgstr "最多 4 位小數"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+msgid "Up to 6 decimals"
+msgstr "最多 6 位小數"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+msgid "Scientific, 2 decimals"
+msgstr "科學計數，2 位小數"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+msgid "Scientific, 4 decimals"
+msgstr "科學計數，4 位小數"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+#, csharp-format
+msgid "Same as the simulation ({0}): {1}"
+msgstr "與模擬相同（{0}）：{1}"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+#, csharp-format
+msgid "Custom ({0}): {1}"
+msgstr "自定義（{0}）：{1}"
+
+#: engine/DWSIM.Reports/Definition/ReportTemplates.cs
+msgid "Complete Report"
+msgstr "完整報告"
+
+#: engine/DWSIM.Reports/Definition/ReportTemplates.cs
+msgid "Every section that applies to the simulation."
+msgstr "適用於該模擬的所有部分。"
+
+#: engine/DWSIM.Reports/Definition/ReportTemplates.cs
+msgid "Stream Summary"
+msgstr "物流彙總"
+
+#: engine/DWSIM.Reports/Definition/ReportTemplates.cs
+msgid "The flowsheet diagram and the stream table."
+msgstr "流程圖及物流表。"
+
+#: engine/DWSIM.Reports/Definition/ReportTemplates.cs
+msgid "Heat and Material Balance"
+msgstr "物料和能量衡算"
+
+#: engine/DWSIM.Reports/Definition/ReportTemplates.cs
+msgid "The diagram, the simulation basis, the stream table and the mass and energy balance."
+msgstr "流程圖、模擬基礎、物流表以及物料和能量衡算。"
+
+#: engine/DWSIM.Reports/Definition/ReportTemplates.cs
+msgid "Equipment Report"
+msgstr "裝置報告"
+
+#: engine/DWSIM.Reports/Definition/ReportTemplates.cs
+msgid "The diagram, every property of each unit operation, its profiles and its utilities."
+msgstr "流程圖、每個單元操作的所有屬性、剖面及公用工程。"
+
+#: engine/DWSIM.Reports/Definition/ReportTemplates.cs
+msgid "Troubleshooting"
+msgstr "故障排查"
+
+#: engine/DWSIM.Reports/Definition/ReportTemplates.cs
+msgid "The diagnostics and the mass and energy balance, without a cover."
+msgstr "診斷資訊以及物料和能量衡算，不含封面。"
+
+#: engine/DWSIM.Reports/Definition/ReportTemplates.cs
+msgid "A template that you saved."
+msgstr "您儲存的模板。"
+
+#: engine/DWSIM.Reports/Definition/ReportTemplates.cs
+msgid "The template needs a name."
+msgstr "模板需要一個名稱。"
+
+#: engine/DWSIM.Reports/Model/Chart.cs engine/DWSIM.Reports/Sections/AnalysisSections.cs engine/DWSIM.Reports/Sections/DiagnosticsSection.cs engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Item"
+msgstr "專案"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+#, csharp-format
+msgid "The case '{0}' was not found in the flowsheet."
+msgstr "在流程圖中未找到案例 '{0}'。"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Charts of the dependent variables"
+msgstr "因變數圖表"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Table of the points"
+msgstr "點表"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Chart of the objective function"
+msgstr "目標函式圖表"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+#, csharp-format
+msgid "Spreadsheet cell {0}"
+msgstr "電子表格單元格 {0}"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "The flowsheet does not have sensitivity analysis cases."
+msgstr "流程圖中沒有靈敏度分析案例。"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Case"
+msgstr "算例"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Variable"
+msgstr "變數"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Object and property"
+msgstr "物件和屬性"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs engine/DWSIM.Reports/Sections/SectionTools.cs engine/DWSIM.Reports/Sections/StreamTableSection.cs engine/DWSIM.Reports/Sections/UtilitiesSection.cs
+msgid "Unit"
+msgstr "單位"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Points"
+msgstr "點數"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Expression"
+msgstr "表示式"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "This case does not have results. They are saved with the simulation once the case is run."
+msgstr "此案例沒有結果。案例執行後，結果會隨模擬一起儲存。"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Independent"
+msgstr "自變數"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Objective"
+msgstr "目標"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Constraint"
+msgstr "約束"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Auxiliary"
+msgstr "輔助"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "The flowsheet does not have optimization cases."
+msgstr "流程圖中沒有最佳化案例。"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs engine/DWSIM.Reports/Sections/DiagnosticsSection.cs engine/DWSIM.Reports/Sections/DynamicsSection.cs engine/DWSIM.Reports/Sections/SimulationBasisSection.cs engine/DWSIM.Reports/Sections/UtilitiesSection.cs
+msgid "Value"
+msgstr "值"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Goal"
+msgstr "目標"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Maximize"
+msgstr "最大化"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Minimize"
+msgstr "最小化"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Method"
+msgstr "方法"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Maximum iterations"
+msgstr "最大迭代次數"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Tolerance"
+msgstr "容差"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Iterations of the last run"
+msgstr "上次執行的迭代次數"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Objective function at the end"
+msgstr "結束時的目標函式"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Name"
+msgstr "名稱"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Role"
+msgstr "角色"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Lower limit"
+msgstr "下限"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Upper limit"
+msgstr "上限"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Initial value"
+msgstr "初始值"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Current value"
+msgstr "當前值"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Objective function"
+msgstr "目標函式"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Iteration"
+msgstr "迭代"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Sensitivity Analysis"
+msgstr "靈敏度分析"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "The sensitivity analysis cases with the points of their last run, as tables and charts."
+msgstr "靈敏度分析案例及其上次執行的各點，以表格和圖表形式給出。"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Optimization"
+msgstr "最佳化"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "The optimization cases with their variables and the objective function along the last run."
+msgstr "最佳化案例及其變數，以及上次執行過程中的目標函式。"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Highlight a mass difference above (%)"
+msgstr "突出顯示質量差異大於 (%)"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Balance around each unit operation"
+msgstr "每個單元操作的衡算"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Chart of the feeds and the products"
+msgstr "進料和產品圖表"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Overall Balance"
+msgstr "總衡算"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "The flowsheet does not have feed or product streams."
+msgstr "流程圖中沒有進料或產品物流。"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Stream"
+msgstr "物流"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+#, csharp-format
+msgid "Mass flow ({0})"
+msgstr "質量流量（{0}）"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+#, csharp-format
+msgid "Molar flow ({0})"
+msgstr "摩爾流量（{0}）"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+#, csharp-format
+msgid "Enthalpy flow ({0})"
+msgstr "焓流（{0}）"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+#, csharp-format
+msgid "Heat of formation ({0})"
+msgstr "生成熱（{0}）"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Total"
+msgstr "全部"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Feeds"
+msgstr "進料"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Products"
+msgstr "產物"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs engine/DWSIM.Reports/Sections/StreamTableSection.cs
+msgid "Energy stream"
+msgstr "能流"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+#, csharp-format
+msgid "Power ({0})"
+msgstr "功率 ({0})"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Supplied to the flowsheet"
+msgstr "供給流程圖"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Removed from the flowsheet"
+msgstr "從流程圖移出"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "In"
+msgstr "輸入"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Out"
+msgstr "輸出"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Difference"
+msgstr "差值"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Difference (%)"
+msgstr "差值 (%)"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+#, csharp-format
+msgid "Mass ({0})"
+msgstr "質量（{0}）"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+#, csharp-format
+msgid "Energy ({0})"
+msgstr "能量（{0}）"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "The energy total is the enthalpy flow of the streams plus their heat of formation, so that it stays closed when there are reactions, plus the energy streams."
+msgstr "能量總計為各物流的焓流加上其生成熱（這樣在存在反應時衡算仍然閉合），再加上能流。"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+#, csharp-format
+msgid "The mass that enters the flowsheet and the mass that leaves it differ by more than {0} %."
+msgstr "進入流程圖的質量與離開流程圖的質量相差超過 {0} %。"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Feeds and products"
+msgstr "進料和產品"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs engine/DWSIM.Reports/Sections/DiagnosticsSection.cs engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Object"
+msgstr "物件"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs engine/DWSIM.Reports/Sections/DiagnosticsSection.cs engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Type"
+msgstr "型別"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+#, csharp-format
+msgid "Mass in ({0})"
+msgstr "輸入質量（{0}）"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+#, csharp-format
+msgid "Mass out ({0})"
+msgstr "輸出質量（{0}）"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+#, csharp-format
+msgid "Energy difference ({0})"
+msgstr "能量差（{0}）"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Balance by Unit Operation"
+msgstr "按單元操作的衡算"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "The energy difference of an object is what leaves it minus what enters it, with the heat of formation of the streams and the energy streams connected to it."
+msgstr "物件的能量差等於流出的能量減去流入的能量，其中計入與其相連的物流的生成熱和能流。"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+#, csharp-format
+msgid "The mass balance differs by more than {0} % around: {1}."
+msgstr "以下位置的質量衡算相差超過 {0} %：{1}。"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Mass and Energy Balance"
+msgstr "物料和能量衡算"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "The feeds, the products and the energy streams of the flowsheet with their totals, and the balance around each unit operation."
+msgstr "流程圖的進料、產品和能流及其總計，以及每個單元操作的衡算。"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Findings to list"
+msgstr "要列出的發現"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Explain each kind of finding"
+msgstr "說明每種發現"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+#, csharp-format
+msgid "The flowsheet check failed: {0}"
+msgstr "流程圖檢查失敗：{0}"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Blocker"
+msgstr "阻斷"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Warning"
+msgstr "警告"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Info"
+msgstr "資訊"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Objects"
+msgstr "物件"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Calculated"
+msgstr "已計算"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Not calculated"
+msgstr "未計算"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "With errors"
+msgstr "有錯誤"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Inactive"
+msgstr "未啟用"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "State of the Solution"
+msgstr "求解狀態"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "State"
+msgstr "狀態"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Message"
+msgstr "訊息"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Error"
+msgstr "錯誤"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Every active object is calculated."
+msgstr "所有活動物件均已計算。"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Flowsheet Check"
+msgstr "流程圖檢查"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "The flowsheet check did not find anything to report."
+msgstr "流程圖檢查沒有發現需要報告的內容。"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Severity"
+msgstr "嚴重程度"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Finding"
+msgstr "發現"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Suggested fix"
+msgstr "建議的修復"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Flowsheet"
+msgstr "流程圖"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "What it means"
+msgstr "含義"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Why it matters"
+msgstr "為什麼重要"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Explanations"
+msgstr "說明"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Diagnostics"
+msgstr "診斷"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "The state of the solution and the findings of the flowsheet check, with the suggested fixes."
+msgstr "求解狀態和流程圖檢查的發現，以及建議的修復。"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Charts of the monitored variables"
+msgstr "監控變數的圖表"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Tables of the events"
+msgstr "事件表"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Table of the monitored variables along the run"
+msgstr "執行期間監控變數的表格"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Most rows of that table"
+msgstr "該表的最大行數"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "The flowsheet does not have a dynamic simulation."
+msgstr "流程圖中沒有動態模擬。"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Schedule"
+msgstr "時間表"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Integrator"
+msgstr "積分器"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Event set"
+msgstr "事件集"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Initial state"
+msgstr "初始狀態"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Current"
+msgstr "電流"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Schedules"
+msgstr "時間表"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Step"
+msgstr "步長"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Duration"
+msgstr "持續時間"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Real time"
+msgstr "即時"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Monitored variables"
+msgstr "監控變數"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs engine/DWSIM.Reports/Sections/SectionTools.cs
+msgid "Yes"
+msgstr "是"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs engine/DWSIM.Reports/Sections/SectionTools.cs
+msgid "No"
+msgstr "否"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Integrators"
+msgstr "積分器"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Time"
+msgstr "時間"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Event"
+msgstr "事件"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs engine/DWSIM.Reports/Sections/EquipmentSection.cs engine/DWSIM.Reports/Sections/StreamTableSection.cs engine/DWSIM.Reports/Sections/UtilitiesSection.cs
+msgid "Property"
+msgstr "性質"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Enabled"
+msgstr "已啟用"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+#, csharp-format
+msgid "Events: {0}"
+msgstr "事件：{0}"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+#, csharp-format
+msgid "Monitored Variables: {0}"
+msgstr "監控變數：{0}"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+#, csharp-format
+msgid "Time ({0})"
+msgstr "時間（{0}）"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "The monitored variables do not have a history. It exists after a dynamic run in this session, because it is not saved with the simulation."
+msgstr "監控變數沒有歷史記錄。歷史記錄在本次會話中進行動態執行後才存在，因為它不會隨模擬一起儲存。"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Dynamic Simulation"
+msgstr "動態模擬"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "The schedules, the integrators and the events of the dynamic mode, and the monitored variables along the last run."
+msgstr "動態模式的計劃表、積分器和事件，以及上一次執行期間的監控變數。"
+
+#: engine/DWSIM.Reports/Sections/EquipmentSection.cs
+msgid "Every property of each object"
+msgstr "每個物件的所有屬性"
+
+#: engine/DWSIM.Reports/Sections/EquipmentSection.cs
+msgid "Properties of the dynamic mode"
+msgstr "動態模式的屬性"
+
+#: engine/DWSIM.Reports/Sections/EquipmentSection.cs
+msgid "The flowsheet does not have unit operations."
+msgstr "流程圖中沒有單元操作。"
+
+#: engine/DWSIM.Reports/Sections/EquipmentSection.cs
+msgid "Equipment Summary"
+msgstr "裝置彙總"
+
+#: engine/DWSIM.Reports/Sections/EquipmentSection.cs
+msgid "The unit operations by kind, with the objects in columns and their properties in rows."
+msgstr "按型別列出的單元操作，物件按列排列，其屬性按行排列。"
+
+#: engine/DWSIM.Reports/Sections/FlowsheetDiagramSection.cs
+msgid "Turn 90 degrees to the left"
+msgstr "向左旋轉 90 度"
+
+#: engine/DWSIM.Reports/Sections/FlowsheetDiagramSection.cs
+msgid "Caption"
+msgstr "圖注"
+
+#: engine/DWSIM.Reports/Sections/FlowsheetDiagramSection.cs
+msgid "The flowsheet does not have a drawing surface."
+msgstr "流程圖沒有繪圖區域。"
+
+#: engine/DWSIM.Reports/Sections/FlowsheetDiagramSection.cs
+msgid "The flowsheet does not have objects."
+msgstr "流程圖中沒有物件。"
+
+#: engine/DWSIM.Reports/Sections/FlowsheetDiagramSection.cs
+msgid "Process Flow Diagram"
+msgstr "工藝流程圖"
+
+#: engine/DWSIM.Reports/Sections/FlowsheetDiagramSection.cs
+msgid "The picture of the whole flowsheet, fitted to the page and turned 90 degrees to the left when it becomes larger that way."
+msgstr "整個流程圖的圖片，已適應頁面大小，若旋轉後更大則向左旋轉 90 度。"
+
+#: engine/DWSIM.Reports/Sections/ProfilesSection.cs
+msgid "Table of the points under each chart"
+msgstr "每個圖表下方的資料點表"
+
+#: engine/DWSIM.Reports/Sections/ProfilesSection.cs
+msgid "Chart size"
+msgstr "圖表大小"
+
+#: engine/DWSIM.Reports/Sections/ProfilesSection.cs
+#, csharp-format
+msgid "Series {0}"
+msgstr "系列 {0}"
+
+#: engine/DWSIM.Reports/Sections/ProfilesSection.cs
+msgid "Time (s)"
+msgstr "時間 (s)"
+
+#: engine/DWSIM.Reports/Sections/ProfilesSection.cs
+msgid "The flowsheet does not have objects with profiles or curves."
+msgstr "流程圖中沒有帶有剖面或曲線的物件。"
+
+#: engine/DWSIM.Reports/Sections/ProfilesSection.cs
+msgid "The objects do not have results to draw yet. Their profiles appear once the flowsheet is solved."
+msgstr "物件還沒有可繪製的結果。流程圖求解後會顯示它們的剖面。"
+
+#: engine/DWSIM.Reports/Sections/ProfilesSection.cs
+msgid "Profiles and Curves"
+msgstr "剖面和曲線"
+
+#: engine/DWSIM.Reports/Sections/ProfilesSection.cs
+msgid "The charts of the objects: column stages, pipe and reactor profiles, pump and compressor curves."
+msgstr "物件的圖表：塔板級、管道和反應器剖面、泵和壓縮機曲線。"
+
+#: engine/DWSIM.Reports/Sections/SectionTools.cs
+#, csharp-format
+msgid "The object '{0}' was not found in the flowsheet."
+msgstr "在流程圖中未找到物件「{0}」。"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Simulation"
+msgstr "模擬"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Comments"
+msgstr "註釋"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "File"
+msgstr "檔案"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "System of units"
+msgstr "單位制"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Material streams"
+msgstr "物流"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Energy streams"
+msgstr "能流"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Unit operations and other objects"
+msgstr "單元操作和其他物件"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Compound"
+msgstr "化合物"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Formula"
+msgstr "分子式"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "CAS number"
+msgstr "CAS 號"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+#, csharp-format
+msgid "Molar weight ({0})"
+msgstr "摩爾質量（{0}）"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+#, csharp-format
+msgid "Normal boiling point ({0})"
+msgstr "正常沸點（{0}）"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+#, csharp-format
+msgid "Critical temperature ({0})"
+msgstr "臨界溫度（{0}）"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+#, csharp-format
+msgid "Critical pressure ({0})"
+msgstr "臨界壓力（{0}）"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Acentric factor"
+msgstr "偏心因子"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Compounds"
+msgstr "組分"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Tag"
+msgstr "標籤"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Model"
+msgstr "模型"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "All"
+msgstr "全部"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Property Packages"
+msgstr "物性包"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Reaction"
+msgstr "反應"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Phase"
+msgstr "相"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Base compound"
+msgstr "基準組分"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Equation"
+msgstr "方程"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Reactions"
+msgstr "反應"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Reaction set"
+msgstr "反應集"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Reaction Sets"
+msgstr "反應集"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Simulation Basis"
+msgstr "模擬基礎"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "The identification of the simulation, its compounds, property packages and reactions."
+msgstr "模擬的標識資訊、其組分、物性包和反應。"
+
+#: engine/DWSIM.Reports/Sections/StreamTableSection.cs
+#, csharp-format
+msgid "{0}, per compound"
+msgstr "{0}，按組分"
+
+#: engine/DWSIM.Reports/Sections/StreamTableSection.cs
+msgid "Table of the energy streams"
+msgstr "能流表"
+
+#: engine/DWSIM.Reports/Sections/StreamTableSection.cs
+msgid "Width of a stream column (points)"
+msgstr "物流列寬度（磅）"
+
+#: engine/DWSIM.Reports/Sections/StreamTableSection.cs
+msgid "Energy Streams"
+msgstr "能流"
+
+#: engine/DWSIM.Reports/Sections/StreamTableSection.cs
+msgid "The flowsheet does not have material streams."
+msgstr "流程圖中沒有物流。"
+
+#: engine/DWSIM.Reports/Sections/StreamTableSection.cs
+msgid "Stream Table"
+msgstr "物流表"
+
+#: engine/DWSIM.Reports/Sections/StreamTableSection.cs
+msgid "The material streams in columns, with their properties grouped by phase and their compositions, and the energy streams."
+msgstr "按列排列的物流，其性質按相分組並附有組成，以及能流。"
+
+#: engine/DWSIM.Reports/Sections/UtilitiesSection.cs
+msgid "Tables of the results that are lists of numbers"
+msgstr "結果為數字列表的表格"
+
+#: engine/DWSIM.Reports/Sections/UtilitiesSection.cs
+msgid "Calculate the utilities before the report"
+msgstr "在生成報告之前計算公用工程"
+
+#: engine/DWSIM.Reports/Sections/UtilitiesSection.cs
+#, csharp-format
+msgid "The utility '{0}' of {1} failed to calculate: {2}"
+msgstr "{1} 的公用工程「{0}」計算失敗：{2}"
+
+#: engine/DWSIM.Reports/Sections/UtilitiesSection.cs
+msgid "The flowsheet does not have utilities attached to its objects."
+msgstr "流程圖的物件上沒有附加公用工程。"
+
+#: engine/DWSIM.Reports/Sections/UtilitiesSection.cs
+msgid "Utilities"
+msgstr "實用工具"
+
+#: engine/DWSIM.Reports/Sections/UtilitiesSection.cs
+msgid "The utilities attached to the objects, with their settings and results."
+msgstr "附加在物件上的公用工程及其設定和結果。"

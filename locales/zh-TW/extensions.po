@@ -1,0 +1,1853 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: DWSIM extensions\n"
+"Language: zh-TW\n"
+"X-Translation-Review: machine\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: extensions/DWSIM.Extensions.AI.Assistant/AssistantServer.vb
+msgid "The flowsheet bridge on port 5002 was already running in this process; it now follows this simulation."
+msgstr "埠 5002 上的流程圖橋接已在此程序中執行；現在它跟隨當前模擬。"
+
+#: extensions/DWSIM.Extensions.AI.Assistant/AssistantServer.vb
+msgid "The flowsheet bridge this process had on port 5002 stopped answering; starting it again."
+msgstr "此程序在埠 5002 上的流程圖橋接停止響應；正在重新啟動。"
+
+#: extensions/DWSIM.Extensions.AI.Assistant/Extension.vb
+msgid "Starting the DWSIM Assistant..."
+msgstr "正在啟動 DWSIM 助手..."
+
+#: extensions/DWSIM.Extensions.AI.Assistant/Extension.vb
+#, csharp-format
+msgid "The assistant could not reach the simulation: {0}"
+msgstr "助手無法訪問該模擬：{0}"
+
+#: extensions/DWSIM.Extensions.AI.Assistant/Extension.vb
+msgid "The DWSIM Assistant server did not start. Check that AIAssistantFiles sits next to the extension."
+msgstr "DWSIM 助手伺服器未能啟動。請檢查 AIAssistantFiles 是否位於擴充套件旁邊。"
+
+#: extensions/DWSIM.Extensions.AI.Assistant/Extension.vb
+msgid "AI Assistant for DWSIM"
+msgstr "DWSIM 的 AI 助手"
+
+#: extensions/DWSIM.Extensions.AI.Assistant/Extension.vb
+msgid "DWSIM Assistant"
+msgstr "DWSIM 助手"
+
+#: extensions/DWSIM.Extensions.AI.Assistant/Extension.vb
+msgid "DWSIM Assistant Settings"
+msgstr "DWSIM 助手設定"
+
+#: extensions/DWSIM.Extensions.AI.Assistant/Server.vb
+msgid "The flowsheet bridge is listening at http://localhost:5002/."
+msgstr "流程圖橋接正在監聽 http://localhost:5002/。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadJob.cs
+msgid "... (the flowsheet messages have all of it)"
+msgstr "...（完整內容見流程圖訊息）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadJob.cs
+#, csharp-format
+msgid "Finished in {0}. The flowsheet messages list what was saved."
+msgstr "已在 {0} 內完成。流程圖訊息列出了已儲存的內容。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadJob.cs
+#, csharp-format
+msgid "Cancelled after {0}."
+msgstr "已在 {0} 後取消。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadJob.cs
+#, csharp-format
+msgid "{0}: cancelled."
+msgstr "{0}：已取消。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadJob.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolProgress.Designer.cs
+msgid "Preparing..."
+msgstr "正在準備..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "The 3D model ({0}) was saved in SolidCraft after DWSIM last read the places of its items: items moved there since then are not in the drawings unless they are read first."
+msgstr "3D 模型（{0}）是在 DWSIM 上次讀取其專案位置之後儲存到 SolidCraft 的：自那以後在 SolidCraft 中移動的專案，只有先讀取才會出現在圖紙中。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "The places of the items in the 3D model ({0}) are the ones DWSIM has: nothing was moved in SolidCraft since they were read."
+msgstr "3D 模型（{0}）中專案的位置就是 DWSIM 當前擁有的位置：自讀取以來沒有在 SolidCraft 中移動過任何專案。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Open the drawing set when finished"
+msgstr "完成後開啟圖紙集"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "Open in {0} when finished"
+msgstr "完成後在 {0} 中開啟"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "{0} was not found on this computer: choose the folder that holds {1}."
+msgstr "在此計算機上未找到 {0}：請選擇包含 {1} 的資料夾。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "{0} is not in this folder."
+msgstr "{0} 不在此資料夾中。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "{0} {1} found in this folder, but DWSIM needs {2} {3} or newer: parts of the export may fail. Update {2}."
+msgstr "在此資料夾中找到 {0} {1}，但 DWSIM 需要 {2} {3} 或更高版本：匯出的部分內容可能失敗。請更新 {2}。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "{0} {1} found in this folder."
+msgstr "在此資料夾中找到 {0} {1}。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "{0} found in this folder."
+msgstr "在此資料夾中找到 {0}。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "Line {0}"
+msgstr "管線 {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Output folder"
+msgstr "輸出資料夾"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "3D Plant Model"
+msgstr "3D 裝置模型"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Builds the 3D model of the flowsheet and saves it as a SolidCraft design, a STEP file, a picture, the line list, the material take-off and a web viewer."
+msgstr "構建流程圖的 3D 模型，並將其儲存為 SolidCraft 設計、STEP 檔案、圖片、管線表、材料統計表和網頁檢視器。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Update 3D Plant Model Data"
+msgstr "更新 3D 裝置模型資料"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Sends the operating data of the solved flowsheet to the 3D model without building it again: to SolidCraft when the model is open there, otherwise into the saved design."
+msgstr "將已求解流程圖的運算元據傳送到 3D 模型，無需重新構建：如果模型已在 SolidCraft 中開啟，則傳送到 SolidCraft，否則寫入已儲存的設計。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "3D model folder"
+msgstr "3D 模型資料夾"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Reset 3D Plant Layout"
+msgstr "重置 3D 裝置佈局"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Forgets the places of the items kept with the simulation, so the next 3D model follows the flowsheet drawing again. The last design is kept aside, renamed."
+msgstr "清除隨模擬儲存的專案位置，使下一個 3D 模型再次遵循流程圖的繪製。上一個設計會改名後單獨保留。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Reset"
+msgstr "重置"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Process Flow Diagram"
+msgstr "工藝流程圖"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Draws the process flow diagram of the flowsheet with its stream table, saved as DXF, DWG, PDF and PNG."
+msgstr "繪製流程圖的工藝流程圖及其物流表，並儲存為 DXF、DWG、PDF 和 PNG。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Piping and Instrumentation Diagram"
+msgstr "管道及儀表流程圖"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Draws the P&ID of the flowsheet with line numbers, control loops, indicators, relief valves and a legend sheet, saved as DXF, DWG, PDF and PNG."
+msgstr "繪製流程圖的 P&ID，包含管線編號、控制迴路、指示器、洩壓閥和圖例頁，並儲存為 DXF、DWG、PDF 和 PNG。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Equipment Drawings"
+msgstr "裝置圖"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Draws the general arrangement of each vessel, column, tank, exchanger, pump and compressor, one drawing each, saved as DXF, DWG, PDF and PNG."
+msgstr "繪製每個容器、塔、儲罐、換熱器、泵和壓縮機的總體佈置圖，每個裝置一張圖，並儲存為 DXF、DWG、PDF 和 PNG。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Piping Isometrics"
+msgstr "管道軸測圖"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Draws the isometric of each line of the 3D plant model with its line data, welds, spools and bill of materials, saved as DXF, DWG, PDF and PNG."
+msgstr "繪製 3D 裝置模型中每條管線的軸測圖，包含管線資料、焊縫、預製段和材料清單，並儲存為 DXF、DWG、PDF 和 PNG。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Data Sheets"
+msgstr "資料表"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Writes the data sheets of the equipment, the control loops and the local indicators, saved as DXF, DWG, PDF and PNG."
+msgstr "編寫裝置、控制迴路和就地指示器的資料表，並儲存為 DXF、DWG、PDF 和 PNG。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Plot Plan"
+msgstr "總平面佈置圖"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Draws the plot plan of the 3D plant model with the equipment coordinates, the pipe rack, the road and the battery limit, saved as DXF, DWG, PDF and PNG."
+msgstr "繪製 3D 裝置模型的總平面佈置圖，包含裝置座標、管廊、道路和界區，並儲存為 DXF、DWG、PDF 和 PNG。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "All Drawings"
+msgstr "全部圖紙"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Draws the process flow diagram, the P&ID, the equipment drawings, the piping isometrics, the data sheets and the plot plan into one folder, and binds their PDFs into one drawing set that opens with a drawing list."
+msgstr "將工藝流程圖、P&ID、裝置圖、管道軸測圖、資料表和總平面佈置圖繪製到同一個資料夾中，並將它們的 PDF 合訂為一個圖紙集，開啟時首先顯示圖紙清單。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Drawing file"
+msgstr "圖紙檔案"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "16 (draft)"
+msgstr "16（草稿）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "64 (SolidCraft default)"
+msgstr "64（SolidCraft 預設值）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "4096 (final)"
+msgstr "4096（最終）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "about {0} on a recent graphics card"
+msgstr "在較新的顯示卡上約為 {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Isometric, front right"
+msgstr "軸測圖，右前"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Isometric, front left"
+msgstr "軸測圖，左前"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Isometric, back left"
+msgstr "軸測圖，左後"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Isometric, back right"
+msgstr "軸測圖，右後"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Front elevation"
+msgstr "正立面"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Side elevation"
+msgstr "側立面"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Plan, from above"
+msgstr "平面，俯視"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Render Preview"
+msgstr "渲染預覽"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Render preview"
+msgstr "渲染預覽"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Building the 3D model of the flowsheet"
+msgstr "正在構建流程圖的 3D 模型"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "SolidCraft could not render the preview: {0}"
+msgstr "SolidCraft 無法渲染預覽：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Compact"
+msgstr "緊湊"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Medium"
+msgstr "中等"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Sparse"
+msgstr "寬鬆"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "{0} and {1} more"
+msgstr "{0} 和另外 {1} 項"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "{0} was not found in the folder given: choose the folder that holds {1}."
+msgstr "在指定的資料夾中未找到 {0}：請選擇包含 {1} 的資料夾。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "{0} was not found in {1}: choose the folder that holds {2}."
+msgstr "在 {1} 中未找到 {0}：請選擇包含 {2} 的資料夾。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Choose where to save the output."
+msgstr "請選擇輸出的儲存位置。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Choose at least one line."
+msgstr "請至少選擇一條管線。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Choose at least one item."
+msgstr "請至少選擇一個專案。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "The drawing set is bound from the PDF files: tick PDF, or leave the drawing set out."
+msgstr "圖紙集由 PDF 檔案合訂而成：請勾選 PDF，或不生成圖紙集。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Give the drawing a file name."
+msgstr "請為圖紙指定檔名。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "The output path is not valid ({0})."
+msgstr "輸出路徑無效（{0}）。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "{0} file from an earlier export will be replaced: {1}. Changes made to it in CADCraft or another CAD program are lost unless the old file is kept."
+msgid_plural "{0} files from an earlier export will be replaced: {1}. Changes made to them in CADCraft or another CAD program are lost unless the old files are kept."
+msgstr[0] "將替換上次匯出的 {0} 個檔案：{1}。除非保留舊檔案，否則在 CADCraft 或其他 CAD 程式中對它們所做的更改將會丟失。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DataSheets.cs
+#, csharp-format
+msgid "CADCraft: data sheet {0} of {1}, {2}"
+msgstr "CADCraft：資料表 {0}/{1}，{2}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrawingSheets.cs
+#, csharp-format
+msgid "CADCraft: saving {0}"
+msgstr "CADCraft：正在儲存 {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/EquipmentDrawings.cs
+#, csharp-format
+msgid "CADCraft: drawing {0} of {1}, {2}"
+msgstr "CADCraft：圖紙 {0}/{1}，{2}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "{0}: the files of the earlier export were moved to {1}."
+msgstr "{0}：上次匯出的檔案已移動到 {1}。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "{0}: the files of the earlier export could not be moved ({1}); close them in CADCraft or the program that has them open, then export again."
+msgstr "{0}：無法移動上次匯出的檔案（{1}）；請在 CADCraft 或開啟它們的程式中關閉這些檔案，然後重新匯出。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "3D plant model"
+msgstr "3D 裝置模型"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Building the 3D plant model with SolidCraft..."
+msgstr "正在使用 SolidCraft 構建 3D 裝置模型..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Process flow diagram"
+msgstr "工藝流程圖"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Drawing the process flow diagram with CADCraft..."
+msgstr "正在使用 CADCraft 繪製工藝流程圖..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "P&ID"
+msgstr "P&ID"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Drawing the P&ID with CADCraft..."
+msgstr "正在使用 CADCraft 繪製 P&ID..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Equipment drawings"
+msgstr "裝置圖"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Drawing the equipment with CADCraft..."
+msgstr "正在使用 CADCraft 繪製裝置..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Piping isometrics"
+msgstr "管道軸測圖"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Drawing the piping isometrics with CADCraft..."
+msgstr "正在使用 CADCraft 繪製管道軸測圖..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs
+msgid "Data sheets"
+msgstr "資料表"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Writing the data sheets with CADCraft..."
+msgstr "正在使用 CADCraft 編寫資料表..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Plot plan"
+msgstr "總平面佈置圖"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Drawing the plot plan with CADCraft..."
+msgstr "正在使用 CADCraft 繪製總平面佈置圖..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "All drawings"
+msgstr "全部圖紙"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Drawing all the drawings with CADCraft..."
+msgstr "正在使用 CADCraft 繪製全部圖紙..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "{0}: SolidCraft was not found, so the places of the items moved in the 3D model could not be read; the drawings use the places DWSIM has."
+msgstr "{0}：未找到 SolidCraft，因此無法讀取在 3D 模型中移動的專案位置；圖紙使用 DWSIM 當前擁有的位置。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "SolidCraft: reading the places of the items moved in the 3D model"
+msgstr "SolidCraft：正在讀取在 3D 模型中移動的專案位置"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "SolidCraft: reading the places of the items moved in the last design"
+msgstr "SolidCraft：正在讀取在上一個設計中移動的專案位置"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: the line list could not be written ({0})."
+msgstr "3D 裝置模型：無法寫入管線表（{0}）。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: the web viewer could not be written ({0})."
+msgstr "3D 裝置模型：無法寫入網頁檢視器（{0}）。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: line {0} passes through {1} ({2:0.##} m inside)."
+msgstr "3D工廠模型：管線{0}穿過{1}（深入{2:0.##} m）。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: lines {0} and {1} meet (they cut {2:0} mm into each other)."
+msgstr "3D工廠模型：管線{0}和{1}相交（相互切入{2:0} mm）。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: {0} and {1} overlap ({2:0} mm)."
+msgstr "3D工廠模型：{0}和{1}重疊（{2:0} mm）。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: {0} more clashes, listed in {1} - clashes.csv."
+msgstr "3D 裝置模型：另有 {0} 處碰撞，已列在 {1} - clashes.csv 中。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "3D plant model: move the items in SolidCraft and export again to clear the clashes; the new places are kept."
+msgstr "3D 裝置模型：請在 SolidCraft 中移動專案並重新匯出以消除碰撞；新的位置會保留。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: {0}"
+msgstr "3D 裝置模型：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: left out {0}"
+msgstr "3D 裝置模型：已省略 {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "SolidCraft could not build the model: {0} The script is in {1}."
+msgstr "SolidCraft 無法構建模型：{0} 指令碼位於 {1}。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: the labels and the flow animation were left out: {0}"
+msgstr "3D 裝置模型：標籤和流動動畫已省略：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: the photorealistic picture could not be rendered: {0}"
+msgstr "3D 裝置模型：無法渲染寫實圖片：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: the general arrangement drawing could not be made: {0}"
+msgstr "3D 裝置模型：無法生成總體佈置圖：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: the general arrangement was saved as PDF, but SolidCraft could not write its DXF: {0}"
+msgstr "3D 裝置模型：總體佈置圖已儲存為 PDF，但 SolidCraft 無法寫入其 DXF：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: {0} items and {1} lines saved to {2} (SolidCraft design, STEP, line list, material take-off{3}{4})."
+msgstr "3D 裝置模型：{0} 個專案和 {1} 條管線已儲存到 {2}（SolidCraft 設計、STEP、管線表、材料統計表{3}{4}）。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: the places of {0} items moved in SolidCraft are kept with the simulation; save it to keep them."
+msgstr "3D 裝置模型：在 SolidCraft 中移動的 {0} 個專案的位置已隨模擬保留；請儲存模擬以保留它們。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Building the 3D model data"
+msgstr "正在構建 3D 模型資料"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "SolidCraft: reading the saved design"
+msgstr "SolidCraft：正在讀取已儲存的設計"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: the current flow asks for another size on {0} lines: {1}. They keep their drawn size in the model; export the model again to redraw them."
+msgstr "3D 裝置模型：當前流量要求 {0} 條管線採用另一種尺寸：{1}。它們在模型中保持已繪製的尺寸；請重新匯出模型以重新繪製。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "the labels keep the values the model was exported with: export it again to have labels that follow the data"
+msgstr "標籤保留模型匯出時的值：請重新匯出模型，使標籤隨資料更新"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Sending the data to SolidCraft"
+msgstr "正在向 SolidCraft 傳送資料"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: the operating data of {0} items and lines were sent to the model open in SolidCraft"
+msgstr "3D工廠模型：{0}個裝置和管線的運算元據已傳送到在SolidCraft中開啟的模型"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "({0} not in the model: export it again)"
+msgstr "（{0}不在模型中：請重新匯出）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: {0}, and there is no exported model yet: use Export 3D Plant Model first."
+msgstr "3D 裝置模型：{0}，並且尚無已匯出的模型：請先使用「匯出 3D 裝置模型」。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "There is no exported 3D model in {0} yet: export it first."
+msgstr "{0} 中尚無已匯出的 3D 模型：請先匯出。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "SolidCraft: writing the data into the saved design"
+msgstr "SolidCraft：正在將資料寫入已儲存的設計"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: {0}; the data were written into the saved model ({1}.sc)"
+msgstr "3D工廠模型：{0}；資料已寫入已儲存的模型（{1}.sc）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: the data could not be written ({0})."
+msgstr "3D 裝置模型：無法寫入資料（{0}）。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "The data could not be written: {0}"
+msgstr "無法寫入資料：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "{0}: left out {1}"
+msgstr "{0}：已省略 {1}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "{0}: {1} more drawing steps left out."
+msgstr "{0}：另有 {1} 個繪圖步驟已省略。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "CADCraft could not draw the P&ID: {0}"
+msgstr "CADCraft無法繪製P&ID：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "CADCraft could not draw the process flow diagram: {0}"
+msgstr "CADCraft無法繪製工藝流程圖：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "{0}: {1} items and {2} lines on an {3} sheet ({4}), saved to {5} (DXF{6}{7}{8})."
+msgstr "{0}：{3} 圖幅（{4}）上的 {1} 個專案和 {2} 條管線，已儲存到 {5}（DXF{6}{7}{8}）。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "{0}: the drawing is lettered in osifont, the free ISO 3098 font for CAD, which isn't installed on this computer, so CADCraft used its own lettering."
+msgstr "{0}：圖紙使用osifont字型標註，這是用於CAD的免費ISO 3098字型，但本計算機上未安裝該字型，因此CADCraft使用了自帶的字型。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "Install {0} to see it in CADCraft and in other CAD programs, then export again."
+msgstr "請安裝{0}以便在CADCraft和其他CAD程式中顯示，然後重新匯出。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "Equipment drawings: left out {0}"
+msgstr "裝置圖：已省略 {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "CADCraft could not draw the equipment: {0}"
+msgstr "CADCraft 無法繪製裝置：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "Equipment drawings: {0} general arrangement drawings saved to {1} ({2})."
+msgstr "裝置圖：{0} 張總體佈置圖已儲存到 {1}（{2}）。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "Piping isometrics: left out {0}"
+msgstr "管道軸測圖：已省略 {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "CADCraft could not draw the isometrics: {0}"
+msgstr "CADCraft 無法繪製軸測圖：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "Piping isometrics: {0} drawings saved to {1} ({2})."
+msgstr "管道軸測圖：{0} 張圖紙已儲存到 {1}（{2}）。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "Data sheets: left out {0}"
+msgstr "資料表：已省略 {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "CADCraft could not write the data sheets: {0}"
+msgstr "CADCraft 無法編寫資料表：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "Data sheets: {0} sheets saved to {1} ({2})."
+msgstr "資料表：{0} 張表已儲存到 {1}（{2}）。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "Plot plan: {0}"
+msgstr "總平面佈置圖：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "CADCraft could not draw the plot plan: {0}"
+msgstr "CADCraft 無法繪製總平面佈置圖：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "Plot plan: {0} items on a {1} sheet, saved to {2} ({3})."
+msgstr "總平面佈置圖：{1} 圖幅上的 {0} 個專案，已儲存到 {2}（{3}）。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "Part {0} of {1}: {2}"
+msgstr "第 {0}/{1} 部分：{2}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Binding the drawing set"
+msgstr "正在合訂圖紙集"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "All drawings: the drawing set {0} has the drawing list and {1} drawings."
+msgstr "全部圖紙：圖紙集 {0} 包含圖紙清單和 {1} 張圖紙。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "All drawings: the drawing set could not be bound ({0})."
+msgstr "全部圖紙：無法合訂圖紙集（{0}）。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "All drawings: {0} of {1} kinds of drawing saved to {2}{3}."
+msgstr "全部圖紙：{1} 種圖紙中的 {0} 種已儲存到 {2}{3}。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "DEXPI export: {0}."
+msgstr "DEXPI 匯出：{0}。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "DEXPI export: {0}"
+msgstr "DEXPI 匯出：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "DEXPI export: the model could not be written: {0}"
+msgstr "DEXPI 匯出：無法寫入模型：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "DEXPI P&ID export: {0}."
+msgstr "DEXPI P&ID 匯出：{0}。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "DEXPI P&ID export: {0}"
+msgstr "DEXPI P&ID 匯出：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "DEXPI P&ID export: the model could not be written: {0}"
+msgstr "DEXPI P&ID 匯出：無法寫入模型：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: the layout follows the flowsheet drawing again; the last design was kept as {0}. Save the simulation to keep the change."
+msgstr "3D工廠模型：佈局重新跟隨流程圖繪圖；上一個設計已保留為{0}。請儲存模擬以保留此更改。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "3D plant model: the layout follows the flowsheet drawing again. Save the simulation to keep the change."
+msgstr "3D工廠模型：佈局重新跟隨流程圖繪圖。請儲存模擬以保留此更改。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: the layout was reset, but the last design could not be set aside ({0}); close it in SolidCraft before the next export."
+msgstr "3D 裝置模型：佈局已重置，但無法將上一個設計移到一邊（{0}）；請在下次匯出之前在 SolidCraft 中關閉它。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "{0} label shows the new values"
+msgid_plural "{0} labels show the new values"
+msgstr[0] "{0}個標籤顯示新值"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "{0} item not in it"
+msgid_plural "{0} items not in it"
+msgstr[0] "{0}個專案不在其中"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgctxt "Menu/CAD Tools"
+msgid "CAD Tools"
+msgstr "CAD"
+
+#. the title block of the drawing, which stays in English like the rest of the drawing
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "GENERAL ARRANGEMENT"
+msgstr "GENERAL ARRANGEMENT"
+
+#. the title block of the drawing, which stays in English like the rest of the drawing
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "PIPING ISOMETRIC"
+msgstr "PIPING ISOMETRIC"
+
+#. the title block of the drawing, which stays in English like the rest of the drawing
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "PLOT PLAN"
+msgstr "PLOT PLAN"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "3D plant model and drawings of the flowsheet with SolidCraft and CADCraft"
+msgstr "使用 SolidCraft 和 CADCraft 生成流程圖的 3D 裝置模型和圖紙"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Export 3D Plant Model (SolidCraft)..."
+msgstr "匯出 3D 裝置模型 (SolidCraft)..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Update 3D Plant Model Data..."
+msgstr "更新 3D 裝置模型資料..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Export Process Flow Diagram (CADCraft)..."
+msgstr "匯出工藝流程圖 (CADCraft)..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Export P&ID (CADCraft)..."
+msgstr "匯出 P&ID (CADCraft)..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Export Equipment Drawings (CADCraft)..."
+msgstr "匯出裝置圖 (CADCraft)..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Export Piping Isometrics (CADCraft)..."
+msgstr "匯出管道軸測圖 (CADCraft)..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Export Data Sheets (CADCraft)..."
+msgstr "匯出資料表 (CADCraft)..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Export Plot Plan (CADCraft)..."
+msgstr "匯出總平面佈置圖 (CADCraft)..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Export All Drawings (CADCraft)..."
+msgstr "匯出全部圖紙 (CADCraft)..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Import Flowsheet from Drawing (PFD, P&ID)..."
+msgstr "從圖紙匯入流程圖 (PFD, P&ID)..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Export DEXPI Process Model..."
+msgstr "匯出 DEXPI 工藝模型..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Export DEXPI P&ID Model..."
+msgstr "匯出 DEXPI P&ID 模型..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Import Pipe Segment from Piping Isometric..."
+msgstr "從管道軸測圖匯入管段..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Set Equipment up from Data Sheet..."
+msgstr "根據資料表設定裝置..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Reset 3D Plant Layout..."
+msgstr "重置 3D 裝置佈局..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/PipingIsometrics.cs
+#, csharp-format
+msgid "CADCraft: drawing {0} of {1}, line {2}"
+msgstr "CADCraft：圖紙 {0}/{1}，管線 {2}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlotPlan.cs
+msgid "CADCraft: drawing the plot plan"
+msgstr "CADCraft：正在繪製總平面佈置圖"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ProcessFlowDiagram.cs
+msgid "CADCraft: drawing the P&ID"
+msgstr "CADCraft：正在繪製 P&ID"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ProcessFlowDiagram.cs
+msgid "CADCraft: drawing the process flow diagram"
+msgstr "CADCraft：正在繪製工藝流程圖"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ProcessFlowDiagram.cs
+msgid "CADCraft: drawing the legend sheet"
+msgstr "CADCraft：正在繪製圖例頁"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SolidCraftRunner.cs
+msgid "SolidCraft: building the design and the STEP file"
+msgstr "SolidCraft：正在構建設計和 STEP 檔案"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SolidCraftRunner.cs
+msgid "SolidCraft: drawing the general arrangement (plan and elevations)"
+msgstr "SolidCraft：正在繪製總體佈置圖（平面圖和立面圖）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SolidCraftRunner.cs
+msgid "SolidCraft: adding the labels and the animations"
+msgstr "SolidCraft：正在新增標籤和動畫"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SolidCraftRunner.cs
+msgid "SolidCraft: taking the picture"
+msgstr "SolidCraft：正在生成圖片"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SolidCraftRunner.cs
+#, csharp-format
+msgid "SolidCraft: rendering the photorealistic picture ({0} x {1}, {2} samples per pixel), {3}"
+msgstr "SolidCraft：正在渲染寫實圖片（{0} x {1}，每畫素 {2} 個取樣），{3}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SolidCraftRunner.cs
+#, csharp-format
+msgid "{0} (attempt {1}, without the commands that failed)"
+msgstr "{0}（第 {1} 次嘗試，不含失敗的命令）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SolidCraftRunner.cs
+msgid "SolidCraft: setting the view up"
+msgstr "SolidCraft：正在設定檢視"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SolidCraftRunner.cs
+#, csharp-format
+msgid "SolidCraft: rendering the preview ({0} x {1})"
+msgstr "SolidCraft：正在渲染預覽（{0} x {1}）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolProgressWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolProgress.cs
+#, csharp-format
+msgid "Time: {0}"
+msgstr "時間：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolProgressWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolProgress.cs
+#, csharp-format
+msgid "Elapsed: {0}"
+msgstr "已用時間：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolProgressWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolProgress.Designer.cs
+msgid "Open Folder"
+msgstr "開啟資料夾"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs
+msgid "Drawing set"
+msgstr "圖紙集"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+msgid "Lines to draw"
+msgstr "要繪製的管線"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+msgid "Data sheets to write"
+msgstr "要編寫的資料表"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+msgid "Items to draw"
+msgstr "要繪製的專案"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+#, csharp-format
+msgid "Top of the pipe rack ({0})"
+msgstr "管廊頂部（{0}）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+#, csharp-format
+msgid "Smallest gap between items ({0})"
+msgstr "專案之間的最小間距（{0}）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Keep the old files: move them to a \"Superseded\" folder first"
+msgstr "保留舊檔案：先將它們移動到「Superseded」資料夾"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+#, csharp-format
+msgid "Render time: {0}, longer on a slower one."
+msgstr "渲染時間：{0}，在較慢的計算機上會更長。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+#, csharp-format
+msgid "The folder that holds {0}"
+msgstr "包含 {0} 的資料夾"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs
+msgid "Drawings and pictures (DXF, DWG, PNG, JPEG, BMP)"
+msgstr "圖紙和圖片 (DXF, DWG, PNG, JPEG, BMP)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+msgid "The line clearance is not a number."
+msgstr "管線間隙不是數字。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+#, csharp-format
+msgid "The logo was not found: {0}"
+msgstr "未找到徽標：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+msgid "The top of the pipe rack is not a number."
+msgstr "管廊頂部不是數字。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+msgid "The gap between items is not a number."
+msgstr "專案之間的間距不是數字。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+msgid "The resolution is the width and the height in pixels, such as 2000 x 1250."
+msgstr "解析度為以畫素表示的寬度和高度，例如 2000 x 1250。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs
+msgid "Compact: the flowsheet's columns and rows, each as wide as its largest item. Medium: the same with room for access. Sparse: the flowsheet drawing scaled up."
+msgstr "緊湊：流程圖的列和行，每一列、每一行與其最大的專案等寬。中等：同上，並留出檢修空間。寬鬆：放大後的流程圖繪製。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Drawing"
+msgstr "圖紙"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Title block"
+msgstr "標題欄"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "3D model"
+msgstr "3D 模型"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Photorealistic picture"
+msgstr "寫實圖片"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Files from an earlier export"
+msgstr "上次匯出的檔案"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "DWG"
+msgstr "DWG"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "PDF"
+msgstr "PDF"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "PNG"
+msgstr "PNG"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs
+msgid "One PDF with a drawing list"
+msgstr "附帶圖紙清單的單個 PDF"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Ticked: the ones selected in the flowsheet, or all of them when none is selected."
+msgstr "勾選：在流程圖中選中的專案；如果沒有選中任何專案，則為全部。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Read the places of the items moved in SolidCraft first"
+msgstr "先讀取在 SolidCraft 中移動的專案位置"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Labels over the items"
+msgstr "專案上方的標籤"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Insulation"
+msgstr "保溫"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Platforms and ladders"
+msgstr "平臺和梯子"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Instruments"
+msgstr "儀表"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Replay of the last dynamic run"
+msgstr "回放上一次動態執行"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "glTF model (.glb, large)"
+msgstr "glTF 模型（.glb，較大）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "General arrangement drawing"
+msgstr "總體佈置圖"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Render a photorealistic picture of the model (path tracing)"
+msgstr "渲染模型的寫實圖片（路徑追蹤）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Preview the view (the 3D model saved last)"
+msgstr "預覽檢視（最近儲存的 3D 模型）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Defaults"
+msgstr "預設值"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+msgid "The logo for the title block"
+msgstr "標題欄使用的徽標"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+msgid "Replace"
+msgstr "替換"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs
+msgid "The equipment changes only when the changes are made on the last step."
+msgstr "只有在最後一步進行更改時，裝置才會發生變化。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+msgid "Checking the AI Assistant's model"
+msgstr "正在檢查 AI 助手的模型"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs
+#, csharp-format
+msgid "The data sheet could not be read: {0} (the details are in the flowsheet's log)"
+msgstr "無法讀取資料表：{0}（詳細資訊見流程圖的日誌）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs
+#, csharp-format
+msgid "Set Equipment up from Data Sheet: {0}"
+msgstr "根據資料表設定裝置：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs
+msgid "Data sheet readings"
+msgstr "資料表讀取結果"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs
+#, csharp-format
+msgid "{0} values in the saved reading."
+msgstr "已儲存的讀取結果中有 {0} 個值。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.cs
+#, csharp-format
+msgid "The reading could not be opened: {0}"
+msgstr "無法開啟讀取結果：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs
+msgid "Make the new equipment"
+msgstr "建立新裝置"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Make the ticked changes"
+msgstr "進行已勾選的更改"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs
+msgid "This kind of equipment is not set up from a data sheet yet."
+msgstr "此類裝置尚不支援根據資料表進行設定。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs
+#, csharp-format
+msgid "A new {0} with its inlet and outlet streams, set up from the sheet."
+msgstr "一個新的 {0}，帶有其進口和出口物流，根據資料表設定。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs
+#, csharp-format
+msgid "{0} of {1} changes ticked for {2}."
+msgstr "已為 {2} 勾選 {1} 項更改中的 {0} 項。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs
+#, csharp-format
+msgid "The changes could not be made: {0}"
+msgstr "無法進行更改：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Set Equipment up from a Data Sheet"
+msgstr "根據資料表設定裝置"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Read the data sheet"
+msgstr "讀取資料表"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Open a saved reading..."
+msgstr "開啟已儲存的讀取結果..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Save the reading..."
+msgstr "儲存讀取結果..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Open the AI Assistant settings"
+msgstr "開啟 AI 助手設定"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs
+msgid "The equipment data sheet"
+msgstr "裝置資料表"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.cs
+msgid "Read with the local model"
+msgstr "使用本地模型讀取"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.cs
+msgid "Reading cancelled."
+msgstr "讀取已取消。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs
+msgid "A saved data sheet reading"
+msgstr "已儲存的資料表讀取結果"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs
+msgid "Save the data sheet reading"
+msgstr "儲存資料表讀取結果"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
+msgid "Nothing to report."
+msgstr "沒有需要報告的內容。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs
+msgid "Making the changes and solving the flowsheet..."
+msgstr "正在進行更改並求解流程圖..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DexpiPidExportPrompt.cs
+#, csharp-format
+msgid "DEXPI P&ID export could not open: {0}"
+msgstr "無法開啟 DEXPI P&ID 匯出：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DexpiPidExportPrompt.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DexpiPidExportPrompt.cs
+msgid "Export DEXPI P&ID Model"
+msgstr "匯出 DEXPI P&ID 模型"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
+msgid "Nothing is added to the simulation until the flowsheet is built on the last step."
+msgstr "在最後一步構建流程圖之前，不會向模擬新增任何內容。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
+msgid "Detect"
+msgstr "檢測"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
+msgid "Process flow diagram (PFD)"
+msgstr "工藝流程圖 (PFD)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
+msgid "Piping and instrumentation diagram (P&ID)"
+msgstr "管道及儀表流程圖 (P&ID)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
+#, csharp-format
+msgid "{0} The download page was opened in the browser."
+msgstr "{0} 下載頁面已在瀏覽器中開啟。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+msgid "Reading the DEXPI model"
+msgstr "正在讀取 DEXPI 模型"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+msgid "Matching the compounds and the property package"
+msgstr "正在匹配組分和物性包"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+#, csharp-format
+msgid "The drawing could not be read: {0} (the details are in the flowsheet's log)"
+msgstr "無法讀取圖紙：{0}（詳細資訊見流程圖的日誌）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+#, csharp-format
+msgid "Import Flowsheet from Drawing: {0}"
+msgstr "從圖紙匯入流程圖：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+msgid "Drawing readings"
+msgstr "圖紙讀取結果"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+#, csharp-format
+msgid "{0} items and {1} lines in the saved reading."
+msgstr "已儲存的讀取結果中有 {0} 個專案和 {1} 條管線。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+#, csharp-format
+msgid "Mass flow ({0})"
+msgstr "質量流量（{0}）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+#, csharp-format
+msgid "Drawing: {0}"
+msgstr "圖紙：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+msgid "The drawing's text does not tell the process."
+msgstr "圖紙的文字沒有說明工藝。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+#, csharp-format
+msgid "Evidence: {0}"
+msgstr "依據：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+#, csharp-format
+msgid "Confidence: {0}"
+msgstr "置信度：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+#, csharp-format
+msgid "The Simulation Wizard could not be opened: {0}"
+msgstr "無法開啟模擬嚮導：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+msgid "Update the flowsheet"
+msgstr "更新流程圖"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Build the flowsheet"
+msgstr "構建流程圖"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+msgid "Correct the errors on the earlier pages before building."
+msgstr "請先更正前面頁面中的錯誤，然後再構建。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+msgid "Ready to build; the warnings above are worth a look."
+msgstr "可以構建了；建議先檢視上面的警告。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+msgid "Ready to build."
+msgstr "可以構建了。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+#, csharp-format
+msgid "The flowsheet could not be built: {0}"
+msgstr "無法構建流程圖：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+#, csharp-format
+msgid "The fit failed: {0}"
+msgstr "擬合失敗：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
+#, csharp-format
+msgid "Import Flowsheet from Drawing could not open: {0}"
+msgstr "無法開啟「從圖紙匯入流程圖」：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
+#, csharp-format
+msgid "DEXPI export could not open: {0}"
+msgstr "無法開啟 DEXPI 匯出：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Import a Flowsheet from a Drawing"
+msgstr "從圖紙匯入流程圖"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Read the drawing"
+msgstr "讀取圖紙"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
+msgid "The PFD or P&ID"
+msgstr "PFD 或 P&ID"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
+msgid "A saved drawing reading"
+msgstr "已儲存的圖紙讀取結果"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
+msgid "Save the reading"
+msgstr "儲存讀取結果"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
+msgid "Search the compound database"
+msgstr "搜尋組分資料庫"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "< Add"
+msgstr "< 新增"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Simulation Wizard..."
+msgstr "模擬嚮導..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Units of the drawing's values"
+msgstr "圖紙中數值的單位"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+msgid "The Simulation Wizard is not available here."
+msgstr "模擬嚮導在此處不可用。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Set the items up from the stream table"
+msgstr "根據物流表設定專案"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Use the drawing's units"
+msgstr "使用圖紙的單位"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Solve and compare with the table"
+msgstr "求解並與表格比較"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Pipe segments for the sized lines"
+msgstr "已確定尺寸的管線的管段"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Update the items with the same tags, add nothing"
+msgstr "更新標籤相同的專案，不新增任何內容"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Fit to the table"
+msgstr "擬合到表格"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
+msgid ""
+"Fit what the drawing does not give\n"
+"to the stream table:"
+msgstr ""
+"將圖紙中沒有給出的內容\n"
+"擬合到物流表："
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
+msgid "Building the flowsheet..."
+msgstr "正在構建流程圖..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+msgid "Solving the flowsheet at the fitted values..."
+msgstr "正在以擬合值求解流程圖..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+msgid "Export DEXPI Process Model"
+msgstr "匯出 DEXPI 工藝模型"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/FloatingEditor.cs
+#, csharp-format
+msgid "{0} - DWSIM"
+msgstr "{0} - DWSIM"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs
+msgid "The pipe segment changes only when the profile is put in it on the last step."
+msgstr "只有在最後一步將剖面放入管段時，管段才會發生變化。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs
+msgid "Isometrics"
+msgstr "軸測圖"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.cs
+#, csharp-format
+msgid "The isometric could not be read: {0} (the details are in the flowsheet's log)"
+msgstr "無法讀取軸測圖：{0}（詳細資訊見流程圖的日誌）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.cs
+#, csharp-format
+msgid "Import Pipe Segment from Piping Isometric: {0}"
+msgstr "從管道軸測圖匯入管段：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs
+msgid "Isometric readings"
+msgstr "軸測圖讀取結果"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.cs
+#, csharp-format
+msgid "{0} legs in the saved reading."
+msgstr "已儲存的讀取結果中有 {0} 個分段。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs
+msgid "Straight pipe"
+msgstr "直管"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.cs
+msgid "No sections: correct the route first."
+msgstr "沒有分段：請先更正走向。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.cs
+#, csharp-format
+msgid "The hydraulic profile of {0} now has {1} sections: {2}."
+msgstr "{0} 的水力剖面現在有 {1} 個分段：{2}。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.cs
+#, csharp-format
+msgid "The profile could not be made: {0}"
+msgstr "無法生成剖面：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Read the isometric"
+msgstr "讀取軸測圖"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs
+msgid "The piping isometric"
+msgstr "管道軸測圖"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs
+msgid "A saved isometric reading"
+msgstr "已儲存的軸測圖讀取結果"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs
+msgid "Save the isometric reading"
+msgstr "儲存軸測圖讀取結果"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs
+msgid "Add a leg"
+msgstr "新增分段"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Make the hydraulic profile"
+msgstr "生成水力剖面"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs
+msgid "Section | quantity | length (m) | rise (m) | OD / ID (in) | material"
+msgstr "分段 | 數量 | 長度 (m) | 高差 (m) | 外徑 / 內徑 (in) | 材料"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/WorkIndicator.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/WorkIndicator.cs
+#, csharp-format
+msgid "The AI Assistant's model could not be read: {0}"
+msgstr "無法讀取 AI 助手的模型：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/WorkIndicator.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/WorkIndicator.cs
+msgid "Asking the AI Assistant which model it reads with..."
+msgstr "正在詢問 AI 助手使用哪個模型讀取..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Program"
+msgstr "程式"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Installed in"
+msgstr "安裝位置"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Open it when finished"
+msgstr "完成後開啟"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Line clearance (mm, 1 to 15)"
+msgstr "管線間隙 (mm, 1 到 15)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Top of the pipe rack (m)"
+msgstr "管廊頂部 (m)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Plant layout"
+msgstr "裝置佈局"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Resolution (pixels)"
+msgstr "解析度（畫素）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Samples per pixel"
+msgstr "每畫素取樣數"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Render time"
+msgstr "渲染時間"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Also save (DXF always)"
+msgstr "同時儲存（始終儲存 DXF）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Drawing set (one PDF with a drawing list)"
+msgstr "圖紙集（附帶圖紙清單的單個 PDF）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Project number"
+msgstr "專案編號"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Department"
+msgstr "部門"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Prepared by"
+msgstr "編制"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Area / unit"
+msgstr "區域 / 單元"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Checked by"
+msgstr "校核"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Revision"
+msgstr "修訂版"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Approved by"
+msgstr "批准"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Revision description"
+msgstr "修訂說明"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Logo (drawing or picture)"
+msgstr "徽標（圖紙或圖片）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "View"
+msgstr "檢視"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Drawings to make"
+msgstr "要生成的圖紙"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Files will be replaced"
+msgstr "檔案將被替換"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolProgress.Designer.cs
+msgid "CAD Tools"
+msgstr "CAD 工具"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolProgress.Designer.cs
+msgid "Elapsed: 0 s"
+msgstr "已用時間：0 s"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs
+msgid "All files"
+msgstr "所有檔案"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Data sheet"
+msgstr "資料表"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Choose the equipment data sheet: an image, a PDF or a DXF/DWG drawing. The AI Assistant reads its values with the model set up in its settings."
+msgstr "請選擇裝置資料表：圖片、PDF 或 DXF/DWG 圖紙。AI 助手使用其設定中配置的模型讀取其中的值。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Values"
+msgstr "值"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "The values read, with the standard key each one stands for. Correct a value, a unit or a key, or clear the ones not to use."
+msgstr "讀取到的值，以及每個值對應的標準鍵。請更正數值、單位或鍵，或清除不使用的項。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Equipment"
+msgstr "裝置"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "The equipment the sheet goes into, the operating case, and the changes it makes; tick the ones to make. The checks compare the sheet with itself and with the simulation."
+msgstr "接收資料表的裝置、操作工況，以及它所做的更改；請勾選要進行的更改。檢查會將資料表與其自身以及與模擬進行比較。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "The AI Assistant reads the drawing with the model chosen in its settings: choose one that reads images (a vision model, such as Claude, GPT-4o or Gemini)."
+msgstr "AI 助手使用其設定中選定的模型讀取圖紙：請選擇能夠讀取影像的模型（視覺模型，例如 Claude、GPT-4o 或 Gemini）。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Open a reading..."
+msgstr "開啟讀取結果..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Label on the sheet"
+msgstr "資料表上的標籤"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Value as written"
+msgstr "原樣書寫的值"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Number"
+msgstr "數字"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Unit"
+msgstr "單位"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Stands for"
+msgstr "對應於"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Side"
+msgstr "側"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Put the sheet in"
+msgstr "將資料表放入"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Operating case"
+msgstr "操作工況"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Make"
+msgstr "執行"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "What"
+msgstr "內容"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Now"
+msgstr "當前"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "From the sheet"
+msgstr "來自資料表"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Where"
+msgstr "位置"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+#, csharp-format
+msgid "{0}Open the download page?"
+msgstr "{0}是否開啟下載頁面？"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Choose the PFD or P&ID: an image, a PDF, a DXF/DWG drawing or one or more DEXPI models. The AI Assistant reads a drawing with the model set up in its settings, and dwsim-dexpi reads a DEXPI model."
+msgstr "請選擇 PFD 或 P&ID：圖片、PDF、DXF/DWG 圖紙，或一個或多個 DEXPI 模型。AI 助手使用其設定中配置的模型讀取圖紙，dwsim-dexpi 讀取 DEXPI 模型。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "The items read on the drawing. Correct the tags and what each one is; clear the ones not to build. The dots show where each item was found."
+msgstr "在圖紙上讀取到的專案。請更正標籤以及每個專案的型別；清除不需要構建的專案。圓點顯示每個專案的發現位置。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Lines"
+msgstr "管線"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "The lines between the items, with the stream table's values. Correct where each line comes from and goes to; the sketch shows the connections."
+msgstr "專案之間的管線，附有物流表中的值。請更正每條管線的來源和去向；草圖顯示連線關係。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Process"
+msgstr "工藝"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "The kind of process, inferred from the drawing's text, and the compounds, property package and units of the flowsheet."
+msgstr "根據圖紙文字推斷出的工藝型別，以及流程圖的組分、物性包和單位。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Check and build"
+msgstr "檢查並構建"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "The checks on the reading. Build the flowsheet when there are no errors left; the items are set up from the stream table and the flowsheet is solved."
+msgstr "對讀取結果的檢查。沒有剩餘錯誤時即可構建流程圖；專案根據物流表進行設定，並求解流程圖。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Build"
+msgstr "構建"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Drawn as"
+msgstr "繪製為"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "DWSIM object"
+msgstr "DWSIM 物件"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Stream / line"
+msgstr "物流 / 管線"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "From"
+msgstr "從"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "To"
+msgstr "到"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "T"
+msgstr "T"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Vapor fraction"
+msgstr "氣相分率"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Kind of process"
+msgstr "工藝型別"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Energy"
+msgstr "能量"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Check"
+msgstr "檢查"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Item or line"
+msgstr "專案或管線"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Fit what the drawing does not give to the stream table:"
+msgstr "將圖紙中沒有給出的內容擬合到物流表："
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Item or stream"
+msgstr "專案或物流"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Import a Pipe Segment from a Piping Isometric"
+msgstr "從管道軸測圖匯入管段"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Isometric"
+msgstr "軸測圖"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Choose the piping isometric: an image, a PDF or a DXF/DWG drawing. When the line runs over several sheets, choose them all (or a PDF with a page per sheet), and they are joined into one line. The AI Assistant reads its route, size and material with the model set up in its settings."
+msgstr "請選擇管道軸測圖：圖片、PDF 或 DXF/DWG 圖紙。當管線跨越多張圖紙時，請全部選擇（或選擇每張圖紙一頁的 PDF），它們會被合併為一條管線。AI 助手使用其設定中配置的模型讀取其走向、尺寸和材料。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Route"
+msgstr "走向"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "The line and its route leg by leg, from where it starts to where it ends. Correct the directions, lengths, rises and fittings; the sketch redraws the route as you go."
+msgstr "管線及其逐段走向，從起點到終點。請修正方向、長度、高差和管件；修正時草圖會重新繪製走向。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Pipe segment"
+msgstr "管段"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "The checks against the bill of materials and the elevations, and the sections the pipe segment gets. Choose the pipe segment and make its hydraulic profile."
+msgstr "與材料清單和標高的核對結果，以及管段所得的分段。請選擇管段並生成其水力剖面。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Nominal size"
+msgstr "公稱尺寸"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Outside diameter (mm)"
+msgstr "外徑 (mm)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Wall (mm)"
+msgstr "壁厚 (mm)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "From / to"
+msgstr "起點 / 終點"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Leg"
+msgstr "區段"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Direction"
+msgstr "方向"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Length (mm)"
+msgstr "長度 (mm)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Rise (mm)"
+msgstr "高差 (mm)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Fittings at the end (comma separated)"
+msgstr "末端管件（以逗號分隔）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Put the route in"
+msgstr "將走向放入"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Section"
+msgstr "分段"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Quantity"
+msgstr "數量"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Length (m)"
+msgstr "長度 (m)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Rise (m)"
+msgstr "高差 (m)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "OD / ID (in)"
+msgstr "外徑 / 內徑 (in)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DExtender.cs
+msgid "3D Designer/Viewer"
+msgstr "3D 設計器/檢視器"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DExtender.cs
+msgid "Record 3D Flyby Video (DWSIM 3D)"
+msgstr "錄製 3D 飛越影片 (DWSIM 3D)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DSession.cs
+msgid "The 3D view of this flowsheet is open already."
+msgstr "此流程圖的 3D 檢視已經開啟。"
+
+#~ msgid "Line"
+#~ msgstr "管线"

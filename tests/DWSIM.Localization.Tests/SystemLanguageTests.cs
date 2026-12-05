@@ -22,7 +22,7 @@ namespace DWSIM.Localization.Tests
     [TestFixture]
     public class SystemLanguageTests
     {
-        private static readonly string[] Shipped = { "en", "de", "es", "pt-BR", "zh-CN", "qps" };
+        private static readonly string[] Shipped = { "en", "de", "es", "pt-BR", "zh-CN", "zh-TW", "qps" };
 
         [TestCase("pt-BR", "pt-BR")]
         [TestCase("pt_BR", "pt-BR")]
@@ -34,14 +34,27 @@ namespace DWSIM.Localization.Tests
         [TestCase("zh-CN", "zh-CN")]
         [TestCase("zh-Hans-CN", "zh-CN")]
         [TestCase("zh-SG", "zh-CN")]
-        [TestCase("zh-TW", "en")]
-        [TestCase("zh-Hant-HK", "en")]
+        [TestCase("zh-TW", "zh-TW")]
+        [TestCase("zh-HK", "zh-TW")]
+        [TestCase("zh-MO", "zh-TW")]
+        [TestCase("zh-Hant-HK", "zh-TW")]
+        [TestCase("zh-Hant", "zh-TW")]
+        [TestCase("zh-Hans", "zh-CN")]
+        [TestCase("zh", "zh-CN")]
         [TestCase("en-GB", "en")]
         [TestCase("fr-FR", "en")]
         [TestCase("", "en")]
         public void ASystemCultureGetsTheLanguageItsUsersRead(string culture, string expected)
         {
             Assert.That(L10n.Match(culture, Shipped), Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void TheSimplifiedCatalogDoesNotServeTraditionalChinese()
+        {
+            var simplifiedOnly = new[] { "en", "pt-BR", "zh-CN" };
+            Assert.That(L10n.Match("zh-TW", simplifiedOnly), Is.EqualTo("en"));
+            Assert.That(L10n.Match("zh-CN", new[] { "en", "zh-TW" }), Is.EqualTo("en"));
         }
 
         [Test]

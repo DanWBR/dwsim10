@@ -181,8 +181,9 @@ namespace DWSIM.Localization
         /// <summary>
         /// The language among <paramref name="available"/> that a user of <paramref name="culture"/>
         /// reads: the same code or a broader one ("pt-BR", "de" for "de-AT"), then another variant of
-        /// the same language ("pt-BR" for "pt-PT", "es" for "es-MX"). The Simplified Chinese catalog
-        /// doesn't serve the Traditional Chinese cultures. When nothing matches, the result is English.
+        /// the same language ("pt-BR" for "pt-PT", "es" for "es-MX"). A Chinese variant serves
+        /// only the cultures of its own script: zh-TW serves zh-HK and zh-Hant, and zh-CN serves zh-SG
+        /// and zh-Hans. When nothing matches, the result is English.
         /// </summary>
         public static string Match(string culture, IEnumerable<string> available)
         {
@@ -193,12 +194,17 @@ namespace DWSIM.Localization
             foreach (var code in FallbackChain(culture))
                 foreach (var a in list)
                     if (string.Equals(a, code, StringComparison.OrdinalIgnoreCase)) return a;
-            var parts = culture.Split('-');
-            if (parts[0] == "zh" && parts.Skip(1).Any(p => p == "Hant" || p == "TW" || p == "HK" || p == "MO"))
-                return SourceLanguage;
+            var language = culture.Split('-')[0];
             foreach (var a in list)
-                if (string.Equals(a.Split('-')[0], parts[0], StringComparison.OrdinalIgnoreCase)) return a;
+                if (string.Equals(a.Split('-')[0], language, StringComparison.OrdinalIgnoreCase)
+                    && (language != "zh" || IsTraditionalChinese(a) == IsTraditionalChinese(culture))) return a;
             return SourceLanguage;
+        }
+
+        /// <summary>True for the Chinese codes written in Traditional characters: zh-TW, zh-HK, zh-MO and zh-Hant.</summary>
+        private static bool IsTraditionalChinese(string code)
+        {
+            return Normalize(code).Split('-').Skip(1).Any(p => p == "Hant" || p == "TW" || p == "HK" || p == "MO");
         }
 
         /// <summary>

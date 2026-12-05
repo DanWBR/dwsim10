@@ -66,8 +66,14 @@ static func use(lang: String) -> String:
 	if code == "" or code.begins_with("en"):
 		TranslationServer.set_locale("en")
 		return "en"
-	for loc in TranslationServer.get_loaded_locales():
-		if loc == code or loc.get_slice("_", 0) == code.get_slice("_", 0):
+	# the same code first, so that zh_TW doesn't take zh_CN only because both are Chinese
+	var loaded := TranslationServer.get_loaded_locales()
+	for loc in loaded:
+		if loc == code:
+			TranslationServer.set_locale(loc)
+			return loc
+	for loc in loaded:
+		if loc.get_slice("_", 0) == code.get_slice("_", 0):
 			TranslationServer.set_locale(loc)
 			return loc
 	TranslationServer.set_locale("en")
