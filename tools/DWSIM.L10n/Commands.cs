@@ -33,10 +33,17 @@ namespace DWSIM.Tools.L10n
         // extract
         // ------------------------------------------------------------------------------------
 
-        /// <summary>Writes locales/templates/&lt;domain&gt;.pot for each domain.</summary>
-        public static int Extract(Config config, IList<string> onlyDomains, TextWriter output, bool verbose = false)
+        /// <summary>
+        /// Writes locales/templates/&lt;domain&gt;.pot for each domain. With <paramref name="checkOnly"/>
+        /// it writes nothing: it compares the texts of the sources with the ones of each template and
+        /// returns 1 when a text of the sources is missing from it or the template has a text the
+        /// sources don't have any more (the template is out of date). The order of the entries and
+        /// their references don't count, so the check gives the same answer on every system.
+        /// </summary>
+        public static int Extract(Config config, IList<string> onlyDomains, TextWriter output, bool verbose = false, bool checkOnly = false)
         {
             var shared = new SourceScanner(config);
+            var outdated = 0;
             foreach (var domain in Selected(config, onlyDomains))
             {
                 if (!string.IsNullOrEmpty(domain.TemplateTool))
@@ -109,6 +116,20 @@ namespace DWSIM.Tools.L10n
                 }
 
                 var target = config.TemplatePath(domain.Name);
+                if (checkOnly)
+                {
+                    var saved = File.Exists(target) ? PoFile.Load(target).Entries.Where(e => !e.IsHeader && !e.Obsolete).ToList() : new List<PoEntry>();
+                    var savedKeys = new HashSet<string>(saved.Select(e => e.LookupKey + "\u0005" + e.IdPlural), StringComparer.Ordinal);
+                    var sourceKeys = new HashSet<string>(pot.Entries.Select(e => e.LookupKey + "\u0005" + e.IdPlural), StringComparer.Ordinal);
+                    var missing = pot.Entries.Where(e => !savedKeys.Contains(e.LookupKey + "\u0005" + e.IdPlural)).ToList();
+                    var gone = saved.Where(e => !sourceKeys.Contains(e.LookupKey + "\u0005" + e.IdPlural)).ToList();
+                    foreach (var e in missing) output.WriteLine("{0}: not in the template: {1}", domain.Name, Describe(e));
+                    foreach (var e in gone) output.WriteLine("{0}: no longer in the sources: {1}", domain.Name, Describe(e));
+                    output.WriteLine("{0,-12} {1,6} texts, {2} missing from the template, {3} left in it", domain.Name, pot.Entries.Count, missing.Count, gone.Count);
+                    if (missing.Count + gone.Count > 0) outdated++;
+                    scanner.SkippedAt.Clear();
+                    continue;
+                }
                 pot.Save(target);
                 output.WriteLine("{0,-12} {1,6} texts from {2,5} files -> {3}{4}", domain.Name, pot.Entries.Count, files,
                     Glob.Relative(config.RootPath, target),
@@ -118,8 +139,17 @@ namespace DWSIM.Tools.L10n
                     foreach (var at in scanner.SkippedAt) output.WriteLine("built at run time: " + at);
                 scanner.SkippedAt.Clear();
             }
+            if (checkOnly && outdated > 0)
+            {
+                output.WriteLine("Run extract and merge, and commit the templates and the catalogs.");
+                return 1;
+            }
             return 0;
         }
+
+        private static string Describe(PoEntry e)
+            => (e.Context != null ? "[" + e.Context + "] " : "") + "\"" + e.Id.Replace("\n", "\\n") + "\""
+               + (e.References.Count > 0 ? " (" + e.References[0] + ")" : "");
 
         /// <summary>
         /// The text of a source file. A file without a byte order mark that isn't valid UTF-8 is

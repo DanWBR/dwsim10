@@ -341,6 +341,23 @@ msgstr[1] ""{0} arquivos""
         }
 
         [Test]
+        public void AMachineTranslationIsNamedWithANotice()
+        {
+            // the German catalog says that a language model wrote it; the Brazilian one doesn't
+            Write("app/de/engine.po", "msgid \"\"\nmsgstr \"\"\n\"Language: de\\n\"\n\"X-Translation-Review: machine\\n\"\n\nmsgid \"Pressure\"\nmsgstr \"Druck\"\n");
+            Write("app/pt-BR/zz.po", "msgid \"machine translation\"\nmsgstr \"tradução automática\"\n");
+            L10n.SetFolders(new[] { Path.Combine(_root, "app") });
+            Assert.That(L10n.IsMachineTranslation("de"), Is.True);
+            Assert.That(L10n.IsMachineTranslation("pt-BR"), Is.False);
+            Assert.That(L10n.IsMachineTranslation("en"), Is.False);
+            // the machine translation is still used: it isn't fuzzy
+            Assert.That(L10n.For("de").T("Pressure"), Is.EqualTo("Druck"));
+            L10n.SetLanguage("pt-BR");
+            Assert.That(L10n.LanguageName("de"), Is.EqualTo("Deutsch (tradução automática)"));
+            Assert.That(L10n.LanguageName("pt-BR"), Is.EqualTo("Português (Brasil)"));
+        }
+
+        [Test]
         public void NormalizesLanguageCodes()
         {
             Assert.That(L10n.Normalize("pt_br"), Is.EqualTo("pt-BR"));

@@ -1073,6 +1073,10 @@ msgstr ""
 "\n"
 "- Verifique a(s) corrente(s) de entrada"
 
+#: engine/DWSIM.Localization/L10n.cs
+msgid "machine translation"
+msgstr "tradução automática"
+
 #: ui/DWSIM.UI.Desktop.Avalonia/AboutWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
 msgid "About DWSIM"
 msgstr "Sobre o DWSIM"
@@ -5476,7 +5480,7 @@ msgstr "C_omparação de Pacotes de Propriedades..."
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml
 msgid "Flowsheet _Analysis"
-msgstr "_Análise"
+msgstr "A_nálise"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml
 msgid "_Sensitivity Analysis..."
@@ -5600,7 +5604,7 @@ msgstr "_Redefinir Zoom"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
 msgid "_Help"
-msgstr "_Ajuda"
+msgstr "A_juda"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml
 msgid "Help for the _Selection"

@@ -1009,6 +1009,10 @@ msgid ""
 "- Check inlet stream(s)"
 msgstr ""
 
+#: engine/DWSIM.Localization/L10n.cs
+msgid "machine translation"
+msgstr ""
+
 #: ui/DWSIM.UI.Desktop.Avalonia/AboutWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
 msgid "About DWSIM"
 msgstr ""

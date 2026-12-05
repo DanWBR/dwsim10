@@ -584,18 +584,8 @@ public partial class PreferencesWindow : Window
     // Accept
     // -------------------------------------------------------------------------
 
-    /// <summary>The name of a language in that language: "English", "Português (Brasil)".</summary>
-    private static string LanguageName(string code)
-    {
-        if (code == L10n.PseudoLanguage) return "Pseudo-language (qps)";
-        try
-        {
-            var name = System.Globalization.CultureInfo.GetCultureInfo(code).NativeName;
-            if (string.IsNullOrEmpty(name) || name == code) return code;
-            return char.ToUpper(name[0], System.Globalization.CultureInfo.GetCultureInfo(code)) + name.Substring(1);
-        }
-        catch (System.Globalization.CultureNotFoundException) { return code; }
-    }
+    /// <summary>The name of a language in that language: "English", "Português (Brasil)", with the machine translation notice.</summary>
+    private static string LanguageName(string code) => L10n.LanguageName(code);
 
     private async void OnOK(object? sender, RoutedEventArgs e)
     {

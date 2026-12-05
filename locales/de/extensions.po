@@ -1,0 +1,1775 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: DWSIM extensions\n"
+"Language: de\n"
+"X-Translation-Review: machine\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: extensions/DWSIM.Extensions.AI.Assistant/AssistantServer.vb
+msgid "The flowsheet bridge on port 5002 was already running in this process; it now follows this simulation."
+msgstr "Die Fließbild-Brücke auf Port 5002 lief in diesem Prozess bereits; sie folgt jetzt dieser Simulation."
+
+#: extensions/DWSIM.Extensions.AI.Assistant/AssistantServer.vb
+msgid "The flowsheet bridge this process had on port 5002 stopped answering; starting it again."
+msgstr "Die Fließbild-Brücke, die dieser Prozess auf Port 5002 hatte, antwortet nicht mehr; sie wird neu gestartet."
+
+#: extensions/DWSIM.Extensions.AI.Assistant/Extension.vb
+msgid "Starting the DWSIM Assistant..."
+msgstr "DWSIM-Assistent wird gestartet..."
+
+#: extensions/DWSIM.Extensions.AI.Assistant/Extension.vb
+msgid "The DWSIM Assistant server did not start. Check that AIAssistantFiles sits next to the extension."
+msgstr "Der Server des DWSIM-Assistenten wurde nicht gestartet. Prüfen Sie, ob AIAssistantFiles neben der Erweiterung liegt."
+
+#: extensions/DWSIM.Extensions.AI.Assistant/Extension.vb
+msgid "AI Assistant for DWSIM"
+msgstr "KI-Assistent für DWSIM"
+
+#: extensions/DWSIM.Extensions.AI.Assistant/Extension.vb
+msgid "DWSIM Assistant"
+msgstr "DWSIM-Assistent"
+
+#: extensions/DWSIM.Extensions.AI.Assistant/Extension.vb
+msgid "DWSIM Assistant Settings"
+msgstr "Einstellungen des DWSIM-Assistenten"
+
+#: extensions/DWSIM.Extensions.AI.Assistant/Server.vb
+msgid "The flowsheet bridge is listening at http://localhost:5002/."
+msgstr "Die Fließbild-Brücke lauscht auf http://localhost:5002/."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadJob.cs
+msgid "... (the flowsheet messages have all of it)"
+msgstr "... (die Fließbildmeldungen enthalten den vollständigen Text)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadJob.cs
+#, csharp-format
+msgid "Finished in {0}. The flowsheet messages list what was saved."
+msgstr "Abgeschlossen in {0}. Die Fließbildmeldungen listen auf, was gespeichert wurde."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadJob.cs
+#, csharp-format
+msgid "Cancelled after {0}."
+msgstr "Abgebrochen nach {0}."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadJob.cs
+#, csharp-format
+msgid "{0}: cancelled."
+msgstr "{0}: abgebrochen."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadJob.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolProgress.Designer.cs
+msgid "Preparing..."
+msgstr "Vorbereitung..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "The 3D model ({0}) was saved in SolidCraft after DWSIM last read the places of its items: items moved there since then are not in the drawings unless they are read first."
+msgstr "Das 3D-Modell ({0}) wurde in SolidCraft gespeichert, nachdem DWSIM zuletzt die Positionen seiner Elemente gelesen hatte: Elemente, die seitdem dort verschoben wurden, erscheinen nur dann in den Zeichnungen, wenn sie vorher gelesen werden."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "The places of the items in the 3D model ({0}) are the ones DWSIM has: nothing was moved in SolidCraft since they were read."
+msgstr "Die Positionen der Elemente im 3D-Modell ({0}) sind die, die DWSIM kennt: Seit dem Lesen wurde in SolidCraft nichts verschoben."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Open the drawing set when finished"
+msgstr "Zeichnungssatz nach Abschluss öffnen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "Open in {0} when finished"
+msgstr "Nach Abschluss in {0} öffnen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "{0} was not found on this computer: choose the folder that holds {1}."
+msgstr "{0} wurde auf diesem Computer nicht gefunden: Wählen Sie den Ordner aus, der {1} enthält."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "{0} is not in this folder."
+msgstr "{0} befindet sich nicht in diesem Ordner."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "{0} {1} found in this folder, but DWSIM needs {2} {3} or newer: parts of the export may fail. Update {2}."
+msgstr "{0} {1} wurde in diesem Ordner gefunden, aber DWSIM benötigt {2} {3} oder neuer: Teile des Exports können fehlschlagen. Aktualisieren Sie {2}."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "{0} {1} found in this folder."
+msgstr "{0} {1} wurde in diesem Ordner gefunden."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "{0} found in this folder."
+msgstr "{0} wurde in diesem Ordner gefunden."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "Line {0}"
+msgstr "Leitung {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Output folder"
+msgstr "Ausgabeordner"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "3D Plant Model"
+msgstr "3D-Anlagenmodell"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Builds the 3D model of the flowsheet and saves it as a SolidCraft design, a STEP file, a picture, the line list, the material take-off and a web viewer."
+msgstr "Erstellt das 3D-Modell des Fließbilds und speichert es als SolidCraft-Entwurf, als STEP-Datei, als Bild, als Leitungsliste, als Materialauszug und als Web-Viewer."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Update 3D Plant Model Data"
+msgstr "Daten des 3D-Anlagenmodells aktualisieren"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Sends the operating data of the solved flowsheet to the 3D model without building it again: to SolidCraft when the model is open there, otherwise into the saved design."
+msgstr "Sendet die Betriebsdaten des gelösten Fließbilds an das 3D-Modell, ohne es neu zu erstellen: an SolidCraft, wenn das Modell dort geöffnet ist, andernfalls in den gespeicherten Entwurf."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "3D model folder"
+msgstr "Ordner des 3D-Modells"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Reset 3D Plant Layout"
+msgstr "3D-Anlagenanordnung zurücksetzen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Forgets the places of the items kept with the simulation, so the next 3D model follows the flowsheet drawing again. The last design is kept aside, renamed."
+msgstr "Verwirft die mit der Simulation gespeicherten Positionen der Elemente, sodass das nächste 3D-Modell wieder der Zeichnung des Fließbilds folgt. Der letzte Entwurf wird umbenannt und separat aufbewahrt."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Reset"
+msgstr "Zurücksetzen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Process Flow Diagram"
+msgstr "Verfahrensfließbild"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Draws the process flow diagram of the flowsheet with its stream table, saved as DXF, DWG, PDF and PNG."
+msgstr "Zeichnet das Verfahrensfließbild des Fließbilds mit seiner Stromtabelle und speichert es als DXF, DWG, PDF und PNG."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Piping and Instrumentation Diagram"
+msgstr "Rohrleitungs- und Instrumentenfließbild"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Draws the P&ID of the flowsheet with line numbers, control loops, indicators, relief valves and a legend sheet, saved as DXF, DWG, PDF and PNG."
+msgstr "Zeichnet das P&ID des Fließbilds mit Leitungsnummern, Regelkreisen, Anzeigen, Entlastungsventilen und einem Legendenblatt und speichert es als DXF, DWG, PDF und PNG."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Equipment Drawings"
+msgstr "Gerätezeichnungen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Draws the general arrangement of each vessel, column, tank, exchanger, pump and compressor, one drawing each, saved as DXF, DWG, PDF and PNG."
+msgstr "Zeichnet die Gesamtanordnung jedes Behälters, jeder Kolonne, jedes Tanks, Wärmeübertragers, jeder Pumpe und jedes Verdichters, je eine Zeichnung, und speichert sie als DXF, DWG, PDF und PNG."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Piping Isometrics"
+msgstr "Rohrleitungsisometrien"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Draws the isometric of each line of the 3D plant model with its line data, welds, spools and bill of materials, saved as DXF, DWG, PDF and PNG."
+msgstr "Zeichnet die Isometrie jeder Leitung des 3D-Anlagenmodells mit den Leitungsdaten, Schweißnähten, Spools und der Stückliste und speichert sie als DXF, DWG, PDF und PNG."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Data Sheets"
+msgstr "Datenblätter"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Writes the data sheets of the equipment, the control loops and the local indicators, saved as DXF, DWG, PDF and PNG."
+msgstr "Schreibt die Datenblätter der Geräte, der Regelkreise und der lokalen Anzeigen und speichert sie als DXF, DWG, PDF und PNG."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Plot Plan"
+msgstr "Aufstellungsplan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Draws the plot plan of the 3D plant model with the equipment coordinates, the pipe rack, the road and the battery limit, saved as DXF, DWG, PDF and PNG."
+msgstr "Zeichnet den Aufstellungsplan des 3D-Anlagenmodells mit den Gerätekoordinaten, dem Rohrleitungsträger, der Straße und der Anlagengrenze und speichert ihn als DXF, DWG, PDF und PNG."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "All Drawings"
+msgstr "Alle Zeichnungen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Draws the process flow diagram, the P&ID, the equipment drawings, the piping isometrics, the data sheets and the plot plan into one folder, and binds their PDFs into one drawing set that opens with a drawing list."
+msgstr "Zeichnet das Verfahrensfließbild, das P&ID, die Gerätezeichnungen, die Rohrleitungsisometrien, die Datenblätter und den Aufstellungsplan in einen Ordner und bindet deren PDFs zu einem Zeichnungssatz zusammen, der mit einer Zeichnungsliste beginnt."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Drawing file"
+msgstr "Zeichnungsdatei"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "16 (draft)"
+msgstr "16 (Entwurf)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "64 (SolidCraft default)"
+msgstr "64 (SolidCraft-Standard)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "4096 (final)"
+msgstr "4096 (final)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "about {0} on a recent graphics card"
+msgstr "etwa {0} auf einer aktuellen Grafikkarte"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Isometric, front right"
+msgstr "Isometrie, vorne rechts"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Isometric, front left"
+msgstr "Isometrie, vorne links"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Isometric, back left"
+msgstr "Isometrie, hinten links"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Isometric, back right"
+msgstr "Isometrie, hinten rechts"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Front elevation"
+msgstr "Vorderansicht"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Side elevation"
+msgstr "Seitenansicht"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Plan, from above"
+msgstr "Grundriss, von oben"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Render Preview"
+msgstr "Renderingvorschau"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Render preview"
+msgstr "Renderingvorschau"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Building the 3D model of the flowsheet"
+msgstr "3D-Modell des Fließbilds wird erstellt"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "SolidCraft could not render the preview: {0}"
+msgstr "SolidCraft konnte die Vorschau nicht rendern: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Compact"
+msgstr "Kompakt"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Medium"
+msgstr "Mittel"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Sparse"
+msgstr "Weitläufig"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "{0} and {1} more"
+msgstr "{0} und {1} weitere"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "{0} was not found in the folder given: choose the folder that holds {1}."
+msgstr "{0} wurde im angegebenen Ordner nicht gefunden: Wählen Sie den Ordner aus, der {1} enthält."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "{0} was not found in {1}: choose the folder that holds {2}."
+msgstr "{0} wurde in {1} nicht gefunden: Wählen Sie den Ordner aus, der {2} enthält."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Choose where to save the output."
+msgstr "Wählen Sie aus, wo die Ausgabe gespeichert werden soll."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Choose at least one line."
+msgstr "Wählen Sie mindestens eine Leitung aus."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Choose at least one item."
+msgstr "Wählen Sie mindestens ein Element aus."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "The drawing set is bound from the PDF files: tick PDF, or leave the drawing set out."
+msgstr "Der Zeichnungssatz wird aus den PDF-Dateien zusammengebunden: Aktivieren Sie PDF oder lassen Sie den Zeichnungssatz weg."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Give the drawing a file name."
+msgstr "Geben Sie der Zeichnung einen Dateinamen."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "The output path is not valid ({0})."
+msgstr "Der Ausgabepfad ist ungültig ({0})."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "{0} file from an earlier export will be replaced: {1}. Changes made to it in CADCraft or another CAD program are lost unless the old file is kept."
+msgid_plural "{0} files from an earlier export will be replaced: {1}. Changes made to them in CADCraft or another CAD program are lost unless the old files are kept."
+msgstr[0] "{0} Datei eines früheren Exports wird ersetzt: {1}. Änderungen, die in CADCraft oder einem anderen CAD-Programm daran vorgenommen wurden, gehen verloren, sofern die alte Datei nicht aufbewahrt wird."
+msgstr[1] "{0} Dateien eines früheren Exports werden ersetzt: {1}. Änderungen, die in CADCraft oder einem anderen CAD-Programm daran vorgenommen wurden, gehen verloren, sofern die alten Dateien nicht aufbewahrt werden."
+
+#: extensions/DWSIM.Extensions.SolidCraft/DataSheets.cs
+#, csharp-format
+msgid "CADCraft: data sheet {0} of {1}, {2}"
+msgstr "CADCraft: Datenblatt {0} von {1}, {2}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrawingSheets.cs
+#, csharp-format
+msgid "CADCraft: saving {0}"
+msgstr "CADCraft: {0} wird gespeichert"
+
+#: extensions/DWSIM.Extensions.SolidCraft/EquipmentDrawings.cs
+#, csharp-format
+msgid "CADCraft: drawing {0} of {1}, {2}"
+msgstr "CADCraft: Zeichnung {0} von {1}, {2}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "{0}: the files of the earlier export were moved to {1}."
+msgstr "{0}: Die Dateien des früheren Exports wurden nach {1} verschoben."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "{0}: the files of the earlier export could not be moved ({1}); close them in CADCraft or the program that has them open, then export again."
+msgstr "{0}: Die Dateien des früheren Exports konnten nicht verschoben werden ({1}); schließen Sie sie in CADCraft oder dem Programm, in dem sie geöffnet sind, und exportieren Sie erneut."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "3D plant model"
+msgstr "3D-Anlagenmodell"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Building the 3D plant model with SolidCraft..."
+msgstr "3D-Anlagenmodell wird mit SolidCraft erstellt..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Process flow diagram"
+msgstr "Verfahrensfließbild"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Drawing the process flow diagram with CADCraft..."
+msgstr "Verfahrensfließbild wird mit CADCraft gezeichnet..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "P&ID"
+msgstr "P&ID"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Drawing the P&ID with CADCraft..."
+msgstr "P&ID wird mit CADCraft gezeichnet..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Equipment drawings"
+msgstr "Gerätezeichnungen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Drawing the equipment with CADCraft..."
+msgstr "Geräte werden mit CADCraft gezeichnet..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Piping isometrics"
+msgstr "Rohrleitungsisometrien"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Drawing the piping isometrics with CADCraft..."
+msgstr "Rohrleitungsisometrien werden mit CADCraft gezeichnet..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs
+msgid "Data sheets"
+msgstr "Datenblätter"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Writing the data sheets with CADCraft..."
+msgstr "Datenblätter werden mit CADCraft geschrieben..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Plot plan"
+msgstr "Aufstellungsplan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Drawing the plot plan with CADCraft..."
+msgstr "Aufstellungsplan wird mit CADCraft gezeichnet..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "All drawings"
+msgstr "Alle Zeichnungen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Drawing all the drawings with CADCraft..."
+msgstr "Alle Zeichnungen werden mit CADCraft gezeichnet..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "{0}: SolidCraft was not found, so the places of the items moved in the 3D model could not be read; the drawings use the places DWSIM has."
+msgstr "{0}: SolidCraft wurde nicht gefunden, daher konnten die Positionen der im 3D-Modell verschobenen Elemente nicht gelesen werden; die Zeichnungen verwenden die Positionen, die DWSIM kennt."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "SolidCraft: reading the places of the items moved in the 3D model"
+msgstr "SolidCraft: Positionen der im 3D-Modell verschobenen Elemente werden gelesen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "SolidCraft: reading the places of the items moved in the last design"
+msgstr "SolidCraft: Positionen der im letzten Entwurf verschobenen Elemente werden gelesen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: the line list could not be written ({0})."
+msgstr "3D-Anlagenmodell: Die Leitungsliste konnte nicht geschrieben werden ({0})."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: the web viewer could not be written ({0})."
+msgstr "3D-Anlagenmodell: Der Web-Viewer konnte nicht geschrieben werden ({0})."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: {0} more clashes, listed in {1} - clashes.csv."
+msgstr "3D-Anlagenmodell: {0} weitere Kollisionen, aufgelistet in {1} - clashes.csv."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "3D plant model: move the items in SolidCraft and export again to clear the clashes; the new places are kept."
+msgstr "3D-Anlagenmodell: Verschieben Sie die Elemente in SolidCraft und exportieren Sie erneut, um die Kollisionen zu beseitigen; die neuen Positionen bleiben erhalten."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: {0}"
+msgstr "3D-Anlagenmodell: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: left out {0}"
+msgstr "3D-Anlagenmodell: weggelassen: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "SolidCraft could not build the model: {0} The script is in {1}."
+msgstr "SolidCraft konnte das Modell nicht erstellen: {0} Das Skript befindet sich in {1}."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: the labels and the flow animation were left out: {0}"
+msgstr "3D-Anlagenmodell: Die Beschriftungen und die Strömungsanimation wurden weggelassen: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: the photorealistic picture could not be rendered: {0}"
+msgstr "3D-Anlagenmodell: Das fotorealistische Bild konnte nicht gerendert werden: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: the general arrangement drawing could not be made: {0}"
+msgstr "3D-Anlagenmodell: Die Zeichnung der Gesamtanordnung konnte nicht erstellt werden: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: the general arrangement was saved as PDF, but SolidCraft could not write its DXF: {0}"
+msgstr "3D-Anlagenmodell: Die Gesamtanordnung wurde als PDF gespeichert, aber SolidCraft konnte die DXF-Datei nicht schreiben: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: {0} items and {1} lines saved to {2} (SolidCraft design, STEP, line list, material take-off{3}{4})."
+msgstr "3D-Anlagenmodell: {0} Elemente und {1} Leitungen in {2} gespeichert (SolidCraft-Entwurf, STEP, Leitungsliste, Materialauszug{3}{4})."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: the places of {0} items moved in SolidCraft are kept with the simulation; save it to keep them."
+msgstr "3D-Anlagenmodell: Die Positionen von {0} in SolidCraft verschobenen Elementen werden mit der Simulation aufbewahrt; speichern Sie sie, um sie zu behalten."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Building the 3D model data"
+msgstr "Daten des 3D-Modells werden erstellt"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "SolidCraft: reading the saved design"
+msgstr "SolidCraft: Gespeicherter Entwurf wird gelesen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: the current flow asks for another size on {0} lines: {1}. They keep their drawn size in the model; export the model again to redraw them."
+msgstr "3D-Anlagenmodell: Der aktuelle Durchfluss erfordert bei {0} Leitungen eine andere Größe: {1}. Sie behalten im Modell ihre gezeichnete Größe; exportieren Sie das Modell erneut, um sie neu zu zeichnen."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Sending the data to SolidCraft"
+msgstr "Daten werden an SolidCraft gesendet"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: {0}, and there is no exported model yet: use Export 3D Plant Model first."
+msgstr "3D-Anlagenmodell: {0}, und es gibt noch kein exportiertes Modell: Verwenden Sie zuerst 3D-Anlagenmodell exportieren."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "There is no exported 3D model in {0} yet: export it first."
+msgstr "In {0} gibt es noch kein exportiertes 3D-Modell: Exportieren Sie es zuerst."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "SolidCraft: writing the data into the saved design"
+msgstr "SolidCraft: Daten werden in den gespeicherten Entwurf geschrieben"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: the data could not be written ({0})."
+msgstr "3D-Anlagenmodell: Die Daten konnten nicht geschrieben werden ({0})."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "The data could not be written: {0}"
+msgstr "Die Daten konnten nicht geschrieben werden: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "{0}: left out {1}"
+msgstr "{0}: weggelassen: {1}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "{0}: {1} more drawing steps left out."
+msgstr "{0}: {1} weitere Zeichenschritte weggelassen."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "{0}: {1} items and {2} lines on an {3} sheet ({4}), saved to {5} (DXF{6}{7}{8})."
+msgstr "{0}: {1} Elemente und {2} Leitungen auf einem Blatt {3} ({4}), gespeichert in {5} (DXF{6}{7}{8})."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "Equipment drawings: left out {0}"
+msgstr "Gerätezeichnungen: weggelassen: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "CADCraft could not draw the equipment: {0}"
+msgstr "CADCraft konnte die Geräte nicht zeichnen: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "Equipment drawings: {0} general arrangement drawings saved to {1} ({2})."
+msgstr "Gerätezeichnungen: {0} Zeichnungen der Gesamtanordnung in {1} gespeichert ({2})."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "Piping isometrics: left out {0}"
+msgstr "Rohrleitungsisometrien: weggelassen: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "CADCraft could not draw the isometrics: {0}"
+msgstr "CADCraft konnte die Isometrien nicht zeichnen: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "Piping isometrics: {0} drawings saved to {1} ({2})."
+msgstr "Rohrleitungsisometrien: {0} Zeichnungen in {1} gespeichert ({2})."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "Data sheets: left out {0}"
+msgstr "Datenblätter: weggelassen: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "CADCraft could not write the data sheets: {0}"
+msgstr "CADCraft konnte die Datenblätter nicht schreiben: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "Data sheets: {0} sheets saved to {1} ({2})."
+msgstr "Datenblätter: {0} Blätter in {1} gespeichert ({2})."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "Plot plan: {0}"
+msgstr "Aufstellungsplan: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "CADCraft could not draw the plot plan: {0}"
+msgstr "CADCraft konnte den Aufstellungsplan nicht zeichnen: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "Plot plan: {0} items on a {1} sheet, saved to {2} ({3})."
+msgstr "Aufstellungsplan: {0} Elemente auf einem Blatt {1}, gespeichert in {2} ({3})."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "Part {0} of {1}: {2}"
+msgstr "Teil {0} von {1}: {2}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Binding the drawing set"
+msgstr "Zeichnungssatz wird zusammengebunden"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "All drawings: the drawing set {0} has the drawing list and {1} drawings."
+msgstr "Alle Zeichnungen: Der Zeichnungssatz {0} enthält die Zeichnungsliste und {1} Zeichnungen."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "All drawings: the drawing set could not be bound ({0})."
+msgstr "Alle Zeichnungen: Der Zeichnungssatz konnte nicht zusammengebunden werden ({0})."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "All drawings: {0} of {1} kinds of drawing saved to {2}{3}."
+msgstr "Alle Zeichnungen: {0} von {1} Zeichnungsarten in {2} gespeichert{3}."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "DEXPI export: {0}."
+msgstr "DEXPI-Export: {0}."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "DEXPI export: {0}"
+msgstr "DEXPI-Export: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "DEXPI export: the model could not be written: {0}"
+msgstr "DEXPI-Export: Das Modell konnte nicht geschrieben werden: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "DEXPI P&ID export: {0}."
+msgstr "DEXPI-P&ID-Export: {0}."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "DEXPI P&ID export: {0}"
+msgstr "DEXPI-P&ID-Export: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "DEXPI P&ID export: the model could not be written: {0}"
+msgstr "DEXPI-P&ID-Export: Das Modell konnte nicht geschrieben werden: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: the layout was reset, but the last design could not be set aside ({0}); close it in SolidCraft before the next export."
+msgstr "3D-Anlagenmodell: Die Anordnung wurde zurückgesetzt, aber der letzte Entwurf konnte nicht beiseitegelegt werden ({0}); schließen Sie ihn in SolidCraft vor dem nächsten Export."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgctxt "Menu/CAD Tools"
+msgid "CAD Tools"
+msgstr "CAD"
+
+#. the title block of the drawing, which stays in English like the rest of the drawing
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "GENERAL ARRANGEMENT"
+msgstr "GENERAL ARRANGEMENT"
+
+#. the title block of the drawing, which stays in English like the rest of the drawing
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "PIPING ISOMETRIC"
+msgstr "PIPING ISOMETRIC"
+
+#. the title block of the drawing, which stays in English like the rest of the drawing
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "PLOT PLAN"
+msgstr "PLOT PLAN"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "3D plant model and drawings of the flowsheet with SolidCraft and CADCraft"
+msgstr "3D-Anlagenmodell und Zeichnungen des Fließbilds mit SolidCraft und CADCraft"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Export 3D Plant Model (SolidCraft)..."
+msgstr "3D-Anlagenmodell exportieren (SolidCraft)..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Update 3D Plant Model Data..."
+msgstr "Daten des 3D-Anlagenmodells aktualisieren..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Export Process Flow Diagram (CADCraft)..."
+msgstr "Verfahrensfließbild exportieren (CADCraft)..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Export P&ID (CADCraft)..."
+msgstr "P&ID exportieren (CADCraft)..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Export Equipment Drawings (CADCraft)..."
+msgstr "Gerätezeichnungen exportieren (CADCraft)..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Export Piping Isometrics (CADCraft)..."
+msgstr "Rohrleitungsisometrien exportieren (CADCraft)..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Export Data Sheets (CADCraft)..."
+msgstr "Datenblätter exportieren (CADCraft)..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Export Plot Plan (CADCraft)..."
+msgstr "Aufstellungsplan exportieren (CADCraft)..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Export All Drawings (CADCraft)..."
+msgstr "Alle Zeichnungen exportieren (CADCraft)..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Import Flowsheet from Drawing (PFD, P&ID)..."
+msgstr "Fließbild aus Zeichnung importieren (PFD, P&ID)..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Export DEXPI Process Model..."
+msgstr "DEXPI-Prozessmodell exportieren..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Export DEXPI P&ID Model..."
+msgstr "DEXPI-P&ID-Modell exportieren..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Import Pipe Segment from Piping Isometric..."
+msgstr "Rohrsegment aus Rohrleitungsisometrie importieren..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Set Equipment up from Data Sheet..."
+msgstr "Gerät aus Datenblatt einrichten..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Reset 3D Plant Layout..."
+msgstr "3D-Anlagenanordnung zurücksetzen..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/PipingIsometrics.cs
+#, csharp-format
+msgid "CADCraft: drawing {0} of {1}, line {2}"
+msgstr "CADCraft: Zeichnung {0} von {1}, Leitung {2}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlotPlan.cs
+msgid "CADCraft: drawing the plot plan"
+msgstr "CADCraft: Aufstellungsplan wird gezeichnet"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ProcessFlowDiagram.cs
+msgid "CADCraft: drawing the P&ID"
+msgstr "CADCraft: P&ID wird gezeichnet"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ProcessFlowDiagram.cs
+msgid "CADCraft: drawing the process flow diagram"
+msgstr "CADCraft: Verfahrensfließbild wird gezeichnet"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ProcessFlowDiagram.cs
+msgid "CADCraft: drawing the legend sheet"
+msgstr "CADCraft: Legendenblatt wird gezeichnet"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SolidCraftRunner.cs
+msgid "SolidCraft: building the design and the STEP file"
+msgstr "SolidCraft: Entwurf und STEP-Datei werden erstellt"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SolidCraftRunner.cs
+msgid "SolidCraft: drawing the general arrangement (plan and elevations)"
+msgstr "SolidCraft: Gesamtanordnung (Grundriss und Ansichten) wird gezeichnet"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SolidCraftRunner.cs
+msgid "SolidCraft: adding the labels and the animations"
+msgstr "SolidCraft: Beschriftungen und Animationen werden hinzugefügt"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SolidCraftRunner.cs
+msgid "SolidCraft: taking the picture"
+msgstr "SolidCraft: Bild wird aufgenommen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SolidCraftRunner.cs
+#, csharp-format
+msgid "SolidCraft: rendering the photorealistic picture ({0} x {1}, {2} samples per pixel), {3}"
+msgstr "SolidCraft: Fotorealistisches Bild wird gerendert ({0} x {1}, {2} Samples pro Pixel), {3}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SolidCraftRunner.cs
+#, csharp-format
+msgid "{0} (attempt {1}, without the commands that failed)"
+msgstr "{0} (Versuch {1}, ohne die fehlgeschlagenen Befehle)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SolidCraftRunner.cs
+msgid "SolidCraft: setting the view up"
+msgstr "SolidCraft: Ansicht wird eingerichtet"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SolidCraftRunner.cs
+#, csharp-format
+msgid "SolidCraft: rendering the preview ({0} x {1})"
+msgstr "SolidCraft: Vorschau wird gerendert ({0} x {1})"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolProgressWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolProgress.cs
+#, csharp-format
+msgid "Time: {0}"
+msgstr "Zeit: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolProgressWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolProgress.cs
+#, csharp-format
+msgid "Elapsed: {0}"
+msgstr "Vergangen: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolProgressWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolProgress.Designer.cs
+msgid "Open Folder"
+msgstr "Ordner öffnen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs
+msgid "Drawing set"
+msgstr "Zeichnungssatz"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+msgid "Lines to draw"
+msgstr "Zu zeichnende Leitungen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+msgid "Data sheets to write"
+msgstr "Zu schreibende Datenblätter"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+msgid "Items to draw"
+msgstr "Zu zeichnende Elemente"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+#, csharp-format
+msgid "Top of the pipe rack ({0})"
+msgstr "Oberkante des Rohrleitungsträgers ({0})"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+#, csharp-format
+msgid "Smallest gap between items ({0})"
+msgstr "Kleinster Abstand zwischen Elementen ({0})"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Keep the old files: move them to a \"Superseded\" folder first"
+msgstr "Alte Dateien behalten: vorher in einen Ordner \"Superseded\" verschieben"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+#, csharp-format
+msgid "Render time: {0}, longer on a slower one."
+msgstr "Renderzeit: {0}, auf einem langsameren Computer länger."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+#, csharp-format
+msgid "The folder that holds {0}"
+msgstr "Der Ordner, der {0} enthält"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs
+msgid "Drawings and pictures (DXF, DWG, PNG, JPEG, BMP)"
+msgstr "Zeichnungen und Bilder (DXF, DWG, PNG, JPEG, BMP)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+msgid "The line clearance is not a number."
+msgstr "Der Leitungsabstand ist keine Zahl."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+#, csharp-format
+msgid "The logo was not found: {0}"
+msgstr "Das Logo wurde nicht gefunden: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+msgid "The top of the pipe rack is not a number."
+msgstr "Die Oberkante des Rohrleitungsträgers ist keine Zahl."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+msgid "The gap between items is not a number."
+msgstr "Der Abstand zwischen den Elementen ist keine Zahl."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+msgid "The resolution is the width and the height in pixels, such as 2000 x 1250."
+msgstr "Die Auflösung besteht aus Breite und Höhe in Pixeln, zum Beispiel 2000 x 1250."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs
+msgid "Compact: the flowsheet's columns and rows, each as wide as its largest item. Medium: the same with room for access. Sparse: the flowsheet drawing scaled up."
+msgstr "Kompakt: die Spalten und Zeilen des Fließbilds, jeweils so breit wie ihr größtes Element. Mittel: dasselbe mit Platz für den Zugang. Weitläufig: die vergrößerte Zeichnung des Fließbilds."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Drawing"
+msgstr "Zeichnung"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Title block"
+msgstr "Schriftfeld"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "3D model"
+msgstr "3D-Modell"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Photorealistic picture"
+msgstr "Fotorealistisches Bild"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Files from an earlier export"
+msgstr "Dateien eines früheren Exports"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "DWG"
+msgstr "DWG"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "PDF"
+msgstr "PDF"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "PNG"
+msgstr "PNG"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs
+msgid "One PDF with a drawing list"
+msgstr "Ein PDF mit einer Zeichnungsliste"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Ticked: the ones selected in the flowsheet, or all of them when none is selected."
+msgstr "Aktiviert: die im Fließbild ausgewählten, oder alle, wenn keines ausgewählt ist."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Read the places of the items moved in SolidCraft first"
+msgstr "Zuerst die Positionen der in SolidCraft verschobenen Elemente lesen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Labels over the items"
+msgstr "Beschriftungen über den Elementen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Insulation"
+msgstr "Isolierung"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Platforms and ladders"
+msgstr "Bühnen und Leitern"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Instruments"
+msgstr "Instrumente"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Replay of the last dynamic run"
+msgstr "Wiedergabe des letzten dynamischen Laufs"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "glTF model (.glb, large)"
+msgstr "glTF-Modell (.glb, groß)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "General arrangement drawing"
+msgstr "Zeichnung der Gesamtanordnung"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Render a photorealistic picture of the model (path tracing)"
+msgstr "Ein fotorealistisches Bild des Modells rendern (Path Tracing)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Preview the view (the 3D model saved last)"
+msgstr "Vorschau der Ansicht (das zuletzt gespeicherte 3D-Modell)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Defaults"
+msgstr "Standardwerte"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+msgid "The logo for the title block"
+msgstr "Das Logo für das Schriftfeld"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+msgid "Replace"
+msgstr "Ersetzen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs
+msgid "The equipment changes only when the changes are made on the last step."
+msgstr "Das Gerät ändert sich erst, wenn die Änderungen im letzten Schritt vorgenommen werden."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+msgid "Checking the AI Assistant's model"
+msgstr "Modell des KI-Assistenten wird geprüft"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs
+#, csharp-format
+msgid "The data sheet could not be read: {0} (the details are in the flowsheet's log)"
+msgstr "Das Datenblatt konnte nicht gelesen werden: {0} (die Einzelheiten stehen im Protokoll des Fließbilds)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs
+#, csharp-format
+msgid "Set Equipment up from Data Sheet: {0}"
+msgstr "Gerät aus Datenblatt einrichten: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs
+msgid "Data sheet readings"
+msgstr "Datenblatt-Auslesungen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs
+#, csharp-format
+msgid "{0} values in the saved reading."
+msgstr "{0} Werte in der gespeicherten Auslesung."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.cs
+#, csharp-format
+msgid "The reading could not be opened: {0}"
+msgstr "Die Auslesung konnte nicht geöffnet werden: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs
+msgid "Make the new equipment"
+msgstr "Neues Gerät erstellen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Make the ticked changes"
+msgstr "Markierte Änderungen vornehmen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs
+msgid "This kind of equipment is not set up from a data sheet yet."
+msgstr "Diese Geräteart wird noch nicht aus einem Datenblatt eingerichtet."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs
+#, csharp-format
+msgid "A new {0} with its inlet and outlet streams, set up from the sheet."
+msgstr "Ein neues Gerät {0} mit seinen Eintritts- und Austrittsströmen, aus dem Blatt eingerichtet."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs
+#, csharp-format
+msgid "{0} of {1} changes ticked for {2}."
+msgstr "{0} von {1} Änderungen für {2} markiert."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs
+#, csharp-format
+msgid "The changes could not be made: {0}"
+msgstr "Die Änderungen konnten nicht vorgenommen werden: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Set Equipment up from a Data Sheet"
+msgstr "Gerät aus einem Datenblatt einrichten"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Read the data sheet"
+msgstr "Datenblatt lesen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Open a saved reading..."
+msgstr "Gespeicherte Auslesung öffnen..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Save the reading..."
+msgstr "Auslesung speichern..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Open the AI Assistant settings"
+msgstr "Einstellungen des KI-Assistenten öffnen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs
+msgid "The equipment data sheet"
+msgstr "Das Datenblatt des Geräts"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.cs
+msgid "Read with the local model"
+msgstr "Mit dem lokalen Modell lesen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.cs
+msgid "Reading cancelled."
+msgstr "Auslesung abgebrochen."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs
+msgid "A saved data sheet reading"
+msgstr "Eine gespeicherte Datenblatt-Auslesung"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs
+msgid "Save the data sheet reading"
+msgstr "Datenblatt-Auslesung speichern"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
+msgid "Nothing to report."
+msgstr "Es gibt nichts zu melden."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs
+msgid "Making the changes and solving the flowsheet..."
+msgstr "Änderungen werden vorgenommen und das Fließbild wird gelöst..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DexpiPidExportPrompt.cs
+#, csharp-format
+msgid "DEXPI P&ID export could not open: {0}"
+msgstr "Der DEXPI-P&ID-Export konnte nicht geöffnet werden: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DexpiPidExportPrompt.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DexpiPidExportPrompt.cs
+msgid "Export DEXPI P&ID Model"
+msgstr "DEXPI-P&ID-Modell exportieren"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
+msgid "Nothing is added to the simulation until the flowsheet is built on the last step."
+msgstr "Der Simulation wird erst etwas hinzugefügt, wenn das Fließbild im letzten Schritt erstellt wird."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
+msgid "Detect"
+msgstr "Erkennen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
+msgid "Process flow diagram (PFD)"
+msgstr "Verfahrensfließbild (PFD)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
+msgid "Piping and instrumentation diagram (P&ID)"
+msgstr "Rohrleitungs- und Instrumentenfließbild (P&ID)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
+#, csharp-format
+msgid "{0} The download page was opened in the browser."
+msgstr "{0} Die Download-Seite wurde im Browser geöffnet."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+msgid "Reading the DEXPI model"
+msgstr "DEXPI-Modell wird gelesen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+msgid "Matching the compounds and the property package"
+msgstr "Komponenten und Stoffdatenpaket werden zugeordnet"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+#, csharp-format
+msgid "The drawing could not be read: {0} (the details are in the flowsheet's log)"
+msgstr "Die Zeichnung konnte nicht gelesen werden: {0} (die Einzelheiten stehen im Protokoll des Fließbilds)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+#, csharp-format
+msgid "Import Flowsheet from Drawing: {0}"
+msgstr "Fließbild aus Zeichnung importieren: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+msgid "Drawing readings"
+msgstr "Zeichnungs-Auslesungen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+#, csharp-format
+msgid "{0} items and {1} lines in the saved reading."
+msgstr "{0} Elemente und {1} Leitungen in der gespeicherten Auslesung."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+#, csharp-format
+msgid "Mass flow ({0})"
+msgstr "Massenstrom ({0})"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+#, csharp-format
+msgid "Drawing: {0}"
+msgstr "Zeichnung: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+msgid "The drawing's text does not tell the process."
+msgstr "Der Text der Zeichnung gibt den Prozess nicht an."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+#, csharp-format
+msgid "Evidence: {0}"
+msgstr "Beleg: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+#, csharp-format
+msgid "Confidence: {0}"
+msgstr "Konfidenz: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+#, csharp-format
+msgid "The Simulation Wizard could not be opened: {0}"
+msgstr "Der Simulationsassistent konnte nicht geöffnet werden: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+msgid "Update the flowsheet"
+msgstr "Fließbild aktualisieren"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Build the flowsheet"
+msgstr "Fließbild erstellen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+msgid "Correct the errors on the earlier pages before building."
+msgstr "Korrigieren Sie die Fehler auf den vorherigen Seiten, bevor Sie das Fließbild erstellen."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+msgid "Ready to build; the warnings above are worth a look."
+msgstr "Bereit zum Erstellen; die Warnungen oben sollten Sie sich ansehen."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+msgid "Ready to build."
+msgstr "Bereit zum Erstellen."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+#, csharp-format
+msgid "The flowsheet could not be built: {0}"
+msgstr "Das Fließbild konnte nicht erstellt werden: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+#, csharp-format
+msgid "The fit failed: {0}"
+msgstr "Die Anpassung ist fehlgeschlagen: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
+#, csharp-format
+msgid "Import Flowsheet from Drawing could not open: {0}"
+msgstr "Fließbild aus Zeichnung importieren konnte nicht geöffnet werden: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
+#, csharp-format
+msgid "DEXPI export could not open: {0}"
+msgstr "Der DEXPI-Export konnte nicht geöffnet werden: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Import a Flowsheet from a Drawing"
+msgstr "Ein Fließbild aus einer Zeichnung importieren"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Read the drawing"
+msgstr "Zeichnung lesen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
+msgid "The PFD or P&ID"
+msgstr "Das PFD oder P&ID"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
+msgid "A saved drawing reading"
+msgstr "Eine gespeicherte Zeichnungs-Auslesung"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
+msgid "Save the reading"
+msgstr "Auslesung speichern"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
+msgid "Search the compound database"
+msgstr "Komponentendatenbank durchsuchen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "< Add"
+msgstr "< Hinzufügen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Simulation Wizard..."
+msgstr "Simulationsassistent..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Units of the drawing's values"
+msgstr "Einheiten der Werte der Zeichnung"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+msgid "The Simulation Wizard is not available here."
+msgstr "Der Simulationsassistent ist hier nicht verfügbar."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Set the items up from the stream table"
+msgstr "Elemente aus der Stromtabelle einrichten"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Use the drawing's units"
+msgstr "Einheiten der Zeichnung verwenden"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Solve and compare with the table"
+msgstr "Lösen und mit der Tabelle vergleichen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Pipe segments for the sized lines"
+msgstr "Rohrsegmente für die dimensionierten Leitungen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Update the items with the same tags, add nothing"
+msgstr "Elemente mit denselben Tags aktualisieren, nichts hinzufügen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Fit to the table"
+msgstr "An die Tabelle anpassen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
+msgid ""
+"Fit what the drawing does not give\n"
+"to the stream table:"
+msgstr ""
+"Was die Zeichnung nicht angibt, an die\n"
+"Stromtabelle anpassen:"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
+msgid "Building the flowsheet..."
+msgstr "Fließbild wird erstellt..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+msgid "Solving the flowsheet at the fitted values..."
+msgstr "Fließbild wird mit den angepassten Werten gelöst..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+msgid "Export DEXPI Process Model"
+msgstr "DEXPI-Prozessmodell exportieren"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/FloatingEditor.cs
+#, csharp-format
+msgid "{0} - DWSIM"
+msgstr "{0} - DWSIM"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs
+msgid "The pipe segment changes only when the profile is put in it on the last step."
+msgstr "Das Rohrsegment ändert sich erst, wenn das Profil im letzten Schritt darin abgelegt wird."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs
+msgid "Isometrics"
+msgstr "Isometrien"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.cs
+#, csharp-format
+msgid "The isometric could not be read: {0} (the details are in the flowsheet's log)"
+msgstr "Die Isometrie konnte nicht gelesen werden: {0} (die Einzelheiten stehen im Protokoll des Fließbilds)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.cs
+#, csharp-format
+msgid "Import Pipe Segment from Piping Isometric: {0}"
+msgstr "Rohrsegment aus Rohrleitungsisometrie importieren: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs
+msgid "Isometric readings"
+msgstr "Isometrie-Auslesungen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.cs
+#, csharp-format
+msgid "{0} legs in the saved reading."
+msgstr "{0} Abschnitte in der gespeicherten Auslesung."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs
+msgid "Straight pipe"
+msgstr "Gerades Rohr"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.cs
+msgid "No sections: correct the route first."
+msgstr "Keine Abschnitte: Korrigieren Sie zuerst den Verlauf."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.cs
+#, csharp-format
+msgid "The hydraulic profile of {0} now has {1} sections: {2}."
+msgstr "Das hydraulische Profil von {0} hat jetzt {1} Abschnitte: {2}."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.cs
+#, csharp-format
+msgid "The profile could not be made: {0}"
+msgstr "Das Profil konnte nicht erstellt werden: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Read the isometric"
+msgstr "Isometrie lesen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs
+msgid "The piping isometric"
+msgstr "Die Rohrleitungsisometrie"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs
+msgid "A saved isometric reading"
+msgstr "Eine gespeicherte Isometrie-Auslesung"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs
+msgid "Save the isometric reading"
+msgstr "Isometrie-Auslesung speichern"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs
+msgid "Add a leg"
+msgstr "Abschnitt hinzufügen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Make the hydraulic profile"
+msgstr "Hydraulisches Profil erstellen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs
+msgid "Section | quantity | length (m) | rise (m) | OD / ID (in) | material"
+msgstr "Abschnitt | Menge | Länge (m) | Höhenunterschied (m) | AD / ID (Zoll) | Werkstoff"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/WorkIndicator.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/WorkIndicator.cs
+#, csharp-format
+msgid "The AI Assistant's model could not be read: {0}"
+msgstr "Das Modell des KI-Assistenten konnte nicht gelesen werden: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/WorkIndicator.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/WorkIndicator.cs
+msgid "Asking the AI Assistant which model it reads with..."
+msgstr "Der KI-Assistent wird gefragt, mit welchem Modell er liest..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Program"
+msgstr "Programm"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Installed in"
+msgstr "Installiert in"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Open it when finished"
+msgstr "Nach Abschluss öffnen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Line clearance (mm, 1 to 15)"
+msgstr "Leitungsabstand (mm, 1 bis 15)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Top of the pipe rack (m)"
+msgstr "Oberkante des Rohrleitungsträgers (m)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Plant layout"
+msgstr "Anlagenanordnung"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Resolution (pixels)"
+msgstr "Auflösung (Pixel)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Samples per pixel"
+msgstr "Samples pro Pixel"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Render time"
+msgstr "Renderzeit"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Also save (DXF always)"
+msgstr "Zusätzlich speichern (DXF immer)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Drawing set (one PDF with a drawing list)"
+msgstr "Zeichnungssatz (ein PDF mit einer Zeichnungsliste)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Project number"
+msgstr "Projektnummer"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Department"
+msgstr "Abteilung"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Prepared by"
+msgstr "Erstellt von"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Area / unit"
+msgstr "Bereich / Einheit"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Checked by"
+msgstr "Geprüft von"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Revision"
+msgstr "Revision"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Approved by"
+msgstr "Genehmigt von"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Revision description"
+msgstr "Beschreibung der Revision"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Logo (drawing or picture)"
+msgstr "Logo (Zeichnung oder Bild)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "View"
+msgstr "Ansicht"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Drawings to make"
+msgstr "Zu erstellende Zeichnungen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Files will be replaced"
+msgstr "Dateien werden ersetzt"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolProgress.Designer.cs
+msgid "CAD Tools"
+msgstr "CAD-Werkzeuge"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolProgress.Designer.cs
+msgid "Elapsed: 0 s"
+msgstr "Vergangen: 0 s"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs
+msgid "All files"
+msgstr "Alle Dateien"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Data sheet"
+msgstr "Datenblatt"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Choose the equipment data sheet: an image, a PDF or a DXF/DWG drawing. The AI Assistant reads its values with the model set up in its settings."
+msgstr "Wählen Sie das Datenblatt des Geräts aus: ein Bild, ein PDF oder eine DXF/DWG-Zeichnung. Der KI-Assistent liest seine Werte mit dem in seinen Einstellungen festgelegten Modell."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Values"
+msgstr "Werte"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "The values read, with the standard key each one stands for. Correct a value, a unit or a key, or clear the ones not to use."
+msgstr "Die gelesenen Werte mit dem Standardschlüssel, für den jeder steht. Korrigieren Sie einen Wert, eine Einheit oder einen Schlüssel, oder löschen Sie die, die nicht verwendet werden sollen."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Equipment"
+msgstr "Gerät"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "The equipment the sheet goes into, the operating case, and the changes it makes; tick the ones to make. The checks compare the sheet with itself and with the simulation."
+msgstr "Das Gerät, in das das Blatt eingeht, der Betriebsfall und die Änderungen, die es vornimmt; markieren Sie die, die vorgenommen werden sollen. Die Prüfungen vergleichen das Blatt mit sich selbst und mit der Simulation."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "The AI Assistant reads the drawing with the model chosen in its settings: choose one that reads images (a vision model, such as Claude, GPT-4o or Gemini)."
+msgstr "Der KI-Assistent liest die Zeichnung mit dem in seinen Einstellungen gewählten Modell: Wählen Sie eines, das Bilder lesen kann (ein Vision-Modell, wie Claude, GPT-4o oder Gemini)."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Open a reading..."
+msgstr "Auslesung öffnen..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Label on the sheet"
+msgstr "Beschriftung auf dem Blatt"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Value as written"
+msgstr "Wert wie geschrieben"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Number"
+msgstr "Zahl"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Unit"
+msgstr "Einheit"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Stands for"
+msgstr "Steht für"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Side"
+msgstr "Seite"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Put the sheet in"
+msgstr "Blatt einfügen in"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Operating case"
+msgstr "Betriebsfall"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Make"
+msgstr "Vornehmen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "What"
+msgstr "Was"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Now"
+msgstr "Aktuell"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "From the sheet"
+msgstr "Aus dem Blatt"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Where"
+msgstr "Wo"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+#, csharp-format
+msgid "{0}Open the download page?"
+msgstr "{0}Download-Seite öffnen?"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Choose the PFD or P&ID: an image, a PDF, a DXF/DWG drawing or one or more DEXPI models. The AI Assistant reads a drawing with the model set up in its settings, and dwsim-dexpi reads a DEXPI model."
+msgstr "Wählen Sie das PFD oder P&ID aus: ein Bild, ein PDF, eine DXF/DWG-Zeichnung oder ein oder mehrere DEXPI-Modelle. Der KI-Assistent liest eine Zeichnung mit dem in seinen Einstellungen festgelegten Modell, und dwsim-dexpi liest ein DEXPI-Modell."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "The items read on the drawing. Correct the tags and what each one is; clear the ones not to build. The dots show where each item was found."
+msgstr "Die in der Zeichnung gelesenen Elemente. Korrigieren Sie die Tags und die Art jedes Elements; deaktivieren Sie die, die nicht erstellt werden sollen. Die Punkte zeigen, wo jedes Element gefunden wurde."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Lines"
+msgstr "Leitungen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "The lines between the items, with the stream table's values. Correct where each line comes from and goes to; the sketch shows the connections."
+msgstr "Die Leitungen zwischen den Elementen mit den Werten der Stromtabelle. Korrigieren Sie, woher jede Leitung kommt und wohin sie führt; die Skizze zeigt die Verbindungen."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Process"
+msgstr "Prozess"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "The kind of process, inferred from the drawing's text, and the compounds, property package and units of the flowsheet."
+msgstr "Die Art des Prozesses, aus dem Text der Zeichnung abgeleitet, sowie die Komponenten, das Stoffdatenpaket und die Einheiten des Fließbilds."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Check and build"
+msgstr "Prüfen und erstellen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "The checks on the reading. Build the flowsheet when there are no errors left; the items are set up from the stream table and the flowsheet is solved."
+msgstr "Die Prüfungen der Auslesung. Erstellen Sie das Fließbild, wenn keine Fehler mehr vorhanden sind; die Elemente werden aus der Stromtabelle eingerichtet und das Fließbild wird gelöst."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Build"
+msgstr "Erstellen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Drawn as"
+msgstr "Gezeichnet als"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "DWSIM object"
+msgstr "DWSIM-Objekt"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Stream / line"
+msgstr "Strom / Leitung"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "From"
+msgstr "Von"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "To"
+msgstr "Nach"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "T"
+msgstr "T"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Vapor fraction"
+msgstr "Dampfanteil"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Kind of process"
+msgstr "Prozessart"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Energy"
+msgstr "Energie"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Check"
+msgstr "Prüfung"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Item or line"
+msgstr "Element oder Leitung"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Fit what the drawing does not give to the stream table:"
+msgstr "Was die Zeichnung nicht angibt, an die Stromtabelle anpassen:"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Item or stream"
+msgstr "Element oder Strom"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Import a Pipe Segment from a Piping Isometric"
+msgstr "Ein Rohrsegment aus einer Rohrleitungsisometrie importieren"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Isometric"
+msgstr "Isometrie"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Choose the piping isometric: an image, a PDF or a DXF/DWG drawing. When the line runs over several sheets, choose them all (or a PDF with a page per sheet), and they are joined into one line. The AI Assistant reads its route, size and material with the model set up in its settings."
+msgstr "Wählen Sie die Rohrleitungsisometrie aus: ein Bild, ein PDF oder eine DXF/DWG-Zeichnung. Wenn die Leitung über mehrere Blätter läuft, wählen Sie alle aus (oder ein PDF mit einer Seite pro Blatt), und sie werden zu einer Leitung verbunden. Der KI-Assistent liest ihren Verlauf, ihre Größe und ihren Werkstoff mit dem in seinen Einstellungen festgelegten Modell."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Route"
+msgstr "Verlauf"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "The line and its route leg by leg, from where it starts to where it ends. Correct the directions, lengths, rises and fittings; the sketch redraws the route as you go."
+msgstr "Die Leitung und ihr Verlauf Teilstück für Teilstück, vom Anfang bis zum Ende. Korrigieren Sie die Richtungen, Längen, Höhenunterschiede und Formstücke; die Skizze zeichnet den Verlauf während der Korrektur neu."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Pipe segment"
+msgstr "Rohrsegment"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "The checks against the bill of materials and the elevations, and the sections the pipe segment gets. Choose the pipe segment and make its hydraulic profile."
+msgstr "Die Prüfungen gegen die Stückliste und die Höhen sowie die Abschnitte, die das Rohrsegment erhält. Wählen Sie das Rohrsegment aus und erstellen Sie sein hydraulisches Profil."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Line"
+msgstr "Leitung"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Nominal size"
+msgstr "Nennweite"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Outside diameter (mm)"
+msgstr "Außendurchmesser (mm)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Wall (mm)"
+msgstr "Wandstärke (mm)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "From / to"
+msgstr "Von / bis"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Leg"
+msgstr "Teilstück"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Direction"
+msgstr "Richtung"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Length (mm)"
+msgstr "Länge (mm)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Rise (mm)"
+msgstr "Höhenunterschied (mm)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Fittings at the end (comma separated)"
+msgstr "Formstücke am Ende (durch Komma getrennt)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Put the route in"
+msgstr "Verlauf ablegen in"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Section"
+msgstr "Abschnitt"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Quantity"
+msgstr "Menge"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Length (m)"
+msgstr "Länge (m)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Rise (m)"
+msgstr "Höhenunterschied (m)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "OD / ID (in)"
+msgstr "AD / ID (in)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DExtender.cs
+msgid "3D Designer/Viewer"
+msgstr "3D-Designer/-Viewer"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DExtender.cs
+msgid "Record 3D Flyby Video (DWSIM 3D)"
+msgstr "3D-Überflugvideo aufnehmen (DWSIM 3D)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DSession.cs
+msgid "The 3D view of this flowsheet is open already."
+msgstr "Die 3D-Ansicht dieses Fließbilds ist bereits geöffnet."

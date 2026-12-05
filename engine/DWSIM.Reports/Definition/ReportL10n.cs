@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using DWSIM.Localization;
 
@@ -79,25 +78,13 @@ namespace DWSIM.Reports
             public ReportLanguage(string code)
             {
                 Code = code;
-                Name = NativeName(code);
+                Name = L10n.LanguageName(code);
             }
 
             public string Code { get; }
             public string Name { get; }
 
             public override string ToString() => Name;
-
-            /// <summary>"Português (Brasil)", "English"; the code when .NET doesn't know the language.</summary>
-            static string NativeName(string code)
-            {
-                try
-                {
-                    var culture = CultureInfo.GetCultureInfo(code);
-                    var name = culture.NativeName;
-                    return string.IsNullOrEmpty(name) ? code : char.ToUpper(name[0], culture) + name.Substring(1);
-                }
-                catch (CultureNotFoundException) { return code; }
-            }
         }
 
         private sealed class Scope : IDisposable

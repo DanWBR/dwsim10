@@ -1,0 +1,57 @@
+name: translations
+
+# Checks that the translation templates (locales/templates/*.pot) carry every text of the
+# sources, so that a new interface text doesn't reach a release without an entry for the
+# translators, and that every catalog parses and keeps the placeholders of the English text.
+# The coverage of each language is only reported. One Linux job of about two minutes.
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'locales/**'
+      - 'engine/**/*.cs'
+      - 'engine/**/*.vb'
+      - 'engine/**/*.resx'
+      - 'ui/**/*.cs'
+      - 'ui/**/*.axaml'
+      - 'extensions/**/*.cs'
+      - 'extensions/**/*.vb'
+      - 'tools/DWSIM.L10n/**'
+      - '.github/workflows/l10n.yml'
+  pull_request:
+    paths:
+      - 'locales/**'
+      - 'engine/**/*.cs'
+      - 'engine/**/*.vb'
+      - 'engine/**/*.resx'
+      - 'ui/**/*.cs'
+      - 'ui/**/*.axaml'
+      - 'extensions/**/*.cs'
+      - 'extensions/**/*.vb'
+      - 'tools/DWSIM.L10n/**'
+      - '.github/workflows/l10n.yml'
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build the translation tool
+        run: dotnet build tools/DWSIM.L10n -c Release
+
+      # fails when a text of the sources is missing from its template, or a template keeps a
+      # text the sources no longer have: run extract and merge, and commit the results
+      - name: Templates are up to date
+        run: dotnet run --project tools/DWSIM.L10n -c Release --no-build -- extract --check --config locales/l10n.json
+
+      # fails when a catalog doesn't parse or a translation lost a placeholder; the coverage of
+      # each language is only reported
+      - name: Catalogs
+        run: dotnet run --project tools/DWSIM.L10n -c Release --no-build -- check --config locales/l10n.json

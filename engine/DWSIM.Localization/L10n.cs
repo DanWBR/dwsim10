@@ -17,8 +17,10 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Text;
 
 namespace DWSIM.Localization
 {
@@ -167,6 +169,79 @@ namespace DWSIM.Localization
             return list;
         }
 
+        /// <summary>
+        /// The header of a .po file that says how far its translations were reviewed. The value
+        /// <see cref="MachineTranslation"/> marks the catalogs that a language model wrote and that
+        /// nobody has reviewed yet: the language lists show them with a notice.
+        /// </summary>
+        public const string ReviewHeader = "X-Translation-Review";
+
+        /// <summary>The value of <see cref="ReviewHeader"/> for a translation that a language model made.</summary>
+        public const string MachineTranslation = "machine";
+
+        private static readonly Dictionary<string, bool> _machine = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>
+        /// True when a catalog of the language says, in its <see cref="ReviewHeader"/>, that a
+        /// language model made it and nobody has reviewed it yet.
+        /// </summary>
+        public static bool IsMachineTranslation(string language)
+        {
+            language = Normalize(language);
+            lock (_lock)
+            {
+                bool known;
+                if (_machine.TryGetValue(language, out known)) return known;
+                var machine = false;
+                foreach (var root in Folders)
+                    foreach (var dir in LanguageFolders(root, language))
+                        foreach (var file in Files(dir, "*.po"))
+                            if (string.Equals(ReadHeader(file, ReviewHeader), MachineTranslation, StringComparison.OrdinalIgnoreCase)) machine = true;
+                _machine[language] = machine;
+                return machine;
+            }
+        }
+
+        /// <summary>
+        /// The name of a language in that language ("Português (Brasil)", "English"), with a notice
+        /// in the interface language when it is a machine translation.
+        /// </summary>
+        public static string LanguageName(string code)
+        {
+            if (string.Equals(code, PseudoLanguage, StringComparison.OrdinalIgnoreCase)) return "Pseudo-language (qps)";
+            string name;
+            try
+            {
+                var culture = CultureInfo.GetCultureInfo(code);
+                name = culture.NativeName;
+                name = string.IsNullOrEmpty(name) || name == code ? code : char.ToUpper(name[0], culture) + name.Substring(1);
+            }
+            catch (CultureNotFoundException) { name = code; }
+            return IsMachineTranslation(code) ? name + " (" + L10n.T("machine translation") + ")" : name;
+        }
+
+        /// <summary>A field of the header of a .po file (its first entry), or null.</summary>
+        private static string ReadHeader(string path, string name)
+        {
+            try
+            {
+                var sb = new StringBuilder();
+                using (var reader = new StreamReader(path, Encoding.UTF8))
+                {
+                    string line;
+                    var started = false;
+                    while ((line = reader.ReadLine()) != null)
+                    {
+                        if (line.Trim().Length == 0) { if (started) break; continue; }
+                        started = true;
+                        sb.AppendLine(line);
+                    }
+                }
+                return PoFile.Parse(sb.ToString()).GetHeader(name)?.Trim();
+            }
+            catch (Exception) { return null; }
+        }
+
         public static string T(string text) => _current.T(text);
 
         public static string T(string text, params object[] args) => _current.T(text, args);
@@ -222,6 +297,7 @@ namespace DWSIM.Localization
         private static void Reload()
         {
             _cache.Clear();
+            _machine.Clear();
             lock (LoadErrors) LoadErrors.Clear();
             var language = _current.Language;
             _current = new Translator(language, LoadChain(language));

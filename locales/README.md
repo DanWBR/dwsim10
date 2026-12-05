@@ -10,7 +10,7 @@ are here too (the `viewer3d` domain), so that the same merge, check and glossary
 ```
 locales/
   l10n.json                 the domains: which sources feed which catalog
-  glossary.pt-BR.tsv        the agreed translation of the technical terms
+  glossary.<language>.tsv   the agreed translation of the technical terms
   templates/<domain>.pot    the texts of the sources, written by the tool
   <language>/<domain>.po    the translations of one language (pt-BR, es, de...)
 ```
@@ -80,6 +80,7 @@ repository:
 dotnet run --project tools/DWSIM.L10n -- extract
 dotnet run --project tools/DWSIM.L10n -- merge
 dotnet run --project tools/DWSIM.L10n -- check --verbose
+dotnet run --project tools/DWSIM.L10n -- extract --check
 ```
 
 - **extract:** Reads the sources of each domain and writes `templates/<domain>.pot`. It takes the
@@ -95,7 +96,12 @@ dotnet run --project tools/DWSIM.L10n -- check --verbose
   literal that the getter returns. It leaves out the texts that the code
   builds at run time (`$"..."` and concatenations), and it reports how many it left out. With
   `--verbose`, it lists each of them with its file and line, so that the code can pass the text
-  to `L10n.T("... {0}", value)` instead.
+  to `L10n.T("... {0}", value)` instead. With `--check`, it writes nothing: it compares the texts
+  of the sources with each template, lists the texts that a template lacks or still keeps after
+  the sources dropped them, and exits with 1 when it finds one. The order of the entries and their
+  references don't count, so the answer is the same on every system. The `translations` workflow
+  of the repository runs it, with `check`, on every push and pull request that touches the sources
+  or the catalogs.
 
   The extractor joins the literals that `&` or `+` chain across lines, which is how the WinForms
   designer writes a long text. If a literal is the argument of a call that `lookups` lists
@@ -142,3 +148,29 @@ and `templates/*.pot` to `locales/templates/`, where the pseudo-language reads t
 4. Use the words of `glossary.<language>.tsv`. If a term is missing there, add it.
 5. Run `check --verbose`, then copy the `.po` files to `%APPDATA%/DWSIM/locales/<language>` and
    start DWSIM in that language to see them in place.
+
+### Machine translations
+
+The first catalogs of Spanish (`es`), German (`de`) and Simplified Chinese (`zh-CN`) were written
+by a language model with the glossary of each language, and they carry the header
+`X-Translation-Review: machine`. While a catalog of a language has that header, the language lists
+of DWSIM show the language with the notice "machine translation" (`L10n.IsMachineTranslation`).
+Their entries aren't fuzzy, so DWSIM uses them. When a reviewer has gone through the catalogs of a
+language, the header changes to `X-Translation-Review: reviewed` in all of them, and the notice
+goes away.
+
+### Contributing a translation
+
+Corrections and new languages are welcome as pull requests on GitHub:
+
+1. Fork the repository and run `extract` and `merge` (`merge --language <code>` for a new
+   language, with the code of .NET: `fr`, `it`, `ja`, `zh-CN`).
+2. Translate or correct `locales/<language>/*.po` as above. For a new language, start
+   `glossary.<language>.tsv` from another glossary. When you have reviewed every entry of a machine
+   translation, change its header to `X-Translation-Review: reviewed`.
+3. Run `check --verbose` and fix what it reports, then open the pull request. Keep a pull request
+   to one language, so that a reviewer of that language can read it.
+
+The catalogs of the classic interface and of the Plus extensions (`classic.po`, `plus.po`) live in
+a private repository. If you find a wrong text there, open an issue with the English text, the
+current translation and the correction.

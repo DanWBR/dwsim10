@@ -19,7 +19,9 @@
         "ui/DWSIM.UI.Desktop.Avalonia/**/*.cs",
         "ui/DWSIM.UI.Desktop.Avalonia/**/*.axaml",
         "ui/DWSIM.UI.Desktop.Editors.Avalonia/**/*.cs",
-        "ui/DWSIM.UI.Shared.Avalonia/**/*.cs"
+        "ui/DWSIM.UI.Shared.Avalonia/**/*.cs",
+        // the few texts of the translation library itself (the machine translation notice)
+        "engine/DWSIM.Localization/*.cs"
       ],
       "exclude": [ "**/Properties/Resources.Designer.cs" ],
       // the classes that only return the options of the drop-downs, and the names the windows show

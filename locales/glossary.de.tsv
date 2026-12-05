@@ -1,0 +1,89 @@
+# Glossary of the German translation of DWSIM.
+# One term per line: the English term, the accepted translations separated by "|", and a note.
+# "DWSIM.L10n check --verbose" lists the translations that use another word for these terms.
+# The first translation was made with a language model; reviewers are welcome to correct it.
+en	de	note
+flowsheet	Fließbild|Fließbilder|Fließbildes
+simulation	Simulation|Simulationen
+material stream	Stoffstrom|Stoffströme
+energy stream	Energiestrom|Energieströme
+stream	Strom|Ströme|Stroms
+property package	Stoffdatenpaket|Stoffdatenpakete
+flash algorithm	Flash-Algorithmus|Flash-Algorithmen
+flash	Flash	the equilibrium calculation
+unit operation	Grundoperation|Grundoperationen
+compound	Komponente|Komponenten|Stoff|Stoffe
+pseudocompound	Pseudokomponente|Pseudokomponenten
+mixer	Mischer
+splitter	Teiler|Stromteiler
+separator vessel	Abscheider|Abscheidebehälter
+heater	Erhitzer|Heizer
+cooler	Kühler
+heat exchanger	Wärmeübertrager|Wärmetauscher
+pump	Pumpe|Pumpen
+compressor	Verdichter|Kompressor
+expander	Expander|Entspannungsturbine
+valve	Ventil|Ventile
+pipe segment	Rohrsegment|Rohrsegmente|Rohrleitungsabschnitt
+pipe	Rohr|Rohre|Rohrleitung|Rohrleitungen
+reactor	Reaktor|Reaktoren
+conversion reactor	Umsatzreaktor
+equilibrium reactor	Gleichgewichtsreaktor
+Gibbs reactor	Gibbs-Reaktor
+CSTR	CSTR|Rührkesselreaktor	keep the abbreviation
+PFR	PFR|Rohrreaktor	keep the abbreviation
+distillation column	Destillationskolonne|Destillationskolonnen
+absorption column	Absorptionskolonne|Absorptionskolonnen
+condenser	Kondensator|Kondensatoren
+reboiler	Verdampfer|Sumpfverdampfer
+stage	Stufe|Stufen
+tray	Boden|Böden
+reflux ratio	Rücklaufverhältnis
+recycle	Rückführung|Rückführungen|Recycle	the logical block
+adjust	Anpassung|Anpassungen	the logical block, not the verb
+specification	Spezifikation|Spezifikationen
+spreadsheet	Tabellenblatt|Tabellenkalkulation
+sensitivity analysis	Sensitivitätsanalyse
+optimization	Optimierung|Optimierungen
+data regression	Datenregression
+binary interaction parameter	binärer Wechselwirkungsparameter|binäre Wechselwirkungsparameter
+activity coefficient	Aktivitätskoeffizient|Aktivitätskoeffizienten
+fugacity	Fugazität|Fugazitäten
+enthalpy	Enthalpie|Enthalpien
+entropy	Entropie|Entropien
+heat capacity	Wärmekapazität|Wärmekapazitäten
+vapor pressure	Dampfdruck
+bubble point	Siedepunkt|Blasenpunkt
+dew point	Taupunkt|Taupunkte
+phase envelope	Phasenhüllkurve|Phasendiagramm
+critical point	kritischer Punkt|kritischen Punkt|kritischen Punkts
+mass flow	Massenstrom|Massenströme
+molar flow	Molenstrom|Molenströme|Stoffmengenstrom
+volumetric flow	Volumenstrom|Volumenströme
+mass fraction	Massenanteil|Massenanteile
+mole fraction	Stoffmengenanteil|Molanteil|Molanteile|Molenbruch
+vapor fraction	Dampfanteil|Dampfanteile
+heat duty	Wärmeleistung|Wärmestrom
+duty	Wärmeleistung|Leistung
+pressure drop	Druckverlust|Druckabfall
+outlet	Austritt|Ausgang|Austritte
+inlet	Eintritt|Eingang|Eintritte
+feed	Zulauf|Zuläufe|Feed
+product	Produkt|Produkte
+overall	gesamt|Gesamt
+liquid	Flüssigkeit|flüssig|Flüssigphase
+vapor	Dampf|Dampfphase|dampfförmig
+solid	Feststoff|fest|Feststoffe
+aqueous	wässrig|wässrige|wässrigen
+convergence	Konvergenz
+tolerance	Toleranz|Toleranzen
+iteration	Iteration|Iterationen
+solver	Löser|Solver
+dynamic mode	dynamischer Modus|dynamischen Modus
+steady state	stationärer Zustand|stationär|stationären
+controller	Regler
+set point	Sollwert|Sollwerte
+integrator	Integrator|Integratoren
+unit system	Einheitensystem|Einheitensysteme
+report	Bericht|Berichte
+property	Eigenschaft|Eigenschaften

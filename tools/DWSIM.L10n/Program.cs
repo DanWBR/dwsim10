@@ -43,8 +43,11 @@ Options:
   --verbose            check: list the glossary warnings; extract: list the texts built at
                        run time, which the code should pass to L10n.T(""... {0}"", value).
   --legacy <file>      seed: the JSON file that lists the old .resx files of each language.
+  --check              extract: write nothing, and exit with 1 when a template lacks a text of
+                       the sources or keeps one they no longer have.
 
-Exit codes: 0 when everything is fine, 1 when --require-complete finds a missing text, 2 on errors.";
+Exit codes: 0 when everything is fine, 1 when --require-complete finds a missing text or
+--check finds an outdated template, 2 on errors.";
 
         public static int Main(string[] args)
         {
@@ -62,6 +65,7 @@ Exit codes: 0 when everything is fine, 1 when --require-complete finds a missing
             var languages = new List<string>();
             var requireComplete = false;
             var verbose = false;
+            var checkOnly = false;
             string legacy = null;
             for (var i = 1; i < args.Length; i++)
             {
@@ -77,6 +81,7 @@ Exit codes: 0 when everything is fine, 1 when --require-complete finds a missing
                     case "--language": languages.Add(Value()); break;
                     case "--require-complete": requireComplete = true; break;
                     case "--verbose": verbose = true; break;
+                    case "--check": checkOnly = true; break;
                     case "--legacy": legacy = Value(); break;
                     default:
                         Console.Error.WriteLine("Unknown option " + args[i] + ".\n\n" + Usage);
@@ -89,7 +94,7 @@ Exit codes: 0 when everything is fine, 1 when --require-complete finds a missing
                 var config = Config.Load(configPath);
                 switch (command)
                 {
-                    case "extract": return Commands.Extract(config, domains, Console.Out, verbose);
+                    case "extract": return Commands.Extract(config, domains, Console.Out, verbose, checkOnly);
                     case "merge": return Commands.Merge(config, domains, languages, Console.Out);
                     case "check": return Commands.Check(config, domains, languages, requireComplete, verbose, Console.Out);
                     case "seed":

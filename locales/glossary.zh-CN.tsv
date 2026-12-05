@@ -1,0 +1,89 @@
+# Glossary of the Simplified Chinese translation of DWSIM.
+# One term per line: the English term, the accepted translations separated by "|", and a note.
+# "DWSIM.L10n check --verbose" lists the translations that use another word for these terms.
+# The first translation was made with a language model; reviewers are welcome to correct it.
+en	zh-CN	note
+flowsheet	流程图
+simulation	模拟
+material stream	物流
+energy stream	能流
+stream	物流|流股
+property package	物性包
+flash algorithm	闪蒸算法
+flash	闪蒸	the equilibrium calculation
+unit operation	单元操作
+compound	组分|化合物
+pseudocompound	虚拟组分
+mixer	混合器
+splitter	分流器
+separator vessel	分离罐
+heater	加热器
+cooler	冷却器
+heat exchanger	换热器
+pump	泵
+compressor	压缩机
+expander	膨胀机
+valve	阀门|阀
+pipe segment	管段
+pipe	管道|管
+reactor	反应器
+conversion reactor	转化反应器
+equilibrium reactor	平衡反应器
+Gibbs reactor	吉布斯反应器
+CSTR	CSTR	keep the abbreviation
+PFR	PFR	keep the abbreviation
+distillation column	精馏塔
+absorption column	吸收塔
+condenser	冷凝器
+reboiler	再沸器
+stage	塔板|级
+tray	塔盘|塔板
+reflux ratio	回流比
+recycle	循环	the logical block
+adjust	调节	the logical block, not the verb
+specification	规定|规格
+spreadsheet	电子表格
+sensitivity analysis	灵敏度分析
+optimization	优化
+data regression	数据回归
+binary interaction parameter	二元交互参数
+activity coefficient	活度系数
+fugacity	逸度
+enthalpy	焓
+entropy	熵
+heat capacity	热容
+vapor pressure	蒸气压
+bubble point	泡点
+dew point	露点
+phase envelope	相包络线
+critical point	临界点
+mass flow	质量流量
+molar flow	摩尔流量
+volumetric flow	体积流量
+mass fraction	质量分数
+mole fraction	摩尔分数
+vapor fraction	汽化分率|气相分率
+heat duty	热负荷
+duty	热负荷|负荷
+pressure drop	压降
+outlet	出口
+inlet	入口
+feed	进料
+product	产品
+overall	总体|总
+liquid	液体|液相
+vapor	气相|蒸气
+solid	固体|固相
+aqueous	水相|水溶液
+convergence	收敛
+tolerance	容差
+iteration	迭代
+solver	求解器
+dynamic mode	动态模式
+steady state	稳态
+controller	控制器
+set point	设定值
+integrator	积分器
+unit system	单位制
+report	报告
+property	性质|属性|物性

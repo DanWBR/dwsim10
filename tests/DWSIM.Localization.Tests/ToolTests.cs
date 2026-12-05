@@ -315,6 +315,19 @@ class A {
         }
 
         [Test]
+        public void AChineseCatalogKeepsOnePluralForm()
+        {
+            var old = PoFile.Parse("msgid \"\"\nmsgstr \"Language: zh-CN\\n\"\n\n" +
+                "msgid \"One file\"\nmsgid_plural \"{0} files\"\nmsgstr[0] \"{0} 个文件\"\n");
+            var merged = Commands.MergeOne(Template(), old, "zh-CN", "ui", out _, out _, out _);
+            Assert.That(merged.GetHeader("Plural-Forms"), Is.EqualTo("nplurals=1; plural=0;"));
+            var text = merged.ToText();
+            Assert.That(text, Does.Contain("msgstr[0] \"{0} 个文件\""));
+            Assert.That(text, Does.Not.Contain("msgstr[1]"));
+            Assert.That(PoFile.Parse(text).Entries.Single(e => e.Id == "One file").IsTranslated, Is.True);
+        }
+
+        [Test]
         public void CheckCountsAndFindsBrokenPlaceholders()
         {
             var merged = Commands.MergeOne(Template(), Old(), "pt-BR", "ui", out _, out _, out _);

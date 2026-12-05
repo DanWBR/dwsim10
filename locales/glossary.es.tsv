@@ -1,0 +1,89 @@
+# Glossary of the Spanish translation of DWSIM.
+# One term per line: the English term, the accepted translations separated by "|", and a note.
+# "DWSIM.L10n check --verbose" lists the translations that use another word for these terms.
+# The first translation was made with a language model; reviewers are welcome to correct it.
+en	es	note
+flowsheet	diagrama de flujo|diagramas de flujo
+simulation	simulación|simulaciones
+material stream	corriente de materia|corrientes de materia
+energy stream	corriente de energía|corrientes de energía
+stream	corriente|corrientes
+property package	paquete de propiedades|paquetes de propiedades
+flash algorithm	algoritmo de flash|algoritmos de flash
+flash	flash	the equilibrium calculation
+unit operation	operación unitaria|operaciones unitarias
+compound	compuesto|compuestos|componente|componentes
+pseudocompound	pseudocomponente|pseudocomponentes
+mixer	mezclador|mezcladores
+splitter	divisor|divisores
+separator vessel	separador|separadores|recipiente separador
+heater	calentador|calentadores
+cooler	enfriador|enfriadores
+heat exchanger	intercambiador de calor|intercambiadores de calor
+pump	bomba|bombas
+compressor	compresor|compresores
+expander	expansor|expansores|turboexpansor
+valve	válvula|válvulas
+pipe segment	segmento de tubería|segmentos de tubería
+pipe	tubería|tuberías|tubo|tubos
+reactor	reactor|reactores
+conversion reactor	reactor de conversión
+equilibrium reactor	reactor de equilibrio
+Gibbs reactor	reactor de Gibbs
+CSTR	CSTR	keep the abbreviation
+PFR	PFR	keep the abbreviation
+distillation column	columna de destilación|columnas de destilación
+absorption column	columna de absorción|columnas de absorción
+condenser	condensador|condensadores
+reboiler	rehervidor|rehervidores
+stage	etapa|etapas
+tray	plato|platos
+reflux ratio	relación de reflujo
+recycle	reciclo|reciclos|recirculación	the logical block
+adjust	ajuste|ajustes	the logical block, not the verb
+specification	especificación|especificaciones
+spreadsheet	hoja de cálculo|hojas de cálculo
+sensitivity analysis	análisis de sensibilidad
+optimization	optimización|optimizaciones
+data regression	regresión de datos
+binary interaction parameter	parámetro de interacción binaria|parámetros de interacción binaria
+activity coefficient	coeficiente de actividad|coeficientes de actividad
+fugacity	fugacidad|fugacidades
+enthalpy	entalpía|entalpías
+entropy	entropía|entropías
+heat capacity	capacidad calorífica|capacidades caloríficas
+vapor pressure	presión de vapor
+bubble point	punto de burbuja|puntos de burbuja
+dew point	punto de rocío|puntos de rocío
+phase envelope	envolvente de fases
+critical point	punto crítico
+mass flow	flujo másico|flujos másicos|caudal másico
+molar flow	flujo molar|flujos molares|caudal molar
+volumetric flow	flujo volumétrico|flujos volumétricos|caudal volumétrico
+mass fraction	fracción másica|fracciones másicas
+mole fraction	fracción molar|fracciones molares
+vapor fraction	fracción de vapor|fracciones de vapor
+heat duty	carga térmica
+duty	carga térmica|carga
+pressure drop	caída de presión|pérdida de carga
+outlet	salida|salidas
+inlet	entrada|entradas
+feed	alimentación|alimentaciones
+product	producto|productos
+overall	global|total
+liquid	líquido|líquidos|líquida|líquidas
+vapor	vapor|vapores
+solid	sólido|sólidos|sólida|sólidas
+aqueous	acuoso|acuosa|acuosos|acuosas
+convergence	convergencia
+tolerance	tolerancia|tolerancias
+iteration	iteración|iteraciones
+solver	solver|solucionador
+dynamic mode	modo dinámico
+steady state	estado estacionario
+controller	controlador|controladores
+set point	punto de consigna|set point
+integrator	integrador|integradores
+unit system	sistema de unidades|sistemas de unidades
+report	informe|informes|reporte|reportes
+property	propiedad|propiedades

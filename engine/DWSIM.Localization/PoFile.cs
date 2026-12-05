@@ -293,7 +293,9 @@ namespace DWSIM.Localization
             if (e.IdPlural != null)
             {
                 WriteString(sb, prefix, "msgid_plural", e.IdPlural);
-                var count = Math.Max(2, e.Strings.Count);
+                // a template writes two empty forms; a catalog writes the forms of its language,
+                // which is one in Chinese and Japanese
+                var count = e.Strings.Count > 0 ? e.Strings.Count : 2;
                 for (var i = 0; i < count; i++)
                     WriteString(sb, prefix, "msgstr[" + i + "]", i < e.Strings.Count ? e.Strings[i] : "");
             }
