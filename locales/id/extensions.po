@@ -1,0 +1,1848 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: DWSIM extensions\n"
+"Language: id\n"
+"X-Translation-Review: machine\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: extensions/DWSIM.Extensions.AI.Assistant/AssistantServer.vb
+msgid "The flowsheet bridge on port 5002 was already running in this process; it now follows this simulation."
+msgstr "Jembatan diagram alir pada port 5002 sudah berjalan dalam proses ini; sekarang jembatan tersebut mengikuti simulasi ini."
+
+#: extensions/DWSIM.Extensions.AI.Assistant/AssistantServer.vb
+msgid "The flowsheet bridge this process had on port 5002 stopped answering; starting it again."
+msgstr "Jembatan diagram alir milik proses ini pada port 5002 berhenti merespons; menjalankannya kembali."
+
+#: extensions/DWSIM.Extensions.AI.Assistant/Extension.vb
+msgid "Starting the DWSIM Assistant..."
+msgstr "Memulai Asisten DWSIM..."
+
+#: extensions/DWSIM.Extensions.AI.Assistant/Extension.vb
+#, csharp-format
+msgid "The assistant could not reach the simulation: {0}"
+msgstr "Asisten tidak dapat menjangkau simulasi: {0}"
+
+#: extensions/DWSIM.Extensions.AI.Assistant/Extension.vb
+msgid "The DWSIM Assistant server did not start. Check that AIAssistantFiles sits next to the extension."
+msgstr "Server Asisten DWSIM tidak berjalan. Pastikan AIAssistantFiles berada di samping ekstensi."
+
+#: extensions/DWSIM.Extensions.AI.Assistant/Extension.vb
+msgid "AI Assistant for DWSIM"
+msgstr "Asisten AI untuk DWSIM"
+
+#: extensions/DWSIM.Extensions.AI.Assistant/Extension.vb
+msgid "DWSIM Assistant"
+msgstr "Asisten DWSIM"
+
+#: extensions/DWSIM.Extensions.AI.Assistant/Extension.vb
+msgid "DWSIM Assistant Settings"
+msgstr "Pengaturan Asisten DWSIM"
+
+#: extensions/DWSIM.Extensions.AI.Assistant/Server.vb
+msgid "The flowsheet bridge is listening at http://localhost:5002/."
+msgstr "Jembatan diagram alir mendengarkan di http://localhost:5002/."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadJob.cs
+msgid "... (the flowsheet messages have all of it)"
+msgstr "... (pesan diagram alir memuat teks lengkapnya)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadJob.cs
+#, csharp-format
+msgid "Finished in {0}. The flowsheet messages list what was saved."
+msgstr "Selesai dalam {0}. Pesan diagram alir mencantumkan apa yang disimpan."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadJob.cs
+#, csharp-format
+msgid "Cancelled after {0}."
+msgstr "Dibatalkan setelah {0}."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadJob.cs
+#, csharp-format
+msgid "{0}: cancelled."
+msgstr "{0}: dibatalkan."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadJob.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolProgress.Designer.cs
+msgid "Preparing..."
+msgstr "Menyiapkan..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "The 3D model ({0}) was saved in SolidCraft after DWSIM last read the places of its items: items moved there since then are not in the drawings unless they are read first."
+msgstr "Model 3D ({0}) disimpan di SolidCraft setelah DWSIM terakhir membaca posisi itemnya: item yang dipindahkan di sana sejak saat itu tidak masuk ke gambar kecuali posisinya dibaca terlebih dahulu."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "The places of the items in the 3D model ({0}) are the ones DWSIM has: nothing was moved in SolidCraft since they were read."
+msgstr "Posisi item dalam model 3D ({0}) sama dengan yang dimiliki DWSIM: tidak ada yang dipindahkan di SolidCraft sejak posisi tersebut dibaca."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Open the drawing set when finished"
+msgstr "Buka set gambar setelah selesai"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "Open in {0} when finished"
+msgstr "Buka di {0} setelah selesai"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "{0} was not found on this computer: choose the folder that holds {1}."
+msgstr "{0} tidak ditemukan di komputer ini: pilih folder yang berisi {1}."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "{0} is not in this folder."
+msgstr "{0} tidak ada di folder ini."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "{0} {1} found in this folder, but DWSIM needs {2} {3} or newer: parts of the export may fail. Update {2}."
+msgstr "{0} {1} ditemukan di folder ini, tetapi DWSIM memerlukan {2} {3} atau yang lebih baru: sebagian ekspor mungkin gagal. Perbarui {2}."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "{0} {1} found in this folder."
+msgstr "{0} {1} ditemukan di folder ini."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "{0} found in this folder."
+msgstr "{0} ditemukan di folder ini."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "Line {0}"
+msgstr "Jalur {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Output folder"
+msgstr "Folder keluaran"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "3D Plant Model"
+msgstr "Model 3D Pabrik"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Builds the 3D model of the flowsheet and saves it as a SolidCraft design, a STEP file, a picture, the line list, the material take-off and a web viewer."
+msgstr "Membangun model 3D dari diagram alir dan menyimpannya sebagai desain SolidCraft, berkas STEP, gambar, daftar jalur, perhitungan kebutuhan material, dan penampil web."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Update 3D Plant Model Data"
+msgstr "Perbarui Data Model 3D Pabrik"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Sends the operating data of the solved flowsheet to the 3D model without building it again: to SolidCraft when the model is open there, otherwise into the saved design."
+msgstr "Mengirim data operasi dari diagram alir yang telah diselesaikan ke model 3D tanpa membangunnya ulang: ke SolidCraft bila model terbuka di sana, atau ke desain yang tersimpan."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "3D model folder"
+msgstr "Folder model 3D"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Reset 3D Plant Layout"
+msgstr "Atur Ulang Tata Letak 3D Pabrik"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Forgets the places of the items kept with the simulation, so the next 3D model follows the flowsheet drawing again. The last design is kept aside, renamed."
+msgstr "Melupakan posisi item yang disimpan bersama simulasi, sehingga model 3D berikutnya kembali mengikuti gambar diagram alir. Desain terakhir disimpan terpisah dengan nama lain."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Reset"
+msgstr "Atur Ulang"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Process Flow Diagram"
+msgstr "Diagram Alir Proses"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Draws the process flow diagram of the flowsheet with its stream table, saved as DXF, DWG, PDF and PNG."
+msgstr "Menggambar diagram alir proses dari diagram alir beserta tabel alirannya, disimpan sebagai DXF, DWG, PDF, dan PNG."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Piping and Instrumentation Diagram"
+msgstr "Diagram Perpipaan dan Instrumentasi"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Draws the P&ID of the flowsheet with line numbers, control loops, indicators, relief valves and a legend sheet, saved as DXF, DWG, PDF and PNG."
+msgstr "Menggambar P&ID dari diagram alir dengan nomor jalur, loop kendali, indikator, katup pelepas tekanan, dan lembar legenda, disimpan sebagai DXF, DWG, PDF, dan PNG."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Equipment Drawings"
+msgstr "Gambar Peralatan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Draws the general arrangement of each vessel, column, tank, exchanger, pump and compressor, one drawing each, saved as DXF, DWG, PDF and PNG."
+msgstr "Menggambar susunan umum setiap bejana, kolom, tangki, penukar panas, pompa, dan kompresor, satu gambar untuk masing-masing, disimpan sebagai DXF, DWG, PDF, dan PNG."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Piping Isometrics"
+msgstr "Isometrik Perpipaan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Draws the isometric of each line of the 3D plant model with its line data, welds, spools and bill of materials, saved as DXF, DWG, PDF and PNG."
+msgstr "Menggambar isometrik setiap jalur dari model 3D pabrik beserta data jalur, sambungan las, spool, dan daftar bahan, disimpan sebagai DXF, DWG, PDF, dan PNG."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Data Sheets"
+msgstr "Lembar Data"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Writes the data sheets of the equipment, the control loops and the local indicators, saved as DXF, DWG, PDF and PNG."
+msgstr "Menulis lembar data peralatan, loop kendali, dan indikator lokal, disimpan sebagai DXF, DWG, PDF, dan PNG."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Plot Plan"
+msgstr "Denah Tata Letak"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Draws the plot plan of the 3D plant model with the equipment coordinates, the pipe rack, the road and the battery limit, saved as DXF, DWG, PDF and PNG."
+msgstr "Menggambar denah tata letak model 3D pabrik dengan koordinat peralatan, pipe rack, jalan, dan batas unit (battery limit), disimpan sebagai DXF, DWG, PDF, dan PNG."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "All Drawings"
+msgstr "Semua Gambar"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Draws the process flow diagram, the P&ID, the equipment drawings, the piping isometrics, the data sheets and the plot plan into one folder, and binds their PDFs into one drawing set that opens with a drawing list."
+msgstr "Menggambar diagram alir proses, P&ID, gambar peralatan, isometrik perpipaan, lembar data, dan denah tata letak ke dalam satu folder, lalu menggabungkan PDF-nya menjadi satu set gambar yang dibuka dengan daftar gambar."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Drawing file"
+msgstr "Berkas gambar"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "16 (draft)"
+msgstr "16 (draf)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "64 (SolidCraft default)"
+msgstr "64 (bawaan SolidCraft)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "4096 (final)"
+msgstr "4096 (final)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "about {0} on a recent graphics card"
+msgstr "sekitar {0} pada kartu grafis terbaru"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Isometric, front right"
+msgstr "Isometrik, depan kanan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Isometric, front left"
+msgstr "Isometrik, depan kiri"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Isometric, back left"
+msgstr "Isometrik, belakang kiri"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Isometric, back right"
+msgstr "Isometrik, belakang kanan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Front elevation"
+msgstr "Tampak depan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Side elevation"
+msgstr "Tampak samping"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Plan, from above"
+msgstr "Denah, dari atas"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Render Preview"
+msgstr "Pratinjau Render"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Render preview"
+msgstr "Pratinjau render"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Building the 3D model of the flowsheet"
+msgstr "Membangun model 3D dari diagram alir"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "SolidCraft could not render the preview: {0}"
+msgstr "SolidCraft tidak dapat me-render pratinjau: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Compact"
+msgstr "Rapat"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Medium"
+msgstr "Sedang"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Sparse"
+msgstr "Renggang"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "{0} and {1} more"
+msgstr "{0} dan {1} lainnya"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "{0} was not found in the folder given: choose the folder that holds {1}."
+msgstr "{0} tidak ditemukan di folder yang diberikan: pilih folder yang berisi {1}."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "{0} was not found in {1}: choose the folder that holds {2}."
+msgstr "{0} tidak ditemukan di {1}: pilih folder yang berisi {2}."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Choose where to save the output."
+msgstr "Pilih lokasi untuk menyimpan keluaran."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Choose at least one line."
+msgstr "Pilih setidaknya satu jalur."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Choose at least one item."
+msgstr "Pilih setidaknya satu item."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "The drawing set is bound from the PDF files: tick PDF, or leave the drawing set out."
+msgstr "Set gambar disusun dari berkas PDF: centang PDF, atau jangan sertakan set gambar."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Give the drawing a file name."
+msgstr "Beri nama berkas untuk gambar."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "The output path is not valid ({0})."
+msgstr "Lokasi keluaran tidak valid ({0})."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "{0} file from an earlier export will be replaced: {1}. Changes made to it in CADCraft or another CAD program are lost unless the old file is kept."
+msgid_plural "{0} files from an earlier export will be replaced: {1}. Changes made to them in CADCraft or another CAD program are lost unless the old files are kept."
+msgstr[0] "{0} berkas dari ekspor sebelumnya akan diganti: {1}. Perubahan yang dibuat pada berkas tersebut di CADCraft atau program CAD lain akan hilang kecuali berkas lama disimpan."
+
+#: extensions/DWSIM.Extensions.SolidCraft/DataSheets.cs
+#, csharp-format
+msgid "CADCraft: data sheet {0} of {1}, {2}"
+msgstr "CADCraft: lembar data {0} dari {1}, {2}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrawingSheets.cs
+#, csharp-format
+msgid "CADCraft: saving {0}"
+msgstr "CADCraft: menyimpan {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/EquipmentDrawings.cs
+#, csharp-format
+msgid "CADCraft: drawing {0} of {1}, {2}"
+msgstr "CADCraft: gambar {0} dari {1}, {2}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "{0}: the files of the earlier export were moved to {1}."
+msgstr "{0}: berkas dari ekspor sebelumnya dipindahkan ke {1}."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "{0}: the files of the earlier export could not be moved ({1}); close them in CADCraft or the program that has them open, then export again."
+msgstr "{0}: berkas dari ekspor sebelumnya tidak dapat dipindahkan ({1}); tutup berkas tersebut di CADCraft atau program yang membukanya, lalu ekspor kembali."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "3D plant model"
+msgstr "Model 3D pabrik"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Building the 3D plant model with SolidCraft..."
+msgstr "Membangun model 3D pabrik dengan SolidCraft..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Process flow diagram"
+msgstr "Diagram alir proses"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Drawing the process flow diagram with CADCraft..."
+msgstr "Menggambar diagram alir proses dengan CADCraft..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "P&ID"
+msgstr "P&ID"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Drawing the P&ID with CADCraft..."
+msgstr "Menggambar P&ID dengan CADCraft..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Equipment drawings"
+msgstr "Gambar peralatan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Drawing the equipment with CADCraft..."
+msgstr "Menggambar peralatan dengan CADCraft..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Piping isometrics"
+msgstr "Isometrik perpipaan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Drawing the piping isometrics with CADCraft..."
+msgstr "Menggambar isometrik perpipaan dengan CADCraft..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs
+msgid "Data sheets"
+msgstr "Lembar data"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Writing the data sheets with CADCraft..."
+msgstr "Menulis lembar data dengan CADCraft..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Plot plan"
+msgstr "Denah tata letak"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Drawing the plot plan with CADCraft..."
+msgstr "Menggambar denah tata letak dengan CADCraft..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "All drawings"
+msgstr "Semua gambar"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Drawing all the drawings with CADCraft..."
+msgstr "Menggambar semua gambar dengan CADCraft..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "{0}: SolidCraft was not found, so the places of the items moved in the 3D model could not be read; the drawings use the places DWSIM has."
+msgstr "{0}: SolidCraft tidak ditemukan, sehingga posisi item yang dipindahkan dalam model 3D tidak dapat dibaca; gambar menggunakan posisi yang dimiliki DWSIM."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "SolidCraft: reading the places of the items moved in the 3D model"
+msgstr "SolidCraft: membaca posisi item yang dipindahkan dalam model 3D"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "SolidCraft: reading the places of the items moved in the last design"
+msgstr "SolidCraft: membaca posisi item yang dipindahkan dalam desain terakhir"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: the line list could not be written ({0})."
+msgstr "Model 3D pabrik: daftar jalur tidak dapat ditulis ({0})."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: the web viewer could not be written ({0})."
+msgstr "Model 3D pabrik: penampil web tidak dapat ditulis ({0})."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: line {0} passes through {1} ({2:0.##} m inside)."
+msgstr "Model 3D pabrik: jalur {0} menembus {1} ({2:0.##} m di dalam)."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: lines {0} and {1} meet (they cut {2:0} mm into each other)."
+msgstr "Model 3D pabrik: jalur {0} dan {1} bertemu (saling menembus {2:0} mm)."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: {0} and {1} overlap ({2:0} mm)."
+msgstr "Model 3D pabrik: {0} dan {1} tumpang tindih ({2:0} mm)."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: {0} more clashes, listed in {1} - clashes.csv."
+msgstr "Model 3D pabrik: {0} benturan lainnya, tercantum di {1} - clashes.csv."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "3D plant model: move the items in SolidCraft and export again to clear the clashes; the new places are kept."
+msgstr "Model 3D pabrik: pindahkan item di SolidCraft dan ekspor kembali untuk menghilangkan benturan; posisi baru tetap disimpan."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: {0}"
+msgstr "Model 3D pabrik: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: left out {0}"
+msgstr "Model 3D pabrik: dilewati {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "SolidCraft could not build the model: {0} The script is in {1}."
+msgstr "SolidCraft tidak dapat membangun model: {0} Skrip berada di {1}."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: the labels and the flow animation were left out: {0}"
+msgstr "Model 3D pabrik: label dan animasi aliran tidak disertakan: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: the photorealistic picture could not be rendered: {0}"
+msgstr "Model 3D pabrik: gambar fotorealistis tidak dapat di-render: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: the general arrangement drawing could not be made: {0}"
+msgstr "Model 3D pabrik: gambar susunan umum tidak dapat dibuat: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: the general arrangement was saved as PDF, but SolidCraft could not write its DXF: {0}"
+msgstr "Model 3D pabrik: susunan umum disimpan sebagai PDF, tetapi SolidCraft tidak dapat menulis DXF-nya: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: {0} items and {1} lines saved to {2} (SolidCraft design, STEP, line list, material take-off{3}{4})."
+msgstr "Model 3D pabrik: {0} item dan {1} jalur disimpan ke {2} (desain SolidCraft, STEP, daftar jalur, perhitungan kebutuhan material{3}{4})."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: the places of {0} items moved in SolidCraft are kept with the simulation; save it to keep them."
+msgstr "Model 3D pabrik: posisi {0} item yang dipindahkan di SolidCraft disimpan bersama simulasi; simpan simulasi untuk mempertahankannya."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Building the 3D model data"
+msgstr "Membangun data model 3D"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "SolidCraft: reading the saved design"
+msgstr "SolidCraft: membaca desain yang tersimpan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: the current flow asks for another size on {0} lines: {1}. They keep their drawn size in the model; export the model again to redraw them."
+msgstr "Model 3D pabrik: laju alir saat ini memerlukan ukuran lain pada {0} jalur: {1}. Jalur tersebut tetap memakai ukuran yang tergambar dalam model; ekspor model kembali untuk menggambarnya ulang."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "the labels keep the values the model was exported with: export it again to have labels that follow the data"
+msgstr "label mempertahankan nilai saat model diekspor: ekspor kembali model untuk mendapatkan label yang mengikuti data"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Sending the data to SolidCraft"
+msgstr "Mengirim data ke SolidCraft"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: the operating data of {0} items and lines were sent to the model open in SolidCraft"
+msgstr "Model 3D pabrik: data operasi {0} item dan jalur telah dikirim ke model yang terbuka di SolidCraft"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "({0} not in the model: export it again)"
+msgstr "({0} tidak ada dalam model: ekspor kembali model)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: {0}, and there is no exported model yet: use Export 3D Plant Model first."
+msgstr "Model 3D pabrik: {0}, dan belum ada model yang diekspor: gunakan Ekspor Model 3D Pabrik terlebih dahulu."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "There is no exported 3D model in {0} yet: export it first."
+msgstr "Belum ada model 3D yang diekspor di {0}: ekspor terlebih dahulu."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "SolidCraft: writing the data into the saved design"
+msgstr "SolidCraft: menulis data ke desain yang tersimpan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: {0}; the data were written into the saved model ({1}.sc)"
+msgstr "Model 3D pabrik: {0}; data ditulis ke model yang tersimpan ({1}.sc)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: the data could not be written ({0})."
+msgstr "Model 3D pabrik: data tidak dapat ditulis ({0})."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "The data could not be written: {0}"
+msgstr "Data tidak dapat ditulis: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "{0}: left out {1}"
+msgstr "{0}: dilewati {1}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "{0}: {1} more drawing steps left out."
+msgstr "{0}: {1} langkah gambar lainnya dilewati."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "CADCraft could not draw the P&ID: {0}"
+msgstr "CADCraft tidak dapat menggambar P&ID: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "CADCraft could not draw the process flow diagram: {0}"
+msgstr "CADCraft tidak dapat menggambar diagram alir proses: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "{0}: {1} items and {2} lines on an {3} sheet ({4}), saved to {5} (DXF{6}{7}{8})."
+msgstr "{0}: {1} item dan {2} jalur pada lembar {3} ({4}), disimpan ke {5} (DXF{6}{7}{8})."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "{0}: the drawing is lettered in osifont, the free ISO 3098 font for CAD, which isn't installed on this computer, so CADCraft used its own lettering."
+msgstr "{0}: gambar menggunakan huruf osifont, fon ISO 3098 gratis untuk CAD, yang tidak terpasang di komputer ini, sehingga CADCraft menggunakan hurufnya sendiri."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "Install {0} to see it in CADCraft and in other CAD programs, then export again."
+msgstr "Pasang {0} untuk melihatnya di CADCraft dan program CAD lainnya, lalu ekspor kembali."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "Equipment drawings: left out {0}"
+msgstr "Gambar peralatan: dilewati {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "CADCraft could not draw the equipment: {0}"
+msgstr "CADCraft tidak dapat menggambar peralatan: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "Equipment drawings: {0} general arrangement drawings saved to {1} ({2})."
+msgstr "Gambar peralatan: {0} gambar susunan umum disimpan ke {1} ({2})."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "Piping isometrics: left out {0}"
+msgstr "Isometrik perpipaan: dilewati {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "CADCraft could not draw the isometrics: {0}"
+msgstr "CADCraft tidak dapat menggambar isometrik: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "Piping isometrics: {0} drawings saved to {1} ({2})."
+msgstr "Isometrik perpipaan: {0} gambar disimpan ke {1} ({2})."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "Data sheets: left out {0}"
+msgstr "Lembar data: dilewati {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "CADCraft could not write the data sheets: {0}"
+msgstr "CADCraft tidak dapat menulis lembar data: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "Data sheets: {0} sheets saved to {1} ({2})."
+msgstr "Lembar data: {0} lembar disimpan ke {1} ({2})."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "Plot plan: {0}"
+msgstr "Denah tata letak: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "CADCraft could not draw the plot plan: {0}"
+msgstr "CADCraft tidak dapat menggambar denah tata letak: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "Plot plan: {0} items on a {1} sheet, saved to {2} ({3})."
+msgstr "Denah tata letak: {0} item pada lembar {1}, disimpan ke {2} ({3})."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "Part {0} of {1}: {2}"
+msgstr "Bagian {0} dari {1}: {2}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Binding the drawing set"
+msgstr "Menyusun set gambar"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "All drawings: the drawing set {0} has the drawing list and {1} drawings."
+msgstr "Semua gambar: set gambar {0} berisi daftar gambar dan {1} gambar."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "All drawings: the drawing set could not be bound ({0})."
+msgstr "Semua gambar: set gambar tidak dapat disusun ({0})."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "All drawings: {0} of {1} kinds of drawing saved to {2}{3}."
+msgstr "Semua gambar: {0} dari {1} jenis gambar disimpan ke {2}{3}."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "DEXPI export: {0}."
+msgstr "Ekspor DEXPI: {0}."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "DEXPI export: {0}"
+msgstr "Ekspor DEXPI: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "DEXPI export: the model could not be written: {0}"
+msgstr "Ekspor DEXPI: model tidak dapat ditulis: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "DEXPI P&ID export: {0}."
+msgstr "Ekspor DEXPI P&ID: {0}."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "DEXPI P&ID export: {0}"
+msgstr "Ekspor DEXPI P&ID: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "DEXPI P&ID export: the model could not be written: {0}"
+msgstr "Ekspor DEXPI P&ID: model tidak dapat ditulis: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: the layout follows the flowsheet drawing again; the last design was kept as {0}. Save the simulation to keep the change."
+msgstr "Model 3D pabrik: tata letak kembali mengikuti gambar diagram alir; desain terakhir disimpan sebagai {0}. Simpan simulasi untuk mempertahankan perubahan."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "3D plant model: the layout follows the flowsheet drawing again. Save the simulation to keep the change."
+msgstr "Model 3D pabrik: tata letak kembali mengikuti gambar diagram alir. Simpan simulasi untuk mempertahankan perubahan."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: the layout was reset, but the last design could not be set aside ({0}); close it in SolidCraft before the next export."
+msgstr "Model 3D pabrik: tata letak telah diatur ulang, tetapi desain terakhir tidak dapat disisihkan ({0}); tutup desain tersebut di SolidCraft sebelum ekspor berikutnya."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "{0} label shows the new values"
+msgid_plural "{0} labels show the new values"
+msgstr[0] "{0} label menampilkan nilai baru"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "{0} item not in it"
+msgid_plural "{0} items not in it"
+msgstr[0] "{0} item tidak ada di dalamnya"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgctxt "Menu/CAD Tools"
+msgid "CAD Tools"
+msgstr "CAD"
+
+#. the title block of the drawing, which stays in English like the rest of the drawing
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "GENERAL ARRANGEMENT"
+msgstr "GENERAL ARRANGEMENT"
+
+#. the title block of the drawing, which stays in English like the rest of the drawing
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "PIPING ISOMETRIC"
+msgstr "PIPING ISOMETRIC"
+
+#. the title block of the drawing, which stays in English like the rest of the drawing
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "PLOT PLAN"
+msgstr "PLOT PLAN"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "3D plant model and drawings of the flowsheet with SolidCraft and CADCraft"
+msgstr "Model 3D pabrik dan gambar diagram alir dengan SolidCraft dan CADCraft"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Export 3D Plant Model (SolidCraft)..."
+msgstr "Ekspor Model 3D Pabrik (SolidCraft)..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Update 3D Plant Model Data..."
+msgstr "Perbarui Data Model 3D Pabrik..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Export Process Flow Diagram (CADCraft)..."
+msgstr "Ekspor Diagram Alir Proses (CADCraft)..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Export P&ID (CADCraft)..."
+msgstr "Ekspor P&ID (CADCraft)..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Export Equipment Drawings (CADCraft)..."
+msgstr "Ekspor Gambar Peralatan (CADCraft)..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Export Piping Isometrics (CADCraft)..."
+msgstr "Ekspor Isometrik Perpipaan (CADCraft)..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Export Data Sheets (CADCraft)..."
+msgstr "Ekspor Lembar Data (CADCraft)..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Export Plot Plan (CADCraft)..."
+msgstr "Ekspor Denah Tata Letak (CADCraft)..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Export All Drawings (CADCraft)..."
+msgstr "Ekspor Semua Gambar (CADCraft)..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Import Flowsheet from Drawing (PFD, P&ID)..."
+msgstr "Impor Diagram Alir dari Gambar (PFD, P&ID)..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Export DEXPI Process Model..."
+msgstr "Ekspor Model Proses DEXPI..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Export DEXPI P&ID Model..."
+msgstr "Ekspor Model P&ID DEXPI..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Import Pipe Segment from Piping Isometric..."
+msgstr "Impor Segmen Pipa dari Isometrik Perpipaan..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Set Equipment up from Data Sheet..."
+msgstr "Atur Peralatan dari Lembar Data..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Reset 3D Plant Layout..."
+msgstr "Atur Ulang Tata Letak 3D Pabrik..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/PipingIsometrics.cs
+#, csharp-format
+msgid "CADCraft: drawing {0} of {1}, line {2}"
+msgstr "CADCraft: gambar {0} dari {1}, jalur {2}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlotPlan.cs
+msgid "CADCraft: drawing the plot plan"
+msgstr "CADCraft: menggambar denah tata letak"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ProcessFlowDiagram.cs
+msgid "CADCraft: drawing the P&ID"
+msgstr "CADCraft: menggambar P&ID"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ProcessFlowDiagram.cs
+msgid "CADCraft: drawing the process flow diagram"
+msgstr "CADCraft: menggambar diagram alir proses"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ProcessFlowDiagram.cs
+msgid "CADCraft: drawing the legend sheet"
+msgstr "CADCraft: menggambar lembar legenda"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SolidCraftRunner.cs
+msgid "SolidCraft: building the design and the STEP file"
+msgstr "SolidCraft: membangun desain dan berkas STEP"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SolidCraftRunner.cs
+msgid "SolidCraft: drawing the general arrangement (plan and elevations)"
+msgstr "SolidCraft: menggambar susunan umum (denah dan tampak)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SolidCraftRunner.cs
+msgid "SolidCraft: adding the labels and the animations"
+msgstr "SolidCraft: menambahkan label dan animasi"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SolidCraftRunner.cs
+msgid "SolidCraft: taking the picture"
+msgstr "SolidCraft: mengambil gambar"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SolidCraftRunner.cs
+#, csharp-format
+msgid "SolidCraft: rendering the photorealistic picture ({0} x {1}, {2} samples per pixel), {3}"
+msgstr "SolidCraft: me-render gambar fotorealistis ({0} x {1}, {2} sampel per piksel), {3}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SolidCraftRunner.cs
+#, csharp-format
+msgid "{0} (attempt {1}, without the commands that failed)"
+msgstr "{0} (percobaan {1}, tanpa perintah yang gagal)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SolidCraftRunner.cs
+msgid "SolidCraft: setting the view up"
+msgstr "SolidCraft: mengatur tampilan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SolidCraftRunner.cs
+#, csharp-format
+msgid "SolidCraft: rendering the preview ({0} x {1})"
+msgstr "SolidCraft: me-render pratinjau ({0} x {1})"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolProgressWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolProgress.cs
+#, csharp-format
+msgid "Time: {0}"
+msgstr "Waktu: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolProgressWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolProgress.cs
+#, csharp-format
+msgid "Elapsed: {0}"
+msgstr "Berlalu: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolProgressWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolProgress.Designer.cs
+msgid "Open Folder"
+msgstr "Buka Folder"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs
+msgid "Drawing set"
+msgstr "Set gambar"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+msgid "Lines to draw"
+msgstr "Jalur yang digambar"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+msgid "Data sheets to write"
+msgstr "Lembar data yang ditulis"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+msgid "Items to draw"
+msgstr "Item yang digambar"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+#, csharp-format
+msgid "Top of the pipe rack ({0})"
+msgstr "Puncak pipe rack ({0})"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+#, csharp-format
+msgid "Smallest gap between items ({0})"
+msgstr "Jarak terkecil antar-item ({0})"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Keep the old files: move them to a \"Superseded\" folder first"
+msgstr "Simpan berkas lama: pindahkan terlebih dahulu ke folder \"Superseded\""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+#, csharp-format
+msgid "Render time: {0}, longer on a slower one."
+msgstr "Waktu render: {0}, lebih lama pada kartu yang lebih lambat."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+#, csharp-format
+msgid "The folder that holds {0}"
+msgstr "Folder yang berisi {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs
+msgid "Drawings and pictures (DXF, DWG, PNG, JPEG, BMP)"
+msgstr "Gambar dan citra (DXF, DWG, PNG, JPEG, BMP)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+msgid "The line clearance is not a number."
+msgstr "Jarak bebas jalur bukan angka."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+#, csharp-format
+msgid "The logo was not found: {0}"
+msgstr "Logo tidak ditemukan: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+msgid "The top of the pipe rack is not a number."
+msgstr "Puncak pipe rack bukan angka."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+msgid "The gap between items is not a number."
+msgstr "Jarak antar-item bukan angka."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+msgid "The resolution is the width and the height in pixels, such as 2000 x 1250."
+msgstr "Resolusi adalah lebar dan tinggi dalam piksel, misalnya 2000 x 1250."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs
+msgid "Compact: the flowsheet's columns and rows, each as wide as its largest item. Medium: the same with room for access. Sparse: the flowsheet drawing scaled up."
+msgstr "Rapat: kolom dan baris diagram alir, masing-masing selebar item terbesarnya. Sedang: sama, dengan ruang untuk akses. Renggang: gambar diagram alir yang diperbesar."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Drawing"
+msgstr "Gambar"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Title block"
+msgstr "Blok judul"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "3D model"
+msgstr "Model 3D"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Photorealistic picture"
+msgstr "Gambar fotorealistis"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Files from an earlier export"
+msgstr "Berkas dari ekspor sebelumnya"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "DWG"
+msgstr "DWG"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "PDF"
+msgstr "PDF"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "PNG"
+msgstr "PNG"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs
+msgid "One PDF with a drawing list"
+msgstr "Satu PDF dengan daftar gambar"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Ticked: the ones selected in the flowsheet, or all of them when none is selected."
+msgstr "Dicentang: yang dipilih di diagram alir, atau semuanya bila tidak ada yang dipilih."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Read the places of the items moved in SolidCraft first"
+msgstr "Baca terlebih dahulu posisi item yang dipindahkan di SolidCraft"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Labels over the items"
+msgstr "Label di atas item"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Insulation"
+msgstr "Insulasi"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Platforms and ladders"
+msgstr "Platform dan tangga"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Instruments"
+msgstr "Instrumen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Replay of the last dynamic run"
+msgstr "Putar ulang simulasi dinamis terakhir"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "glTF model (.glb, large)"
+msgstr "Model glTF (.glb, besar)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "General arrangement drawing"
+msgstr "Gambar susunan umum"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Render a photorealistic picture of the model (path tracing)"
+msgstr "Render gambar fotorealistis dari model (path tracing)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Preview the view (the 3D model saved last)"
+msgstr "Pratinjau tampilan (model 3D yang terakhir disimpan)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Defaults"
+msgstr "Bawaan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+msgid "The logo for the title block"
+msgstr "Logo untuk blok judul"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+msgid "Replace"
+msgstr "Ganti"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs
+msgid "The equipment changes only when the changes are made on the last step."
+msgstr "Peralatan hanya berubah ketika perubahan diterapkan pada langkah terakhir."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+msgid "Checking the AI Assistant's model"
+msgstr "Memeriksa model Asisten AI"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs
+#, csharp-format
+msgid "The data sheet could not be read: {0} (the details are in the flowsheet's log)"
+msgstr "Lembar data tidak dapat dibaca: {0} (rinciannya ada di log diagram alir)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs
+#, csharp-format
+msgid "Set Equipment up from Data Sheet: {0}"
+msgstr "Atur Peralatan dari Lembar Data: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs
+msgid "Data sheet readings"
+msgstr "Hasil pembacaan lembar data"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs
+#, csharp-format
+msgid "{0} values in the saved reading."
+msgstr "{0} nilai dalam hasil pembacaan yang tersimpan."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.cs
+#, csharp-format
+msgid "The reading could not be opened: {0}"
+msgstr "Hasil pembacaan tidak dapat dibuka: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs
+msgid "Make the new equipment"
+msgstr "Buat peralatan baru"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Make the ticked changes"
+msgstr "Terapkan perubahan yang dicentang"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs
+msgid "This kind of equipment is not set up from a data sheet yet."
+msgstr "Jenis peralatan ini belum dapat diatur dari lembar data."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs
+#, csharp-format
+msgid "A new {0} with its inlet and outlet streams, set up from the sheet."
+msgstr "{0} baru dengan aliran masuk dan keluarnya, diatur dari lembar data."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs
+#, csharp-format
+msgid "{0} of {1} changes ticked for {2}."
+msgstr "{0} dari {1} perubahan dicentang untuk {2}."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs
+#, csharp-format
+msgid "The changes could not be made: {0}"
+msgstr "Perubahan tidak dapat diterapkan: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Set Equipment up from a Data Sheet"
+msgstr "Atur Peralatan dari Lembar Data"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Read the data sheet"
+msgstr "Baca lembar data"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Open a saved reading..."
+msgstr "Buka hasil pembacaan tersimpan..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Save the reading..."
+msgstr "Simpan hasil pembacaan..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Open the AI Assistant settings"
+msgstr "Buka pengaturan Asisten AI"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs
+msgid "The equipment data sheet"
+msgstr "Lembar data peralatan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.cs
+msgid "Read with the local model"
+msgstr "Baca dengan model lokal"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.cs
+msgid "Reading cancelled."
+msgstr "Pembacaan dibatalkan."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs
+msgid "A saved data sheet reading"
+msgstr "Hasil pembacaan lembar data tersimpan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs
+msgid "Save the data sheet reading"
+msgstr "Simpan hasil pembacaan lembar data"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
+msgid "Nothing to report."
+msgstr "Tidak ada yang perlu dilaporkan."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs
+msgid "Making the changes and solving the flowsheet..."
+msgstr "Menerapkan perubahan dan menyelesaikan diagram alir..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DexpiPidExportPrompt.cs
+#, csharp-format
+msgid "DEXPI P&ID export could not open: {0}"
+msgstr "Ekspor DEXPI P&ID tidak dapat dibuka: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DexpiPidExportPrompt.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DexpiPidExportPrompt.cs
+msgid "Export DEXPI P&ID Model"
+msgstr "Ekspor Model P&ID DEXPI"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
+msgid "Nothing is added to the simulation until the flowsheet is built on the last step."
+msgstr "Simulasi tidak menerima tambahan apa pun sampai diagram alir dibangun pada langkah terakhir."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
+msgid "Detect"
+msgstr "Deteksi"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
+msgid "Process flow diagram (PFD)"
+msgstr "Diagram alir proses (PFD)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
+msgid "Piping and instrumentation diagram (P&ID)"
+msgstr "Diagram perpipaan dan instrumentasi (P&ID)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
+#, csharp-format
+msgid "{0} The download page was opened in the browser."
+msgstr "{0} Halaman unduhan telah dibuka di peramban."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+msgid "Reading the DEXPI model"
+msgstr "Membaca model DEXPI"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+msgid "Matching the compounds and the property package"
+msgstr "Mencocokkan senyawa dan paket properti"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+#, csharp-format
+msgid "The drawing could not be read: {0} (the details are in the flowsheet's log)"
+msgstr "Gambar tidak dapat dibaca: {0} (rinciannya ada di log diagram alir)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+#, csharp-format
+msgid "Import Flowsheet from Drawing: {0}"
+msgstr "Impor Diagram Alir dari Gambar: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+msgid "Drawing readings"
+msgstr "Hasil pembacaan gambar"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+#, csharp-format
+msgid "{0} items and {1} lines in the saved reading."
+msgstr "{0} item dan {1} jalur dalam hasil pembacaan yang tersimpan."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+#, csharp-format
+msgid "Mass flow ({0})"
+msgstr "Laju alir massa ({0})"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+#, csharp-format
+msgid "Drawing: {0}"
+msgstr "Gambar: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+msgid "The drawing's text does not tell the process."
+msgstr "Teks pada gambar tidak menunjukkan prosesnya."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+#, csharp-format
+msgid "Evidence: {0}"
+msgstr "Bukti: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+#, csharp-format
+msgid "Confidence: {0}"
+msgstr "Keyakinan: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+#, csharp-format
+msgid "The Simulation Wizard could not be opened: {0}"
+msgstr "Wisaya Simulasi tidak dapat dibuka: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+msgid "Update the flowsheet"
+msgstr "Perbarui diagram alir"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Build the flowsheet"
+msgstr "Bangun diagram alir"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+msgid "Correct the errors on the earlier pages before building."
+msgstr "Perbaiki kesalahan di halaman sebelumnya sebelum membangun."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+msgid "Ready to build; the warnings above are worth a look."
+msgstr "Siap dibangun; peringatan di atas sebaiknya diperiksa."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+msgid "Ready to build."
+msgstr "Siap dibangun."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+#, csharp-format
+msgid "The flowsheet could not be built: {0}"
+msgstr "Diagram alir tidak dapat dibangun: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+#, csharp-format
+msgid "The fit failed: {0}"
+msgstr "Penyesuaian gagal: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
+#, csharp-format
+msgid "Import Flowsheet from Drawing could not open: {0}"
+msgstr "Impor Diagram Alir dari Gambar tidak dapat dibuka: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
+#, csharp-format
+msgid "DEXPI export could not open: {0}"
+msgstr "Ekspor DEXPI tidak dapat dibuka: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Import a Flowsheet from a Drawing"
+msgstr "Impor Diagram Alir dari Gambar"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Read the drawing"
+msgstr "Baca gambar"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
+msgid "The PFD or P&ID"
+msgstr "PFD atau P&ID"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
+msgid "A saved drawing reading"
+msgstr "Hasil pembacaan gambar tersimpan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
+msgid "Save the reading"
+msgstr "Simpan hasil pembacaan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
+msgid "Search the compound database"
+msgstr "Cari di basis data senyawa"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "< Add"
+msgstr "< Tambah"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Simulation Wizard..."
+msgstr "Wisaya Simulasi..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Units of the drawing's values"
+msgstr "Satuan nilai pada gambar"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+msgid "The Simulation Wizard is not available here."
+msgstr "Wisaya Simulasi tidak tersedia di sini."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Set the items up from the stream table"
+msgstr "Atur item dari tabel aliran"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Use the drawing's units"
+msgstr "Gunakan satuan gambar"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Solve and compare with the table"
+msgstr "Selesaikan dan bandingkan dengan tabel"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Pipe segments for the sized lines"
+msgstr "Segmen pipa untuk jalur yang sudah berukuran"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Update the items with the same tags, add nothing"
+msgstr "Perbarui item dengan tag yang sama, tanpa menambahkan apa pun"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Fit to the table"
+msgstr "Sesuaikan dengan tabel"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
+msgid ""
+"Fit what the drawing does not give\n"
+"to the stream table:"
+msgstr "Sesuaikan dengan tabel aliran nilai yang\ntidak diberikan oleh gambar:"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
+msgid "Building the flowsheet..."
+msgstr "Membangun diagram alir..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+msgid "Solving the flowsheet at the fitted values..."
+msgstr "Menyelesaikan diagram alir pada nilai hasil penyesuaian..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+msgid "Export DEXPI Process Model"
+msgstr "Ekspor Model Proses DEXPI"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/FloatingEditor.cs
+#, csharp-format
+msgid "{0} - DWSIM"
+msgstr "{0} - DWSIM"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs
+msgid "The pipe segment changes only when the profile is put in it on the last step."
+msgstr "Segmen pipa hanya berubah ketika profil dimasukkan ke dalamnya pada langkah terakhir."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs
+msgid "Isometrics"
+msgstr "Isometrik"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.cs
+#, csharp-format
+msgid "The isometric could not be read: {0} (the details are in the flowsheet's log)"
+msgstr "Isometrik tidak dapat dibaca: {0} (rinciannya ada di log diagram alir)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.cs
+#, csharp-format
+msgid "Import Pipe Segment from Piping Isometric: {0}"
+msgstr "Impor Segmen Pipa dari Isometrik Perpipaan: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs
+msgid "Isometric readings"
+msgstr "Hasil pembacaan isometrik"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.cs
+#, csharp-format
+msgid "{0} legs in the saved reading."
+msgstr "{0} ruas dalam hasil pembacaan yang tersimpan."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs
+msgid "Straight pipe"
+msgstr "Pipa lurus"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.cs
+msgid "No sections: correct the route first."
+msgstr "Belum ada bagian: perbaiki rute terlebih dahulu."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.cs
+#, csharp-format
+msgid "The hydraulic profile of {0} now has {1} sections: {2}."
+msgstr "Profil hidraulik {0} sekarang memiliki {1} bagian: {2}."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.cs
+#, csharp-format
+msgid "The profile could not be made: {0}"
+msgstr "Profil tidak dapat dibuat: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Read the isometric"
+msgstr "Baca isometrik"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs
+msgid "The piping isometric"
+msgstr "Isometrik perpipaan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs
+msgid "A saved isometric reading"
+msgstr "Hasil pembacaan isometrik tersimpan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs
+msgid "Save the isometric reading"
+msgstr "Simpan hasil pembacaan isometrik"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs
+msgid "Add a leg"
+msgstr "Tambah ruas"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Make the hydraulic profile"
+msgstr "Buat profil hidraulik"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs
+msgid "Section | quantity | length (m) | rise (m) | OD / ID (in) | material"
+msgstr "Bagian | jumlah | panjang (m) | kenaikan (m) | OD / ID (in) | material"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/WorkIndicator.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/WorkIndicator.cs
+#, csharp-format
+msgid "The AI Assistant's model could not be read: {0}"
+msgstr "Model Asisten AI tidak dapat dibaca: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/WorkIndicator.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/WorkIndicator.cs
+msgid "Asking the AI Assistant which model it reads with..."
+msgstr "Menanyakan kepada Asisten AI model apa yang digunakan untuk membaca..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Program"
+msgstr "Program"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Installed in"
+msgstr "Terpasang di"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Open it when finished"
+msgstr "Buka setelah selesai"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Line clearance (mm, 1 to 15)"
+msgstr "Jarak bebas jalur (mm, 1 sampai 15)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Top of the pipe rack (m)"
+msgstr "Puncak pipe rack (m)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Plant layout"
+msgstr "Tata letak pabrik"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Resolution (pixels)"
+msgstr "Resolusi (piksel)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Samples per pixel"
+msgstr "Sampel per piksel"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Render time"
+msgstr "Waktu render"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Also save (DXF always)"
+msgstr "Simpan juga (DXF selalu)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Drawing set (one PDF with a drawing list)"
+msgstr "Set gambar (satu PDF dengan daftar gambar)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Project number"
+msgstr "Nomor proyek"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Department"
+msgstr "Departemen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Prepared by"
+msgstr "Disiapkan oleh"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Area / unit"
+msgstr "Area / unit"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Checked by"
+msgstr "Diperiksa oleh"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Revision"
+msgstr "Revisi"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Approved by"
+msgstr "Disetujui oleh"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Revision description"
+msgstr "Deskripsi revisi"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Logo (drawing or picture)"
+msgstr "Logo (gambar CAD atau citra)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "View"
+msgstr "Tampilan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Drawings to make"
+msgstr "Gambar yang dibuat"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Files will be replaced"
+msgstr "Berkas akan diganti"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolProgress.Designer.cs
+msgid "CAD Tools"
+msgstr "Alat CAD"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolProgress.Designer.cs
+msgid "Elapsed: 0 s"
+msgstr "Berlalu: 0 s"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs
+msgid "All files"
+msgstr "Semua berkas"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Data sheet"
+msgstr "Lembar data"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Choose the equipment data sheet: an image, a PDF or a DXF/DWG drawing. The AI Assistant reads its values with the model set up in its settings."
+msgstr "Pilih lembar data peralatan: citra, PDF, atau gambar DXF/DWG. Asisten AI membaca nilainya dengan model yang diatur di pengaturannya."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Values"
+msgstr "Nilai"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "The values read, with the standard key each one stands for. Correct a value, a unit or a key, or clear the ones not to use."
+msgstr "Nilai yang terbaca, dengan kunci standar yang diwakili masing-masing. Perbaiki nilai, satuan, atau kunci, atau hapus yang tidak akan digunakan."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Equipment"
+msgstr "Peralatan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "The equipment the sheet goes into, the operating case, and the changes it makes; tick the ones to make. The checks compare the sheet with itself and with the simulation."
+msgstr "Peralatan yang menerima lembar data, kasus operasi, dan perubahan yang dibuatnya; centang perubahan yang akan diterapkan. Pemeriksaan membandingkan lembar data dengan dirinya sendiri dan dengan simulasi."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "The AI Assistant reads the drawing with the model chosen in its settings: choose one that reads images (a vision model, such as Claude, GPT-4o or Gemini)."
+msgstr "Asisten AI membaca gambar dengan model yang dipilih di pengaturannya: pilih model yang dapat membaca citra (model visi, seperti Claude, GPT-4o, atau Gemini)."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Open a reading..."
+msgstr "Buka hasil pembacaan..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Label on the sheet"
+msgstr "Label pada lembar"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Value as written"
+msgstr "Nilai sesuai tertulis"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Number"
+msgstr "Angka"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Unit"
+msgstr "Satuan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Stands for"
+msgstr "Mewakili"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Side"
+msgstr "Sisi"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Put the sheet in"
+msgstr "Masukkan lembar ke"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Operating case"
+msgstr "Kasus operasi"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Make"
+msgstr "Terapkan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "What"
+msgstr "Apa"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Now"
+msgstr "Saat ini"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "From the sheet"
+msgstr "Dari lembar"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Where"
+msgstr "Lokasi"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+#, csharp-format
+msgid "{0}Open the download page?"
+msgstr "{0}Buka halaman unduhan?"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Choose the PFD or P&ID: an image, a PDF, a DXF/DWG drawing or one or more DEXPI models. The AI Assistant reads a drawing with the model set up in its settings, and dwsim-dexpi reads a DEXPI model."
+msgstr "Pilih PFD atau P&ID: citra, PDF, gambar DXF/DWG, atau satu atau beberapa model DEXPI. Asisten AI membaca gambar dengan model yang diatur di pengaturannya, dan dwsim-dexpi membaca model DEXPI."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "The items read on the drawing. Correct the tags and what each one is; clear the ones not to build. The dots show where each item was found."
+msgstr "Item yang terbaca pada gambar. Perbaiki tag dan jenis masing-masing item; hapus centang pada item yang tidak akan dibangun. Titik-titik menunjukkan lokasi setiap item ditemukan."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Lines"
+msgstr "Jalur"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "The lines between the items, with the stream table's values. Correct where each line comes from and goes to; the sketch shows the connections."
+msgstr "Jalur di antara item, dengan nilai dari tabel aliran. Perbaiki asal dan tujuan setiap jalur; sketsa menunjukkan sambungannya."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Process"
+msgstr "Proses"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "The kind of process, inferred from the drawing's text, and the compounds, property package and units of the flowsheet."
+msgstr "Jenis proses, yang disimpulkan dari teks gambar, serta senyawa, paket properti, dan satuan diagram alir."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Check and build"
+msgstr "Periksa dan bangun"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "The checks on the reading. Build the flowsheet when there are no errors left; the items are set up from the stream table and the flowsheet is solved."
+msgstr "Pemeriksaan hasil pembacaan. Bangun diagram alir bila sudah tidak ada kesalahan; item diatur dari tabel aliran dan diagram alir diselesaikan."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Build"
+msgstr "Bangun"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Drawn as"
+msgstr "Digambar sebagai"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "DWSIM object"
+msgstr "Objek DWSIM"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Stream / line"
+msgstr "Aliran / jalur"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "From"
+msgstr "Dari"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "To"
+msgstr "Ke"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "T"
+msgstr "T"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Vapor fraction"
+msgstr "Fraksi uap"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Kind of process"
+msgstr "Jenis proses"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Energy"
+msgstr "Energi"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Check"
+msgstr "Pemeriksaan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Item or line"
+msgstr "Item atau jalur"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Fit what the drawing does not give to the stream table:"
+msgstr "Sesuaikan dengan tabel aliran nilai yang tidak diberikan oleh gambar:"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Item or stream"
+msgstr "Item atau aliran"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Import a Pipe Segment from a Piping Isometric"
+msgstr "Impor Segmen Pipa dari Isometrik Perpipaan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Isometric"
+msgstr "Isometrik"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Choose the piping isometric: an image, a PDF or a DXF/DWG drawing. When the line runs over several sheets, choose them all (or a PDF with a page per sheet), and they are joined into one line. The AI Assistant reads its route, size and material with the model set up in its settings."
+msgstr "Pilih isometrik perpipaan: citra, PDF, atau gambar DXF/DWG. Bila jalur membentang di beberapa lembar, pilih semuanya (atau PDF dengan satu halaman per lembar), dan lembar-lembar tersebut digabungkan menjadi satu jalur. Asisten AI membaca rute, ukuran, dan materialnya dengan model yang diatur di pengaturannya."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Route"
+msgstr "Rute"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "The line and its route leg by leg, from where it starts to where it ends. Correct the directions, lengths, rises and fittings; the sketch redraws the route as you go."
+msgstr "Jalur dan rutenya ruas demi ruas, dari titik awal hingga titik akhir. Perbaiki arah, panjang, kenaikan, dan fitting; sketsa menggambar ulang rute selagi Anda mengoreksi."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Pipe segment"
+msgstr "Segmen pipa"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "The checks against the bill of materials and the elevations, and the sections the pipe segment gets. Choose the pipe segment and make its hydraulic profile."
+msgstr "Pemeriksaan terhadap daftar bahan dan elevasi, serta bagian yang diterima segmen pipa. Pilih segmen pipa dan buat profil hidrauliknya."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Nominal size"
+msgstr "Ukuran nominal"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Outside diameter (mm)"
+msgstr "Diameter luar (mm)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Wall (mm)"
+msgstr "Dinding (mm)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "From / to"
+msgstr "Dari / ke"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Leg"
+msgstr "Ruas"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Direction"
+msgstr "Arah"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Length (mm)"
+msgstr "Panjang (mm)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Rise (mm)"
+msgstr "Kenaikan (mm)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Fittings at the end (comma separated)"
+msgstr "Fitting di ujung (dipisahkan koma)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Put the route in"
+msgstr "Masukkan rute ke"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Section"
+msgstr "Bagian"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Quantity"
+msgstr "Jumlah"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Length (m)"
+msgstr "Panjang (m)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Rise (m)"
+msgstr "Kenaikan (m)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "OD / ID (in)"
+msgstr "OD / ID (in)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DExtender.cs
+msgid "3D Designer/Viewer"
+msgstr "Desainer/Penampil 3D"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DExtender.cs
+msgid "Record 3D Flyby Video (DWSIM 3D)"
+msgstr "Rekam Video Terbang Lintas 3D (DWSIM 3D)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DSession.cs
+msgid "The 3D view of this flowsheet is open already."
+msgstr "Tampilan 3D diagram alir ini sudah terbuka."

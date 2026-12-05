@@ -1,0 +1,3234 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: DWSIM viewer3d\n"
+"Language: id\n"
+"X-Translation-Review: machine\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: scripts/assistant_chat.gd
+msgid "The assistant can't be reached: %s. \"Open in DWSIM\" asks it in the DWSIM window."
+msgstr "Asisten tidak dapat dijangkau: %s. \"Buka di DWSIM\" mengajukan pertanyaan di jendela DWSIM."
+
+#: scripts/assistant_chat.gd
+msgid "DWSIM didn't give its address"
+msgstr "DWSIM tidak memberikan alamatnya"
+
+#: scripts/assistant_chat.gd
+msgid "The assistant can't be reached (error %d)."
+msgstr "Asisten tidak dapat dijangkau (kesalahan %d)."
+
+#: scripts/assistant_chat.gd
+msgid "This flowsheet's conversation continues here (%d messages before)."
+msgstr "Percakapan diagram alir ini berlanjut di sini (%d pesan sebelumnya)."
+
+#: scripts/assistant_chat.gd
+msgid "Tool: %s"
+msgstr "Alat: %s"
+
+#: scripts/assistant_chat.gd
+msgid "Running %s..."
+msgstr "Menjalankan %s..."
+
+#: scripts/assistant_chat.gd
+msgid "Save %s to %s?"
+msgstr "Simpan %s ke %s?"
+
+#: scripts/assistant_chat.gd
+msgid "a file"
+msgstr "sebuah berkas"
+
+#: scripts/assistant_chat.gd
+msgid "The assistant failed."
+msgstr "Asisten gagal."
+
+#: scripts/assistant_chat.gd
+msgid "[b]You:[/b] %s"
+msgstr "[b]Anda:[/b] %s"
+
+#: scripts/assistant_chat.gd
+msgid "The assistant is still answering; Stop ends the answer."
+msgstr "Asisten masih menjawab; Hentikan mengakhiri jawaban."
+
+#: scripts/assistant_chat.gd
+msgid "The assistant didn't accept the connection."
+msgstr "Asisten tidak menerima koneksi."
+
+#: scripts/assistant_chat.gd
+msgid "The connection to the assistant closed; the next question opens it again."
+msgstr "Koneksi ke asisten ditutup; pertanyaan berikutnya akan membukanya lagi."
+
+#: scripts/assistant_chat.gd scripts/field_station.gd
+msgid "Stopped."
+msgstr "Dihentikan."
+
+#: scripts/assistant_chat.gd
+msgid "Saved."
+msgstr "Tersimpan."
+
+#: scripts/assistant_chat.gd
+msgid "Not saved."
+msgstr "Tidak tersimpan."
+
+#: scripts/assistant_chat.gd
+msgid "Thinking..."
+msgstr "Berpikir..."
+
+#: scripts/assistant_chat.gd
+msgid "Writing..."
+msgstr "Menulis..."
+
+#: scripts/assistant_chat.gd
+msgid "The assistant asks before it saves a file."
+msgstr "Asisten bertanya sebelum menyimpan berkas."
+
+#: scripts/assistant_chat.gd
+msgid "Starting the assistant in DWSIM..."
+msgstr "Memulai asisten di DWSIM..."
+
+#: scripts/assistant_chat.gd
+msgid "Connecting to the assistant..."
+msgstr "Menghubungkan ke asisten..."
+
+#: scripts/assistant_chat.gd
+msgid "Ready."
+msgstr "Siap."
+
+#: scripts/assistant_chat.gd
+msgid "DWSIM Assistant"
+msgstr "Asisten DWSIM"
+
+#: scripts/assistant_chat.gd
+msgid "Open in DWSIM"
+msgstr "Buka di DWSIM"
+
+#: scripts/assistant_chat.gd
+msgid "Opens the assistant's page in the DWSIM window with a question about the selection, for a long answer, a report or a file."
+msgstr "Membuka halaman asisten di jendela DWSIM dengan pertanyaan tentang pilihan, untuk jawaban panjang, laporan, atau berkas."
+
+#: scripts/assistant_chat.gd scripts/cloud_bridge.gd scripts/cloud_check.gd scripts/cloud_tools.gd scripts/main.gd scripts/model_review.gd
+msgid "Close"
+msgstr "Tutup"
+
+#: scripts/assistant_chat.gd
+msgid "Closes the panel (F12 opens it again); the conversation stays."
+msgstr "Menutup panel (F12 membukanya lagi); percakapan tetap tersimpan."
+
+#: scripts/assistant_chat.gd scripts/site_builder.gd
+msgid "Save"
+msgstr "Simpan"
+
+#: scripts/assistant_chat.gd
+msgid "Don't save"
+msgstr "Jangan simpan"
+
+#: scripts/assistant_chat.gd
+msgid "Ask about the plant, then Enter (Esc leaves the box)"
+msgstr "Tanyakan tentang pabrik, lalu tekan Enter (Esc keluar dari kotak)"
+
+#: scripts/assistant_chat.gd scripts/twin3d.gd
+msgid "Send"
+msgstr "Kirim"
+
+#: scripts/assistant_chat.gd scripts/field_station.gd
+msgid "Stop"
+msgstr "Hentikan"
+
+#: scripts/build_tools.gd
+msgid "Search: %s"
+msgstr "Cari: %s"
+
+#: scripts/build_tools.gd
+msgid "Click on the ground to place the %s (Esc cancels)."
+msgstr "Klik di tanah untuk menempatkan %s (Esc membatalkan)."
+
+#: scripts/build_tools.gd
+msgid "Now click the other nozzle, or the ground for a product stream (Esc cancels)."
+msgstr "Sekarang klik nozzle lain, atau tanah untuk aliran produk (Esc membatalkan)."
+
+#: scripts/build_tools.gd
+msgid "Now click the other nozzle, or the ground for a feed stream (Esc cancels)."
+msgstr "Sekarang klik nozzle lain, atau tanah untuk aliran umpan (Esc membatalkan)."
+
+#: scripts/build_tools.gd
+msgid "Click a nozzle to start a connection."
+msgstr "Klik sebuah nozzle untuk memulai sambungan."
+
+#: scripts/build_tools.gd
+msgid "That nozzle already carries a stream."
+msgstr "Nozzle itu sudah memiliki aliran."
+
+#: scripts/build_tools.gd
+msgid "Join an outlet to a free inlet of another item, material to material, energy to energy."
+msgstr "Hubungkan keluaran ke masukan yang masih kosong pada item lain, material ke material, energi ke energi."
+
+#: scripts/build_tools.gd scripts/command_search.gd
+msgid "Nothing matches the search."
+msgstr "Pencarian tidak menemukan hasil."
+
+#: scripts/build_tools.gd
+msgid "Click a nozzle (green: outlet, blue: inlet, orange: energy), then another nozzle, or the ground for a feed or a product stream."
+msgstr "Klik sebuah nozzle (hijau: keluaran, biru: masukan, oranye: energi), lalu nozzle lain, atau tanah untuk aliran umpan atau produk."
+
+#: scripts/cloud_bridge.gd
+msgid "a fitted shape"
+msgstr "bentuk yang dicocokkan"
+
+#: scripts/cloud_bridge.gd
+msgid "Find plant has not run on this cloud yet, so there is not a line to take. The button is in Settings, on the row of the point cloud."
+msgstr "Temukan pabrik belum dijalankan pada point cloud ini, jadi belum ada jalur yang dapat diambil. Tombolnya ada di Pengaturan, pada baris point cloud."
+
+#: scripts/cloud_bridge.gd
+msgid "The extraction did not find a line in this cloud."
+msgstr "Ekstraksi tidak menemukan jalur di point cloud ini."
+
+#: scripts/cloud_bridge.gd
+msgid "[b]%.2f m[/b] of %s, %.2f m of rise"
+msgstr "[b]%.2f m[/b] %s, kenaikan %.2f m"
+
+#: scripts/cloud_bridge.gd
+msgid "and"
+msgstr "dan"
+
+#: scripts/cloud_bridge.gd
+msgid "elbow of 90°"
+msgstr "elbow 90°"
+
+#: scripts/cloud_bridge.gd
+msgid "elbows of 90°"
+msgstr "elbow-elbow 90°"
+
+#: scripts/cloud_bridge.gd
+msgid "elbow of 45°"
+msgstr "elbow 45°"
+
+#: scripts/cloud_bridge.gd
+msgid "elbows of 45°"
+msgstr "elbow-elbow 45°"
+
+#: scripts/cloud_bridge.gd
+msgid "reducer"
+msgstr "reducer"
+
+#: scripts/cloud_bridge.gd
+msgid "reducers"
+msgstr "reducer-reducer"
+
+#: scripts/cloud_bridge.gd
+msgid "tee"
+msgstr "tee"
+
+#: scripts/cloud_bridge.gd
+msgid "tees"
+msgstr "tee-tee"
+
+#: scripts/cloud_bridge.gd
+msgid "It joins %s and %s, as %s does in the flowsheet."
+msgstr "Jalur ini menghubungkan %s dan %s, seperti %s di diagram alir."
+
+#: scripts/cloud_bridge.gd
+msgid "%s has now %.2f m, %.2f m of rise and %.1f mm inside."
+msgstr "%s sekarang memiliki panjang %.2f m, kenaikan %.2f m, dan diameter dalam %.1f mm."
+
+#: scripts/cloud_bridge.gd
+msgid "Its ends do not reach a piece of equipment of the scan."
+msgstr "Ujung-ujungnya tidak mencapai peralatan mana pun dari pemindaian."
+
+#: scripts/cloud_bridge.gd
+msgid "It reaches %s; the flowsheet does not join the same two objects."
+msgstr "Jalur ini mencapai %s; diagram alir tidak menghubungkan dua objek yang sama."
+
+#: scripts/cloud_bridge.gd
+msgid "fills it"
+msgstr "menerima profil"
+
+#: scripts/cloud_bridge.gd
+msgid "a new Pipe Segment in its place"
+msgstr "segmen pipa baru di tempatnya"
+
+#: scripts/cloud_bridge.gd scripts/cloud_check.gd scripts/cloud_tools.gd
+msgid "Import a point cloud first."
+msgstr "Impor point cloud terlebih dahulu."
+
+#: scripts/cloud_bridge.gd
+msgid "Open the 3D window from DWSIM to compare a point cloud with the simulation."
+msgstr "Buka jendela 3D dari DWSIM untuk membandingkan point cloud dengan simulasi."
+
+#: scripts/cloud_bridge.gd
+msgid "Select one stream or one Pipe Segment of the flowsheet first."
+msgstr "Pilih satu aliran atau satu segmen pipa di diagram alir terlebih dahulu."
+
+#: scripts/cloud_bridge.gd
+msgid "Tick the quantities the object takes from the field first."
+msgstr "Centang terlebih dahulu besaran yang diambil objek dari lapangan."
+
+#: scripts/cloud_bridge.gd
+msgid "Closes the comparison."
+msgstr "Menutup perbandingan."
+
+#: scripts/cloud_bridge.gd scripts/cloud_tools.gd
+msgid "Apply"
+msgstr "Terapkan"
+
+#: scripts/cloud_bridge.gd
+msgid "Writes the profile of the line to the Pipe Segment (Ctrl+Z takes it back). Its sections take the place of the ones the Pipe Segment has."
+msgstr "Menulis profil jalur ke segmen pipa (Ctrl+Z membatalkannya). Bagian-bagian jalur menggantikan bagian yang dimiliki segmen pipa."
+
+#: scripts/cloud_bridge.gd
+msgid "Write"
+msgstr "Tulis"
+
+#: scripts/cloud_bridge.gd
+msgid "Gives the object the field values of the quantities ticked (Ctrl+Z takes it back). The others keep what the simulation has."
+msgstr "Memberikan nilai lapangan dari besaran yang dicentang ke objek (Ctrl+Z membatalkannya). Besaran lain tetap memakai nilai simulasi."
+
+#: scripts/cloud_bridge.gd
+msgid "Line"
+msgstr "Garis"
+
+#: scripts/cloud_bridge.gd
+msgid "Schedule"
+msgstr "Jadwal"
+
+#: scripts/cloud_bridge.gd scripts/cloud_tools.gd scripts/dock.gd scripts/main.gd
+msgid "Insulation"
+msgstr "Insulasi"
+
+#: scripts/cloud_bridge.gd
+msgid "Goes to"
+msgstr "Menuju"
+
+#: scripts/cloud_bridge.gd
+msgid "Object"
+msgstr "Objek"
+
+#: scripts/cloud_bridge.gd
+msgid "From the field to the simulation"
+msgstr "Dari lapangan ke simulasi"
+
+#: scripts/cloud_bridge.gd
+msgid "The lines Find plant made of the pipes of the cloud. A line that joins two pieces of equipment the flowsheet also joins comes first, with the object its profile would go to."
+msgstr "Jalur yang dibuat Temukan pabrik dari pipa-pipa di point cloud. Jika sebuah jalur menghubungkan dua peralatan yang juga dihubungkan diagram alir, jalur itu muncul lebih dulu, bersama objek yang akan menerima profilnya."
+
+#: scripts/cloud_bridge.gd
+msgid "The schedule of the pipe. The scan only sees the outside of the pipe, so the wall, and with it the inside diameter, comes from the schedule chosen here."
+msgstr "Schedule pipa. Pemindaian hanya melihat sisi luar pipa, sehingga dinding, dan bersamanya diameter dalam, diambil dari schedule yang dipilih di sini."
+
+#: scripts/cloud_bridge.gd
+msgid "The Pipe Segment that takes the profile. A stream takes a new Pipe Segment in its place: the stream feeds it, and a new stream goes on from it."
+msgstr "Segmen pipa yang menerima profil. Jika yang dipilih adalah aliran, segmen pipa baru menggantikan tempatnya: aliran tersebut mengumpankannya, dan aliran baru keluar darinya."
+
+#: scripts/cloud_bridge.gd
+msgid "The objects of the flowsheet that a piece of equipment of the scan stands for."
+msgstr "Objek diagram alir yang diwakili oleh peralatan dari pemindaian."
+
+#: scripts/cloud_bridge.gd
+msgid "The selected stream or Pipe Segment"
+msgstr "Aliran atau segmen pipa yang dipilih"
+
+#: scripts/cloud_bridge.gd
+msgid "An object appears here once a piece of equipment of the scan stands for it: accept it in the review of the plant model, or give it a fitted shape in Measure."
+msgstr "Objek muncul di sini setelah peralatan dari pemindaian mewakilinya: terima di tinjauan model pabrik, atau beri bentuk yang dicocokkan di Ukur."
+
+#: scripts/cloud_bridge.gd scripts/main.gd
+msgid "Simulation"
+msgstr "Simulasi"
+
+#: scripts/cloud_bridge.gd
+msgid "Field"
+msgstr "Lapangan"
+
+#: scripts/cloud_bridge.gd
+msgid "Take"
+msgstr "Ambil"
+
+#: scripts/cloud_bridge.gd
+msgid "Ticked, Write gives the object the field value of this quantity."
+msgstr "Jika dicentang, Tulis memberikan nilai lapangan besaran ini ke objek."
+
+#: scripts/cloud_bridge.gd
+msgid "known"
+msgstr "diketahui"
+
+#: scripts/cloud_bridge.gd
+msgid "Ticked, the thickness beside it is taken off the measured diameter before the nominal size is read. Unticked, DWSIM reads the insulation from the measure itself."
+msgstr "Jika dicentang, ketebalan di sebelahnya dikurangkan dari diameter terukur sebelum ukuran nominal dibaca. Jika tidak dicentang, DWSIM membaca insulasi dari pengukuran itu sendiri."
+
+#: scripts/cloud_bridge.gd
+msgid "The thickness of the insulation on the line. The scan measures the outside of the insulation."
+msgstr "Ketebalan insulasi pada jalur. Pemindaian mengukur sisi luar insulasi."
+
+#: scripts/cloud_bridge.gd
+msgid "the fluid goes from the end of the line to its start"
+msgstr "fluida mengalir dari ujung jalur ke awalnya"
+
+#: scripts/cloud_bridge.gd
+msgid "A scan does not say which way the fluid goes. DWSIM takes the way of the flowsheet when it knows the two ends; turn the line round here when it does not."
+msgstr "Pemindaian tidak menunjukkan arah aliran fluida. DWSIM memakai arah dari diagram alir jika mengetahui kedua ujungnya; jika tidak, balik jalur di sini."
+
+#: scripts/cloud_bridge.gd
+msgid "Diameter"
+msgstr "Diameter"
+
+#: scripts/cloud_bridge.gd
+msgid "Length"
+msgstr "Panjang"
+
+#: scripts/cloud_bridge.gd
+msgid "Orientation"
+msgstr "Orientasi"
+
+#: scripts/cloud_bridge.gd scripts/layout_editor.gd
+msgid "Elevation"
+msgstr "Elevasi"
+
+#: scripts/cloud_check.gd
+msgid "A point cloud takes %d hidden volumes at most; restore one first."
+msgstr "Satu point cloud menampung paling banyak %d volume tersembunyi; pulihkan satu terlebih dahulu."
+
+#: scripts/cloud_check.gd
+msgid "line"
+msgstr "jalur"
+
+#: scripts/cloud_check.gd scripts/model_review.gd scripts/plant_model.gd
+msgid "equipment"
+msgstr "peralatan"
+
+#: scripts/cloud_check.gd
+msgid "%s (%s): %d points inside, up to %d mm deep"
+msgstr "%s (%s): %d titik di dalam, hingga kedalaman %d mm"
+
+#: scripts/cloud_check.gd scripts/point_cloud.gd
+msgid "%s (%s points)"
+msgstr "%s (%s titik)"
+
+#: scripts/cloud_check.gd
+msgid "Open the 3D window from DWSIM to check the plant against a point cloud."
+msgstr "Buka jendela 3D dari DWSIM untuk memeriksa pabrik terhadap point cloud."
+
+#: scripts/cloud_check.gd
+msgid "Turn the clip box on and put it round what is to be hidden (Settings, Clip box)."
+msgstr "Aktifkan kotak potong dan letakkan di sekitar bagian yang akan disembunyikan (Pengaturan, Kotak potong)."
+
+#: scripts/cloud_check.gd scripts/main.gd
+msgid "A screen of the control room looks; the field operator walks the plant."
+msgstr "Layar ruang kendali hanya mengamati; operator lapanganlah yang berjalan di pabrik."
+
+#: scripts/cloud_check.gd
+msgid "Closes the checks of the plant against its scan."
+msgstr "Menutup pemeriksaan pabrik terhadap pemindaiannya."
+
+#: scripts/cloud_check.gd
+msgid "Restore"
+msgstr "Pulihkan"
+
+#: scripts/cloud_check.gd
+msgid "Shows the points of the volume picked beside again (Ctrl+Z takes it back)."
+msgstr "Menampilkan kembali titik-titik volume yang dipilih di sebelah (Ctrl+Z membatalkannya)."
+
+#: scripts/cloud_check.gd
+msgid "Hide the clip box"
+msgstr "Sembunyikan kotak potong"
+
+#: scripts/cloud_check.gd
+msgid "Hides the points of the cloud inside the clip box: what was demolished, or what stands in the way of what is checked (Ctrl+Z takes it back). Put the clip box round it first, in Settings; the cuts by height bound it above and below."
+msgstr "Menyembunyikan titik-titik point cloud di dalam kotak potong: yang sudah dibongkar, atau yang menghalangi bagian yang diperiksa (Ctrl+Z membatalkannya). Letakkan kotak potong di sekelilingnya terlebih dahulu, di Pengaturan; potongan berdasarkan ketinggian membatasinya di atas dan di bawah."
+
+#: scripts/cloud_check.gd
+msgid "Restore all"
+msgstr "Pulihkan semua"
+
+#: scripts/cloud_check.gd
+msgid "Shows the points of every hidden volume of the cloud again (Ctrl+Z takes it back)."
+msgstr "Menampilkan kembali titik-titik semua volume tersembunyi pada point cloud (Ctrl+Z membatalkannya)."
+
+#: scripts/cloud_check.gd
+msgid "Compare"
+msgstr "Bandingkan"
+
+#: scripts/cloud_check.gd
+msgid "DWSIM measures the distance of every point of the cloud to the reference and keeps it beside the cache of the cloud; the cloud is then coloured by it (Cloud colour, Deviation). The simulation is not changed."
+msgstr "DWSIM mengukur jarak setiap titik point cloud ke referensi dan menyimpannya di samping cache point cloud; lalu point cloud diwarnai berdasarkan jarak itu (Warna point cloud, Deviasi). Simulasi tidak diubah."
+
+#: scripts/cloud_check.gd scripts/model_review.gd
+msgid "Clear"
+msgstr "Bersihkan"
+
+#: scripts/cloud_check.gd
+msgid "Takes the deviation map of the cloud away."
+msgstr "Menghapus peta deviasi point cloud."
+
+#: scripts/cloud_check.gd
+msgid "Check clashes"
+msgstr "Periksa benturan"
+
+#: scripts/cloud_check.gd
+msgid "Tests the new equipment and lines of the flowsheet against the clouds on show: the equipment the scan did not see, and the lines that start or end at one of them. The points of the hidden volumes are left out."
+msgstr "Menguji peralatan dan jalur baru di diagram alir terhadap point cloud yang ditampilkan: peralatan yang tidak terlihat oleh pemindaian, dan jalur yang berawal atau berakhir di salah satunya. Titik-titik volume tersembunyi tidak diikutkan."
+
+#: scripts/cloud_check.gd
+msgid "Go"
+msgstr "Pergi"
+
+#: scripts/cloud_check.gd
+msgid "Takes the view to the place where the scanner stood."
+msgstr "Membawa tampilan ke tempat pemindai berdiri."
+
+#: scripts/cloud_check.gd
+msgid "Walk"
+msgstr "Jalan"
+
+#: scripts/cloud_check.gd
+msgid "The field operator starts from the place where the scanner stood, and sees the plant as the scan saw it."
+msgstr "Operator lapangan berangkat dari tempat pemindai berdiri dan melihat pabrik seperti yang dilihat pemindaian."
+
+#: scripts/cloud_check.gd
+msgid "Hidden"
+msgstr "Tersembunyi"
+
+#: scripts/cloud_check.gd
+msgid "Compare with"
+msgstr "Bandingkan dengan"
+
+#: scripts/cloud_check.gd
+msgid "Range"
+msgstr "Rentang"
+
+#: scripts/cloud_check.gd
+msgid "Tolerance"
+msgstr "Toleransi"
+
+#: scripts/cloud_check.gd
+msgid "Scan"
+msgstr "Pemindaian"
+
+#: scripts/cloud_check.gd
+msgid "Existing plant"
+msgstr "Pabrik yang ada"
+
+#: scripts/cloud_check.gd
+msgid "The new equipment and lines of the flowsheet have not been tested yet."
+msgstr "Peralatan dan jalur baru di diagram alir belum diuji."
+
+#: scripts/cloud_check.gd
+msgid "The volumes of the picked cloud whose points are left out: of the drawing, of the clicks, of the clash list and of the deviation map. The flowsheet keeps them with the cloud."
+msgstr "Volume point cloud yang dipilih yang titik-titiknya dikecualikan: dari gambar, dari klik, dari daftar benturan, dan dari peta deviasi. Diagram alir menyimpannya bersama point cloud."
+
+#: scripts/cloud_check.gd
+msgid "What the cloud is measured against: the solids of the equipment and the lines of the flowsheet, or the triangles of the plant model the flowsheet has."
+msgstr "Acuan pengukuran point cloud: benda padat peralatan dan jalur di diagram alir, atau segitiga model pabrik yang dimiliki diagram alir."
+
+#: scripts/cloud_check.gd
+msgid "The places where the scanner stood, when the file of the cloud says them (an E57 with the pose of each scan, a PTX)."
+msgstr "Tempat pemindai berdiri, jika berkas point cloud menyebutkannya (E57 dengan pose setiap pemindaian, PTX)."
+
+#: scripts/cloud_check.gd
+msgid "The distance the colours go over: blue on the reference, red at this distance from it. A point farther than this is grey."
+msgstr "Jarak yang dicakup warna: biru pada referensi, merah pada jarak ini darinya. Jika titik lebih jauh dari itu, titik berwarna abu-abu."
+
+#: scripts/cloud_check.gd
+msgid "A point of the cloud counts when it lies deeper than this under the surface of an object, so that what touches the plant (a support on the ground, a nozzle on a shell) is not a clash."
+msgstr "Satu titik point cloud dihitung jika terletak lebih dalam dari nilai ini di bawah permukaan objek, sehingga yang menyentuh pabrik (penyangga di tanah, nozzle pada shell) tidak dianggap benturan."
+
+#: scripts/cloud_check.gd scripts/environment.gd
+msgid "None"
+msgstr "Tidak Ada"
+
+#: scripts/cloud_check.gd
+msgid "The file does not say"
+msgstr "Berkas tidak menyebutkannya"
+
+#: scripts/cloud_check.gd
+msgid "Flowsheet"
+msgstr "Diagram Alir"
+
+#: scripts/cloud_check.gd scripts/plant_model.gd
+msgid "Plant model"
+msgstr "Model pabrik"
+
+#: scripts/cloud_check.gd
+msgid "Testing the new equipment and lines against the cloud..."
+msgstr "Menguji peralatan dan jalur baru terhadap point cloud..."
+
+#: scripts/cloud_check.gd
+msgid "The cloud does not have a deviation map yet."
+msgstr "Point cloud belum memiliki peta deviasi."
+
+#: scripts/cloud_check.gd
+msgid "The objects with points of the cloud inside them, the one with the most points first. A click takes the view there."
+msgstr "Objek yang berisi titik point cloud, dimulai dari yang memiliki titik terbanyak. Satu klik membawa tampilan ke sana."
+
+#: scripts/cloud_tools.gd
+msgid "DWSIM could not fit the shape."
+msgstr "DWSIM tidak dapat mencocokkan bentuk."
+
+#: scripts/cloud_tools.gd
+msgid "outside the sizes of the table"
+msgstr "di luar ukuran dalam tabel"
+
+#: scripts/cloud_tools.gd
+msgid "between %s and %s"
+msgstr "antara %s dan %s"
+
+#: scripts/cloud_tools.gd
+msgid "Outside diameter [b]%s[/b]"
+msgstr "Diameter luar [b]%s[/b]"
+
+#: scripts/cloud_tools.gd
+msgid "Between nominal sizes: insulated? [b]%s[/b]"
+msgstr "Di antara ukuran nominal: berinsulasi? [b]%s[/b]"
+
+#: scripts/cloud_tools.gd
+msgid "or %s"
+msgstr "atau %s"
+
+#: scripts/cloud_tools.gd
+msgid "Nominal size [b]%s[/b]"
+msgstr "Ukuran nominal [b]%s[/b]"
+
+#: scripts/cloud_tools.gd
+msgid "Length [b]%s[/b]"
+msgstr "Panjang [b]%s[/b]"
+
+#: scripts/cloud_tools.gd
+msgid "Upright, %.1f° from the vertical, from %s to %s"
+msgstr "Tegak, %.1f° dari vertikal, dari %s sampai %s"
+
+#: scripts/cloud_tools.gd
+msgid "Lying, %.1f° from the horizontal, axis at %s"
+msgstr "Rebah, %.1f° dari horizontal, sumbu pada %s"
+
+#: scripts/cloud_tools.gd
+msgid "Fit within %.1f mm over %d points, %d %% of the turn seen"
+msgstr "Pencocokan dalam %.1f mm pada %d titik, %d %% keliling terlihat"
+
+#: scripts/cloud_tools.gd
+msgid "Length along the centre line [b]%s[/b]"
+msgstr "Panjang sepanjang garis tengah [b]%s[/b]"
+
+#: scripts/cloud_tools.gd
+msgid "%d straight runs, %d bends"
+msgstr "%d bagian lurus, %d belokan"
+
+#: scripts/cloud_tools.gd
+msgid "From %s to %s of elevation"
+msgstr "Dari elevasi %s sampai %s"
+
+#: scripts/cloud_tools.gd
+msgid "Elevation [b]%s[/b]"
+msgstr "Elevasi [b]%s[/b]"
+
+#: scripts/cloud_tools.gd
+msgid "Tilt %.2f° from the horizontal"
+msgstr "Kemiringan %.2f° dari horizontal"
+
+#: scripts/cloud_tools.gd
+msgid "Fit within %.1f mm over %d points, %s round the click"
+msgstr "Pencocokan dalam %.1f mm pada %d titik, %s di sekitar klik"
+
+#: scripts/cloud_tools.gd
+msgid "Diameter [b]%s[/b]"
+msgstr "Diameter [b]%s[/b]"
+
+#: scripts/cloud_tools.gd
+msgid "Centre east %s, north %s, elevation %s"
+msgstr "Pusat timur %s, utara %s, elevasi %s"
+
+#: scripts/cloud_tools.gd
+msgid "Fit within %.1f mm over %d points"
+msgstr "Pencocokan dalam %.1f mm pada %d titik"
+
+#: scripts/cloud_tools.gd
+msgid "East %s, north %s"
+msgstr "Timur %s, utara %s"
+
+#: scripts/cloud_tools.gd
+msgid "Distance [b]%s[/b]"
+msgstr "Jarak [b]%s[/b]"
+
+#: scripts/cloud_tools.gd
+msgid "On the plan %s"
+msgstr "Pada denah %s"
+
+#: scripts/cloud_tools.gd
+msgid "Height difference [b]%s%s[/b]"
+msgstr "Beda ketinggian [b]%s%s[/b]"
+
+#: scripts/cloud_tools.gd
+msgid "Angle [b]%.1f°[/b]"
+msgstr "Sudut [b]%.1f°[/b]"
+
+#: scripts/cloud_tools.gd
+msgid "Legs of %s and %s"
+msgstr "Sisi %s dan %s"
+
+#: scripts/cloud_tools.gd
+msgid "%d of %d points. Esc starts again."
+msgstr "%d dari %d titik. Esc memulai ulang."
+
+#: scripts/cloud_tools.gd
+msgid "bare pipe %s"
+msgstr "pipa tanpa insulasi %s"
+
+#: scripts/cloud_tools.gd
+msgid "DWSIM did not answer."
+msgstr "DWSIM tidak menjawab."
+
+#: scripts/cloud_tools.gd
+msgid "Open the 3D window from DWSIM to measure on a point cloud."
+msgstr "Buka jendela 3D dari DWSIM untuk mengukur pada point cloud."
+
+#: scripts/cloud_tools.gd
+msgid "The click did not land on a point of the cloud."
+msgstr "Klik tidak mengenai titik point cloud."
+
+#: scripts/cloud_tools.gd
+msgid "Select one object of the flowsheet first."
+msgstr "Pilih satu objek diagram alir terlebih dahulu."
+
+#: scripts/cloud_tools.gd
+msgid "Leaves the measuring (Esc)."
+msgstr "Keluar dari pengukuran (Esc)."
+
+#: scripts/cloud_tools.gd
+msgid "Create"
+msgstr "Buat"
+
+#: scripts/cloud_tools.gd
+msgid "Adds the unit operation to the flowsheet where the shape stands, with its diameter and length (Ctrl+Z takes it back)."
+msgstr "Menambahkan operasi unit ke diagram alir di tempat bentuk berada, dengan diameter dan panjangnya (Ctrl+Z membatalkannya)."
+
+#: scripts/cloud_tools.gd
+msgid "Give to the selected object"
+msgstr "Terapkan ke objek yang dipilih"
+
+#: scripts/cloud_tools.gd
+msgid "The selected object of the flowsheet takes the place and the size of the measured shape."
+msgstr "Objek diagram alir yang dipilih mengambil posisi dan ukuran bentuk yang diukur."
+
+#: scripts/cloud_tools.gd
+msgid "Put this height at zero"
+msgstr "Jadikan ketinggian ini nol"
+
+#: scripts/cloud_tools.gd
+msgid "Moves the point cloud up or down so that what was measured is at the elevation zero of the plant."
+msgstr "Memindahkan point cloud ke atas atau ke bawah sehingga yang diukur berada pada elevasi nol pabrik."
+
+#: scripts/cloud_tools.gd
+msgid "Moves and turns the point cloud (Ctrl+Z takes it back)."
+msgstr "Memindahkan dan memutar point cloud (Ctrl+Z membatalkannya)."
+
+#: scripts/cloud_tools.gd
+msgid "Tool"
+msgstr "Alat"
+
+#: scripts/cloud_tools.gd
+msgid "Where the cloud stands in the plant"
+msgstr "Posisi point cloud di pabrik"
+
+#: scripts/cloud_tools.gd
+msgid "East"
+msgstr "Timur"
+
+#: scripts/cloud_tools.gd
+msgid "North"
+msgstr "Utara"
+
+#: scripts/cloud_tools.gd
+msgid "Up"
+msgstr "Atas"
+
+#: scripts/cloud_tools.gd
+msgid "Turn"
+msgstr "Putaran"
+
+#: scripts/cloud_tools.gd
+msgid "of the cloud picked in Settings"
+msgstr "dari point cloud yang dipilih di Pengaturan"
+
+#: scripts/cloud_tools.gd
+msgid "The thickness of the insulation on the line. The scan measures the outside of the insulation, so the bare pipe is that much smaller on each side."
+msgstr "Ketebalan insulasi pada jalur. Pemindaian mengukur sisi luar insulasi, sehingga pipa tanpa insulasi lebih kecil sebesar itu di setiap sisi."
+
+#: scripts/cloud_tools.gd
+msgid "The move of the cloud to the east."
+msgstr "Pergeseran point cloud ke timur."
+
+#: scripts/cloud_tools.gd
+msgid "The move of the cloud to the north."
+msgstr "Pergeseran point cloud ke utara."
+
+#: scripts/cloud_tools.gd
+msgid "The move of the cloud upward."
+msgstr "Pergeseran point cloud ke atas."
+
+#: scripts/cloud_tools.gd
+msgid "The turn of the cloud about the vertical, anticlockwise seen from above."
+msgstr "Putaran point cloud terhadap sumbu vertikal, berlawanan arah jarum jam dilihat dari atas."
+
+#: scripts/cloud_tools.gd
+msgid "Looking in the cloud..."
+msgstr "Mencari di point cloud..."
+
+#: scripts/cloud_tools.gd
+msgid "Measure on the point cloud"
+msgstr "Ukur pada point cloud"
+
+#: scripts/cloud_tools.gd
+msgid "The kind of unit operation the measured shape becomes."
+msgstr "Jenis operasi unit yang menjadi wujud bentuk yang diukur."
+
+#: scripts/cloud_tools.gd
+msgid "Point"
+msgstr "Titik"
+
+#: scripts/cloud_tools.gd
+msgid "Click on a point for its place and elevation."
+msgstr "Klik sebuah titik untuk melihat posisi dan elevasinya."
+
+#: scripts/cloud_tools.gd
+msgid "Distance"
+msgstr "Jarak"
+
+#: scripts/cloud_tools.gd
+msgid "Click on two points for the distance and the height difference."
+msgstr "Klik dua titik untuk melihat jarak dan beda ketinggian."
+
+#: scripts/cloud_tools.gd
+msgid "Angle"
+msgstr "Sudut"
+
+#: scripts/cloud_tools.gd
+msgid "Click on three points for the angle at the second one."
+msgstr "Klik tiga titik untuk melihat sudut di titik kedua."
+
+#: scripts/cloud_tools.gd
+msgid "Pipe or shell"
+msgstr "Pipa atau shell"
+
+#: scripts/cloud_tools.gd
+msgid "Click on the side of a pipe or of a vessel for its diameter and length."
+msgstr "Klik sisi pipa atau bejana untuk melihat diameter dan panjangnya."
+
+#: scripts/cloud_tools.gd
+msgid "Follow line"
+msgstr "Ikuti jalur"
+
+#: scripts/cloud_tools.gd
+msgid "Click on a straight stretch of a pipe to follow it through its bends."
+msgstr "Klik bagian lurus pipa untuk mengikutinya melalui belokan-belokannya."
+
+#: scripts/cloud_tools.gd
+msgid "Plane"
+msgstr "Bidang"
+
+#: scripts/cloud_tools.gd
+msgid "Click on a floor, a wall or a plate for its elevation and tilt."
+msgstr "Klik lantai, dinding, atau pelat untuk melihat elevasi dan kemiringannya."
+
+#: scripts/cloud_tools.gd
+msgid "Sphere"
+msgstr "Bola"
+
+#: scripts/cloud_tools.gd
+msgid "Click on a spherical tank or on a head for its diameter."
+msgstr "Klik tangki bola atau head untuk melihat diameternya."
+
+#: scripts/cloud_tools.gd
+msgid "Separator vessel"
+msgstr "Bejana pemisah"
+
+#: scripts/cloud_tools.gd
+msgid "Tank"
+msgstr "Tangki"
+
+#: scripts/cloud_tools.gd
+msgid "Distillation column"
+msgstr "Kolom distilasi"
+
+#: scripts/cloud_tools.gd
+msgid "Absorption column"
+msgstr "Kolom absorpsi"
+
+#: scripts/command_search.gd
+msgid "Left bar"
+msgstr "Bilah kiri"
+
+#: scripts/command_search.gd
+msgid "Bottom row"
+msgstr "Bilah bawah"
+
+#: scripts/command_search.gd
+msgid "%s, menu"
+msgstr "%s, menu"
+
+#: scripts/command_search.gd
+msgid "Place %s"
+msgstr "Tempatkan %s"
+
+#: scripts/command_search.gd
+msgid "Equipment, %s"
+msgstr "Peralatan, %s"
+
+#: scripts/command_search.gd
+msgid "Line on the plant"
+msgstr "Jalur di pabrik"
+
+#: scripts/command_search.gd
+msgid "On the plant"
+msgstr "Di pabrik"
+
+#: scripts/command_search.gd
+msgid "(edit mode)"
+msgstr "(mode edit)"
+
+#: scripts/command_search.gd scripts/main.gd
+msgid "Simulation mode: the layout is locked. Press F3 to edit it."
+msgstr "Mode simulasi: tata letak terkunci. Tekan F3 untuk mengeditnya."
+
+#: scripts/command_search.gd
+msgid "Search commands, equipment and tags"
+msgstr "Cari perintah, peralatan, dan tag"
+
+#: scripts/control_room.gd
+msgid "CONTROL ROOM"
+msgstr "RUANG KENDALI"
+
+#: scripts/crew.gd
+msgid "Engineer %d"
+msgstr "Insinyur %d"
+
+#: scripts/crew.gd
+msgid "Operator %d"
+msgstr "Operator %d"
+
+#: scripts/crew.gd
+msgid "%s: alarm, reported to the control room"
+msgstr "%s: alarm, dilaporkan ke ruang kendali"
+
+#: scripts/crew.gd
+msgid "%s: calculation error, to check"
+msgstr "%s: galat perhitungan, perlu diperiksa"
+
+#: scripts/crew.gd
+msgid "%s: looked over, normal"
+msgstr "%s: sudah diperiksa, normal"
+
+#: scripts/crew.gd
+msgid "%s: %s, normal"
+msgstr "%s: %s, normal"
+
+#: scripts/crew.gd
+msgid "Rounds and maintenance"
+msgstr "Patroli dan pemeliharaan"
+
+#: scripts/dock.gd
+msgid "Equipment"
+msgstr "Peralatan"
+
+#: scripts/dock.gd extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Site"
+msgstr "Lokasi"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Layers"
+msgstr "Lapisan"
+
+#: scripts/dock.gd
+msgid "All labels"
+msgstr "Semua label"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Values on the plant"
+msgstr "Nilai di pabrik"
+
+#: scripts/dock.gd
+msgid "Live gauges and twin labels"
+msgstr "Indikator langsung dan label kembaran"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Pipe rack"
+msgstr "Pipe rack"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Grid"
+msgstr "Kisi"
+
+#: scripts/dock.gd
+msgid "Animation"
+msgstr "Animasi"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Surroundings"
+msgstr "Lingkungan sekitar"
+
+#: scripts/dock.gd
+msgid "Night"
+msgstr "Malam"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Next weather"
+msgstr "Cuaca berikutnya"
+
+#: scripts/dock.gd scripts/environment.gd
+msgid "Sound"
+msgstr "Suara"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Edit mode"
+msgstr "Mode edit"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Selection"
+msgstr "Pilihan"
+
+#: scripts/dock.gd
+msgid "Open the editor"
+msgstr "Buka editor"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Frame the selection"
+msgstr "Bingkai pilihan"
+
+#: scripts/dock.gd
+msgid "Ask the DWSIM Assistant"
+msgstr "Tanyakan ke Asisten DWSIM"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Turn the selection"
+msgstr "Putar pilihan"
+
+#: scripts/dock.gd
+msgid "Turn it back"
+msgstr "Putar kembali"
+
+#: scripts/dock.gd
+msgid "Raise 0.5 m"
+msgstr "Naikkan 0,5 m"
+
+#: scripts/dock.gd
+msgid "Lower 0.5 m"
+msgstr "Turunkan 0,5 m"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Clear the selection"
+msgstr "Batalkan pilihan"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "View"
+msgstr "Tampilan"
+
+#: scripts/dock.gd
+msgid "Isometric, south-east"
+msgstr "Isometrik, tenggara"
+
+#: scripts/dock.gd
+msgid "Isometric, south-west"
+msgstr "Isometrik, barat daya"
+
+#: scripts/dock.gd
+msgid "Isometric, north-west"
+msgstr "Isometrik, barat laut"
+
+#: scripts/dock.gd
+msgid "Isometric, north-east"
+msgstr "Isometrik, timur laut"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Plan"
+msgstr "Tampak atas"
+
+#: scripts/dock.gd
+msgid "Front"
+msgstr "Tampak depan"
+
+#: scripts/dock.gd
+msgid "Right side"
+msgstr "Tampak samping kanan"
+
+#: scripts/dock.gd
+msgid "Turn 90 degrees left"
+msgstr "Putar 90 derajat ke kiri"
+
+#: scripts/dock.gd
+msgid "Turn 90 degrees right"
+msgstr "Putar 90 derajat ke kanan"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Fit the plant"
+msgstr "Paskan pabrik"
+
+#: scripts/dock.gd
+msgid "Zoom in"
+msgstr "Perbesar"
+
+#: scripts/dock.gd
+msgid "Zoom out"
+msgstr "Perkecil"
+
+#: scripts/dock.gd
+msgid "Labels hidden for lack of room"
+msgstr "Label disembunyikan karena kurang ruang"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Walk the plant (field operator)"
+msgstr "Berjalan di pabrik (operator lapangan)"
+
+#: scripts/dock.gd
+msgid "Flyby of the plant"
+msgstr "Terbang lintas pabrik"
+
+#: scripts/dock.gd
+msgid "Follow a person"
+msgstr "Ikuti seseorang"
+
+#: scripts/dock.gd
+msgid "Chat with the DWSIM Assistant"
+msgstr "Mengobrol dengan Asisten DWSIM"
+
+#: scripts/dock.gd scripts/twin3d.gd
+msgid "Round from the twin"
+msgstr "Patroli dari kembaran"
+
+#: scripts/dock.gd
+msgid "Fold the panels down to their titles"
+msgstr "Lipat panel hingga judulnya"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Search the commands, the equipment and the tags"
+msgstr "Cari perintah, peralatan, dan tag"
+
+#: scripts/dock.gd
+msgid "Keys and mouse"
+msgstr "Tombol dan tetikus"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Connect nozzles"
+msgstr "Sambungkan nozzle"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Delete the selection"
+msgstr "Hapus yang dipilih"
+
+#: scripts/dock.gd
+msgid "Undo"
+msgstr "Urungkan"
+
+#: scripts/dock.gd
+msgid "Redo"
+msgstr "Ulangi"
+
+#: scripts/dock.gd
+msgid "Demolish"
+msgstr "Bongkar"
+
+#: scripts/dock.gd scripts/site_builder.gd
+msgid "Site budget"
+msgstr "Anggaran lokasi"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "The site around the plant"
+msgstr "Lokasi di sekitar pabrik"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Rounds and maintenance log"
+msgstr "Log patroli dan pemeliharaan"
+
+#: scripts/dock.gd
+msgid "Show or hide the bars"
+msgstr "Tampilkan atau sembunyikan bilah"
+
+#: scripts/dock.gd
+msgid "Edit mode: the layout can change. Click (or F3) to lock it."
+msgstr "Mode edit: tata letak dapat berubah. Klik (atau F3) untuk menguncinya."
+
+#: scripts/dock.gd
+msgid "Simulation mode: the layout is locked. Click (or F3) to edit it."
+msgstr "Mode simulasi: tata letak terkunci. Klik (atau F3) untuk mengeditnya."
+
+#: scripts/dock.gd
+msgid "Edit mode only: F3 (or the lock at the bottom) unlocks the layout."
+msgstr "Hanya mode edit: F3 (atau gembok di bawah) membuka kunci tata letak."
+
+#: scripts/dock.gd
+msgid "Search equipment (name or function)"
+msgstr "Cari peralatan (nama atau fungsi)"
+
+#: scripts/environment.gd
+msgid "s per unit"
+msgstr "s per satuan"
+
+#: scripts/environment.gd
+msgid "Hour"
+msgstr "Jam"
+
+#: scripts/environment.gd
+msgid "Brightness"
+msgstr "Kecerahan"
+
+#: scripts/environment.gd
+msgid "Contrast"
+msgstr "Kontras"
+
+#: scripts/environment.gd
+msgid "Day cycle"
+msgstr "Siklus hari"
+
+#: scripts/environment.gd
+msgid "Weather"
+msgstr "Cuaca"
+
+#: scripts/environment.gd
+msgid "Quality"
+msgstr "Kualitas"
+
+#: scripts/environment.gd
+msgid "Style"
+msgstr "Gaya"
+
+#: scripts/environment.gd
+msgid "Mascot"
+msgstr "Maskot"
+
+#: scripts/environment.gd
+msgid "Labels"
+msgstr "Label"
+
+#: scripts/environment.gd
+msgid "HDR display"
+msgstr "Layar HDR"
+
+#: scripts/environment.gd
+msgid "Flow"
+msgstr "Laju Alir"
+
+#: scripts/environment.gd
+msgid "Flow speed"
+msgstr "Kecepatan aliran"
+
+#: scripts/environment.gd
+msgid "Flyby stop"
+msgstr "Perhentian terbang lintas"
+
+#: scripts/environment.gd
+msgid "Makes the whole picture brighter or darker, by day and by night."
+msgstr "Membuat seluruh gambar lebih terang atau lebih gelap, siang dan malam."
+
+#: scripts/environment.gd
+msgid "Sets the light and dark parts of the picture further apart (more contrast) or closer together (less)."
+msgstr "Menjauhkan bagian terang dan gelap gambar (kontras lebih tinggi) atau mendekatkannya (kontras lebih rendah)."
+
+#: scripts/environment.gd
+msgid "24 h in 4 min"
+msgstr "24 h dalam 4 min"
+
+#: scripts/environment.gd
+msgid "Stylized draws the people and the site with low-poly models; Realistic draws the people with realistic models."
+msgstr "Bergaya menggambar orang dan lokasi dengan model low-poly; Realistis menggambar orang dengan model realistis."
+
+#: scripts/environment.gd
+msgid "name"
+msgstr "nama"
+
+#: scripts/environment.gd
+msgid "The name on the mascot's badge and over its house."
+msgstr "Nama pada lencana maskot dan di atas rumahnya."
+
+#: scripts/environment.gd
+msgid "A pet that lives in a doghouse by the control room door."
+msgstr "Hewan peliharaan yang tinggal di rumah anjing dekat pintu ruang kendali."
+
+#: scripts/environment.gd
+msgid "PPE"
+msgstr "APD"
+
+#: scripts/environment.gd
+msgid "A small hard hat, a high-visibility vest and a badge on its collar."
+msgstr "Helm kecil, rompi visibilitas tinggi, dan lencana di kalungnya."
+
+#: scripts/environment.gd
+msgid "all (L)"
+msgstr "semua (L)"
+
+#: scripts/environment.gd
+msgid "Shows the tag of every item. When it is off, only the selected items show their tags."
+msgstr "Menampilkan tag setiap item. Jika dinonaktifkan, hanya item yang dipilih yang menampilkan tagnya."
+
+#: scripts/environment.gd scripts/point_cloud.gd
+msgid "on"
+msgstr "aktif"
+
+#: scripts/environment.gd
+msgid "not on this display"
+msgstr "tidak tersedia di layar ini"
+
+#: scripts/environment.gd
+msgid "Sends the picture to the display in high dynamic range, so lamps, flames and the sun can be brighter than white."
+msgstr "Mengirim gambar ke layar dalam rentang dinamis tinggi, sehingga lampu, nyala api, dan matahari dapat lebih terang daripada putih."
+
+#: scripts/environment.gd
+msgid "Draws the flow moving along the lines, at the velocity and with the phases of each one."
+msgstr "Menggambar aliran yang bergerak di sepanjang jalur, dengan kecepatan dan fasa masing-masing."
+
+#: scripts/environment.gd
+msgid "How strong the flow shows over the pipes."
+msgstr "Seberapa kuat aliran tampak di atas pipa."
+
+#: scripts/environment.gd
+msgid "How fast the fastest flow of the plant moves on the screen. The other phases move in proportion to their velocities."
+msgstr "Seberapa cepat aliran tercepat di pabrik bergerak di layar. Fasa lain bergerak sebanding dengan kecepatannya."
+
+#: scripts/environment.gd
+msgctxt "weather"
+msgid "Clear"
+msgstr "Cerah"
+
+#: scripts/environment.gd
+msgctxt "weather"
+msgid "Cloudy"
+msgstr "Berawan"
+
+#: scripts/environment.gd
+msgctxt "weather"
+msgid "Rain"
+msgstr "Hujan"
+
+#: scripts/environment.gd
+msgctxt "weather"
+msgid "Storm"
+msgstr "Badai"
+
+#: scripts/environment.gd
+msgctxt "weather"
+msgid "Snow"
+msgstr "Salju"
+
+#: scripts/environment.gd
+msgctxt "weather"
+msgid "Fog"
+msgstr "Kabut"
+
+#: scripts/environment.gd
+msgid "Low"
+msgstr "Rendah"
+
+#: scripts/environment.gd
+msgid "Medium"
+msgstr "Sedang"
+
+#: scripts/environment.gd
+msgid "High"
+msgstr "Tinggi"
+
+#: scripts/environment.gd
+msgid "Stylized"
+msgstr "Bergaya"
+
+#: scripts/environment.gd
+msgid "Realistic"
+msgstr "Realistis"
+
+#: scripts/field_connect.gd
+msgid "Computer"
+msgstr "Komputer"
+
+#: scripts/field_connect.gd
+msgid "Screen name"
+msgstr "Nama layar"
+
+#: scripts/field_connect.gd
+msgid "Your name"
+msgstr "Nama Anda"
+
+#: scripts/field_connect.gd
+msgid "Password"
+msgstr "Kata sandi"
+
+#: scripts/field_connect.gd
+msgid "Control room screen"
+msgstr "Layar ruang kendali"
+
+#: scripts/field_connect.gd scripts/field_station.gd
+msgid "Field station"
+msgstr "Stasiun lapangan"
+
+#: scripts/field_connect.gd
+msgid "Connect to the simulation DWSIM runs on another computer, to watch it. Its 3D window shows the address and the password under Screens."
+msgstr "Hubungkan ke simulasi yang dijalankan DWSIM di komputer lain untuk memantaunya. Jendela 3D-nya menampilkan alamat dan kata sandi di bagian Layar."
+
+#: scripts/field_connect.gd
+msgid "Connect to the simulation the board operator runs in DWSIM. The board's 3D window shows the address and the password under Field station."
+msgstr "Hubungkan ke simulasi yang dijalankan operator panel di DWSIM. Jendela 3D panel menampilkan alamat dan kata sandi di bagian Stasiun lapangan."
+
+#: scripts/field_connect.gd
+msgid "Port"
+msgstr "Port"
+
+#: scripts/field_connect.gd
+msgid "Encrypted (TLS)"
+msgstr "Terenkripsi (TLS)"
+
+#: scripts/field_connect.gd
+msgid "When DWSIM started them with TLS. Copy link.crt from DWSIM's computer and start this window with --tls-cert=link.crt to check its certificate too."
+msgstr "Jika DWSIM memulainya dengan TLS. Salin link.crt dari komputer DWSIM dan jalankan jendela ini dengan --tls-cert=link.crt untuk memeriksa sertifikatnya juga."
+
+#: scripts/field_connect.gd
+msgid "Connect"
+msgstr "Hubungkan"
+
+#: scripts/field_connect.gd
+msgid "Type the computer, the screen's name and the password."
+msgstr "Ketik komputer, nama layar, dan kata sandi."
+
+#: scripts/field_connect.gd
+msgid "Type the computer, your name and the password."
+msgstr "Ketik komputer, nama Anda, dan kata sandi."
+
+#: scripts/field_connect.gd
+msgid "Connecting..."
+msgstr "Menghubungkan..."
+
+#: scripts/field_mode.gd
+msgid "W A S D walk, Shift runs, E: valve or dial, T: radio, P: PPE at the door, right mouse looks, wheel zooms, Esc leaves"
+msgstr "W A S D berjalan, Shift berlari, E: katup atau penunjuk, T: radio, P: APD di pintu, tombol kanan tetikus melihat, roda memperbesar, Esc keluar"
+
+#: scripts/field_ops.gd
+msgid "%s bypass"
+msgstr "bypass %s"
+
+#: scripts/field_ops.gd
+msgid "%s: %d %%   W / S turn it open or shut, E or Esc lets go"
+msgstr "%s: %d %%   W / S membuka atau menutup, E atau Esc melepas"
+
+#: scripts/field_ops.gd
+msgid "E: read %s"
+msgstr "E: baca %s"
+
+#: scripts/field_ops.gd
+msgid "E: turn %s"
+msgstr "E: putar %s"
+
+#: scripts/field_ops.gd
+msgid "%s: type what the gauge in the plant reads"
+msgstr "%s: ketik nilai yang ditunjukkan instrumen di pabrik"
+
+#: scripts/field_ops.gd
+msgid "%s: type a number"
+msgstr "%s: ketik angka"
+
+#: scripts/field_ops.gd
+msgid "Value on the dial, then Enter"
+msgstr "Nilai pada penunjuk, lalu Enter"
+
+#: scripts/field_ops.gd
+msgid "Round log"
+msgstr "Log patroli"
+
+#: scripts/field_ops.gd
+msgid "(nothing yet)"
+msgstr "(belum ada)"
+
+#: scripts/field_ppe.gd
+msgid "H2S AREA"
+msgstr "AREA H2S"
+
+#: scripts/field_ppe.gd
+msgid "NOISE AREA"
+msgstr "AREA BISING"
+
+#: scripts/field_ppe.gd
+msgid "PPE AREA"
+msgstr "AREA APD"
+
+#: scripts/field_ppe.gd
+msgid "H2S area"
+msgstr "Area H2S"
+
+#: scripts/field_ppe.gd
+msgid "Noise area"
+msgstr "Area bising"
+
+#: scripts/field_ppe.gd
+msgid "PPE area"
+msgstr "Area APD"
+
+#: scripts/field_ppe.gd
+msgid "%s: you have what it asks for"
+msgstr "%s: Anda memiliki yang dipersyaratkan"
+
+#: scripts/field_ppe.gd
+msgid "%s. Missing: %s"
+msgstr "%s. Kurang: %s"
+
+#: scripts/field_ppe.gd
+msgid "The protective equipment is changed at the control room door"
+msgstr "Alat pelindung diganti di pintu ruang kendali"
+
+#: scripts/field_ppe.gd
+msgid "Protective equipment for the field"
+msgstr "Alat pelindung untuk lapangan"
+
+#: scripts/field_ppe.gd
+msgid "Go out"
+msgstr "Keluar"
+
+#: scripts/field_ppe.gd
+msgid "Helmet"
+msgstr "Helm"
+
+#: scripts/field_ppe.gd
+msgid "Safety glasses"
+msgstr "Kacamata keselamatan"
+
+#: scripts/field_ppe.gd
+msgid "High-visibility vest"
+msgstr "Rompi visibilitas tinggi"
+
+#: scripts/field_ppe.gd
+msgid "Cotton gloves"
+msgstr "Sarung tangan katun"
+
+#: scripts/field_ppe.gd
+msgid "H2S gas detector"
+msgstr "Detektor gas H2S"
+
+#: scripts/field_ppe.gd
+msgid "Ear protection"
+msgstr "Pelindung telinga"
+
+#: scripts/field_radio.gd
+msgid "You"
+msgstr "Anda"
+
+#: scripts/field_radio.gd
+msgid "Board"
+msgstr "Panel"
+
+#: scripts/field_radio.gd
+msgid "Radio to the board"
+msgstr "Radio ke panel"
+
+#: scripts/field_radio.gd
+msgid "Or type a message, then Enter (Esc closes)"
+msgstr "Atau ketik pesan, lalu Enter (Esc menutup)"
+
+#: scripts/field_radio.gd
+msgid "On my way."
+msgstr "Dalam perjalanan."
+
+#: scripts/field_radio.gd
+msgid "In the area."
+msgstr "Di area."
+
+#: scripts/field_radio.gd
+msgid "Valve opened."
+msgstr "Katup dibuka."
+
+#: scripts/field_radio.gd
+msgid "Valve closed."
+msgstr "Katup ditutup."
+
+#: scripts/field_radio.gd
+msgid "Reading taken."
+msgstr "Pembacaan selesai."
+
+#: scripts/field_radio.gd
+msgid "I see a leak."
+msgstr "Saya melihat kebocoran."
+
+#: scripts/field_radio.gd
+msgid "Say again, please."
+msgstr "Mohon ulangi."
+
+#: scripts/field_radio.gd
+msgid "Copy."
+msgstr "Dimengerti."
+
+#: scripts/field_station.gd
+msgid "Screens connect at %s: %s watching."
+msgstr "Layar terhubung di %s: %s memantau."
+
+#: scripts/field_station.gd
+msgid "Screens connect at %s; none yet."
+msgstr "Layar terhubung di %s; belum ada layar yang terhubung."
+
+#: scripts/field_station.gd
+msgid "TLS certificate %s, fingerprint %s."
+msgstr "Sertifikat TLS %s, sidik jari %s."
+
+#: scripts/field_station.gd
+msgid "%s is in the field (connect at %s)."
+msgstr "%s berada di lapangan (sambungkan di %s)."
+
+#: scripts/field_station.gd
+msgid "The field operator"
+msgstr "Operator lapangan"
+
+#: scripts/field_station.gd
+msgid "Waiting for the field operator at %s."
+msgstr "Menunggu operator lapangan di %s."
+
+#: scripts/field_station.gd
+msgid "Open the 3D window from DWSIM to start the screens."
+msgstr "Buka jendela 3D dari DWSIM untuk memulai layar."
+
+#: scripts/field_station.gd
+msgid "Open the 3D window from DWSIM to start a field station."
+msgstr "Buka jendela 3D dari DWSIM untuk memulai stasiun lapangan."
+
+#: scripts/field_station.gd
+msgid "The port the field operator's 3D window connects to."
+msgstr "Port tempat jendela 3D operator lapangan terhubung."
+
+#: scripts/field_station.gd
+msgid "password"
+msgstr "kata sandi"
+
+#: scripts/field_station.gd
+msgid "The password the field operator types (4 characters or more)."
+msgstr "Kata sandi yang diketik operator lapangan (4 karakter atau lebih)."
+
+#: scripts/field_station.gd
+msgid "Start"
+msgstr "Mulai"
+
+#: scripts/field_station.gd
+msgid "Lets the 3D window of a field operator on another computer connect to this simulation over the network."
+msgstr "Memungkinkan jendela 3D operator lapangan di komputer lain terhubung ke simulasi ini melalui jaringan."
+
+#: scripts/field_station.gd
+msgid "Screens"
+msgstr "Layar"
+
+#: scripts/field_station.gd
+msgid "The port the screens of the control room connect to."
+msgstr "Port tempat layar ruang kendali terhubung."
+
+#: scripts/field_station.gd
+msgid "The password the screens use (4 characters or more)."
+msgstr "Kata sandi yang digunakan layar (4 karakter atau lebih)."
+
+#: scripts/field_station.gd
+msgid "TLS"
+msgstr "TLS"
+
+#: scripts/field_station.gd
+msgid "Encrypts the link to the screens with DWSIM's own certificate."
+msgstr "Mengenkripsi sambungan ke layar dengan sertifikat milik DWSIM sendiri."
+
+#: scripts/field_station.gd
+msgid "Lets read-only 3D windows on other computers (the screens of a control room) watch this simulation."
+msgstr "Memungkinkan jendela 3D baca-saja di komputer lain (layar ruang kendali) memantau simulasi ini."
+
+#: scripts/flyby.gd
+msgid "Unit %d of %d, in process order"
+msgstr "Unit %d dari %d, menurut urutan proses"
+
+#: scripts/follow_cam.gd
+msgid "a person"
+msgstr "seseorang"
+
+#: scripts/follow_cam.gd
+msgid "Following %s (J: next, Shift+J: third person, Esc: back)"
+msgstr "Mengikuti %s (J: berikutnya, Shift+J: orang ketiga, Esc: kembali)"
+
+#: scripts/follow_cam.gd
+msgid "Following %s (J: next, Shift+J: first person, Esc: back)"
+msgstr "Mengikuti %s (J: berikutnya, Shift+J: orang pertama, Esc: kembali)"
+
+#: scripts/follow_cam.gd
+msgid "Nobody is out on the plant now. The rounds and the maintenance jobs (K) bring people out."
+msgstr "Saat ini tidak ada orang di pabrik. Patroli dan pekerjaan pemeliharaan (K) membawa orang keluar."
+
+#: scripts/follow_cam.gd
+msgid "First person"
+msgstr "Orang pertama"
+
+#: scripts/follow_cam.gd
+msgid "Third person"
+msgstr "Orang ketiga"
+
+#: scripts/follow_cam.gd
+msgid "The person went back inside, and nobody else is out on the plant."
+msgstr "Orang itu kembali ke dalam, dan tidak ada orang lain di pabrik."
+
+#: scripts/layout_editor.gd
+msgid "Turn -90"
+msgstr "Putar -90"
+
+#: scripts/layout_editor.gd
+msgid "Turn +90"
+msgstr "Putar +90"
+
+#: scripts/layout_editor.gd
+msgid "Follow drawing"
+msgstr "Ikuti gambar"
+
+#: scripts/layout_editor.gd
+msgid "Size from flowsheet"
+msgstr "Ukuran dari diagram alir"
+
+#: scripts/layout_editor.gd
+msgid "Align X"
+msgstr "Ratakan X"
+
+#: scripts/layout_editor.gd
+msgid "Align Y"
+msgstr "Ratakan Y"
+
+#: scripts/layout_editor.gd
+msgid "Align elevation"
+msgstr "Ratakan elevasi"
+
+#: scripts/layout_editor.gd
+msgid "Place (m)"
+msgstr "Posisi (m)"
+
+#: scripts/layout_editor.gd
+msgid "Tag"
+msgstr "Tag"
+
+#: scripts/layout_editor.gd
+msgid "Size (m)"
+msgstr "Ukuran (m)"
+
+#: scripts/layout_editor.gd
+msgid "Kept in the 3D model"
+msgstr "Disimpan di model 3D"
+
+#: scripts/layout_editor.gd
+msgid "From the flowsheet (kept once placed)"
+msgstr "Dari diagram alir (disimpan setelah ditempatkan)"
+
+#: scripts/link.gd
+msgid "TLS, certificate checked"
+msgstr "TLS, sertifikat diperiksa"
+
+#: scripts/link.gd
+msgid "TLS, certificate not checked"
+msgstr "TLS, sertifikat tidak diperiksa"
+
+#: scripts/live.gd
+msgid "%s  %s to %s %s at the optimum"
+msgstr "%s  dari %s ke %s %s pada titik optimum"
+
+#: scripts/live.gd
+msgid "max %s"
+msgstr "maks %s"
+
+#: scripts/live.gd
+msgid "min %s"
+msgstr "min %s"
+
+#: scripts/live.gd
+msgid "%s  at its limit (%s %s) at the optimum"
+msgstr "%s  pada batasnya (%s %s) pada titik optimum"
+
+#: scripts/live.gd
+msgid "%s  ~%s %s (model)"
+msgstr "%s  ~%s %s (model)"
+
+#: scripts/live.gd
+msgid "reconciled %s (%.1f sigmas)"
+msgstr "direkonsiliasi %s (%.1f sigma)"
+
+#: scripts/live.gd
+msgid "suspect (reconciliation)"
+msgstr "mencurigakan (rekonsiliasi)"
+
+#: scripts/live.gd
+msgid "+%d more"
+msgstr "+%d lainnya"
+
+#: scripts/live.gd
+msgid "%s  %.0f %% of nominal"
+msgstr "%s  %.0f %% dari nominal"
+
+#: scripts/live.gd
+msgid "%s  %.0f %% of nominal (waiting)"
+msgstr "%s  %.0f %% dari nominal (menunggu)"
+
+#: scripts/live.gd
+msgid "(now %s)"
+msgstr "(sekarang %s)"
+
+#: scripts/live.gd
+msgid "at its limit"
+msgstr "pada batasnya"
+
+#: scripts/live.gd
+msgid "No history yet"
+msgstr "Belum ada riwayat"
+
+#: scripts/live.gd
+msgid "plant"
+msgstr "pabrik"
+
+#: scripts/live.gd scripts/plant_model.gd
+msgid "model"
+msgstr "model"
+
+#: scripts/live.gd
+msgid "forecast"
+msgstr "prakiraan"
+
+#: scripts/live.gd
+msgid "what-if"
+msgstr "what-if"
+
+#: scripts/live.gd
+msgid "%s  -  plant and model"
+msgstr "%s  -  pabrik dan model"
+
+#: scripts/live.gd
+msgid "%s  -  trend"
+msgstr "%s  -  tren"
+
+#: scripts/main.gd
+msgid "(label)"
+msgstr "(label)"
+
+#: scripts/main.gd
+msgid "%d more: zoom in to see them"
+msgstr "%d lainnya: perbesar untuk melihatnya"
+
+#: scripts/main.gd
+msgid "about %s"
+msgstr "sekitar %s"
+
+#: scripts/main.gd
+msgid "Tell me what %s does in the process, how it is doing in the simulation and what I should check about it."
+msgstr "Jelaskan apa yang dilakukan %s dalam proses, bagaimana kinerjanya dalam simulasi, dan apa yang perlu saya periksa."
+
+#: scripts/main.gd
+msgid "Give me an overview of the plant and tell me what I should check."
+msgstr "Berikan gambaran umum pabrik dan sebutkan apa yang perlu saya periksa."
+
+#: scripts/main.gd
+msgid "Ask the assistant about %s (Shift+Enter), in a chat panel of this window (F12 opens it too)."
+msgstr "Tanyakan kepada asisten tentang %s (Shift+Enter), di panel obrolan jendela ini (F12 juga membukanya)."
+
+#: scripts/main.gd
+msgid "Ask the assistant about the plant (Shift+Enter), in a chat panel of this window (F12 opens it too)."
+msgstr "Tanyakan kepada asisten tentang pabrik (Shift+Enter), di panel obrolan jendela ini (F12 juga membukanya)."
+
+#: scripts/main.gd
+msgid "Ask the assistant about %s (Shift+Enter), in the DWSIM window."
+msgstr "Tanyakan kepada asisten tentang %s (Shift+Enter), di jendela DWSIM."
+
+#: scripts/main.gd
+msgid "Ask the assistant about the plant (Shift+Enter), in the DWSIM window."
+msgstr "Tanyakan kepada asisten tentang pabrik (Shift+Enter), di jendela DWSIM."
+
+#: scripts/main.gd
+msgid "Field station: %s  (%s)"
+msgstr "Stasiun lapangan: %s  (%s)"
+
+#: scripts/main.gd
+msgid "Control room: %s  (%s)%s"
+msgstr "Ruang kendali: %s  (%s)%s"
+
+#: scripts/main.gd
+msgid "%d items, %d lines"
+msgstr "%d item, %d jalur"
+
+#: scripts/main.gd
+msgid "plant model %s"
+msgstr "model pabrik %s"
+
+#: scripts/main.gd
+msgid "(loading)"
+msgstr "(memuat)"
+
+#: scripts/main.gd
+msgid "(file not found)"
+msgstr "(berkas tidak ditemukan)"
+
+#: scripts/main.gd
+msgid "%d warnings"
+msgstr "%d peringatan"
+
+#: scripts/main.gd
+msgid "and %d more selected"
+msgstr "dan %d lainnya dipilih"
+
+#: scripts/main.gd
+msgid "The DWSIM Assistant opened in the DWSIM window with your question."
+msgstr "Asisten DWSIM terbuka di jendela DWSIM dengan pertanyaan Anda."
+
+#: scripts/main.gd
+msgid "There is no unit to fly over."
+msgstr "Tidak ada unit yang dapat dilintasi."
+
+#: scripts/main.gd
+msgid "This DWSIM doesn't have the DWSIM Assistant."
+msgstr "DWSIM ini tidak memiliki Asisten DWSIM."
+
+#: scripts/main.gd
+msgid "This line belongs to its item; open the item's editor."
+msgstr "Jalur ini milik itemnya; buka editor item tersebut."
+
+#: scripts/main.gd
+msgid "A field station or a screen of the control room does not edit the plant."
+msgstr "Stasiun lapangan atau layar ruang kendali tidak dapat mengedit pabrik."
+
+#: scripts/main.gd
+msgid "The connection to DWSIM closed. Check the computer, the port and the password, and that the field station runs there."
+msgstr "Koneksi ke DWSIM ditutup. Periksa komputer, port, dan kata sandi, serta pastikan stasiun lapangan berjalan di sana."
+
+#: scripts/main.gd
+msgid "Settings"
+msgstr "Pengaturan"
+
+#: scripts/main.gd
+msgid "DWSIM 3D Designer/Viewer"
+msgstr "DWSIM 3D Designer/Viewer"
+
+#: scripts/main.gd
+msgid "DWSIM 3D Designer/Viewer - recording a flyby"
+msgstr "DWSIM 3D Designer/Viewer - merekam terbang lintas"
+
+#: scripts/main.gd
+msgid "Equipment can be moved, turned, added, connected and deleted. Click (or F3) to go back to simulation mode."
+msgstr "Peralatan dapat dipindahkan, diputar, ditambahkan, disambungkan, dan dihapus. Klik (atau F3) untuk kembali ke mode simulasi."
+
+#: scripts/main.gd
+msgid "The layout is locked, so that a drag moves the view and does not move the equipment. Click (or F3) to edit the layout."
+msgstr "Tata letak terkunci, sehingga seretan menggeser tampilan dan tidak menggeser peralatan. Klik (atau F3) untuk mengedit tata letak."
+
+#: scripts/main.gd
+msgid "Open every panel again"
+msgstr "Buka kembali semua panel"
+
+#: scripts/main.gd
+msgid "Fold every panel down to its title, to see more of the plant"
+msgstr "Lipat semua panel hingga judulnya, untuk melihat lebih banyak bagian pabrik"
+
+#: scripts/main.gd
+msgid "Fold this panel"
+msgstr "Lipat panel ini"
+
+#: scripts/main.gd
+msgid "Open this panel"
+msgstr "Buka panel ini"
+
+#: scripts/main.gd
+msgid "Close the 3D window?"
+msgstr "Tutup jendela 3D?"
+
+#: scripts/main.gd
+msgid "DWSIM 3D"
+msgstr "DWSIM 3D"
+
+#: scripts/main.gd
+msgid "Isometric views"
+msgstr "Tampilan isometrik"
+
+#: scripts/main.gd
+msgid "Front / right side"
+msgstr "Tampak depan / samping kanan"
+
+#: scripts/main.gd
+msgid "Turn 90 degrees"
+msgstr "Putar 90 derajat"
+
+#: scripts/main.gd
+msgid "Move the view (Shift or Alt: turn it)"
+msgstr "Geser tampilan (Shift atau Alt: memutar)"
+
+#: scripts/main.gd
+msgid "Move the plant / zoom, when the selection stays put (Shift: turn and tilt, Ctrl+↑↓: up and down)"
+msgstr "Geser pabrik / zoom, saat pilihan tetap di tempat (Shift: memutar dan memiringkan, Ctrl+↑↓: naik dan turun)"
+
+#: scripts/main.gd
+msgid "Drag the ground"
+msgstr "Seret tanah"
+
+#: scripts/main.gd
+msgid "Open the editor (Enter too)"
+msgstr "Buka editor (juga Enter)"
+
+#: scripts/main.gd
+msgid "Ask the DWSIM Assistant about the selection (or the plant)"
+msgstr "Tanyakan kepada Asisten DWSIM tentang pilihan (atau pabrik)"
+
+#: scripts/main.gd
+msgid "Chat with the DWSIM Assistant in this window"
+msgstr "Mengobrol dengan Asisten DWSIM di jendela ini"
+
+#: scripts/main.gd
+msgid "Double click"
+msgstr "Klik ganda"
+
+#: scripts/main.gd
+msgid "Edit mode (F3)"
+msgstr "Mode edit (F3)"
+
+#: scripts/main.gd
+msgid "Edit mode on / off"
+msgstr "Mode edit aktif / nonaktif"
+
+#: scripts/main.gd
+msgid "Equipment menu (the palette)"
+msgstr "Menu Peralatan (palet)"
+
+#: scripts/main.gd
+msgid "Site menu (build the site)"
+msgstr "Menu Lokasi (membangun lokasi)"
+
+#: scripts/main.gd
+msgid "Move on a 0.5 m grid (Alt: free)"
+msgstr "Geser pada grid 0,5 m (Alt: bebas)"
+
+#: scripts/main.gd
+msgid "Nudge the selection 0.5 m (Shift: 0.1 m)"
+msgstr "Geser pilihan 0,5 m (Shift: 0,1 m)"
+
+#: scripts/main.gd
+msgid "Raise / lower 0.5 m"
+msgstr "Naikkan / turunkan 0,5 m"
+
+#: scripts/main.gd
+msgid "Undo / redo"
+msgstr "Urungkan / ulangi"
+
+#: scripts/main.gd
+msgid "Drag"
+msgstr "Seret"
+
+#: scripts/main.gd
+msgid "Arrows"
+msgstr "Panah"
+
+#: scripts/main.gd
+msgid "Modes"
+msgstr "Mode"
+
+#: scripts/main.gd
+msgid "Flyby of the plant (Esc stops)"
+msgstr "Terbang mengelilingi pabrik (Esc menghentikan)"
+
+#: scripts/main.gd
+msgid "Follow a person / first or third person (Esc: back)"
+msgstr "Ikuti seseorang / sudut pandang orang pertama atau ketiga (Esc: kembali)"
+
+#: scripts/main.gd
+msgid "All labels (else the selected ones)"
+msgstr "Semua label (jika tidak, yang dipilih)"
+
+#: scripts/main.gd
+msgid "Live gauges, twin labels and trends"
+msgstr "Indikator langsung, label kembaran, dan tren"
+
+#: scripts/main.gd
+msgid "Animation on / off"
+msgstr "Animasi nyala / mati"
+
+#: scripts/main.gd
+msgid "Noon / night"
+msgstr "Siang / malam"
+
+#: scripts/main.gd
+msgid "Sound on / off"
+msgstr "Suara nyala / mati"
+
+#: scripts/main.gd
+msgid "This help"
+msgstr "Bantuan ini"
+
+#: scripts/maintenance.gd
+msgid "work order from the twin, %s at %.0f %% of nominal"
+msgstr "perintah kerja dari kembaran, %s pada %.0f %% dari nominal"
+
+#: scripts/maintenance.gd
+msgid "Maintenance %d"
+msgstr "Pemeliharaan %d"
+
+#: scripts/maintenance.gd
+msgid "%s: %s, done"
+msgstr "%s: %s, selesai"
+
+#: scripts/maintenance.gd
+msgid "welding"
+msgstr "pengelasan"
+
+#: scripts/maintenance.gd
+msgid "grinding"
+msgstr "penggerindaan"
+
+#: scripts/maintenance.gd
+msgid "hammering"
+msgstr "pemukulan palu"
+
+#: scripts/maintenance.gd
+msgid "bolting"
+msgstr "pengencangan baut"
+
+#: scripts/maintenance.gd
+msgid "welding a pipe support"
+msgstr "mengelas penyangga pipa"
+
+#: scripts/maintenance.gd
+msgid "grinding a weld"
+msgstr "menggerinda lasan"
+
+#: scripts/maintenance.gd
+msgid "straightening a bracket"
+msgstr "meluruskan braket"
+
+#: scripts/maintenance.gd
+msgid "tightening the flange bolts"
+msgstr "mengencangkan baut flensa"
+
+#: scripts/mascot.gd
+msgid "Shiba Inu"
+msgstr "Shiba Inu"
+
+#: scripts/mascot.gd
+msgid "Cat (calico)"
+msgstr "Kucing (belang tiga)"
+
+#: scripts/model_review.gd
+msgid "%d equipment groups: %d chosen, %d proposed."
+msgstr "%d kelompok peralatan: %d dipilih, %d diusulkan."
+
+#: scripts/model_review.gd
+msgid "%.1f m long, %.2f m across, %d island"
+msgstr "panjang %.1f m, lebar %.2f m, %d pulau"
+
+#: scripts/model_review.gd
+msgid "%.1f m long, %.2f m across, %d islands"
+msgstr "panjang %.1f m, lebar %.2f m, %d pulau"
+
+#: scripts/model_review.gd
+msgid "Stands for [b]%s[/b]"
+msgstr "Mewakili [b]%s[/b]"
+
+#: scripts/model_review.gd
+msgid "Proposed: %s, %d %% sure (%s)"
+msgstr "Diusulkan: %s, yakin %d %% (%s)"
+
+#: scripts/model_review.gd
+msgid "%d groups selected"
+msgstr "%d kelompok dipilih"
+
+#: scripts/model_review.gd
+msgid "%d island picked to split off"
+msgstr "%d pulau dipilih untuk dipisahkan"
+
+#: scripts/model_review.gd
+msgid "%d islands picked to split off"
+msgstr "%d pulau dipilih untuk dipisahkan"
+
+#: scripts/model_review.gd
+msgid "Import a plant model first."
+msgstr "Impor model pabrik terlebih dahulu."
+
+#: scripts/model_review.gd
+msgid "Open the 3D window from DWSIM to change the plant model."
+msgstr "Buka jendela 3D dari DWSIM untuk mengubah model pabrik."
+
+#: scripts/model_review.gd
+msgid "Select one group."
+msgstr "Pilih satu kelompok."
+
+#: scripts/model_review.gd
+msgid "Pick a connection in the list."
+msgstr "Pilih sambungan dalam daftar."
+
+#: scripts/model_review.gd
+msgid "Select the islands or the group to cut."
+msgstr "Pilih pulau atau kelompok yang akan dipotong."
+
+#: scripts/model_review.gd
+msgid "Accept"
+msgstr "Terima"
+
+#: scripts/model_review.gd
+msgid "The group stands for the object the matching proposes."
+msgstr "Kelompok mewakili objek yang diusulkan oleh pencocokan."
+
+#: scripts/model_review.gd
+msgid "The group stops standing for a flowsheet object."
+msgstr "Kelompok tidak lagi mewakili objek diagram alir."
+
+#: scripts/model_review.gd
+msgid "Create in flowsheet"
+msgstr "Buat di diagram alir"
+
+#: scripts/model_review.gd
+msgid "Adds a flowsheet object of the group's kind, where the group stands, and the group stands for it."
+msgstr "Menambahkan objek diagram alir sesuai jenis kelompok, di tempat kelompok berada, dan kelompok mewakilinya."
+
+#: scripts/model_review.gd
+msgid "Assign"
+msgstr "Tetapkan"
+
+#: scripts/model_review.gd
+msgid "The selected group stands for the object chosen here (instead of the one it had)."
+msgstr "Kelompok yang dipilih mewakili objek yang dipilih di sini (menggantikan objek sebelumnya)."
+
+#: scripts/model_review.gd
+msgid "Add"
+msgstr "Tambah"
+
+#: scripts/model_review.gd
+msgid "The selected group stands for the object chosen here too, as when the flowsheet draws one exchanger as two objects."
+msgstr "Kelompok yang dipilih juga mewakili objek yang dipilih di sini, seperti ketika diagram alir menggambar satu penukar panas sebagai dua objek."
+
+#: scripts/model_review.gd
+msgid "Set role"
+msgstr "Atur peran"
+
+#: scripts/model_review.gd
+msgid "What the selected groups are: equipment, piping, structure, civil (scenery) or hidden."
+msgstr "Jenis kelompok yang dipilih: peralatan, perpipaan, struktur, sipil (pemandangan), atau tersembunyi."
+
+#: scripts/model_review.gd
+msgid "Join"
+msgstr "Gabungkan"
+
+#: scripts/model_review.gd
+msgid "The selected groups become one."
+msgstr "Kelompok yang dipilih menjadi satu."
+
+#: scripts/model_review.gd
+msgid "Split"
+msgstr "Pisahkan"
+
+#: scripts/model_review.gd
+msgid "The islands picked with Alt+click become a group of their own."
+msgstr "Pulau yang dipilih dengan Alt+klik menjadi kelompok tersendiri."
+
+#: scripts/model_review.gd
+msgid "Back to the plant."
+msgstr "Kembali ke pabrik."
+
+#: scripts/model_review.gd
+msgid "Cut"
+msgstr "Potong"
+
+#: scripts/model_review.gd
+msgid "Cuts the selected islands (or the selected groups) by the plane: what lies beyond it becomes new islands, for a scan or a fused mesh that one region kept together."
+msgstr "Memotong pulau yang dipilih (atau kelompok yang dipilih) dengan bidang: bagian di luarnya menjadi pulau baru, untuk hasil pindaian atau mesh gabungan yang menyatukan satu wilayah."
+
+#: scripts/model_review.gd
+msgid "Connect ->"
+msgstr "Hubungkan ->"
+
+#: scripts/model_review.gd
+msgid "Adds a stream from the first object to the second."
+msgstr "Menambahkan aliran dari objek pertama ke objek kedua."
+
+#: scripts/model_review.gd
+msgid "Connect <-"
+msgstr "Hubungkan <-"
+
+#: scripts/model_review.gd
+msgid "Adds a stream from the second object to the first."
+msgstr "Menambahkan aliran dari objek kedua ke objek pertama."
+
+#: scripts/model_review.gd
+msgid "pipes"
+msgstr "pipa"
+
+#: scripts/model_review.gd
+msgid "structure"
+msgstr "struktur"
+
+#: scripts/model_review.gd
+msgid "civil"
+msgstr "sipil"
+
+#: scripts/model_review.gd
+msgid "Plant model review"
+msgstr "Tinjauan model pabrik"
+
+#: scripts/model_review.gd
+msgid "Horizontal"
+msgstr "Horizontal"
+
+#: scripts/model_review.gd
+msgid "Across X"
+msgstr "Melintang X"
+
+#: scripts/model_review.gd
+msgid "Across Y"
+msgstr "Melintang Y"
+
+#: scripts/model_review.gd
+msgid "The plane of the cut: level, or upright across the X or the Y axis of the plant."
+msgstr "Bidang potong: datar, atau tegak melintang terhadap sumbu X atau sumbu Y pabrik."
+
+#: scripts/model_review.gd
+msgid "Where the plane goes across the selection."
+msgstr "Tempat bidang memotong seleksi."
+
+#: scripts/model_review.gd
+msgid "Missing connections (a pipe of the model, no stream)"
+msgstr "Sambungan yang hilang (ada pipa di model, tetapi tidak ada aliran)"
+
+#: scripts/model_review.gd
+msgid "Click: a group. Ctrl+click: more groups. Alt+click: single islands. Double click: frame. Cut: the plane splits the selection."
+msgstr "Klik: satu kelompok. Ctrl+klik: kelompok lain. Alt+klik: pulau tunggal. Klik ganda: bingkai. Potong: bidang membagi seleksi."
+
+#: scripts/model_review.gd
+msgid "piping"
+msgstr "perpipaan"
+
+#: scripts/model_review.gd
+msgid "scenery"
+msgstr "pemandangan"
+
+#: scripts/model_review.gd
+msgid "hidden"
+msgstr "tersembunyi"
+
+#: scripts/plant_model.gd
+msgid "The 3D window could not read the plant model's view file."
+msgstr "Jendela 3D tidak dapat membaca berkas tampilan model pabrik."
+
+#: scripts/plant_model.gd
+msgid "%d equipment, %d proposed, %d chosen"
+msgstr "%d peralatan, %d diusulkan, %d dipilih"
+
+#: scripts/plant_model.gd
+msgid "%d equipment, %d proposed"
+msgstr "%d peralatan, %d diusulkan"
+
+#: scripts/plant_model.gd
+msgid "Open the 3D window from DWSIM to import a plant model."
+msgstr "Buka jendela 3D dari DWSIM untuk mengimpor model pabrik."
+
+#: scripts/plant_model.gd
+msgid "Show"
+msgstr "Tampilkan"
+
+#: scripts/plant_model.gd
+msgid "Shows the imported plant model. The equipment it stands for shows as the model; without it, as DWSIM draws it."
+msgstr "Menampilkan model pabrik yang diimpor. Peralatan yang diwakilinya tampil sebagai model; tanpa model, peralatan tampil seperti yang digambar DWSIM."
+
+#: scripts/plant_model.gd
+msgid "Shows the equipment and the lines DWSIM builds from the flowsheet."
+msgstr "Menampilkan peralatan dan jalur yang dibangun DWSIM dari diagram alir."
+
+#: scripts/plant_model.gd scripts/point_cloud.gd
+msgid "Import..."
+msgstr "Impor..."
+
+#: scripts/plant_model.gd
+msgid "Imports a 3D model of the plant (3D DWF, IFC, glTF, FBX, OBJ, STL, PLY, and STEP, IGES, Rhino and FreeCAD through SolidCraft) and shows it round the equipment. The model stays in its own file; the flowsheet keeps a reference to it."
+msgstr "Mengimpor model 3D pabrik (3D DWF, IFC, glTF, FBX, OBJ, STL, PLY, serta STEP, IGES, Rhino, dan FreeCAD melalui SolidCraft) dan menampilkannya di sekitar peralatan. Model tetap berada di berkasnya sendiri; diagram alir menyimpan referensi ke model tersebut."
+
+#: scripts/plant_model.gd scripts/point_cloud.gd
+msgid "Remove"
+msgstr "Hapus"
+
+#: scripts/plant_model.gd
+msgid "The flowsheet stops using the plant model (Ctrl+Z brings it back)."
+msgstr "Diagram alir berhenti menggunakan model pabrik (Ctrl+Z mengembalikannya)."
+
+#: scripts/plant_model.gd
+msgid "Match"
+msgstr "Cocokkan"
+
+#: scripts/plant_model.gd
+msgid "Proposes again which flowsheet object each equipment of the model stands for (after the flowsheet changed). The choices already made stay."
+msgstr "Mengusulkan kembali objek diagram alir yang diwakili oleh setiap peralatan model (setelah diagram alir berubah). Pilihan yang sudah dibuat tetap dipertahankan."
+
+#: scripts/plant_model.gd
+msgid "Review"
+msgstr "Tinjau"
+
+#: scripts/plant_model.gd
+msgid "Shows the model's groups coloured by what they are, with the equipment list and the tools to choose, join, split and create flowsheet objects."
+msgstr "Menampilkan kelompok model yang diwarnai menurut jenisnya, dengan daftar peralatan dan alat untuk memilih, menggabungkan, memisahkan, dan membuat objek diagram alir."
+
+#: scripts/plant_model.gd
+msgid "Import a 3D model of the plant"
+msgstr "Impor model 3D pabrik"
+
+#: scripts/point_cloud.gd
+msgid "%s (%s points, being prepared)"
+msgstr "%s (%s titik, sedang disiapkan)"
+
+#: scripts/point_cloud.gd
+msgid "%s (%s points, not on this computer)"
+msgstr "%s (%s titik, tidak ada di komputer ini)"
+
+#: scripts/point_cloud.gd
+msgid "%s (%s points, hidden)"
+msgstr "%s (%s titik, tersembunyi)"
+
+#: scripts/point_cloud.gd
+msgid "point cloud %s"
+msgstr "awan titik %s"
+
+#: scripts/point_cloud.gd
+msgid "point clouds %s"
+msgstr "awan titik %s"
+
+#: scripts/point_cloud.gd
+msgid ""
+"The flowsheet has the plant model %s.\n"
+"What DWSIM finds in the cloud takes its place (Ctrl+Z brings it back)."
+msgstr "Diagram alir memiliki model pabrik %s.\nApa yang ditemukan DWSIM di awan titik akan menggantikannya (Ctrl+Z mengembalikannya)."
+
+#: scripts/point_cloud.gd
+msgid "Open the 3D window from DWSIM to import a point cloud."
+msgstr "Buka jendela 3D dari DWSIM untuk mengimpor awan titik."
+
+#: scripts/point_cloud.gd
+msgid "Open the 3D window from DWSIM to find the plant in a point cloud."
+msgstr "Buka jendela 3D dari DWSIM untuk mencari pabrik di awan titik."
+
+#: scripts/point_cloud.gd
+msgid "Point cloud"
+msgstr "Awan titik"
+
+#: scripts/point_cloud.gd
+msgid "Field data"
+msgstr "Data lapangan"
+
+#: scripts/point_cloud.gd
+msgid "Cloud"
+msgstr "Awan"
+
+#: scripts/point_cloud.gd
+msgid "Cloud colour"
+msgstr "Warna awan"
+
+#: scripts/point_cloud.gd
+msgid "Point size"
+msgstr "Ukuran titik"
+
+#: scripts/point_cloud.gd
+msgid "Cut below"
+msgstr "Potong bawah"
+
+#: scripts/point_cloud.gd
+msgid "Cut above"
+msgstr "Potong atas"
+
+#: scripts/point_cloud.gd
+msgid "Clip box"
+msgstr "Kotak potong"
+
+#: scripts/point_cloud.gd
+msgid "The size of a point on the screen. The points grow up to four times this size where the view is close, so that surfaces close up."
+msgstr "Ukuran satu titik di layar. Titik membesar hingga empat kali ukuran ini di tempat tampilan dekat, sehingga permukaan tampak rapat dari dekat."
+
+#: scripts/point_cloud.gd
+msgid "Leaves out the points below this height, so that a floor or the ground is seen without what is under it."
+msgstr "Mengecualikan titik di bawah ketinggian ini, sehingga lantai atau tanah terlihat tanpa apa yang ada di bawahnya."
+
+#: scripts/point_cloud.gd
+msgid "Leaves out the points above this height, so that what is under a pipe rack or a roof is seen."
+msgstr "Mengecualikan titik di atas ketinggian ini, sehingga apa yang ada di bawah pipe rack atau atap dapat terlihat."
+
+#: scripts/point_cloud.gd
+msgid "show"
+msgstr "tampilkan"
+
+#: scripts/point_cloud.gd
+msgid "Shows the point cloud. The flowsheet keeps the choice."
+msgstr "Menampilkan awan titik. Diagram alir menyimpan pilihan ini."
+
+#: scripts/point_cloud.gd
+msgid "Shows only the points inside a box on the ground."
+msgstr "Hanya menampilkan titik di dalam kotak di atas tanah."
+
+#: scripts/point_cloud.gd
+msgid "Adds a point cloud of the plant (a laser scan in E57, LAS, PTS, PTX, XYZ or PLY) to check the plant against. DWSIM indexes the file once; the cloud stays in its own file and the flowsheet keeps a reference to it."
+msgstr "Menambahkan awan titik pabrik (pindaian laser dalam format E57, LAS, PTS, PTX, XYZ, atau PLY) untuk memeriksa pabrik. DWSIM mengindeks berkas sekali; awan titik tetap berada di berkasnya sendiri dan diagram alir menyimpan referensi ke berkas tersebut."
+
+#: scripts/point_cloud.gd
+msgid "The flowsheet stops using the point cloud picked below (Ctrl+Z brings it back). Its file stays where it is."
+msgstr "Diagram alir berhenti menggunakan awan titik yang dipilih di bawah (Ctrl+Z mengembalikannya). Berkasnya tetap di tempatnya."
+
+#: scripts/point_cloud.gd
+msgid "Measure"
+msgstr "Ukur"
+
+#: scripts/point_cloud.gd
+msgid "Opens the measuring on the cloud: points, distances and angles, the diameter of a pipe or of a shell from a click, a line followed through its bends, and a unit operation made from what was measured."
+msgstr "Membuka pengukuran pada awan titik: titik, jarak dan sudut, diameter pipa atau shell dari satu klik, jalur yang diikuti melalui belokannya, dan operasi unit yang dibuat dari hasil pengukuran."
+
+#: scripts/point_cloud.gd
+msgid "Find plant"
+msgstr "Cari pabrik"
+
+#: scripts/point_cloud.gd
+msgid "DWSIM looks for the plant in the cloud picked below: the ground, walls and platforms, the pipes joined into lines, vessels, columns and spheres. What it finds opens in the review of the plant model, where you accept what each piece of equipment stands for; the simulation is not changed. While it runs, this button cancels it."
+msgstr "DWSIM mencari pabrik di awan titik yang dipilih di bawah: tanah, dinding dan platform, pipa yang digabung menjadi jalur, bejana, kolom, dan bola. Hasilnya terbuka di tinjauan model pabrik, tempat Anda menerima apa yang diwakili setiap peralatan; simulasi tidak diubah. Selama pencarian berjalan, tombol ini membatalkannya."
+
+#: scripts/point_cloud.gd
+msgid "To the simulation..."
+msgstr "Ke simulasi..."
+
+#: scripts/point_cloud.gd
+msgid "Opens what Find plant found beside what the flowsheet has: a line of the field gives the hydraulic profile of a Pipe Segment (you choose the schedule), and a piece of equipment gives its diameter, length, orientation and elevation. DWSIM writes to an object only what you accept."
+msgstr "Membuka hasil Cari pabrik di samping isi diagram alir: satu jalur dari lapangan memberikan profil hidraulik Segmen Pipa (Anda memilih schedule), dan satu peralatan memberikan diameter, panjang, orientasi, dan elevasinya. DWSIM hanya menulis ke objek apa yang Anda terima."
+
+#: scripts/point_cloud.gd
+msgid "Existing plant..."
+msgstr "Pabrik yang ada..."
+
+#: scripts/point_cloud.gd
+msgid "Opens the checks of an existing plant against its scan: volumes of the cloud to hide (what was demolished), the deviation map (each point coloured by its distance to the equipment or to the plant model), the new equipment and lines that have points of the cloud inside them, and the places where the scanner stood."
+msgstr "Membuka pemeriksaan pabrik yang ada terhadap hasil pindaiannya: volume awan titik yang disembunyikan (bagian yang telah dibongkar), peta deviasi (setiap titik diwarnai menurut jaraknya ke peralatan atau ke model pabrik), peralatan dan jalur baru yang berisi titik awan, dan tempat pemindai berdiri."
+
+#: scripts/point_cloud.gd
+msgid "The point cloud that Remove and the show box act on."
+msgstr "Awan titik yang dikenai Hapus dan kotak tampilkan."
+
+#: scripts/point_cloud.gd
+msgid "What colours the points: the colour the scanner took, the intensity of the return (grey), the height (blue at the bottom, red at the top), or the class Find plant gave each point (ground brown, walls and platforms grey, pipes green, shells blue, spheres violet, bodies orange, fittings yellow; dark grey for what it left), or the deviation map made under Existing plant (blue on the equipment, red at the range of the map, grey beyond it)."
+msgstr "Yang mewarnai titik: warna yang ditangkap pemindai, intensitas pantulan (abu-abu), ketinggian (biru di bawah, merah di atas), atau kelas yang diberikan Cari pabrik ke setiap titik (tanah cokelat, dinding dan platform abu-abu, pipa hijau, shell biru, bola ungu, badan oranye, fiting kuning; abu-abu gelap untuk yang diabaikan), atau peta deviasi yang dibuat di Pabrik yang ada (biru pada peralatan, merah pada batas jangkauan peta, abu-abu di luarnya)."
+
+#: scripts/point_cloud.gd
+msgid "Around selection"
+msgstr "Di sekitar seleksi"
+
+#: scripts/point_cloud.gd
+msgid "Puts the clip box round the selected items, with 2 m to spare; with nothing selected, round the middle of the view."
+msgstr "Menempatkan kotak potong di sekitar item yang dipilih, dengan kelonggaran 2 m; jika tidak ada yang dipilih, di sekitar tengah tampilan."
+
+#: scripts/point_cloud.gd scripts/twin3d.gd
+msgid "Cancel"
+msgstr "Batal"
+
+#: scripts/point_cloud.gd
+msgid "Import a point cloud of the plant"
+msgstr "Impor awan titik pabrik"
+
+#: scripts/point_cloud.gd
+msgid "Find the plant in the point cloud"
+msgstr "Cari pabrik di awan titik"
+
+#: scripts/point_cloud.gd
+msgid "Replace"
+msgstr "Ganti"
+
+#: scripts/point_cloud.gd
+msgid "Colour"
+msgstr "Warna"
+
+#: scripts/point_cloud.gd
+msgid "Intensity"
+msgstr "Intensitas"
+
+#: scripts/point_cloud.gd
+msgid "Height"
+msgstr "Tinggi"
+
+#: scripts/point_cloud.gd
+msgid "Class"
+msgstr "Kelas"
+
+#: scripts/point_cloud.gd
+msgid "Deviation"
+msgstr "Deviasi"
+
+#: scripts/site_builder.gd
+msgid "Site: %s"
+msgstr "Lokasi: %s"
+
+#: scripts/site_builder.gd
+msgid "%s, %.1f m high. Right-click to change it or take it out of the library."
+msgstr "%s, tinggi %.1f m. Klik kanan untuk mengubahnya atau mengeluarkannya dari pustaka."
+
+#: scripts/site_builder.gd
+msgid "(not here)"
+msgstr "(tidak ada di sini)"
+
+#: scripts/site_builder.gd
+msgid "This simulation uses %s, which is not in the library of this computer: it shows as a box of its size."
+msgstr "Simulasi ini menggunakan %s, yang tidak ada di pustaka komputer ini: objek ini tampil sebagai kotak seukurannya."
+
+#: scripts/site_builder.gd
+msgid "The size of the brush: it shapes the ground within %d m of where you press"
+msgstr "Ukuran kuas: kuas membentuk tanah dalam radius %d m dari titik yang Anda tekan"
+
+#: scripts/site_builder.gd
+msgid "Terrain, %s: %s. Hold the left button and move over the ground; the plant's platform stays flat. Esc stops."
+msgstr "Medan, %s: %s. Tahan tombol kiri dan gerakkan di atas tanah; platform pabrik tetap datar. Esc menghentikan."
+
+#: scripts/site_builder.gd
+msgid "Building: %s, about %s. Click to build, R turns it, V changes its look, Esc or the right button stops."
+msgstr "Membangun: %s, sekitar %s. Klik untuk membangun, R memutarnya, V mengubah tampilannya, Esc atau tombol kanan menghentikan."
+
+#: scripts/site_builder.gd
+msgid "Building: %s, about %s. Click to build, R turns it, Esc or the right button stops."
+msgstr "Membangun: %s, sekitar %s. Klik untuk membangun, R memutarnya, Esc atau tombol kanan menghentikan."
+
+#: scripts/site_builder.gd
+msgid "%s: %d m, about %s."
+msgstr "%s: %d m, sekitar %s."
+
+#: scripts/site_builder.gd
+msgid "%s: %d m2, about %s."
+msgstr "%s: %d m2, sekitar %s."
+
+#: scripts/site_builder.gd
+msgid "%s: press and drag for a straight run, or click point after point."
+msgstr "%s: tekan dan seret untuk ruas lurus, atau klik titik demi titik."
+
+#: scripts/site_builder.gd
+msgid "%s: drag a rectangle, or click the corners of an outline."
+msgstr "%s: seret persegi panjang, atau klik sudut-sudut garis batas."
+
+#: scripts/site_builder.gd
+msgid "Release to build."
+msgstr "Lepaskan untuk membangun."
+
+#: scripts/site_builder.gd
+msgid "Click to add a point, double click or Enter to finish, Backspace takes a point back, Esc cancels."
+msgstr "Klik untuk menambah titik, klik ganda atau Enter untuk selesai, Backspace menghapus satu titik, Esc membatalkan."
+
+#: scripts/site_builder.gd
+msgid "Esc or the right button stops."
+msgstr "Esc atau tombol kanan menghentikan."
+
+#: scripts/site_builder.gd
+msgid "It would cross the equipment."
+msgstr "Ini akan memotong peralatan."
+
+#: scripts/site_builder.gd
+msgid "There is no room for it there."
+msgstr "Tidak ada ruang untuk itu di sana."
+
+#: scripts/site_builder.gd
+msgid "The bulldozer leaves the equipment alone; Del takes it out of the flowsheet."
+msgstr "Buldoser tidak menyentuh peralatan; Del mengeluarkannya dari diagram alir."
+
+#: scripts/site_builder.gd
+msgid "Open the 3D window from DWSIM to change your objects."
+msgstr "Buka jendela 3D dari DWSIM untuk mengubah objek Anda."
+
+#: scripts/site_builder.gd
+msgid "Open the 3D window from DWSIM to import an object."
+msgstr "Buka jendela 3D dari DWSIM untuk mengimpor objek."
+
+#: scripts/site_builder.gd
+msgid "Total"
+msgstr "Total"
+
+#: scripts/site_builder.gd
+msgid "Embodied CO2e"
+msgstr "CO2e terkandung"
+
+#: scripts/site_builder.gd
+msgid "Name"
+msgstr "Nama"
+
+#: scripts/site_builder.gd
+msgid "Category"
+msgstr "Kategori"
+
+#: scripts/site_builder.gd
+msgid "Cost (USD)"
+msgstr "Biaya (USD)"
+
+#: scripts/site_builder.gd
+msgid "Height (m)"
+msgstr "Tinggi (m)"
+
+#: scripts/site_builder.gd
+msgid "The estimated cost of the site (USD, 2026)"
+msgstr "Perkiraan biaya lokasi (USD, 2026)"
+
+#: scripts/site_builder.gd
+msgid "Rough estimates in US dollars of 2026, for planning; not a quote."
+msgstr "Perkiraan kasar dalam dolar AS tahun 2026, untuk perencanaan; bukan penawaran harga."
+
+#: scripts/site_builder.gd
+msgid ""
+"Import...\n"
+"3D model"
+msgstr "Impor...\nmodel 3D"
+
+#: scripts/site_builder.gd
+msgid "Brings a 3D model (glTF, FBX, OBJ, STL, PLY, IFC, DWF, or STEP, IGES, Rhino and FreeCAD through SolidCraft) into your library of objects. The model stays on this computer; a simulation keeps only its name and size."
+msgstr "Membawa model 3D (glTF, FBX, OBJ, STL, PLY, IFC, DWF, serta STEP, IGES, Rhino, dan FreeCAD melalui SolidCraft) ke pustaka objek Anda. Model tetap di komputer ini; simulasi hanya menyimpan nama dan ukurannya."
+
+#: scripts/site_builder.gd
+msgid "Demolish: click an object of the site, or drag a rectangle over several. The equipment stays. Esc stops."
+msgstr "Bongkar: klik objek lokasi, atau seret persegi panjang di atas beberapa objek. Peralatan tetap ada. Esc menghentikan."
+
+#: scripts/site_builder.gd
+msgid "Import a 3D model as an object of the site"
+msgstr "Impor model 3D sebagai objek lokasi"
+
+#: scripts/site_builder.gd
+msgid "The line of the budget (and of the TEA) the object counts in."
+msgstr "Baris anggaran (dan TEA) tempat objek dihitung."
+
+#: scripts/site_builder.gd
+msgid "The model is scaled to this height, the same in every direction."
+msgstr "Model diskalakan ke tinggi ini, sama di semua arah."
+
+#: scripts/site_builder.gd
+msgid "Take out of the library"
+msgstr "Keluarkan dari pustaka"
+
+#: scripts/site_builder.gd
+msgid "The simulations that use it keep a box of its size in its place."
+msgstr "Simulasi yang menggunakannya menyimpan kotak seukurannya di tempatnya."
+
+#: scripts/site_builder.gd extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Buildings"
+msgstr "Bangunan"
+
+#: scripts/site_builder.gd extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Roads and paving"
+msgstr "Jalan dan perkerasan"
+
+#: scripts/site_builder.gd extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Fences and barriers"
+msgstr "Pagar dan pembatas"
+
+#: scripts/site_builder.gd extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Nature"
+msgstr "Alam"
+
+#: scripts/site_builder.gd extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Vehicles"
+msgstr "Kendaraan"
+
+#: scripts/site_builder.gd extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Safety"
+msgstr "Keselamatan"
+
+#: scripts/site_builder.gd extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Utilities"
+msgstr "Utilitas"
+
+#: scripts/site_builder.gd
+msgid "My objects"
+msgstr "Objek saya"
+
+#: scripts/site_builder.gd
+msgid "Terrain"
+msgstr "Medan"
+
+#: scripts/site_builder.gd
+msgid "Roads"
+msgstr "Jalan"
+
+#: scripts/site_builder.gd
+msgid "Fences"
+msgstr "Pagar"
+
+#: scripts/site_builder.gd
+msgid "Mine"
+msgstr "Milik saya"
+
+#: scripts/site_builder.gd
+msgid "Earthworks (m3)"
+msgstr "Pekerjaan tanah (m3)"
+
+#: scripts/site_builder.gd
+msgid "Raise"
+msgstr "Tinggikan"
+
+#: scripts/site_builder.gd
+msgid "Builds the ground up"
+msgstr "Meninggikan tanah"
+
+#: scripts/site_builder.gd
+msgid "Lower"
+msgstr "Batas Bawah"
+
+#: scripts/site_builder.gd
+msgid "Digs the ground down"
+msgstr "Menggali tanah"
+
+#: scripts/site_builder.gd
+msgid "Level"
+msgstr "Ratakan"
+
+#: scripts/site_builder.gd
+msgid "Brings the ground to the height where you press"
+msgstr "Membawa tanah ke ketinggian titik yang Anda tekan"
+
+#: scripts/site_builder.gd
+msgid "Smooth"
+msgstr "Haluskan"
+
+#: scripts/site_builder.gd
+msgid "Evens out bumps and steps"
+msgstr "Meratakan gundukan dan undakan"
+
+#: scripts/site_builder.gd
+msgid "Pond"
+msgstr "Kolam"
+
+#: scripts/site_builder.gd
+msgid "Digs a bowl and fills it with water up to the height where you press"
+msgstr "Menggali cekungan dan mengisinya dengan air hingga ketinggian titik yang Anda tekan"
+
+#: scripts/site_builder.gd
+msgid "Drain"
+msgstr "Keringkan"
+
+#: scripts/site_builder.gd
+msgid "Takes the water away"
+msgstr "Membuang air"
+
+#: scripts/site_builder.gd
+msgctxt "brush"
+msgid "Small"
+msgstr "Kecil"
+
+#: scripts/site_builder.gd
+msgctxt "brush"
+msgid "Medium"
+msgstr "Sedang"
+
+#: scripts/site_builder.gd
+msgctxt "brush"
+msgid "Large"
+msgstr "Besar"
+
+#: scripts/site_objects.gd
+msgid "ADMINISTRATION"
+msgstr "ADMINISTRASI"
+
+#: scripts/site_objects.gd
+msgid "MAINTENANCE WORKSHOP"
+msgstr "BENGKEL PEMELIHARAAN"
+
+#: scripts/site_objects.gd
+msgid "WAREHOUSE"
+msgstr "GUDANG"
+
+#: scripts/site_objects.gd
+msgid "SUBSTATION"
+msgstr "GARDU INDUK"
+
+#: scripts/site_objects.gd
+msgid "CANTEEN"
+msgstr "KANTIN"
+
+#: scripts/site_objects.gd
+msgid "GATE"
+msgstr "POS JAGA"
+
+#: scripts/twin3d.gd
+msgid "Digital twin following %s"
+msgstr "Kembaran digital mengikuti %s"
+
+#: scripts/twin3d.gd
+msgid "Digital twin connected to %s"
+msgstr "Kembaran digital terhubung ke %s"
+
+#: scripts/twin3d.gd
+msgid "the plant"
+msgstr "pabrik"
+
+#: scripts/twin3d.gd
+msgid "plant %s"
+msgstr "pabrik %s"
+
+#: scripts/twin3d.gd
+msgid "model %.1f %% off"
+msgstr "model menyimpang %.1f %%"
+
+#: scripts/twin3d.gd
+msgid "Reconciliation %s:"
+msgstr "Rekonsiliasi %s:"
+
+#: scripts/twin3d.gd
+msgid "no global test (too few measured tags for the inputs it adjusts)"
+msgstr "tanpa uji global (terlalu sedikit tag terukur untuk masukan yang disesuaikannya)"
+
+#: scripts/twin3d.gd
+msgid "the plant data agrees with the model (%s within %s, %d degrees of freedom)"
+msgstr "data pabrik sesuai dengan model (%s dalam batas %s, %d derajat kebebasan)"
+
+#: scripts/twin3d.gd
+msgid "the plant data disagrees with the model (%s over %s)"
+msgstr "data pabrik tidak sesuai dengan model (%s melebihi %s)"
+
+#: scripts/twin3d.gd
+msgid "Check %s: it reads %s %s, the reconciled value is %s (%s sigmas)"
+msgstr "Periksa %s: terbaca %s %s, nilai terekonsiliasi %s (%s sigma)"
+
+#: scripts/twin3d.gd
+msgid "Go to %s"
+msgstr "Menuju %s"
+
+#: scripts/twin3d.gd
+msgid "objective"
+msgstr "fungsi tujuan"
+
+#: scripts/twin3d.gd
+msgid "Optimum %s: %s %s to %s %s (%s %% better)"
+msgstr "Optimum %s: %s dari %s ke %s %s (%s %% lebih baik)"
+
+#: scripts/twin3d.gd
+msgid "%s %s to %s %s"
+msgstr "%s dari %s ke %s %s"
+
+#: scripts/twin3d.gd
+msgid "held by %s"
+msgstr "dibatasi oleh %s"
+
+#: scripts/twin3d.gd
+msgid "Waiting on the Write-back tab."
+msgstr "Menunggu di tab Write-back."
+
+#: scripts/twin3d.gd
+msgid "Not worth recommending."
+msgstr "Tidak layak direkomendasikan."
+
+#: scripts/twin3d.gd
+msgid "The reading went to the twin."
+msgstr "Pembacaan telah dikirim ke kembaran."
+
+#: scripts/twin3d.gd
+msgid "Digital twin: %s"
+msgstr "Kembaran digital: %s"
+
+#: scripts/twin3d.gd
+msgid "Round from the twin: %s"
+msgstr "Ronde dari kembaran: %s"
+
+#: scripts/twin3d.gd
+msgid "Proposed at %s and not taken yet."
+msgstr "Diusulkan pada %s dan belum diambil."
+
+#: scripts/twin3d.gd
+msgid "%s took it at %s."
+msgstr "%s mengambilnya pada %s."
+
+#: scripts/twin3d.gd
+msgid "Someone"
+msgstr "Seseorang"
+
+#: scripts/twin3d.gd
+msgid "Read %s %s by %s."
+msgstr "Pembacaan %s %s oleh %s."
+
+#: scripts/twin3d.gd
+msgid "Waiting for the reconciliation."
+msgstr "Menunggu rekonsiliasi."
+
+#: scripts/twin3d.gd
+msgid "Cancelled."
+msgstr "Dibatalkan."
+
+#: scripts/twin3d.gd
+msgid "%s: a field reading (the clipboard at the bottom)"
+msgstr "%s: pembacaan lapangan (papan klip di bawah)"
+
+#: scripts/twin3d.gd
+msgid "%s: the verdict (the clipboard at the bottom)"
+msgstr "%s: putusan (papan klip di bawah)"
+
+#: scripts/twin3d.gd
+msgid "Follow the path on the ground to %s."
+msgstr "Ikuti jalur di tanah menuju %s."
+
+#: scripts/twin3d.gd
+msgid "%.0f m from you"
+msgstr "%.0f m dari Anda"
+
+#: scripts/twin3d.gd
+msgid "You are there: read the gauge."
+msgstr "Anda sudah sampai: baca alat ukurnya."
+
+#: scripts/twin3d.gd
+msgid "%s back"
+msgstr "%s yang lalu"
+
+#: scripts/twin3d.gd
+msgid "forecast %s ahead"
+msgstr "prakiraan %s ke depan"
+
+#: scripts/twin3d.gd
+msgid "Drag back to see the plant as the twin recorded it, ahead to see the forecast (%s)."
+msgstr "Seret ke belakang untuk melihat pabrik seperti yang direkam kembaran, ke depan untuk melihat prakiraan (%s)."
+
+#: scripts/twin3d.gd
+msgid "Drag back to see the plant as the twin recorded it, ahead to see the forecast."
+msgstr "Seret ke belakang untuk melihat pabrik seperti yang direkam kembaran, ke depan untuk melihat prakiraan."
+
+#: scripts/twin3d.gd
+msgid "Viewing %s (history): the plant and the model as the twin recorded them. Now goes back to the live twin."
+msgstr "Melihat %s (riwayat): pabrik dan model seperti yang direkam kembaran. Sekarang kembali ke kembaran langsung."
+
+#: scripts/twin3d.gd
+msgid "%s  history"
+msgstr "%s  riwayat"
+
+#: scripts/twin3d.gd
+msgid "Forecast for %s, in purple over the plant: %s."
+msgstr "Prakiraan untuk %s, berwarna ungu di atas pabrik: %s."
+
+#: scripts/twin3d.gd
+msgid "%s  forecast"
+msgstr "%s  prakiraan"
+
+#: scripts/twin3d.gd
+msgid "What-if at %s, in purple over the plant: %s."
+msgstr "What-if pada %s, berwarna ungu di atas pabrik: %s."
+
+#: scripts/twin3d.gd
+msgid "What-if %s"
+msgstr "What-if %s"
+
+#: scripts/twin3d.gd
+msgid "The latest optimum, in purple over the plant: %s."
+msgstr "Optimum terbaru, berwarna ungu di atas pabrik: %s."
+
+#: scripts/twin3d.gd
+msgid "the values stay where they are"
+msgstr "nilai tetap di tempatnya"
+
+#: scripts/twin3d.gd
+msgid "1 value moves"
+msgstr "1 nilai berubah"
+
+#: scripts/twin3d.gd
+msgid "%d values move"
+msgstr "%d nilai berubah"
+
+#: scripts/twin3d.gd
+msgid "Work orders (%d)"
+msgstr "Perintah kerja (%d)"
+
+#: scripts/twin3d.gd
+msgid "Maintenance notes from the twin: each tracked parameter's health in the historian and when it reaches %.0f %% of nominal."
+msgstr "Catatan pemeliharaan dari kembaran: kondisi setiap parameter yang dipantau di historian dan kapan parameter itu mencapai %.0f %% dari nominal."
+
+#: scripts/twin3d.gd
+msgid "Work order  %s"
+msgstr "Perintah kerja  %s"
+
+#: scripts/twin3d.gd
+msgid "%s at %.0f %% of nominal, falling %.1f %% a day"
+msgstr "%s pada %.0f %% dari nominal, turun %.1f %% per hari"
+
+#: scripts/twin3d.gd
+msgid "%s at %.0f %% of nominal, rising %.1f %% a day"
+msgstr "%s pada %.0f %% dari nominal, naik %.1f %% per hari"
+
+#: scripts/twin3d.gd
+msgid "%s at %.0f %% of nominal"
+msgstr "%s pada %.0f %% dari nominal"
+
+#: scripts/twin3d.gd
+msgid "Past the limit of %.0f %%: clean or repair it"
+msgstr "Melewati batas %.0f %%: bersihkan atau perbaiki"
+
+#: scripts/twin3d.gd
+msgid "Reaches %.0f %% about %s (%s)"
+msgstr "Mencapai %.0f %% sekitar %s (%s)"
+
+#: scripts/twin3d.gd
+msgid "%s alarm on %s: %s %s since %s"
+msgstr "Alarm %s pada %s: %s %s sejak %s"
+
+#: scripts/twin3d.gd
+msgid "Type the reading as a number."
+msgstr "Ketik pembacaan sebagai angka."
+
+#: scripts/twin3d.gd
+msgid "Show me"
+msgstr "Tunjukkan"
+
+#: scripts/twin3d.gd
+msgid "Glides the view to the point to read."
+msgstr "Menggeser tampilan ke titik yang akan dibaca."
+
+#: scripts/twin3d.gd
+msgid "I'm going"
+msgstr "Saya berangkat"
+
+#: scripts/twin3d.gd
+msgid "Tells the twin that you take the round."
+msgstr "Memberi tahu kembaran bahwa Anda mengambil ronde ini."
+
+#: scripts/twin3d.gd
+msgid "Drops the round."
+msgstr "Melepaskan ronde."
+
+#: scripts/twin3d.gd
+msgid "Sends the reading to the twin: the next reconciliation uses it."
+msgstr "Mengirim pembacaan ke kembaran: rekonsiliasi berikutnya menggunakannya."
+
+#: scripts/twin3d.gd
+msgid "Now"
+msgstr "Saat ini"
+
+#: scripts/twin3d.gd
+msgid "Back to the live twin."
+msgstr "Kembali ke kembaran langsung."
+
+#: scripts/twin3d.gd
+msgid "What-if"
+msgstr "What-if"
+
+#: scripts/twin3d.gd
+msgid "Lays the latest what-if over the plant: where it ends, in purple."
+msgstr "Menampilkan what-if terbaru di atas pabrik: titik akhirnya, berwarna ungu."
+
+#: scripts/twin3d.gd
+msgid "Optimum"
+msgstr "Optimum"
+
+#: scripts/twin3d.gd
+msgid "Lays the latest optimum over the plant, in purple."
+msgstr "Menampilkan optimum terbaru di atas pabrik, berwarna ungu."
+
+#: scripts/twin3d.gd
+msgid "The maintenance notes of the twin: when each piece of equipment reaches its cleaning limit."
+msgstr "Catatan pemeliharaan kembaran: kapan setiap peralatan mencapai batas pembersihannya."
+
+#: scripts/twin3d.gd
+msgid "Fold the details of the twin"
+msgstr "Lipat detail kembaran"
+
+#: scripts/twin3d.gd
+msgid "The state of the twin, the latest reconciliation and the latest optimum"
+msgstr "Status kembaran, rekonsiliasi terbaru, dan optimum terbaru"
+
+#: scripts/twin3d.gd
+msgid "reading"
+msgstr "pembacaan"
+
+#: scripts/twin3d.gd
+msgid "Time"
+msgstr "Waktu"
+
+#: scripts/twin3d.gd
+msgid "Follow HH/LL alarms"
+msgstr "Ikuti alarm HH/LL"
+
+#: scripts/twin3d.gd
+msgid "When a very high or very low alarm comes in, the view goes to the instrument and the banner flashes."
+msgstr "Saat alarm sangat tinggi atau sangat rendah masuk, tampilan menuju instrumen dan spanduk berkedip."
+
+#: scripts/twin3d.gd
+msgid "Maintenance notes"
+msgstr "Catatan pemeliharaan"
+
+#: scripts/twin3d.gd
+msgid "Shows the equipment."
+msgstr "Menampilkan peralatan."
+
+#: scripts/view_cube.gd
+msgid "Click a face for the plan or an elevation, a top corner for an isometric view, an edge for the view between two faces; drag to orbit."
+msgstr "Klik sebuah sisi untuk tampak atas atau tampak samping, sudut atas untuk tampilan isometrik, rusuk untuk tampilan di antara dua sisi; seret untuk mengorbit."
+
+#: scripts/view_cube.gd
+msgid "TOP"
+msgstr "ATAS"
+
+#: scripts/view_cube.gd
+msgid "BOTTOM"
+msgstr "BAWAH"
+
+#: scripts/view_cube.gd
+msgid "FRONT"
+msgstr "DEPAN"
+
+#: scripts/view_cube.gd
+msgid "BACK"
+msgstr "BELAKANG"
+
+#: scripts/view_cube.gd
+msgid "RIGHT"
+msgstr "KANAN"
+
+#: scripts/view_cube.gd
+msgid "LEFT"
+msgstr "KIRI"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Pressure changers"
+msgstr "Pengubah tekanan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Exchangers"
+msgstr "Penukar panas"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Separators"
+msgstr "Separator"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Mixers and splitters"
+msgstr "Mixer dan splitter"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Columns"
+msgstr "Kolom"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Reactors"
+msgstr "Reaktor"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Lines"
+msgstr "Jalur"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Logical blocks"
+msgstr "Blok logika"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Solids"
+msgstr "Padatan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Clean energy"
+msgstr "Energi bersih"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Refining"
+msgstr "Pengilangan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Biochemical"
+msgstr "Biokimia"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Premium"
+msgstr "Premium"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "User models"
+msgstr "Model pengguna"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Other"
+msgstr "Lainnya"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Earthworks"
+msgstr "Pekerjaan tanah"
+
+#: scripts/main.gd
+msgid "offline"
+msgstr "luring"
+
+#: scripts/main.gd
+msgid "connecting"
+msgstr "menyambungkan"
+
+#: scripts/main.gd
+msgid "failed"
+msgstr "gagal"
+
+#: scripts/main.gd
+msgid "closed"
+msgstr "ditutup"
+
+#: scripts/layout_editor.gd
+msgid "Width"
+msgstr "Lebar"

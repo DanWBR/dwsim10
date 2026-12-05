@@ -1,0 +1,3234 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: DWSIM viewer3d\n"
+"Language: fr\n"
+"X-Translation-Review: machine\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: scripts/assistant_chat.gd
+msgid "The assistant can't be reached: %s. \"Open in DWSIM\" asks it in the DWSIM window."
+msgstr "L'assistant est inaccessible: %s. \"Ouvrir dans DWSIM\" pose la question dans la fenêtre de DWSIM."
+
+#: scripts/assistant_chat.gd
+msgid "DWSIM didn't give its address"
+msgstr "DWSIM n'a pas donné son adresse"
+
+#: scripts/assistant_chat.gd
+msgid "The assistant can't be reached (error %d)."
+msgstr "L'assistant est inaccessible (erreur %d)."
+
+#: scripts/assistant_chat.gd
+msgid "This flowsheet's conversation continues here (%d messages before)."
+msgstr "La conversation de ce schéma de procédé continue ici (%d messages auparavant)."
+
+#: scripts/assistant_chat.gd
+msgid "Tool: %s"
+msgstr "Outil: %s"
+
+#: scripts/assistant_chat.gd
+msgid "Running %s..."
+msgstr "Exécution de %s..."
+
+#: scripts/assistant_chat.gd
+msgid "Save %s to %s?"
+msgstr "Enregistrer %s dans %s?"
+
+#: scripts/assistant_chat.gd
+msgid "a file"
+msgstr "un fichier"
+
+#: scripts/assistant_chat.gd
+msgid "The assistant failed."
+msgstr "L'assistant a échoué."
+
+#: scripts/assistant_chat.gd
+msgid "[b]You:[/b] %s"
+msgstr "[b]Vous:[/b] %s"
+
+#: scripts/assistant_chat.gd
+msgid "The assistant is still answering; Stop ends the answer."
+msgstr "L'assistant est encore en train de répondre; Arrêter met fin à la réponse."
+
+#: scripts/assistant_chat.gd
+msgid "The assistant didn't accept the connection."
+msgstr "L'assistant n'a pas accepté la connexion."
+
+#: scripts/assistant_chat.gd
+msgid "The connection to the assistant closed; the next question opens it again."
+msgstr "La connexion à l'assistant a été fermée ; la prochaine question la rouvrira."
+
+#: scripts/assistant_chat.gd scripts/field_station.gd
+msgid "Stopped."
+msgstr "Arrêté."
+
+#: scripts/assistant_chat.gd
+msgid "Saved."
+msgstr "Enregistré."
+
+#: scripts/assistant_chat.gd
+msgid "Not saved."
+msgstr "Non enregistré."
+
+#: scripts/assistant_chat.gd
+msgid "Thinking..."
+msgstr "Réflexion..."
+
+#: scripts/assistant_chat.gd
+msgid "Writing..."
+msgstr "Rédaction..."
+
+#: scripts/assistant_chat.gd
+msgid "The assistant asks before it saves a file."
+msgstr "L'assistant demande avant d'enregistrer un fichier."
+
+#: scripts/assistant_chat.gd
+msgid "Starting the assistant in DWSIM..."
+msgstr "Démarrage de l'assistant dans DWSIM..."
+
+#: scripts/assistant_chat.gd
+msgid "Connecting to the assistant..."
+msgstr "Connexion à l'assistant..."
+
+#: scripts/assistant_chat.gd
+msgid "Ready."
+msgstr "Prêt."
+
+#: scripts/assistant_chat.gd
+msgid "DWSIM Assistant"
+msgstr "Assistant DWSIM"
+
+#: scripts/assistant_chat.gd
+msgid "Open in DWSIM"
+msgstr "Ouvrir dans DWSIM"
+
+#: scripts/assistant_chat.gd
+msgid "Opens the assistant's page in the DWSIM window with a question about the selection, for a long answer, a report or a file."
+msgstr "Ouvre la page de l'assistant dans la fenêtre de DWSIM avec une question sur la sélection, pour une réponse longue, un rapport ou un fichier."
+
+#: scripts/assistant_chat.gd scripts/cloud_bridge.gd scripts/cloud_check.gd scripts/cloud_tools.gd scripts/main.gd scripts/model_review.gd
+msgid "Close"
+msgstr "Fermer"
+
+#: scripts/assistant_chat.gd
+msgid "Closes the panel (F12 opens it again); the conversation stays."
+msgstr "Ferme le panneau (F12 le rouvre) ; la conversation est conservée."
+
+#: scripts/assistant_chat.gd scripts/site_builder.gd
+msgid "Save"
+msgstr "Enregistrer"
+
+#: scripts/assistant_chat.gd
+msgid "Don't save"
+msgstr "Ne pas enregistrer"
+
+#: scripts/assistant_chat.gd
+msgid "Ask about the plant, then Enter (Esc leaves the box)"
+msgstr "Posez une question sur l'installation, puis Enter (Esc quitte la zone)"
+
+#: scripts/assistant_chat.gd scripts/twin3d.gd
+msgid "Send"
+msgstr "Envoyer"
+
+#: scripts/assistant_chat.gd scripts/field_station.gd
+msgid "Stop"
+msgstr "Arrêter"
+
+#: scripts/build_tools.gd
+msgid "Search: %s"
+msgstr "Recherche: %s"
+
+#: scripts/build_tools.gd
+msgid "Click on the ground to place the %s (Esc cancels)."
+msgstr "Cliquez sur le sol pour placer l'élément %s (Esc annule)."
+
+#: scripts/build_tools.gd
+msgid "Now click the other nozzle, or the ground for a product stream (Esc cancels)."
+msgstr "Cliquez maintenant sur l'autre piquage, ou sur le sol pour un courant de produit (Esc annule)."
+
+#: scripts/build_tools.gd
+msgid "Now click the other nozzle, or the ground for a feed stream (Esc cancels)."
+msgstr "Cliquez maintenant sur l'autre piquage, ou sur le sol pour un courant d'alimentation (Esc annule)."
+
+#: scripts/build_tools.gd
+msgid "Click a nozzle to start a connection."
+msgstr "Cliquez sur un piquage pour commencer une connexion."
+
+#: scripts/build_tools.gd
+msgid "That nozzle already carries a stream."
+msgstr "Ce piquage porte déjà un courant."
+
+#: scripts/build_tools.gd
+msgid "Join an outlet to a free inlet of another item, material to material, energy to energy."
+msgstr "Reliez une sortie à une entrée libre d'un autre élément, matière avec matière, énergie avec énergie."
+
+#: scripts/build_tools.gd scripts/command_search.gd
+msgid "Nothing matches the search."
+msgstr "La recherche n'a donné aucun résultat."
+
+#: scripts/build_tools.gd
+msgid "Click a nozzle (green: outlet, blue: inlet, orange: energy), then another nozzle, or the ground for a feed or a product stream."
+msgstr "Cliquez sur un piquage (vert: sortie, bleu: entrée, orange: énergie), puis sur un autre piquage, ou sur le sol pour un courant d'alimentation ou de produit."
+
+#: scripts/cloud_bridge.gd
+msgid "a fitted shape"
+msgstr "une forme ajustée"
+
+#: scripts/cloud_bridge.gd
+msgid "Find plant has not run on this cloud yet, so there is not a line to take. The button is in Settings, on the row of the point cloud."
+msgstr "Trouver l'installation n'a pas encore été exécuté sur ce nuage, il n'y a donc pas de ligne à utiliser. Le bouton se trouve dans Paramètres, sur la ligne du nuage de points."
+
+#: scripts/cloud_bridge.gd
+msgid "The extraction did not find a line in this cloud."
+msgstr "L'extraction n'a trouvé aucune ligne dans ce nuage."
+
+#: scripts/cloud_bridge.gd
+msgid "[b]%.2f m[/b] of %s, %.2f m of rise"
+msgstr "[b]%.2f m[/b] de %s, dénivelé de %.2f m"
+
+#: scripts/cloud_bridge.gd
+msgid "and"
+msgstr "et"
+
+#: scripts/cloud_bridge.gd
+msgid "elbow of 90°"
+msgstr "coude à 90°"
+
+#: scripts/cloud_bridge.gd
+msgid "elbows of 90°"
+msgstr "coudes à 90°"
+
+#: scripts/cloud_bridge.gd
+msgid "elbow of 45°"
+msgstr "coude à 45°"
+
+#: scripts/cloud_bridge.gd
+msgid "elbows of 45°"
+msgstr "coudes à 45°"
+
+#: scripts/cloud_bridge.gd
+msgid "reducer"
+msgstr "réduction"
+
+#: scripts/cloud_bridge.gd
+msgid "reducers"
+msgstr "réductions"
+
+#: scripts/cloud_bridge.gd
+msgid "tee"
+msgstr "té"
+
+#: scripts/cloud_bridge.gd
+msgid "tees"
+msgstr "tés"
+
+#: scripts/cloud_bridge.gd
+msgid "It joins %s and %s, as %s does in the flowsheet."
+msgstr "Elle relie %s et %s, comme %s dans le schéma de procédé."
+
+#: scripts/cloud_bridge.gd
+msgid "%s has now %.2f m, %.2f m of rise and %.1f mm inside."
+msgstr "%s a maintenant %.2f m, %.2f m de dénivelé et %.1f mm de diamètre intérieur."
+
+#: scripts/cloud_bridge.gd
+msgid "Its ends do not reach a piece of equipment of the scan."
+msgstr "Ses extrémités n'atteignent aucun équipement du scan."
+
+#: scripts/cloud_bridge.gd
+msgid "It reaches %s; the flowsheet does not join the same two objects."
+msgstr "Elle atteint %s ; le schéma de procédé ne relie pas ces deux mêmes objets."
+
+#: scripts/cloud_bridge.gd
+msgid "fills it"
+msgstr "reçoit le profil"
+
+#: scripts/cloud_bridge.gd
+msgid "a new Pipe Segment in its place"
+msgstr "un nouveau segment de conduite à sa place"
+
+#: scripts/cloud_bridge.gd scripts/cloud_check.gd scripts/cloud_tools.gd
+msgid "Import a point cloud first."
+msgstr "Importez d'abord un nuage de points."
+
+#: scripts/cloud_bridge.gd
+msgid "Open the 3D window from DWSIM to compare a point cloud with the simulation."
+msgstr "Ouvrez la fenêtre 3D depuis DWSIM pour comparer un nuage de points avec la simulation."
+
+#: scripts/cloud_bridge.gd
+msgid "Select one stream or one Pipe Segment of the flowsheet first."
+msgstr "Sélectionnez d'abord un courant ou un segment de conduite du schéma de procédé."
+
+#: scripts/cloud_bridge.gd
+msgid "Tick the quantities the object takes from the field first."
+msgstr "Cochez d'abord les grandeurs que l'objet reçoit du terrain."
+
+#: scripts/cloud_bridge.gd
+msgid "Closes the comparison."
+msgstr "Ferme la comparaison."
+
+#: scripts/cloud_bridge.gd scripts/cloud_tools.gd
+msgid "Apply"
+msgstr "Appliquer"
+
+#: scripts/cloud_bridge.gd
+msgid "Writes the profile of the line to the Pipe Segment (Ctrl+Z takes it back). Its sections take the place of the ones the Pipe Segment has."
+msgstr "Écrit le profil de la ligne dans le segment de conduite (Ctrl+Z l'annule). Les tronçons de la ligne remplacent ceux du segment de conduite."
+
+#: scripts/cloud_bridge.gd
+msgid "Write"
+msgstr "Écrire"
+
+#: scripts/cloud_bridge.gd
+msgid "Gives the object the field values of the quantities ticked (Ctrl+Z takes it back). The others keep what the simulation has."
+msgstr "Donne à l'objet les valeurs de terrain des grandeurs cochées (Ctrl+Z l'annule). Les autres grandeurs gardent la valeur de la simulation."
+
+#: scripts/cloud_bridge.gd
+msgid "Line"
+msgstr "Ligne"
+
+#: scripts/cloud_bridge.gd
+msgid "Schedule"
+msgstr "Planification"
+
+#: scripts/cloud_bridge.gd scripts/cloud_tools.gd scripts/dock.gd scripts/main.gd
+msgid "Insulation"
+msgstr "Isolation"
+
+#: scripts/cloud_bridge.gd
+msgid "Goes to"
+msgstr "Destination"
+
+#: scripts/cloud_bridge.gd
+msgid "Object"
+msgstr "Objet"
+
+#: scripts/cloud_bridge.gd
+msgid "From the field to the simulation"
+msgstr "Du terrain vers la simulation"
+
+#: scripts/cloud_bridge.gd
+msgid "The lines Find plant made of the pipes of the cloud. A line that joins two pieces of equipment the flowsheet also joins comes first, with the object its profile would go to."
+msgstr "Les lignes que Trouver l'installation a construites à partir des tuyauteries du nuage. Si une ligne relie deux équipements également reliés dans le schéma de procédé, elle apparaît en premier, avec l'objet qui recevrait son profil."
+
+#: scripts/cloud_bridge.gd
+msgid "The schedule of the pipe. The scan only sees the outside of the pipe, so the wall, and with it the inside diameter, comes from the schedule chosen here."
+msgstr "Le schedule du tube. Le scan voit seulement l'extérieur du tube ; la paroi, et avec elle le diamètre intérieur, vient donc du schedule choisi ici."
+
+#: scripts/cloud_bridge.gd
+msgid "The Pipe Segment that takes the profile. A stream takes a new Pipe Segment in its place: the stream feeds it, and a new stream goes on from it."
+msgstr "Le segment de conduite qui reçoit le profil. Si c'est un courant, un nouveau segment de conduite prend sa place: le courant l'alimente, et un nouveau courant en sort."
+
+#: scripts/cloud_bridge.gd
+msgid "The objects of the flowsheet that a piece of equipment of the scan stands for."
+msgstr "Les objets du schéma de procédé qu'un équipement du scan représente."
+
+#: scripts/cloud_bridge.gd
+msgid "The selected stream or Pipe Segment"
+msgstr "Le courant ou le segment de conduite sélectionné"
+
+#: scripts/cloud_bridge.gd
+msgid "An object appears here once a piece of equipment of the scan stands for it: accept it in the review of the plant model, or give it a fitted shape in Measure."
+msgstr "Un objet apparaît ici dès qu'un équipement du scan le représente: acceptez-le dans la revue du modèle de l'installation, ou donnez-lui une forme ajustée dans Mesurer."
+
+#: scripts/cloud_bridge.gd scripts/main.gd
+msgid "Simulation"
+msgstr "Simulation"
+
+#: scripts/cloud_bridge.gd
+msgid "Field"
+msgstr "Terrain"
+
+#: scripts/cloud_bridge.gd
+msgid "Take"
+msgstr "Reprendre"
+
+#: scripts/cloud_bridge.gd
+msgid "Ticked, Write gives the object the field value of this quantity."
+msgstr "Si la case est cochée, Écrire donne à l'objet la valeur de terrain de cette grandeur."
+
+#: scripts/cloud_bridge.gd
+msgid "known"
+msgstr "connue"
+
+#: scripts/cloud_bridge.gd
+msgid "Ticked, the thickness beside it is taken off the measured diameter before the nominal size is read. Unticked, DWSIM reads the insulation from the measure itself."
+msgstr "Si la case est cochée, l'épaisseur indiquée à côté est retirée du diamètre mesuré avant la lecture du diamètre nominal. Si elle est décochée, DWSIM déduit le calorifuge de la mesure elle-même."
+
+#: scripts/cloud_bridge.gd
+msgid "The thickness of the insulation on the line. The scan measures the outside of the insulation."
+msgstr "L'épaisseur du calorifuge sur la ligne. Le scan mesure l'extérieur du calorifuge."
+
+#: scripts/cloud_bridge.gd
+msgid "the fluid goes from the end of the line to its start"
+msgstr "le fluide va de la fin de la ligne vers son début"
+
+#: scripts/cloud_bridge.gd
+msgid "A scan does not say which way the fluid goes. DWSIM takes the way of the flowsheet when it knows the two ends; turn the line round here when it does not."
+msgstr "Un scan n'indique pas le sens d'écoulement du fluide. DWSIM prend le sens du schéma de procédé lorsqu'il connaît les deux extrémités ; s'il ne les connaît pas, inversez la ligne ici."
+
+#: scripts/cloud_bridge.gd
+msgid "Diameter"
+msgstr "Diamètre"
+
+#: scripts/cloud_bridge.gd
+msgid "Length"
+msgstr "Longueur"
+
+#: scripts/cloud_bridge.gd
+msgid "Orientation"
+msgstr "Orientation"
+
+#: scripts/cloud_bridge.gd scripts/layout_editor.gd
+msgid "Elevation"
+msgstr "Élévation"
+
+#: scripts/cloud_check.gd
+msgid "A point cloud takes %d hidden volumes at most; restore one first."
+msgstr "Un nuage de points accepte au plus %d volumes masqués ; restaurez-en d'abord un."
+
+#: scripts/cloud_check.gd
+msgid "line"
+msgstr "ligne"
+
+#: scripts/cloud_check.gd scripts/model_review.gd scripts/plant_model.gd
+msgid "equipment"
+msgstr "équipement"
+
+#: scripts/cloud_check.gd
+msgid "%s (%s): %d points inside, up to %d mm deep"
+msgstr "%s (%s): %d points à l'intérieur, jusqu'à %d mm de profondeur"
+
+#: scripts/cloud_check.gd scripts/point_cloud.gd
+msgid "%s (%s points)"
+msgstr "%s (%s points)"
+
+#: scripts/cloud_check.gd
+msgid "Open the 3D window from DWSIM to check the plant against a point cloud."
+msgstr "Ouvrez la fenêtre 3D depuis DWSIM pour vérifier l'installation par rapport à un nuage de points."
+
+#: scripts/cloud_check.gd
+msgid "Turn the clip box on and put it round what is to be hidden (Settings, Clip box)."
+msgstr "Activez la boîte de découpe et placez-la autour de ce qui doit être masqué (Paramètres, Boîte de découpe)."
+
+#: scripts/cloud_check.gd scripts/main.gd
+msgid "A screen of the control room looks; the field operator walks the plant."
+msgstr "Un écran de la salle de contrôle observe seulement ; c'est l'opérateur extérieur qui parcourt l'installation."
+
+#: scripts/cloud_check.gd
+msgid "Closes the checks of the plant against its scan."
+msgstr "Ferme les vérifications de l'installation par rapport à son scan."
+
+#: scripts/cloud_check.gd
+msgid "Restore"
+msgstr "Restaurer"
+
+#: scripts/cloud_check.gd
+msgid "Shows the points of the volume picked beside again (Ctrl+Z takes it back)."
+msgstr "Affiche à nouveau les points du volume choisi à côté (Ctrl+Z l'annule)."
+
+#: scripts/cloud_check.gd
+msgid "Hide the clip box"
+msgstr "Masquer la boîte de découpe"
+
+#: scripts/cloud_check.gd
+msgid "Hides the points of the cloud inside the clip box: what was demolished, or what stands in the way of what is checked (Ctrl+Z takes it back). Put the clip box round it first, in Settings; the cuts by height bound it above and below."
+msgstr "Masque les points du nuage à l'intérieur de la boîte de découpe: ce qui a été démoli, ou ce qui gêne la vérification (Ctrl+Z l'annule). Placez d'abord la boîte de découpe autour, dans Paramètres ; les coupes en hauteur la limitent en haut et en bas."
+
+#: scripts/cloud_check.gd
+msgid "Restore all"
+msgstr "Tout restaurer"
+
+#: scripts/cloud_check.gd
+msgid "Shows the points of every hidden volume of the cloud again (Ctrl+Z takes it back)."
+msgstr "Affiche à nouveau les points de tous les volumes masqués du nuage (Ctrl+Z l'annule)."
+
+#: scripts/cloud_check.gd
+msgid "Compare"
+msgstr "Comparer"
+
+#: scripts/cloud_check.gd
+msgid "DWSIM measures the distance of every point of the cloud to the reference and keeps it beside the cache of the cloud; the cloud is then coloured by it (Cloud colour, Deviation). The simulation is not changed."
+msgstr "DWSIM mesure la distance de chaque point du nuage à la référence et la conserve à côté du cache du nuage ; le nuage est ensuite coloré selon cette distance (Couleur du nuage, Écart). La simulation n'est pas modifiée."
+
+#: scripts/cloud_check.gd scripts/model_review.gd
+msgid "Clear"
+msgstr "Effacer"
+
+#: scripts/cloud_check.gd
+msgid "Takes the deviation map of the cloud away."
+msgstr "Supprime la carte des écarts du nuage."
+
+#: scripts/cloud_check.gd
+msgid "Check clashes"
+msgstr "Vérifier les collisions"
+
+#: scripts/cloud_check.gd
+msgid "Tests the new equipment and lines of the flowsheet against the clouds on show: the equipment the scan did not see, and the lines that start or end at one of them. The points of the hidden volumes are left out."
+msgstr "Teste les nouveaux équipements et lignes du schéma de procédé par rapport aux nuages affichés: les équipements que le scan n'a pas vus, et les lignes qui commencent ou finissent sur l'un d'eux. Les points des volumes masqués sont ignorés."
+
+#: scripts/cloud_check.gd
+msgid "Go"
+msgstr "Aller"
+
+#: scripts/cloud_check.gd
+msgid "Takes the view to the place where the scanner stood."
+msgstr "Amène la vue à l'endroit où se trouvait le scanner."
+
+#: scripts/cloud_check.gd
+msgid "Walk"
+msgstr "Marcher"
+
+#: scripts/cloud_check.gd
+msgid "The field operator starts from the place where the scanner stood, and sees the plant as the scan saw it."
+msgstr "L'opérateur extérieur part de l'endroit où se trouvait le scanner et voit l'installation comme le scan l'a vue."
+
+#: scripts/cloud_check.gd
+msgid "Hidden"
+msgstr "Masqués"
+
+#: scripts/cloud_check.gd
+msgid "Compare with"
+msgstr "Comparer avec"
+
+#: scripts/cloud_check.gd
+msgid "Range"
+msgstr "Plage"
+
+#: scripts/cloud_check.gd
+msgid "Tolerance"
+msgstr "Tolérance"
+
+#: scripts/cloud_check.gd
+msgid "Scan"
+msgstr "Scan"
+
+#: scripts/cloud_check.gd
+msgid "Existing plant"
+msgstr "Installation existante"
+
+#: scripts/cloud_check.gd
+msgid "The new equipment and lines of the flowsheet have not been tested yet."
+msgstr "Les nouveaux équipements et lignes du schéma de procédé n'ont pas encore été testés."
+
+#: scripts/cloud_check.gd
+msgid "The volumes of the picked cloud whose points are left out: of the drawing, of the clicks, of the clash list and of the deviation map. The flowsheet keeps them with the cloud."
+msgstr "Les volumes du nuage choisi dont les points sont exclus: du dessin, des clics, de la liste des collisions et de la carte des écarts. Le schéma de procédé les conserve avec le nuage."
+
+#: scripts/cloud_check.gd
+msgid "What the cloud is measured against: the solids of the equipment and the lines of the flowsheet, or the triangles of the plant model the flowsheet has."
+msgstr "La référence de mesure du nuage: les solides des équipements et les lignes du schéma de procédé, ou les triangles du modèle de l'installation que contient le schéma de procédé."
+
+#: scripts/cloud_check.gd
+msgid "The places where the scanner stood, when the file of the cloud says them (an E57 with the pose of each scan, a PTX)."
+msgstr "Les endroits où se trouvait le scanner, lorsque le fichier du nuage les indique (un E57 avec la pose de chaque scan, un PTX)."
+
+#: scripts/cloud_check.gd
+msgid "The distance the colours go over: blue on the reference, red at this distance from it. A point farther than this is grey."
+msgstr "La distance couverte par les couleurs: bleu sur la référence, rouge à cette distance de celle-ci. Si un point est plus éloigné, il est gris."
+
+#: scripts/cloud_check.gd
+msgid "A point of the cloud counts when it lies deeper than this under the surface of an object, so that what touches the plant (a support on the ground, a nozzle on a shell) is not a clash."
+msgstr "Un point du nuage compte lorsqu'il se trouve plus profond que cette valeur sous la surface d'un objet, afin que ce qui touche l'installation (un support au sol, un piquage sur une virole) ne soit pas une collision."
+
+#: scripts/cloud_check.gd scripts/environment.gd
+msgid "None"
+msgstr "Aucune"
+
+#: scripts/cloud_check.gd
+msgid "The file does not say"
+msgstr "Le fichier ne l'indique pas"
+
+#: scripts/cloud_check.gd
+msgid "Flowsheet"
+msgstr "Schéma de procédé"
+
+#: scripts/cloud_check.gd scripts/plant_model.gd
+msgid "Plant model"
+msgstr "Modèle de l'installation"
+
+#: scripts/cloud_check.gd
+msgid "Testing the new equipment and lines against the cloud..."
+msgstr "Test des nouveaux équipements et lignes par rapport au nuage..."
+
+#: scripts/cloud_check.gd
+msgid "The cloud does not have a deviation map yet."
+msgstr "Le nuage n'a pas encore de carte des écarts."
+
+#: scripts/cloud_check.gd
+msgid "The objects with points of the cloud inside them, the one with the most points first. A click takes the view there."
+msgstr "Les objets qui contiennent des points du nuage, celui qui en a le plus en premier. Un clic y amène la vue."
+
+#: scripts/cloud_tools.gd
+msgid "DWSIM could not fit the shape."
+msgstr "DWSIM n'a pas pu ajuster la forme."
+
+#: scripts/cloud_tools.gd
+msgid "outside the sizes of the table"
+msgstr "hors des tailles du tableau"
+
+#: scripts/cloud_tools.gd
+msgid "between %s and %s"
+msgstr "entre %s et %s"
+
+#: scripts/cloud_tools.gd
+msgid "Outside diameter [b]%s[/b]"
+msgstr "Diamètre extérieur [b]%s[/b]"
+
+#: scripts/cloud_tools.gd
+msgid "Between nominal sizes: insulated? [b]%s[/b]"
+msgstr "Entre deux diamètres nominaux: calorifugé ? [b]%s[/b]"
+
+#: scripts/cloud_tools.gd
+msgid "or %s"
+msgstr "ou %s"
+
+#: scripts/cloud_tools.gd
+msgid "Nominal size [b]%s[/b]"
+msgstr "Diamètre nominal [b]%s[/b]"
+
+#: scripts/cloud_tools.gd
+msgid "Length [b]%s[/b]"
+msgstr "Longueur [b]%s[/b]"
+
+#: scripts/cloud_tools.gd
+msgid "Upright, %.1f° from the vertical, from %s to %s"
+msgstr "Vertical, %.1f° par rapport à la verticale, de %s à %s"
+
+#: scripts/cloud_tools.gd
+msgid "Lying, %.1f° from the horizontal, axis at %s"
+msgstr "Horizontal, %.1f° par rapport à l'horizontale, axe à %s"
+
+#: scripts/cloud_tools.gd
+msgid "Fit within %.1f mm over %d points, %d %% of the turn seen"
+msgstr "Ajustement à %.1f mm près sur %d points, %d %% du tour visible"
+
+#: scripts/cloud_tools.gd
+msgid "Length along the centre line [b]%s[/b]"
+msgstr "Longueur le long de l'axe [b]%s[/b]"
+
+#: scripts/cloud_tools.gd
+msgid "%d straight runs, %d bends"
+msgstr "%d tronçons droits, %d coudes"
+
+#: scripts/cloud_tools.gd
+msgid "From %s to %s of elevation"
+msgstr "De %s à %s d'élévation"
+
+#: scripts/cloud_tools.gd
+msgid "Elevation [b]%s[/b]"
+msgstr "Élévation [b]%s[/b]"
+
+#: scripts/cloud_tools.gd
+msgid "Tilt %.2f° from the horizontal"
+msgstr "Inclinaison de %.2f° par rapport à l'horizontale"
+
+#: scripts/cloud_tools.gd
+msgid "Fit within %.1f mm over %d points, %s round the click"
+msgstr "Ajustement à %.1f mm près sur %d points, %s autour du clic"
+
+#: scripts/cloud_tools.gd
+msgid "Diameter [b]%s[/b]"
+msgstr "Diamètre [b]%s[/b]"
+
+#: scripts/cloud_tools.gd
+msgid "Centre east %s, north %s, elevation %s"
+msgstr "Centre à l'est %s, au nord %s, à l'élévation %s"
+
+#: scripts/cloud_tools.gd
+msgid "Fit within %.1f mm over %d points"
+msgstr "Ajustement à %.1f mm près sur %d points"
+
+#: scripts/cloud_tools.gd
+msgid "East %s, north %s"
+msgstr "Est %s, nord %s"
+
+#: scripts/cloud_tools.gd
+msgid "Distance [b]%s[/b]"
+msgstr "Distance [b]%s[/b]"
+
+#: scripts/cloud_tools.gd
+msgid "On the plan %s"
+msgstr "En plan %s"
+
+#: scripts/cloud_tools.gd
+msgid "Height difference [b]%s%s[/b]"
+msgstr "Différence de hauteur [b]%s%s[/b]"
+
+#: scripts/cloud_tools.gd
+msgid "Angle [b]%.1f°[/b]"
+msgstr "Angle [b]%.1f°[/b]"
+
+#: scripts/cloud_tools.gd
+msgid "Legs of %s and %s"
+msgstr "Côtés de %s et %s"
+
+#: scripts/cloud_tools.gd
+msgid "%d of %d points. Esc starts again."
+msgstr "%d sur %d points. Esc recommence."
+
+#: scripts/cloud_tools.gd
+msgid "bare pipe %s"
+msgstr "tube nu %s"
+
+#: scripts/cloud_tools.gd
+msgid "DWSIM did not answer."
+msgstr "DWSIM n'a pas répondu."
+
+#: scripts/cloud_tools.gd
+msgid "Open the 3D window from DWSIM to measure on a point cloud."
+msgstr "Ouvrez la fenêtre 3D depuis DWSIM pour mesurer sur un nuage de points."
+
+#: scripts/cloud_tools.gd
+msgid "The click did not land on a point of the cloud."
+msgstr "Le clic n'est pas tombé sur un point du nuage."
+
+#: scripts/cloud_tools.gd
+msgid "Select one object of the flowsheet first."
+msgstr "Sélectionnez d'abord un objet du schéma de procédé."
+
+#: scripts/cloud_tools.gd
+msgid "Leaves the measuring (Esc)."
+msgstr "Quitte la mesure (Esc)."
+
+#: scripts/cloud_tools.gd
+msgid "Create"
+msgstr "Créer"
+
+#: scripts/cloud_tools.gd
+msgid "Adds the unit operation to the flowsheet where the shape stands, with its diameter and length (Ctrl+Z takes it back)."
+msgstr "Ajoute l'opération unitaire au schéma de procédé à l'emplacement de la forme, avec son diamètre et sa longueur (Ctrl+Z l'annule)."
+
+#: scripts/cloud_tools.gd
+msgid "Give to the selected object"
+msgstr "Appliquer à l'objet sélectionné"
+
+#: scripts/cloud_tools.gd
+msgid "The selected object of the flowsheet takes the place and the size of the measured shape."
+msgstr "L'objet sélectionné du schéma de procédé prend la position et la taille de la forme mesurée."
+
+#: scripts/cloud_tools.gd
+msgid "Put this height at zero"
+msgstr "Mettre cette hauteur à zéro"
+
+#: scripts/cloud_tools.gd
+msgid "Moves the point cloud up or down so that what was measured is at the elevation zero of the plant."
+msgstr "Déplace le nuage de points vers le haut ou vers le bas pour que ce qui a été mesuré soit à l'élévation zéro de l'installation."
+
+#: scripts/cloud_tools.gd
+msgid "Moves and turns the point cloud (Ctrl+Z takes it back)."
+msgstr "Déplace et tourne le nuage de points (Ctrl+Z l'annule)."
+
+#: scripts/cloud_tools.gd
+msgid "Tool"
+msgstr "Outil"
+
+#: scripts/cloud_tools.gd
+msgid "Where the cloud stands in the plant"
+msgstr "Position du nuage dans l'installation"
+
+#: scripts/cloud_tools.gd
+msgid "East"
+msgstr "Est"
+
+#: scripts/cloud_tools.gd
+msgid "North"
+msgstr "Nord"
+
+#: scripts/cloud_tools.gd
+msgid "Up"
+msgstr "Haut"
+
+#: scripts/cloud_tools.gd
+msgid "Turn"
+msgstr "Rotation"
+
+#: scripts/cloud_tools.gd
+msgid "of the cloud picked in Settings"
+msgstr "du nuage choisi dans Paramètres"
+
+#: scripts/cloud_tools.gd
+msgid "The thickness of the insulation on the line. The scan measures the outside of the insulation, so the bare pipe is that much smaller on each side."
+msgstr "L'épaisseur du calorifuge sur la ligne. Le scan mesure l'extérieur du calorifuge, le tube nu est donc plus petit d'autant de chaque côté."
+
+#: scripts/cloud_tools.gd
+msgid "The move of the cloud to the east."
+msgstr "Le déplacement du nuage vers l'est."
+
+#: scripts/cloud_tools.gd
+msgid "The move of the cloud to the north."
+msgstr "Le déplacement du nuage vers le nord."
+
+#: scripts/cloud_tools.gd
+msgid "The move of the cloud upward."
+msgstr "Le déplacement du nuage vers le haut."
+
+#: scripts/cloud_tools.gd
+msgid "The turn of the cloud about the vertical, anticlockwise seen from above."
+msgstr "La rotation du nuage autour de la verticale, dans le sens antihoraire vu de dessus."
+
+#: scripts/cloud_tools.gd
+msgid "Looking in the cloud..."
+msgstr "Recherche dans le nuage..."
+
+#: scripts/cloud_tools.gd
+msgid "Measure on the point cloud"
+msgstr "Mesurer sur le nuage de points"
+
+#: scripts/cloud_tools.gd
+msgid "The kind of unit operation the measured shape becomes."
+msgstr "Le type d'opération unitaire que devient la forme mesurée."
+
+#: scripts/cloud_tools.gd
+msgid "Point"
+msgstr "Point"
+
+#: scripts/cloud_tools.gd
+msgid "Click on a point for its place and elevation."
+msgstr "Cliquez sur un point pour voir sa position et son élévation."
+
+#: scripts/cloud_tools.gd
+msgid "Distance"
+msgstr "Distance"
+
+#: scripts/cloud_tools.gd
+msgid "Click on two points for the distance and the height difference."
+msgstr "Cliquez sur deux points pour voir la distance et la différence de hauteur."
+
+#: scripts/cloud_tools.gd
+msgid "Angle"
+msgstr "Angle"
+
+#: scripts/cloud_tools.gd
+msgid "Click on three points for the angle at the second one."
+msgstr "Cliquez sur trois points pour voir l'angle au deuxième."
+
+#: scripts/cloud_tools.gd
+msgid "Pipe or shell"
+msgstr "Tube ou virole"
+
+#: scripts/cloud_tools.gd
+msgid "Click on the side of a pipe or of a vessel for its diameter and length."
+msgstr "Cliquez sur le côté d'un tube ou d'un appareil pour voir son diamètre et sa longueur."
+
+#: scripts/cloud_tools.gd
+msgid "Follow line"
+msgstr "Suivre la ligne"
+
+#: scripts/cloud_tools.gd
+msgid "Click on a straight stretch of a pipe to follow it through its bends."
+msgstr "Cliquez sur un tronçon droit d'un tube pour le suivre à travers ses coudes."
+
+#: scripts/cloud_tools.gd
+msgid "Plane"
+msgstr "Plan"
+
+#: scripts/cloud_tools.gd
+msgid "Click on a floor, a wall or a plate for its elevation and tilt."
+msgstr "Cliquez sur un sol, un mur ou une tôle pour voir son élévation et son inclinaison."
+
+#: scripts/cloud_tools.gd
+msgid "Sphere"
+msgstr "Sphère"
+
+#: scripts/cloud_tools.gd
+msgid "Click on a spherical tank or on a head for its diameter."
+msgstr "Cliquez sur un réservoir sphérique ou sur un fond pour voir son diamètre."
+
+#: scripts/cloud_tools.gd
+msgid "Separator vessel"
+msgstr "Ballon séparateur"
+
+#: scripts/cloud_tools.gd
+msgid "Tank"
+msgstr "Réservoir"
+
+#: scripts/cloud_tools.gd
+msgid "Distillation column"
+msgstr "Colonne de distillation"
+
+#: scripts/cloud_tools.gd
+msgid "Absorption column"
+msgstr "Colonne d'absorption"
+
+#: scripts/command_search.gd
+msgid "Left bar"
+msgstr "Barre de gauche"
+
+#: scripts/command_search.gd
+msgid "Bottom row"
+msgstr "Barre du bas"
+
+#: scripts/command_search.gd
+msgid "%s, menu"
+msgstr "%s, menu"
+
+#: scripts/command_search.gd
+msgid "Place %s"
+msgstr "Placer %s"
+
+#: scripts/command_search.gd
+msgid "Equipment, %s"
+msgstr "Équipements, %s"
+
+#: scripts/command_search.gd
+msgid "Line on the plant"
+msgstr "Ligne sur l'installation"
+
+#: scripts/command_search.gd
+msgid "On the plant"
+msgstr "Sur l'installation"
+
+#: scripts/command_search.gd
+msgid "(edit mode)"
+msgstr "(mode édition)"
+
+#: scripts/command_search.gd scripts/main.gd
+msgid "Simulation mode: the layout is locked. Press F3 to edit it."
+msgstr "Mode simulation: l'implantation est verrouillée. Appuyez sur F3 pour la modifier."
+
+#: scripts/command_search.gd
+msgid "Search commands, equipment and tags"
+msgstr "Rechercher des commandes, des équipements et des repères"
+
+#: scripts/control_room.gd
+msgid "CONTROL ROOM"
+msgstr "SALLE DE CONTRÔLE"
+
+#: scripts/crew.gd
+msgid "Engineer %d"
+msgstr "Ingénieur %d"
+
+#: scripts/crew.gd
+msgid "Operator %d"
+msgstr "Opérateur %d"
+
+#: scripts/crew.gd
+msgid "%s: alarm, reported to the control room"
+msgstr "%s: alarme, signalée à la salle de contrôle"
+
+#: scripts/crew.gd
+msgid "%s: calculation error, to check"
+msgstr "%s: erreur de calcul, à vérifier"
+
+#: scripts/crew.gd
+msgid "%s: looked over, normal"
+msgstr "%s: inspecté, normal"
+
+#: scripts/crew.gd
+msgid "%s: %s, normal"
+msgstr "%s: %s, normal"
+
+#: scripts/crew.gd
+msgid "Rounds and maintenance"
+msgstr "Rondes et maintenance"
+
+#: scripts/dock.gd
+msgid "Equipment"
+msgstr "Équipement"
+
+#: scripts/dock.gd extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Site"
+msgstr "Site"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Layers"
+msgstr "Calques"
+
+#: scripts/dock.gd
+msgid "All labels"
+msgstr "Toutes les étiquettes"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Values on the plant"
+msgstr "Valeurs sur l'installation"
+
+#: scripts/dock.gd
+msgid "Live gauges and twin labels"
+msgstr "Indicateurs en direct et étiquettes du jumeau"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Pipe rack"
+msgstr "Rack de tuyauteries"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Grid"
+msgstr "Grille"
+
+#: scripts/dock.gd
+msgid "Animation"
+msgstr "Animation"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Surroundings"
+msgstr "Environs"
+
+#: scripts/dock.gd
+msgid "Night"
+msgstr "Nuit"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Next weather"
+msgstr "Météo suivante"
+
+#: scripts/dock.gd scripts/environment.gd
+msgid "Sound"
+msgstr "Son"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Edit mode"
+msgstr "Mode édition"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Selection"
+msgstr "Sélection"
+
+#: scripts/dock.gd
+msgid "Open the editor"
+msgstr "Ouvrir l'éditeur"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Frame the selection"
+msgstr "Cadrer la sélection"
+
+#: scripts/dock.gd
+msgid "Ask the DWSIM Assistant"
+msgstr "Interroger l'assistant DWSIM"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Turn the selection"
+msgstr "Tourner la sélection"
+
+#: scripts/dock.gd
+msgid "Turn it back"
+msgstr "Tourner en sens inverse"
+
+#: scripts/dock.gd
+msgid "Raise 0.5 m"
+msgstr "Monter de 0,5 m"
+
+#: scripts/dock.gd
+msgid "Lower 0.5 m"
+msgstr "Descendre de 0,5 m"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Clear the selection"
+msgstr "Effacer la sélection"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "View"
+msgstr "Vue"
+
+#: scripts/dock.gd
+msgid "Isometric, south-east"
+msgstr "Isométrique, sud-est"
+
+#: scripts/dock.gd
+msgid "Isometric, south-west"
+msgstr "Isométrique, sud-ouest"
+
+#: scripts/dock.gd
+msgid "Isometric, north-west"
+msgstr "Isométrique, nord-ouest"
+
+#: scripts/dock.gd
+msgid "Isometric, north-east"
+msgstr "Isométrique, nord-est"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Plan"
+msgstr "Vue en plan"
+
+#: scripts/dock.gd
+msgid "Front"
+msgstr "Face"
+
+#: scripts/dock.gd
+msgid "Right side"
+msgstr "Côté droit"
+
+#: scripts/dock.gd
+msgid "Turn 90 degrees left"
+msgstr "Tourner de 90 degrés à gauche"
+
+#: scripts/dock.gd
+msgid "Turn 90 degrees right"
+msgstr "Tourner de 90 degrés à droite"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Fit the plant"
+msgstr "Cadrer l'installation"
+
+#: scripts/dock.gd
+msgid "Zoom in"
+msgstr "Zoom avant"
+
+#: scripts/dock.gd
+msgid "Zoom out"
+msgstr "Zoom arrière"
+
+#: scripts/dock.gd
+msgid "Labels hidden for lack of room"
+msgstr "Étiquettes masquées faute de place"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Walk the plant (field operator)"
+msgstr "Parcourir l'installation (opérateur extérieur)"
+
+#: scripts/dock.gd
+msgid "Flyby of the plant"
+msgstr "Survol de l'installation"
+
+#: scripts/dock.gd
+msgid "Follow a person"
+msgstr "Suivre une personne"
+
+#: scripts/dock.gd
+msgid "Chat with the DWSIM Assistant"
+msgstr "Discuter avec l'Assistant DWSIM"
+
+#: scripts/dock.gd scripts/twin3d.gd
+msgid "Round from the twin"
+msgstr "Ronde du jumeau"
+
+#: scripts/dock.gd
+msgid "Fold the panels down to their titles"
+msgstr "Replier les panneaux sur leurs titres"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Search the commands, the equipment and the tags"
+msgstr "Rechercher les commandes, les équipements et les repères"
+
+#: scripts/dock.gd
+msgid "Keys and mouse"
+msgstr "Touches et souris"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Connect nozzles"
+msgstr "Connecter des piquages"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Delete the selection"
+msgstr "Supprimer la sélection"
+
+#: scripts/dock.gd
+msgid "Undo"
+msgstr "Annuler"
+
+#: scripts/dock.gd
+msgid "Redo"
+msgstr "Rétablir"
+
+#: scripts/dock.gd
+msgid "Demolish"
+msgstr "Démolir"
+
+#: scripts/dock.gd scripts/site_builder.gd
+msgid "Site budget"
+msgstr "Budget du site"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "The site around the plant"
+msgstr "Le site autour de l'installation"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Rounds and maintenance log"
+msgstr "Journal des rondes et de la maintenance"
+
+#: scripts/dock.gd
+msgid "Show or hide the bars"
+msgstr "Afficher ou masquer les barres"
+
+#: scripts/dock.gd
+msgid "Edit mode: the layout can change. Click (or F3) to lock it."
+msgstr "Mode édition: l'implantation peut changer. Cliquez (ou F3) pour la verrouiller."
+
+#: scripts/dock.gd
+msgid "Simulation mode: the layout is locked. Click (or F3) to edit it."
+msgstr "Mode simulation: l'implantation est verrouillée. Cliquez (ou F3) pour la modifier."
+
+#: scripts/dock.gd
+msgid "Edit mode only: F3 (or the lock at the bottom) unlocks the layout."
+msgstr "Mode édition uniquement: F3 (ou le cadenas en bas) déverrouille l'implantation."
+
+#: scripts/dock.gd
+msgid "Search equipment (name or function)"
+msgstr "Rechercher un équipement (nom ou fonction)"
+
+#: scripts/environment.gd
+msgid "s per unit"
+msgstr "s par unité"
+
+#: scripts/environment.gd
+msgid "Hour"
+msgstr "Heure"
+
+#: scripts/environment.gd
+msgid "Brightness"
+msgstr "Luminosité"
+
+#: scripts/environment.gd
+msgid "Contrast"
+msgstr "Contraste"
+
+#: scripts/environment.gd
+msgid "Day cycle"
+msgstr "Cycle du jour"
+
+#: scripts/environment.gd
+msgid "Weather"
+msgstr "Météo"
+
+#: scripts/environment.gd
+msgid "Quality"
+msgstr "Qualité"
+
+#: scripts/environment.gd
+msgid "Style"
+msgstr "Style"
+
+#: scripts/environment.gd
+msgid "Mascot"
+msgstr "Mascotte"
+
+#: scripts/environment.gd
+msgid "Labels"
+msgstr "Étiquettes"
+
+#: scripts/environment.gd
+msgid "HDR display"
+msgstr "Affichage HDR"
+
+#: scripts/environment.gd
+msgid "Flow"
+msgstr "Débit"
+
+#: scripts/environment.gd
+msgid "Flow speed"
+msgstr "Vitesse d'écoulement"
+
+#: scripts/environment.gd
+msgid "Flyby stop"
+msgstr "Arrêt du survol"
+
+#: scripts/environment.gd
+msgid "Makes the whole picture brighter or darker, by day and by night."
+msgstr "Rend toute l'image plus claire ou plus sombre, de jour comme de nuit."
+
+#: scripts/environment.gd
+msgid "Sets the light and dark parts of the picture further apart (more contrast) or closer together (less)."
+msgstr "Écarte les parties claires et sombres de l'image (plus de contraste) ou les rapproche (moins de contraste)."
+
+#: scripts/environment.gd
+msgid "24 h in 4 min"
+msgstr "24 h en 4 min"
+
+#: scripts/environment.gd
+msgid "Stylized draws the people and the site with low-poly models; Realistic draws the people with realistic models."
+msgstr "Stylisé dessine les personnes et le site avec des modèles low-poly ; Réaliste dessine les personnes avec des modèles réalistes."
+
+#: scripts/environment.gd
+msgid "name"
+msgstr "nom"
+
+#: scripts/environment.gd
+msgid "The name on the mascot's badge and over its house."
+msgstr "Le nom sur le badge de la mascotte et au-dessus de sa niche."
+
+#: scripts/environment.gd
+msgid "A pet that lives in a doghouse by the control room door."
+msgstr "Un animal de compagnie qui vit dans une niche près de la porte de la salle de contrôle."
+
+#: scripts/environment.gd
+msgid "PPE"
+msgstr "EPI"
+
+#: scripts/environment.gd
+msgid "A small hard hat, a high-visibility vest and a badge on its collar."
+msgstr "Un petit casque, un gilet haute visibilité et un badge sur son collier."
+
+#: scripts/environment.gd
+msgid "all (L)"
+msgstr "tous (L)"
+
+#: scripts/environment.gd
+msgid "Shows the tag of every item. When it is off, only the selected items show their tags."
+msgstr "Affiche le repère de chaque élément. Lorsque l'option est désactivée, seuls les éléments sélectionnés affichent leur repère."
+
+#: scripts/environment.gd scripts/point_cloud.gd
+msgid "on"
+msgstr "activé"
+
+#: scripts/environment.gd
+msgid "not on this display"
+msgstr "non disponible sur cet écran"
+
+#: scripts/environment.gd
+msgid "Sends the picture to the display in high dynamic range, so lamps, flames and the sun can be brighter than white."
+msgstr "Envoie l'image à l'écran en grande plage dynamique, pour que les lampes, les flammes et le soleil puissent être plus lumineux que le blanc."
+
+#: scripts/environment.gd
+msgid "Draws the flow moving along the lines, at the velocity and with the phases of each one."
+msgstr "Dessine l'écoulement le long des lignes, avec la vitesse et les phases de chacune."
+
+#: scripts/environment.gd
+msgid "How strong the flow shows over the pipes."
+msgstr "Intensité de l'écoulement affiché sur les tubes."
+
+#: scripts/environment.gd
+msgid "How fast the fastest flow of the plant moves on the screen. The other phases move in proportion to their velocities."
+msgstr "Vitesse à laquelle l'écoulement le plus rapide de l'installation se déplace à l'écran. Les autres phases se déplacent proportionnellement à leur vitesse."
+
+#: scripts/environment.gd
+msgctxt "weather"
+msgid "Clear"
+msgstr "Dégagé"
+
+#: scripts/environment.gd
+msgctxt "weather"
+msgid "Cloudy"
+msgstr "Nuageux"
+
+#: scripts/environment.gd
+msgctxt "weather"
+msgid "Rain"
+msgstr "Pluie"
+
+#: scripts/environment.gd
+msgctxt "weather"
+msgid "Storm"
+msgstr "Orage"
+
+#: scripts/environment.gd
+msgctxt "weather"
+msgid "Snow"
+msgstr "Neige"
+
+#: scripts/environment.gd
+msgctxt "weather"
+msgid "Fog"
+msgstr "Brouillard"
+
+#: scripts/environment.gd
+msgid "Low"
+msgstr "Basse"
+
+#: scripts/environment.gd
+msgid "Medium"
+msgstr "Moyenne"
+
+#: scripts/environment.gd
+msgid "High"
+msgstr "Haute"
+
+#: scripts/environment.gd
+msgid "Stylized"
+msgstr "Stylisé"
+
+#: scripts/environment.gd
+msgid "Realistic"
+msgstr "Réaliste"
+
+#: scripts/field_connect.gd
+msgid "Computer"
+msgstr "Ordinateur"
+
+#: scripts/field_connect.gd
+msgid "Screen name"
+msgstr "Nom de l'écran"
+
+#: scripts/field_connect.gd
+msgid "Your name"
+msgstr "Votre nom"
+
+#: scripts/field_connect.gd
+msgid "Password"
+msgstr "Mot de passe"
+
+#: scripts/field_connect.gd
+msgid "Control room screen"
+msgstr "Écran de salle de contrôle"
+
+#: scripts/field_connect.gd scripts/field_station.gd
+msgid "Field station"
+msgstr "Poste de terrain"
+
+#: scripts/field_connect.gd
+msgid "Connect to the simulation DWSIM runs on another computer, to watch it. Its 3D window shows the address and the password under Screens."
+msgstr "Connectez-vous à la simulation que DWSIM exécute sur un autre ordinateur, pour la suivre. Sa fenêtre 3D affiche l'adresse et le mot de passe sous Écrans."
+
+#: scripts/field_connect.gd
+msgid "Connect to the simulation the board operator runs in DWSIM. The board's 3D window shows the address and the password under Field station."
+msgstr "Connectez-vous à la simulation que l'opérateur tableau exécute dans DWSIM. La fenêtre 3D du tableau affiche l'adresse et le mot de passe sous Poste de terrain."
+
+#: scripts/field_connect.gd
+msgid "Port"
+msgstr "Port"
+
+#: scripts/field_connect.gd
+msgid "Encrypted (TLS)"
+msgstr "Chiffré (TLS)"
+
+#: scripts/field_connect.gd
+msgid "When DWSIM started them with TLS. Copy link.crt from DWSIM's computer and start this window with --tls-cert=link.crt to check its certificate too."
+msgstr "Lorsque DWSIM les a démarrés avec TLS. Copiez link.crt depuis l'ordinateur de DWSIM et lancez cette fenêtre avec --tls-cert=link.crt pour vérifier aussi son certificat."
+
+#: scripts/field_connect.gd
+msgid "Connect"
+msgstr "Se connecter"
+
+#: scripts/field_connect.gd
+msgid "Type the computer, the screen's name and the password."
+msgstr "Saisissez l'ordinateur, le nom de l'écran et le mot de passe."
+
+#: scripts/field_connect.gd
+msgid "Type the computer, your name and the password."
+msgstr "Saisissez l'ordinateur, votre nom et le mot de passe."
+
+#: scripts/field_connect.gd
+msgid "Connecting..."
+msgstr "Connexion..."
+
+#: scripts/field_mode.gd
+msgid "W A S D walk, Shift runs, E: valve or dial, T: radio, P: PPE at the door, right mouse looks, wheel zooms, Esc leaves"
+msgstr "W A S D marcher, Shift courir, E: vanne ou cadran, T: radio, P: EPI à la porte, clic droit regarder, molette zoom, Esc quitter"
+
+#: scripts/field_ops.gd
+msgid "%s bypass"
+msgstr "bypass de %s"
+
+#: scripts/field_ops.gd
+msgid "%s: %d %%   W / S turn it open or shut, E or Esc lets go"
+msgstr "%s: %d %%   W / S ouvre ou ferme, E ou Esc relâche"
+
+#: scripts/field_ops.gd
+msgid "E: read %s"
+msgstr "E: lire %s"
+
+#: scripts/field_ops.gd
+msgid "E: turn %s"
+msgstr "E: tourner %s"
+
+#: scripts/field_ops.gd
+msgid "%s: type what the gauge in the plant reads"
+msgstr "%s: saisissez ce qu'indique l'instrument sur l'installation"
+
+#: scripts/field_ops.gd
+msgid "%s: type a number"
+msgstr "%s: saisissez un nombre"
+
+#: scripts/field_ops.gd
+msgid "Value on the dial, then Enter"
+msgstr "Valeur du cadran, puis Enter"
+
+#: scripts/field_ops.gd
+msgid "Round log"
+msgstr "Journal de ronde"
+
+#: scripts/field_ops.gd
+msgid "(nothing yet)"
+msgstr "(vide pour l'instant)"
+
+#: scripts/field_ppe.gd
+msgid "H2S AREA"
+msgstr "ZONE H2S"
+
+#: scripts/field_ppe.gd
+msgid "NOISE AREA"
+msgstr "ZONE BRUIT"
+
+#: scripts/field_ppe.gd
+msgid "PPE AREA"
+msgstr "ZONE EPI"
+
+#: scripts/field_ppe.gd
+msgid "H2S area"
+msgstr "Zone H2S"
+
+#: scripts/field_ppe.gd
+msgid "Noise area"
+msgstr "Zone bruit"
+
+#: scripts/field_ppe.gd
+msgid "PPE area"
+msgstr "Zone EPI"
+
+#: scripts/field_ppe.gd
+msgid "%s: you have what it asks for"
+msgstr "%s: vous avez ce qu'elle exige"
+
+#: scripts/field_ppe.gd
+msgid "%s. Missing: %s"
+msgstr "%s. Manquant: %s"
+
+#: scripts/field_ppe.gd
+msgid "The protective equipment is changed at the control room door"
+msgstr "L'équipement de protection se change à la porte de la salle de contrôle"
+
+#: scripts/field_ppe.gd
+msgid "Protective equipment for the field"
+msgstr "Équipement de protection pour le terrain"
+
+#: scripts/field_ppe.gd
+msgid "Go out"
+msgstr "Sortir"
+
+#: scripts/field_ppe.gd
+msgid "Helmet"
+msgstr "Casque"
+
+#: scripts/field_ppe.gd
+msgid "Safety glasses"
+msgstr "Lunettes de sécurité"
+
+#: scripts/field_ppe.gd
+msgid "High-visibility vest"
+msgstr "Gilet haute visibilité"
+
+#: scripts/field_ppe.gd
+msgid "Cotton gloves"
+msgstr "Gants en coton"
+
+#: scripts/field_ppe.gd
+msgid "H2S gas detector"
+msgstr "Détecteur de H2S"
+
+#: scripts/field_ppe.gd
+msgid "Ear protection"
+msgstr "Protection auditive"
+
+#: scripts/field_radio.gd
+msgid "You"
+msgstr "Vous"
+
+#: scripts/field_radio.gd
+msgid "Board"
+msgstr "Tableau"
+
+#: scripts/field_radio.gd
+msgid "Radio to the board"
+msgstr "Radio vers le tableau"
+
+#: scripts/field_radio.gd
+msgid "Or type a message, then Enter (Esc closes)"
+msgstr "Ou saisissez un message, puis Enter (Esc ferme)"
+
+#: scripts/field_radio.gd
+msgid "On my way."
+msgstr "J'arrive."
+
+#: scripts/field_radio.gd
+msgid "In the area."
+msgstr "Dans la zone."
+
+#: scripts/field_radio.gd
+msgid "Valve opened."
+msgstr "Vanne ouverte."
+
+#: scripts/field_radio.gd
+msgid "Valve closed."
+msgstr "Vanne fermée."
+
+#: scripts/field_radio.gd
+msgid "Reading taken."
+msgstr "Relevé effectué."
+
+#: scripts/field_radio.gd
+msgid "I see a leak."
+msgstr "Je vois une fuite."
+
+#: scripts/field_radio.gd
+msgid "Say again, please."
+msgstr "Répétez, s'il vous plaît."
+
+#: scripts/field_radio.gd
+msgid "Copy."
+msgstr "Reçu."
+
+#: scripts/field_station.gd
+msgid "Screens connect at %s: %s watching."
+msgstr "Les écrans se connectent sur %s: %s en suivi."
+
+#: scripts/field_station.gd
+msgid "Screens connect at %s; none yet."
+msgstr "Les écrans se connectent sur %s ; aucun écran n'est encore connecté."
+
+#: scripts/field_station.gd
+msgid "TLS certificate %s, fingerprint %s."
+msgstr "Certificat TLS %s, empreinte %s."
+
+#: scripts/field_station.gd
+msgid "%s is in the field (connect at %s)."
+msgstr "%s est sur le terrain (connexion sur %s)."
+
+#: scripts/field_station.gd
+msgid "The field operator"
+msgstr "L'opérateur extérieur"
+
+#: scripts/field_station.gd
+msgid "Waiting for the field operator at %s."
+msgstr "En attente de l'opérateur extérieur sur %s."
+
+#: scripts/field_station.gd
+msgid "Open the 3D window from DWSIM to start the screens."
+msgstr "Ouvrez la fenêtre 3D depuis DWSIM pour démarrer les écrans."
+
+#: scripts/field_station.gd
+msgid "Open the 3D window from DWSIM to start a field station."
+msgstr "Ouvrez la fenêtre 3D depuis DWSIM pour démarrer un poste de terrain."
+
+#: scripts/field_station.gd
+msgid "The port the field operator's 3D window connects to."
+msgstr "Le port auquel se connecte la fenêtre 3D de l'opérateur extérieur."
+
+#: scripts/field_station.gd
+msgid "password"
+msgstr "mot de passe"
+
+#: scripts/field_station.gd
+msgid "The password the field operator types (4 characters or more)."
+msgstr "Le mot de passe que saisit l'opérateur extérieur (4 caractères ou plus)."
+
+#: scripts/field_station.gd
+msgid "Start"
+msgstr "Démarrer"
+
+#: scripts/field_station.gd
+msgid "Lets the 3D window of a field operator on another computer connect to this simulation over the network."
+msgstr "Permet à la fenêtre 3D d'un opérateur extérieur sur un autre ordinateur de se connecter à cette simulation par le réseau."
+
+#: scripts/field_station.gd
+msgid "Screens"
+msgstr "Écrans"
+
+#: scripts/field_station.gd
+msgid "The port the screens of the control room connect to."
+msgstr "Le port auquel se connectent les écrans de la salle de contrôle."
+
+#: scripts/field_station.gd
+msgid "The password the screens use (4 characters or more)."
+msgstr "Le mot de passe qu'utilisent les écrans (4 caractères ou plus)."
+
+#: scripts/field_station.gd
+msgid "TLS"
+msgstr "TLS"
+
+#: scripts/field_station.gd
+msgid "Encrypts the link to the screens with DWSIM's own certificate."
+msgstr "Chiffre la liaison avec les écrans à l'aide du propre certificat de DWSIM."
+
+#: scripts/field_station.gd
+msgid "Lets read-only 3D windows on other computers (the screens of a control room) watch this simulation."
+msgstr "Permet à des fenêtres 3D en lecture seule sur d'autres ordinateurs (les écrans d'une salle de contrôle) de suivre cette simulation."
+
+#: scripts/flyby.gd
+msgid "Unit %d of %d, in process order"
+msgstr "Unité %d sur %d, dans l'ordre du procédé"
+
+#: scripts/follow_cam.gd
+msgid "a person"
+msgstr "une personne"
+
+#: scripts/follow_cam.gd
+msgid "Following %s (J: next, Shift+J: third person, Esc: back)"
+msgstr "Suivi de %s (J: suivante, Shift+J: troisième personne, Esc: retour)"
+
+#: scripts/follow_cam.gd
+msgid "Following %s (J: next, Shift+J: first person, Esc: back)"
+msgstr "Suivi de %s (J: suivante, Shift+J: première personne, Esc: retour)"
+
+#: scripts/follow_cam.gd
+msgid "Nobody is out on the plant now. The rounds and the maintenance jobs (K) bring people out."
+msgstr "Il n'y a personne sur l'installation pour l'instant. Les rondes et les travaux de maintenance (K) font sortir des personnes."
+
+#: scripts/follow_cam.gd
+msgid "First person"
+msgstr "Première personne"
+
+#: scripts/follow_cam.gd
+msgid "Third person"
+msgstr "Troisième personne"
+
+#: scripts/follow_cam.gd
+msgid "The person went back inside, and nobody else is out on the plant."
+msgstr "La personne est rentrée, et il n'y a plus personne sur l'installation."
+
+#: scripts/layout_editor.gd
+msgid "Turn -90"
+msgstr "Tourner de -90"
+
+#: scripts/layout_editor.gd
+msgid "Turn +90"
+msgstr "Tourner de +90"
+
+#: scripts/layout_editor.gd
+msgid "Follow drawing"
+msgstr "Suivre le dessin"
+
+#: scripts/layout_editor.gd
+msgid "Size from flowsheet"
+msgstr "Taille depuis le schéma"
+
+#: scripts/layout_editor.gd
+msgid "Align X"
+msgstr "Aligner X"
+
+#: scripts/layout_editor.gd
+msgid "Align Y"
+msgstr "Aligner Y"
+
+#: scripts/layout_editor.gd
+msgid "Align elevation"
+msgstr "Aligner l'élévation"
+
+#: scripts/layout_editor.gd
+msgid "Place (m)"
+msgstr "Position (m)"
+
+#: scripts/layout_editor.gd
+msgid "Tag"
+msgstr "Étiquette"
+
+#: scripts/layout_editor.gd
+msgid "Size (m)"
+msgstr "Taille (m)"
+
+#: scripts/layout_editor.gd
+msgid "Kept in the 3D model"
+msgstr "Conservé dans le modèle 3D"
+
+#: scripts/layout_editor.gd
+msgid "From the flowsheet (kept once placed)"
+msgstr "Du schéma de procédé (conservé une fois placé)"
+
+#: scripts/link.gd
+msgid "TLS, certificate checked"
+msgstr "TLS, certificat vérifié"
+
+#: scripts/link.gd
+msgid "TLS, certificate not checked"
+msgstr "TLS, certificat non vérifié"
+
+#: scripts/live.gd
+msgid "%s  %s to %s %s at the optimum"
+msgstr "%s  de %s à %s %s à l'optimum"
+
+#: scripts/live.gd
+msgid "max %s"
+msgstr "max %s"
+
+#: scripts/live.gd
+msgid "min %s"
+msgstr "min %s"
+
+#: scripts/live.gd
+msgid "%s  at its limit (%s %s) at the optimum"
+msgstr "%s  à sa limite (%s %s) à l'optimum"
+
+#: scripts/live.gd
+msgid "%s  ~%s %s (model)"
+msgstr "%s  ~%s %s (modèle)"
+
+#: scripts/live.gd
+msgid "reconciled %s (%.1f sigmas)"
+msgstr "réconcilié %s (%.1f sigmas)"
+
+#: scripts/live.gd
+msgid "suspect (reconciliation)"
+msgstr "suspect (réconciliation)"
+
+#: scripts/live.gd
+msgid "+%d more"
+msgstr "+%d autres"
+
+#: scripts/live.gd
+msgid "%s  %.0f %% of nominal"
+msgstr "%s  %.0f %% du nominal"
+
+#: scripts/live.gd
+msgid "%s  %.0f %% of nominal (waiting)"
+msgstr "%s  %.0f %% du nominal (en attente)"
+
+#: scripts/live.gd
+msgid "(now %s)"
+msgstr "(actuellement %s)"
+
+#: scripts/live.gd
+msgid "at its limit"
+msgstr "à sa limite"
+
+#: scripts/live.gd
+msgid "No history yet"
+msgstr "Pas encore d'historique"
+
+#: scripts/live.gd
+msgid "plant"
+msgstr "installation"
+
+#: scripts/live.gd scripts/plant_model.gd
+msgid "model"
+msgstr "modèle"
+
+#: scripts/live.gd
+msgid "forecast"
+msgstr "prévision"
+
+#: scripts/live.gd
+msgid "what-if"
+msgstr "what-if"
+
+#: scripts/live.gd
+msgid "%s  -  plant and model"
+msgstr "%s  -  installation et modèle"
+
+#: scripts/live.gd
+msgid "%s  -  trend"
+msgstr "%s  -  tendance"
+
+#: scripts/main.gd
+msgid "(label)"
+msgstr "(étiquette)"
+
+#: scripts/main.gd
+msgid "%d more: zoom in to see them"
+msgstr "%d de plus: zoomez pour les voir"
+
+#: scripts/main.gd
+msgid "about %s"
+msgstr "environ %s"
+
+#: scripts/main.gd
+msgid "Tell me what %s does in the process, how it is doing in the simulation and what I should check about it."
+msgstr "Expliquez-moi ce que fait %s dans le procédé, comment il se comporte dans la simulation et ce que je dois vérifier."
+
+#: scripts/main.gd
+msgid "Give me an overview of the plant and tell me what I should check."
+msgstr "Donnez-moi une vue d'ensemble de l'installation et dites-moi ce que je dois vérifier."
+
+#: scripts/main.gd
+msgid "Ask the assistant about %s (Shift+Enter), in a chat panel of this window (F12 opens it too)."
+msgstr "Interroger l'assistant sur %s (Shift+Enter), dans un panneau de discussion de cette fenêtre (F12 l'ouvre aussi)."
+
+#: scripts/main.gd
+msgid "Ask the assistant about the plant (Shift+Enter), in a chat panel of this window (F12 opens it too)."
+msgstr "Interroger l'assistant sur l'installation (Shift+Enter), dans un panneau de discussion de cette fenêtre (F12 l'ouvre aussi)."
+
+#: scripts/main.gd
+msgid "Ask the assistant about %s (Shift+Enter), in the DWSIM window."
+msgstr "Interroger l'assistant sur %s (Shift+Enter), dans la fenêtre de DWSIM."
+
+#: scripts/main.gd
+msgid "Ask the assistant about the plant (Shift+Enter), in the DWSIM window."
+msgstr "Interroger l'assistant sur l'installation (Shift+Enter), dans la fenêtre de DWSIM."
+
+#: scripts/main.gd
+msgid "Field station: %s  (%s)"
+msgstr "Poste de terrain: %s  (%s)"
+
+#: scripts/main.gd
+msgid "Control room: %s  (%s)%s"
+msgstr "Salle de contrôle: %s  (%s)%s"
+
+#: scripts/main.gd
+msgid "%d items, %d lines"
+msgstr "%d éléments, %d lignes"
+
+#: scripts/main.gd
+msgid "plant model %s"
+msgstr "modèle de l'installation %s"
+
+#: scripts/main.gd
+msgid "(loading)"
+msgstr "(chargement)"
+
+#: scripts/main.gd
+msgid "(file not found)"
+msgstr "(fichier introuvable)"
+
+#: scripts/main.gd
+msgid "%d warnings"
+msgstr "%d avertissements"
+
+#: scripts/main.gd
+msgid "and %d more selected"
+msgstr "et %d autres sélectionnés"
+
+#: scripts/main.gd
+msgid "The DWSIM Assistant opened in the DWSIM window with your question."
+msgstr "L'Assistant DWSIM s'est ouvert dans la fenêtre de DWSIM avec votre question."
+
+#: scripts/main.gd
+msgid "There is no unit to fly over."
+msgstr "Il n'y a pas d'unité à survoler."
+
+#: scripts/main.gd
+msgid "This DWSIM doesn't have the DWSIM Assistant."
+msgstr "Ce DWSIM ne dispose pas de l'Assistant DWSIM."
+
+#: scripts/main.gd
+msgid "This line belongs to its item; open the item's editor."
+msgstr "Cette ligne appartient à son élément ; ouvrez l'éditeur de l'élément."
+
+#: scripts/main.gd
+msgid "A field station or a screen of the control room does not edit the plant."
+msgstr "Un poste de terrain ou un écran de la salle de contrôle ne peut pas modifier l'installation."
+
+#: scripts/main.gd
+msgid "The connection to DWSIM closed. Check the computer, the port and the password, and that the field station runs there."
+msgstr "La connexion à DWSIM a été fermée. Vérifiez l'ordinateur, le port et le mot de passe, et que le poste de terrain y est démarré."
+
+#: scripts/main.gd
+msgid "Settings"
+msgstr "Paramètres"
+
+#: scripts/main.gd
+msgid "DWSIM 3D Designer/Viewer"
+msgstr "DWSIM 3D Designer/Viewer"
+
+#: scripts/main.gd
+msgid "DWSIM 3D Designer/Viewer - recording a flyby"
+msgstr "DWSIM 3D Designer/Viewer - enregistrement d'un survol"
+
+#: scripts/main.gd
+msgid "Equipment can be moved, turned, added, connected and deleted. Click (or F3) to go back to simulation mode."
+msgstr "Les équipements peuvent être déplacés, tournés, ajoutés, connectés et supprimés. Cliquez (ou F3) pour revenir au mode simulation."
+
+#: scripts/main.gd
+msgid "The layout is locked, so that a drag moves the view and does not move the equipment. Click (or F3) to edit the layout."
+msgstr "L'implantation est verrouillée, pour qu'un glisser déplace la vue et non les équipements. Cliquez (ou F3) pour modifier l'implantation."
+
+#: scripts/main.gd
+msgid "Open every panel again"
+msgstr "Rouvrir tous les panneaux"
+
+#: scripts/main.gd
+msgid "Fold every panel down to its title, to see more of the plant"
+msgstr "Replier tous les panneaux sur leur titre, pour voir davantage l'installation"
+
+#: scripts/main.gd
+msgid "Fold this panel"
+msgstr "Replier ce panneau"
+
+#: scripts/main.gd
+msgid "Open this panel"
+msgstr "Ouvrir ce panneau"
+
+#: scripts/main.gd
+msgid "Close the 3D window?"
+msgstr "Fermer la fenêtre 3D ?"
+
+#: scripts/main.gd
+msgid "DWSIM 3D"
+msgstr "DWSIM 3D"
+
+#: scripts/main.gd
+msgid "Isometric views"
+msgstr "Vues isométriques"
+
+#: scripts/main.gd
+msgid "Front / right side"
+msgstr "Face / côté droit"
+
+#: scripts/main.gd
+msgid "Turn 90 degrees"
+msgstr "Tourner de 90 degrés"
+
+#: scripts/main.gd
+msgid "Move the view (Shift or Alt: turn it)"
+msgstr "Déplacer la vue (Shift ou Alt: la tourner)"
+
+#: scripts/main.gd
+msgid "Move the plant / zoom, when the selection stays put (Shift: turn and tilt, Ctrl+↑↓: up and down)"
+msgstr "Déplacer l'installation / zoomer, lorsque la sélection reste en place (Shift: tourner et incliner, Ctrl+↑↓: monter et descendre)"
+
+#: scripts/main.gd
+msgid "Drag the ground"
+msgstr "Faire glisser le sol"
+
+#: scripts/main.gd
+msgid "Open the editor (Enter too)"
+msgstr "Ouvrir l'éditeur (Enter aussi)"
+
+#: scripts/main.gd
+msgid "Ask the DWSIM Assistant about the selection (or the plant)"
+msgstr "Interroger l'Assistant DWSIM sur la sélection (ou l'installation)"
+
+#: scripts/main.gd
+msgid "Chat with the DWSIM Assistant in this window"
+msgstr "Discuter avec l'Assistant DWSIM dans cette fenêtre"
+
+#: scripts/main.gd
+msgid "Double click"
+msgstr "Double-clic"
+
+#: scripts/main.gd
+msgid "Edit mode (F3)"
+msgstr "Mode édition (F3)"
+
+#: scripts/main.gd
+msgid "Edit mode on / off"
+msgstr "Mode édition activé / désactivé"
+
+#: scripts/main.gd
+msgid "Equipment menu (the palette)"
+msgstr "Menu Équipements (la palette)"
+
+#: scripts/main.gd
+msgid "Site menu (build the site)"
+msgstr "Menu Site (construire le site)"
+
+#: scripts/main.gd
+msgid "Move on a 0.5 m grid (Alt: free)"
+msgstr "Déplacer sur une grille de 0,5 m (Alt: libre)"
+
+#: scripts/main.gd
+msgid "Nudge the selection 0.5 m (Shift: 0.1 m)"
+msgstr "Décaler la sélection de 0,5 m (Shift: 0,1 m)"
+
+#: scripts/main.gd
+msgid "Raise / lower 0.5 m"
+msgstr "Monter / descendre de 0,5 m"
+
+#: scripts/main.gd
+msgid "Undo / redo"
+msgstr "Annuler / rétablir"
+
+#: scripts/main.gd
+msgid "Drag"
+msgstr "Glisser"
+
+#: scripts/main.gd
+msgid "Arrows"
+msgstr "Flèches"
+
+#: scripts/main.gd
+msgid "Modes"
+msgstr "Modes"
+
+#: scripts/main.gd
+msgid "Flyby of the plant (Esc stops)"
+msgstr "Survol de l'installation (Esc arrête)"
+
+#: scripts/main.gd
+msgid "Follow a person / first or third person (Esc: back)"
+msgstr "Suivre une personne / première ou troisième personne (Esc: retour)"
+
+#: scripts/main.gd
+msgid "All labels (else the selected ones)"
+msgstr "Toutes les étiquettes (sinon les sélectionnées)"
+
+#: scripts/main.gd
+msgid "Live gauges, twin labels and trends"
+msgstr "Jauges en direct, étiquettes du jumeau et tendances"
+
+#: scripts/main.gd
+msgid "Animation on / off"
+msgstr "Animation activée / désactivée"
+
+#: scripts/main.gd
+msgid "Noon / night"
+msgstr "Midi / nuit"
+
+#: scripts/main.gd
+msgid "Sound on / off"
+msgstr "Son activé / désactivé"
+
+#: scripts/main.gd
+msgid "This help"
+msgstr "Cette aide"
+
+#: scripts/maintenance.gd
+msgid "work order from the twin, %s at %.0f %% of nominal"
+msgstr "ordre de travail du jumeau, %s à %.0f %% du nominal"
+
+#: scripts/maintenance.gd
+msgid "Maintenance %d"
+msgstr "Maintenance %d"
+
+#: scripts/maintenance.gd
+msgid "%s: %s, done"
+msgstr "%s: %s, terminé"
+
+#: scripts/maintenance.gd
+msgid "welding"
+msgstr "soudage"
+
+#: scripts/maintenance.gd
+msgid "grinding"
+msgstr "meulage"
+
+#: scripts/maintenance.gd
+msgid "hammering"
+msgstr "martelage"
+
+#: scripts/maintenance.gd
+msgid "bolting"
+msgstr "boulonnage"
+
+#: scripts/maintenance.gd
+msgid "welding a pipe support"
+msgstr "soudage d'un support de tuyauterie"
+
+#: scripts/maintenance.gd
+msgid "grinding a weld"
+msgstr "meulage d'une soudure"
+
+#: scripts/maintenance.gd
+msgid "straightening a bracket"
+msgstr "redressage d'une équerre"
+
+#: scripts/maintenance.gd
+msgid "tightening the flange bolts"
+msgstr "serrage des boulons de la bride"
+
+#: scripts/mascot.gd
+msgid "Shiba Inu"
+msgstr "Shiba Inu"
+
+#: scripts/mascot.gd
+msgid "Cat (calico)"
+msgstr "Chat (tricolore)"
+
+#: scripts/model_review.gd
+msgid "%d equipment groups: %d chosen, %d proposed."
+msgstr "%d groupes d'équipements: %d choisis, %d proposés."
+
+#: scripts/model_review.gd
+msgid "%.1f m long, %.2f m across, %d island"
+msgstr "%.1f m de long, %.2f m de large, %d îlot"
+
+#: scripts/model_review.gd
+msgid "%.1f m long, %.2f m across, %d islands"
+msgstr "%.1f m de long, %.2f m de large, %d îlots"
+
+#: scripts/model_review.gd
+msgid "Stands for [b]%s[/b]"
+msgstr "Représente [b]%s[/b]"
+
+#: scripts/model_review.gd
+msgid "Proposed: %s, %d %% sure (%s)"
+msgstr "Proposé: %s, certitude %d %% (%s)"
+
+#: scripts/model_review.gd
+msgid "%d groups selected"
+msgstr "%d groupes sélectionnés"
+
+#: scripts/model_review.gd
+msgid "%d island picked to split off"
+msgstr "%d îlot choisi pour être séparé"
+
+#: scripts/model_review.gd
+msgid "%d islands picked to split off"
+msgstr "%d îlots choisis pour être séparés"
+
+#: scripts/model_review.gd
+msgid "Import a plant model first."
+msgstr "Importez d'abord un modèle de l'installation."
+
+#: scripts/model_review.gd
+msgid "Open the 3D window from DWSIM to change the plant model."
+msgstr "Ouvrez la fenêtre 3D depuis DWSIM pour modifier le modèle de l'installation."
+
+#: scripts/model_review.gd
+msgid "Select one group."
+msgstr "Sélectionnez un groupe."
+
+#: scripts/model_review.gd
+msgid "Pick a connection in the list."
+msgstr "Choisissez une connexion dans la liste."
+
+#: scripts/model_review.gd
+msgid "Select the islands or the group to cut."
+msgstr "Sélectionnez les îlots ou le groupe à couper."
+
+#: scripts/model_review.gd
+msgid "Accept"
+msgstr "Accepter"
+
+#: scripts/model_review.gd
+msgid "The group stands for the object the matching proposes."
+msgstr "Le groupe représente l'objet que propose la correspondance."
+
+#: scripts/model_review.gd
+msgid "The group stops standing for a flowsheet object."
+msgstr "Le groupe ne représente plus un objet du schéma de procédé."
+
+#: scripts/model_review.gd
+msgid "Create in flowsheet"
+msgstr "Créer dans le schéma de procédé"
+
+#: scripts/model_review.gd
+msgid "Adds a flowsheet object of the group's kind, where the group stands, and the group stands for it."
+msgstr "Ajoute un objet du schéma de procédé du type du groupe, à l'emplacement du groupe, et le groupe le représente."
+
+#: scripts/model_review.gd
+msgid "Assign"
+msgstr "Affecter"
+
+#: scripts/model_review.gd
+msgid "The selected group stands for the object chosen here (instead of the one it had)."
+msgstr "Le groupe sélectionné représente l'objet choisi ici (à la place de celui qu'il avait)."
+
+#: scripts/model_review.gd
+msgid "Add"
+msgstr "Ajouter"
+
+#: scripts/model_review.gd
+msgid "The selected group stands for the object chosen here too, as when the flowsheet draws one exchanger as two objects."
+msgstr "Le groupe sélectionné représente aussi l'objet choisi ici, comme lorsque le schéma de procédé dessine un échangeur sous forme de deux objets."
+
+#: scripts/model_review.gd
+msgid "Set role"
+msgstr "Définir le rôle"
+
+#: scripts/model_review.gd
+msgid "What the selected groups are: equipment, piping, structure, civil (scenery) or hidden."
+msgstr "Ce que sont les groupes sélectionnés: équipement, tuyauterie, structure, génie civil (décor) ou masqué."
+
+#: scripts/model_review.gd
+msgid "Join"
+msgstr "Fusionner"
+
+#: scripts/model_review.gd
+msgid "The selected groups become one."
+msgstr "Les groupes sélectionnés n'en forment plus qu'un."
+
+#: scripts/model_review.gd
+msgid "Split"
+msgstr "Séparer"
+
+#: scripts/model_review.gd
+msgid "The islands picked with Alt+click become a group of their own."
+msgstr "Les îlots choisis avec Alt+clic forment leur propre groupe."
+
+#: scripts/model_review.gd
+msgid "Back to the plant."
+msgstr "Retour à l'installation."
+
+#: scripts/model_review.gd
+msgid "Cut"
+msgstr "Couper"
+
+#: scripts/model_review.gd
+msgid "Cuts the selected islands (or the selected groups) by the plane: what lies beyond it becomes new islands, for a scan or a fused mesh that one region kept together."
+msgstr "Coupe les îlots sélectionnés (ou les groupes sélectionnés) par le plan: ce qui se trouve au-delà devient de nouveaux îlots, pour un scan ou un maillage fusionné qui a gardé une région d'un seul tenant."
+
+#: scripts/model_review.gd
+msgid "Connect ->"
+msgstr "Connecter ->"
+
+#: scripts/model_review.gd
+msgid "Adds a stream from the first object to the second."
+msgstr "Ajoute un courant du premier objet vers le second."
+
+#: scripts/model_review.gd
+msgid "Connect <-"
+msgstr "Connecter <-"
+
+#: scripts/model_review.gd
+msgid "Adds a stream from the second object to the first."
+msgstr "Ajoute un courant du second objet vers le premier."
+
+#: scripts/model_review.gd
+msgid "pipes"
+msgstr "conduites"
+
+#: scripts/model_review.gd
+msgid "structure"
+msgstr "structure"
+
+#: scripts/model_review.gd
+msgid "civil"
+msgstr "génie civil"
+
+#: scripts/model_review.gd
+msgid "Plant model review"
+msgstr "Revue du modèle de l'installation"
+
+#: scripts/model_review.gd
+msgid "Horizontal"
+msgstr "Horizontal"
+
+#: scripts/model_review.gd
+msgid "Across X"
+msgstr "Transversal à X"
+
+#: scripts/model_review.gd
+msgid "Across Y"
+msgstr "Transversal à Y"
+
+#: scripts/model_review.gd
+msgid "The plane of the cut: level, or upright across the X or the Y axis of the plant."
+msgstr "Le plan de coupe: horizontal, ou vertical en travers de l'axe X ou de l'axe Y de l'installation."
+
+#: scripts/model_review.gd
+msgid "Where the plane goes across the selection."
+msgstr "L'endroit où le plan traverse la sélection."
+
+#: scripts/model_review.gd
+msgid "Missing connections (a pipe of the model, no stream)"
+msgstr "Connexions manquantes (une conduite du modèle, sans courant)"
+
+#: scripts/model_review.gd
+msgid "Click: a group. Ctrl+click: more groups. Alt+click: single islands. Double click: frame. Cut: the plane splits the selection."
+msgstr "Clic: un groupe. Ctrl+clic: plusieurs groupes. Alt+clic: îlots individuels. Double-clic: cadrer. Couper: le plan divise la sélection."
+
+#: scripts/model_review.gd
+msgid "piping"
+msgstr "tuyauterie"
+
+#: scripts/model_review.gd
+msgid "scenery"
+msgstr "décor"
+
+#: scripts/model_review.gd
+msgid "hidden"
+msgstr "masqué"
+
+#: scripts/plant_model.gd
+msgid "The 3D window could not read the plant model's view file."
+msgstr "La fenêtre 3D n'a pas pu lire le fichier de vue du modèle de l'installation."
+
+#: scripts/plant_model.gd
+msgid "%d equipment, %d proposed, %d chosen"
+msgstr "%d équipements, %d proposés, %d choisis"
+
+#: scripts/plant_model.gd
+msgid "%d equipment, %d proposed"
+msgstr "%d équipements, %d proposés"
+
+#: scripts/plant_model.gd
+msgid "Open the 3D window from DWSIM to import a plant model."
+msgstr "Ouvrez la fenêtre 3D depuis DWSIM pour importer un modèle de l'installation."
+
+#: scripts/plant_model.gd
+msgid "Show"
+msgstr "Afficher"
+
+#: scripts/plant_model.gd
+msgid "Shows the imported plant model. The equipment it stands for shows as the model; without it, as DWSIM draws it."
+msgstr "Affiche le modèle importé de l'installation. Les équipements qu'il représente apparaissent sous la forme du modèle; sans lui, tels que DWSIM les dessine."
+
+#: scripts/plant_model.gd
+msgid "Shows the equipment and the lines DWSIM builds from the flowsheet."
+msgstr "Affiche les équipements et les lignes que DWSIM construit à partir du schéma de procédé."
+
+#: scripts/plant_model.gd scripts/point_cloud.gd
+msgid "Import..."
+msgstr "Importer..."
+
+#: scripts/plant_model.gd
+msgid "Imports a 3D model of the plant (3D DWF, IFC, glTF, FBX, OBJ, STL, PLY, and STEP, IGES, Rhino and FreeCAD through SolidCraft) and shows it round the equipment. The model stays in its own file; the flowsheet keeps a reference to it."
+msgstr "Importe un modèle 3D de l'installation (DWF 3D, IFC, glTF, FBX, OBJ, STL, PLY, ainsi que STEP, IGES, Rhino et FreeCAD via SolidCraft) et l'affiche autour des équipements. Le modèle reste dans son propre fichier; le schéma de procédé en garde une référence."
+
+#: scripts/plant_model.gd scripts/point_cloud.gd
+msgid "Remove"
+msgstr "Supprimer"
+
+#: scripts/plant_model.gd
+msgid "The flowsheet stops using the plant model (Ctrl+Z brings it back)."
+msgstr "Le schéma de procédé cesse d'utiliser le modèle de l'installation (Ctrl+Z le rétablit)."
+
+#: scripts/plant_model.gd
+msgid "Match"
+msgstr "Associer"
+
+#: scripts/plant_model.gd
+msgid "Proposes again which flowsheet object each equipment of the model stands for (after the flowsheet changed). The choices already made stay."
+msgstr "Propose à nouveau l'objet du schéma de procédé que représente chaque équipement du modèle (après une modification du schéma). Les choix déjà faits sont conservés."
+
+#: scripts/plant_model.gd
+msgid "Review"
+msgstr "Revoir"
+
+#: scripts/plant_model.gd
+msgid "Shows the model's groups coloured by what they are, with the equipment list and the tools to choose, join, split and create flowsheet objects."
+msgstr "Affiche les groupes du modèle colorés selon leur nature, avec la liste des équipements et les outils pour choisir, fusionner, séparer et créer des objets du schéma de procédé."
+
+#: scripts/plant_model.gd
+msgid "Import a 3D model of the plant"
+msgstr "Importer un modèle 3D de l'installation"
+
+#: scripts/point_cloud.gd
+msgid "%s (%s points, being prepared)"
+msgstr "%s (%s points, en préparation)"
+
+#: scripts/point_cloud.gd
+msgid "%s (%s points, not on this computer)"
+msgstr "%s (%s points, absent de cet ordinateur)"
+
+#: scripts/point_cloud.gd
+msgid "%s (%s points, hidden)"
+msgstr "%s (%s points, masqué)"
+
+#: scripts/point_cloud.gd
+msgid "point cloud %s"
+msgstr "nuage de points %s"
+
+#: scripts/point_cloud.gd
+msgid "point clouds %s"
+msgstr "nuages de points %s"
+
+#: scripts/point_cloud.gd
+msgid ""
+"The flowsheet has the plant model %s.\n"
+"What DWSIM finds in the cloud takes its place (Ctrl+Z brings it back)."
+msgstr "Le schéma de procédé contient le modèle de l'installation %s.\nCe que DWSIM trouve dans le nuage prend sa place (Ctrl+Z le rétablit)."
+
+#: scripts/point_cloud.gd
+msgid "Open the 3D window from DWSIM to import a point cloud."
+msgstr "Ouvrez la fenêtre 3D depuis DWSIM pour importer un nuage de points."
+
+#: scripts/point_cloud.gd
+msgid "Open the 3D window from DWSIM to find the plant in a point cloud."
+msgstr "Ouvrez la fenêtre 3D depuis DWSIM pour trouver l'installation dans un nuage de points."
+
+#: scripts/point_cloud.gd
+msgid "Point cloud"
+msgstr "Nuage de points"
+
+#: scripts/point_cloud.gd
+msgid "Field data"
+msgstr "Données de terrain"
+
+#: scripts/point_cloud.gd
+msgid "Cloud"
+msgstr "Nuage"
+
+#: scripts/point_cloud.gd
+msgid "Cloud colour"
+msgstr "Couleur du nuage"
+
+#: scripts/point_cloud.gd
+msgid "Point size"
+msgstr "Taille des points"
+
+#: scripts/point_cloud.gd
+msgid "Cut below"
+msgstr "Couper en dessous"
+
+#: scripts/point_cloud.gd
+msgid "Cut above"
+msgstr "Couper au-dessus"
+
+#: scripts/point_cloud.gd
+msgid "Clip box"
+msgstr "Boîte de découpe"
+
+#: scripts/point_cloud.gd
+msgid "The size of a point on the screen. The points grow up to four times this size where the view is close, so that surfaces close up."
+msgstr "La taille d'un point à l'écran. Les points grossissent jusqu'à quatre fois cette taille là où la vue est proche, afin que les surfaces paraissent fermées de près."
+
+#: scripts/point_cloud.gd
+msgid "Leaves out the points below this height, so that a floor or the ground is seen without what is under it."
+msgstr "Exclut les points situés sous cette hauteur, afin de voir un plancher ou le sol sans ce qui se trouve dessous."
+
+#: scripts/point_cloud.gd
+msgid "Leaves out the points above this height, so that what is under a pipe rack or a roof is seen."
+msgstr "Exclut les points situés au-dessus de cette hauteur, afin de voir ce qui se trouve sous un rack de tuyauterie ou un toit."
+
+#: scripts/point_cloud.gd
+msgid "show"
+msgstr "afficher"
+
+#: scripts/point_cloud.gd
+msgid "Shows the point cloud. The flowsheet keeps the choice."
+msgstr "Affiche le nuage de points. Le schéma de procédé conserve ce choix."
+
+#: scripts/point_cloud.gd
+msgid "Shows only the points inside a box on the ground."
+msgstr "Affiche uniquement les points à l'intérieur d'une boîte posée au sol."
+
+#: scripts/point_cloud.gd
+msgid "Adds a point cloud of the plant (a laser scan in E57, LAS, PTS, PTX, XYZ or PLY) to check the plant against. DWSIM indexes the file once; the cloud stays in its own file and the flowsheet keeps a reference to it."
+msgstr "Ajoute un nuage de points de l'installation (un scan laser au format E57, LAS, PTS, PTX, XYZ ou PLY) pour vérifier l'installation. DWSIM indexe le fichier une seule fois; le nuage reste dans son propre fichier et le schéma de procédé en garde une référence."
+
+#: scripts/point_cloud.gd
+msgid "The flowsheet stops using the point cloud picked below (Ctrl+Z brings it back). Its file stays where it is."
+msgstr "Le schéma de procédé cesse d'utiliser le nuage de points choisi ci-dessous (Ctrl+Z le rétablit). Son fichier reste où il est."
+
+#: scripts/point_cloud.gd
+msgid "Measure"
+msgstr "Mesurer"
+
+#: scripts/point_cloud.gd
+msgid "Opens the measuring on the cloud: points, distances and angles, the diameter of a pipe or of a shell from a click, a line followed through its bends, and a unit operation made from what was measured."
+msgstr "Ouvre les mesures sur le nuage: points, distances et angles, le diamètre d'une conduite ou d'une virole à partir d'un clic, une ligne suivie à travers ses coudes, et une opération unitaire créée à partir de ce qui a été mesuré."
+
+#: scripts/point_cloud.gd
+msgid "Find plant"
+msgstr "Trouver l'installation"
+
+#: scripts/point_cloud.gd
+msgid "DWSIM looks for the plant in the cloud picked below: the ground, walls and platforms, the pipes joined into lines, vessels, columns and spheres. What it finds opens in the review of the plant model, where you accept what each piece of equipment stands for; the simulation is not changed. While it runs, this button cancels it."
+msgstr "DWSIM recherche l'installation dans le nuage choisi ci-dessous: le sol, les murs et plateformes, les conduites réunies en lignes, les capacités, colonnes et sphères. Ce qu'il trouve s'ouvre dans la revue du modèle de l'installation, où vous acceptez ce que représente chaque équipement; la simulation n'est pas modifiée. Pendant la recherche, ce bouton l'annule."
+
+#: scripts/point_cloud.gd
+msgid "To the simulation..."
+msgstr "Vers la simulation..."
+
+#: scripts/point_cloud.gd
+msgid "Opens what Find plant found beside what the flowsheet has: a line of the field gives the hydraulic profile of a Pipe Segment (you choose the schedule), and a piece of equipment gives its diameter, length, orientation and elevation. DWSIM writes to an object only what you accept."
+msgstr "Ouvre ce que Trouver l'installation a trouvé à côté de ce que contient le schéma de procédé: une ligne du terrain donne le profil hydraulique d'un segment de conduite (vous choisissez le schedule), et un équipement donne son diamètre, sa longueur, son orientation et son élévation. DWSIM n'écrit dans un objet que ce que vous acceptez."
+
+#: scripts/point_cloud.gd
+msgid "Existing plant..."
+msgstr "Installation existante..."
+
+#: scripts/point_cloud.gd
+msgid "Opens the checks of an existing plant against its scan: volumes of the cloud to hide (what was demolished), the deviation map (each point coloured by its distance to the equipment or to the plant model), the new equipment and lines that have points of the cloud inside them, and the places where the scanner stood."
+msgstr "Ouvre les vérifications d'une installation existante par rapport à son scan: les volumes du nuage à masquer (ce qui a été démoli), la carte des écarts (chaque point coloré selon sa distance aux équipements ou au modèle de l'installation), les nouveaux équipements et lignes qui contiennent des points du nuage, et les emplacements du scanner."
+
+#: scripts/point_cloud.gd
+msgid "The point cloud that Remove and the show box act on."
+msgstr "Le nuage de points sur lequel agissent Supprimer et la case afficher."
+
+#: scripts/point_cloud.gd
+msgid "What colours the points: the colour the scanner took, the intensity of the return (grey), the height (blue at the bottom, red at the top), or the class Find plant gave each point (ground brown, walls and platforms grey, pipes green, shells blue, spheres violet, bodies orange, fittings yellow; dark grey for what it left), or the deviation map made under Existing plant (blue on the equipment, red at the range of the map, grey beyond it)."
+msgstr "Ce qui colore les points: la couleur captée par le scanner, l'intensité du retour (gris), la hauteur (bleu en bas, rouge en haut), ou la classe que Trouver l'installation a donnée à chaque point (sol marron, murs et plateformes gris, conduites vertes, viroles bleues, sphères violettes, corps orange, raccords jaunes; gris foncé pour ce qu'il a laissé de côté), ou la carte des écarts établie sous Installation existante (bleu sur les équipements, rouge à la portée de la carte, gris au-delà)."
+
+#: scripts/point_cloud.gd
+msgid "Around selection"
+msgstr "Autour de la sélection"
+
+#: scripts/point_cloud.gd
+msgid "Puts the clip box round the selected items, with 2 m to spare; with nothing selected, round the middle of the view."
+msgstr "Place la boîte de découpe autour des éléments sélectionnés, avec 2 m de marge; sans sélection, autour du centre de la vue."
+
+#: scripts/point_cloud.gd scripts/twin3d.gd
+msgid "Cancel"
+msgstr "Annuler"
+
+#: scripts/point_cloud.gd
+msgid "Import a point cloud of the plant"
+msgstr "Importer un nuage de points de l'installation"
+
+#: scripts/point_cloud.gd
+msgid "Find the plant in the point cloud"
+msgstr "Trouver l'installation dans le nuage de points"
+
+#: scripts/point_cloud.gd
+msgid "Replace"
+msgstr "Remplacer"
+
+#: scripts/point_cloud.gd
+msgid "Colour"
+msgstr "Couleur"
+
+#: scripts/point_cloud.gd
+msgid "Intensity"
+msgstr "Intensité"
+
+#: scripts/point_cloud.gd
+msgid "Height"
+msgstr "Hauteur"
+
+#: scripts/point_cloud.gd
+msgid "Class"
+msgstr "Classe"
+
+#: scripts/point_cloud.gd
+msgid "Deviation"
+msgstr "Écart"
+
+#: scripts/site_builder.gd
+msgid "Site: %s"
+msgstr "Site: %s"
+
+#: scripts/site_builder.gd
+msgid "%s, %.1f m high. Right-click to change it or take it out of the library."
+msgstr "%s, %.1f m de haut. Cliquez avec le bouton droit pour le modifier ou le retirer de la bibliothèque."
+
+#: scripts/site_builder.gd
+msgid "(not here)"
+msgstr "(absent ici)"
+
+#: scripts/site_builder.gd
+msgid "This simulation uses %s, which is not in the library of this computer: it shows as a box of its size."
+msgstr "Cette simulation utilise %s, qui n'est pas dans la bibliothèque de cet ordinateur: il apparaît comme une boîte de sa taille."
+
+#: scripts/site_builder.gd
+msgid "The size of the brush: it shapes the ground within %d m of where you press"
+msgstr "La taille du pinceau: il façonne le terrain dans un rayon de %d m autour du point où vous appuyez"
+
+#: scripts/site_builder.gd
+msgid "Terrain, %s: %s. Hold the left button and move over the ground; the plant's platform stays flat. Esc stops."
+msgstr "Terrain, %s: %s. Maintenez le bouton gauche et déplacez-vous sur le sol; la plateforme de l'installation reste plane. Esc arrête."
+
+#: scripts/site_builder.gd
+msgid "Building: %s, about %s. Click to build, R turns it, V changes its look, Esc or the right button stops."
+msgstr "Construction: %s, environ %s. Cliquez pour construire, R le fait pivoter, V change son aspect, Esc ou le bouton droit arrête."
+
+#: scripts/site_builder.gd
+msgid "Building: %s, about %s. Click to build, R turns it, Esc or the right button stops."
+msgstr "Construction: %s, environ %s. Cliquez pour construire, R le fait pivoter, Esc ou le bouton droit arrête."
+
+#: scripts/site_builder.gd
+msgid "%s: %d m, about %s."
+msgstr "%s: %d m, environ %s."
+
+#: scripts/site_builder.gd
+msgid "%s: %d m2, about %s."
+msgstr "%s: %d m2, environ %s."
+
+#: scripts/site_builder.gd
+msgid "%s: press and drag for a straight run, or click point after point."
+msgstr "%s: appuyez et faites glisser pour un tracé droit, ou cliquez point après point."
+
+#: scripts/site_builder.gd
+msgid "%s: drag a rectangle, or click the corners of an outline."
+msgstr "%s: faites glisser un rectangle, ou cliquez sur les coins d'un contour."
+
+#: scripts/site_builder.gd
+msgid "Release to build."
+msgstr "Relâchez pour construire."
+
+#: scripts/site_builder.gd
+msgid "Click to add a point, double click or Enter to finish, Backspace takes a point back, Esc cancels."
+msgstr "Cliquez pour ajouter un point, double-clic ou Enter pour terminer, Backspace retire un point, Esc annule."
+
+#: scripts/site_builder.gd
+msgid "Esc or the right button stops."
+msgstr "Esc ou le bouton droit arrête."
+
+#: scripts/site_builder.gd
+msgid "It would cross the equipment."
+msgstr "Cela traverserait les équipements."
+
+#: scripts/site_builder.gd
+msgid "There is no room for it there."
+msgstr "Il n'y a pas de place pour cela ici."
+
+#: scripts/site_builder.gd
+msgid "The bulldozer leaves the equipment alone; Del takes it out of the flowsheet."
+msgstr "Le bulldozer ne touche pas aux équipements; Del les retire du schéma de procédé."
+
+#: scripts/site_builder.gd
+msgid "Open the 3D window from DWSIM to change your objects."
+msgstr "Ouvrez la fenêtre 3D depuis DWSIM pour modifier vos objets."
+
+#: scripts/site_builder.gd
+msgid "Open the 3D window from DWSIM to import an object."
+msgstr "Ouvrez la fenêtre 3D depuis DWSIM pour importer un objet."
+
+#: scripts/site_builder.gd
+msgid "Total"
+msgstr "Total"
+
+#: scripts/site_builder.gd
+msgid "Embodied CO2e"
+msgstr "CO2e incorporé"
+
+#: scripts/site_builder.gd
+msgid "Name"
+msgstr "Nom"
+
+#: scripts/site_builder.gd
+msgid "Category"
+msgstr "Catégorie"
+
+#: scripts/site_builder.gd
+msgid "Cost (USD)"
+msgstr "Coût (USD)"
+
+#: scripts/site_builder.gd
+msgid "Height (m)"
+msgstr "Hauteur (m)"
+
+#: scripts/site_builder.gd
+msgid "The estimated cost of the site (USD, 2026)"
+msgstr "Le coût estimé du site (USD, 2026)"
+
+#: scripts/site_builder.gd
+msgid "Rough estimates in US dollars of 2026, for planning; not a quote."
+msgstr "Estimations approximatives en dollars américains de 2026, pour la planification; ce n'est pas un devis."
+
+#: scripts/site_builder.gd
+msgid ""
+"Import...\n"
+"3D model"
+msgstr "Importer...\nmodèle 3D"
+
+#: scripts/site_builder.gd
+msgid "Brings a 3D model (glTF, FBX, OBJ, STL, PLY, IFC, DWF, or STEP, IGES, Rhino and FreeCAD through SolidCraft) into your library of objects. The model stays on this computer; a simulation keeps only its name and size."
+msgstr "Ajoute un modèle 3D (glTF, FBX, OBJ, STL, PLY, IFC, DWF, ainsi que STEP, IGES, Rhino et FreeCAD via SolidCraft) à votre bibliothèque d'objets. Le modèle reste sur cet ordinateur; une simulation ne garde que son nom et sa taille."
+
+#: scripts/site_builder.gd
+msgid "Demolish: click an object of the site, or drag a rectangle over several. The equipment stays. Esc stops."
+msgstr "Démolir: cliquez sur un objet du site, ou faites glisser un rectangle sur plusieurs. Les équipements restent. Esc arrête."
+
+#: scripts/site_builder.gd
+msgid "Import a 3D model as an object of the site"
+msgstr "Importer un modèle 3D comme objet du site"
+
+#: scripts/site_builder.gd
+msgid "The line of the budget (and of the TEA) the object counts in."
+msgstr "La ligne du budget (et de la TEA) dans laquelle l'objet est comptabilisé."
+
+#: scripts/site_builder.gd
+msgid "The model is scaled to this height, the same in every direction."
+msgstr "Le modèle est mis à l'échelle à cette hauteur, uniformément dans toutes les directions."
+
+#: scripts/site_builder.gd
+msgid "Take out of the library"
+msgstr "Retirer de la bibliothèque"
+
+#: scripts/site_builder.gd
+msgid "The simulations that use it keep a box of its size in its place."
+msgstr "Les simulations qui l'utilisent gardent à sa place une boîte de sa taille."
+
+#: scripts/site_builder.gd extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Buildings"
+msgstr "Bâtiments"
+
+#: scripts/site_builder.gd extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Roads and paving"
+msgstr "Voirie et revêtements"
+
+#: scripts/site_builder.gd extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Fences and barriers"
+msgstr "Clôtures et barrières"
+
+#: scripts/site_builder.gd extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Nature"
+msgstr "Nature"
+
+#: scripts/site_builder.gd extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Vehicles"
+msgstr "Véhicules"
+
+#: scripts/site_builder.gd extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Safety"
+msgstr "Sécurité"
+
+#: scripts/site_builder.gd extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Utilities"
+msgstr "Utilitaires"
+
+#: scripts/site_builder.gd
+msgid "My objects"
+msgstr "Mes objets"
+
+#: scripts/site_builder.gd
+msgid "Terrain"
+msgstr "Terrain"
+
+#: scripts/site_builder.gd
+msgid "Roads"
+msgstr "Routes"
+
+#: scripts/site_builder.gd
+msgid "Fences"
+msgstr "Clôtures"
+
+#: scripts/site_builder.gd
+msgid "Mine"
+msgstr "Les miens"
+
+#: scripts/site_builder.gd
+msgid "Earthworks (m3)"
+msgstr "Terrassement (m3)"
+
+#: scripts/site_builder.gd
+msgid "Raise"
+msgstr "Rehausser"
+
+#: scripts/site_builder.gd
+msgid "Builds the ground up"
+msgstr "Rehausse le sol"
+
+#: scripts/site_builder.gd
+msgid "Lower"
+msgstr "Borne inf."
+
+#: scripts/site_builder.gd
+msgid "Digs the ground down"
+msgstr "Creuse le sol"
+
+#: scripts/site_builder.gd
+msgid "Level"
+msgstr "Niveler"
+
+#: scripts/site_builder.gd
+msgid "Brings the ground to the height where you press"
+msgstr "Amène le sol à la hauteur du point où vous appuyez"
+
+#: scripts/site_builder.gd
+msgid "Smooth"
+msgstr "Lisser"
+
+#: scripts/site_builder.gd
+msgid "Evens out bumps and steps"
+msgstr "Atténue les bosses et les marches"
+
+#: scripts/site_builder.gd
+msgid "Pond"
+msgstr "Bassin"
+
+#: scripts/site_builder.gd
+msgid "Digs a bowl and fills it with water up to the height where you press"
+msgstr "Creuse une cuvette et la remplit d'eau jusqu'à la hauteur du point où vous appuyez"
+
+#: scripts/site_builder.gd
+msgid "Drain"
+msgstr "Assécher"
+
+#: scripts/site_builder.gd
+msgid "Takes the water away"
+msgstr "Retire l'eau"
+
+#: scripts/site_builder.gd
+msgctxt "brush"
+msgid "Small"
+msgstr "Petit"
+
+#: scripts/site_builder.gd
+msgctxt "brush"
+msgid "Medium"
+msgstr "Moyen"
+
+#: scripts/site_builder.gd
+msgctxt "brush"
+msgid "Large"
+msgstr "Grand"
+
+#: scripts/site_objects.gd
+msgid "ADMINISTRATION"
+msgstr "ADMINISTRATION"
+
+#: scripts/site_objects.gd
+msgid "MAINTENANCE WORKSHOP"
+msgstr "ATELIER DE MAINTENANCE"
+
+#: scripts/site_objects.gd
+msgid "WAREHOUSE"
+msgstr "MAGASIN"
+
+#: scripts/site_objects.gd
+msgid "SUBSTATION"
+msgstr "SOUS-STATION"
+
+#: scripts/site_objects.gd
+msgid "CANTEEN"
+msgstr "CANTINE"
+
+#: scripts/site_objects.gd
+msgid "GATE"
+msgstr "POSTE DE GARDE"
+
+#: scripts/twin3d.gd
+msgid "Digital twin following %s"
+msgstr "Jumeau numérique suivant %s"
+
+#: scripts/twin3d.gd
+msgid "Digital twin connected to %s"
+msgstr "Jumeau numérique connecté à %s"
+
+#: scripts/twin3d.gd
+msgid "the plant"
+msgstr "l'installation"
+
+#: scripts/twin3d.gd
+msgid "plant %s"
+msgstr "installation %s"
+
+#: scripts/twin3d.gd
+msgid "model %.1f %% off"
+msgstr "modèle écarté de %.1f %%"
+
+#: scripts/twin3d.gd
+msgid "Reconciliation %s:"
+msgstr "Réconciliation %s:"
+
+#: scripts/twin3d.gd
+msgid "no global test (too few measured tags for the inputs it adjusts)"
+msgstr "pas de test global (trop peu de tags mesurés pour les entrées qu'elle ajuste)"
+
+#: scripts/twin3d.gd
+msgid "the plant data agrees with the model (%s within %s, %d degrees of freedom)"
+msgstr "les données de l'installation concordent avec le modèle (%s dans la limite de %s, %d degrés de liberté)"
+
+#: scripts/twin3d.gd
+msgid "the plant data disagrees with the model (%s over %s)"
+msgstr "les données de l'installation ne concordent pas avec le modèle (%s au-dessus de %s)"
+
+#: scripts/twin3d.gd
+msgid "Check %s: it reads %s %s, the reconciled value is %s (%s sigmas)"
+msgstr "Vérifiez %s: il indique %s %s, la valeur réconciliée est %s (%s sigmas)"
+
+#: scripts/twin3d.gd
+msgid "Go to %s"
+msgstr "Aller à %s"
+
+#: scripts/twin3d.gd
+msgid "objective"
+msgstr "objectif"
+
+#: scripts/twin3d.gd
+msgid "Optimum %s: %s %s to %s %s (%s %% better)"
+msgstr "Optimum %s: %s de %s à %s %s (%s %% de mieux)"
+
+#: scripts/twin3d.gd
+msgid "%s %s to %s %s"
+msgstr "%s de %s à %s %s"
+
+#: scripts/twin3d.gd
+msgid "held by %s"
+msgstr "limité par %s"
+
+#: scripts/twin3d.gd
+msgid "Waiting on the Write-back tab."
+msgstr "En attente dans l'onglet Write-back."
+
+#: scripts/twin3d.gd
+msgid "Not worth recommending."
+msgstr "Ne vaut pas la peine d'être recommandé."
+
+#: scripts/twin3d.gd
+msgid "The reading went to the twin."
+msgstr "La lecture a été envoyée au jumeau."
+
+#: scripts/twin3d.gd
+msgid "Digital twin: %s"
+msgstr "Jumeau numérique: %s"
+
+#: scripts/twin3d.gd
+msgid "Round from the twin: %s"
+msgstr "Ronde du jumeau: %s"
+
+#: scripts/twin3d.gd
+msgid "Proposed at %s and not taken yet."
+msgstr "Proposée à %s et pas encore prise."
+
+#: scripts/twin3d.gd
+msgid "%s took it at %s."
+msgstr "%s l'a prise à %s."
+
+#: scripts/twin3d.gd
+msgid "Someone"
+msgstr "Quelqu'un"
+
+#: scripts/twin3d.gd
+msgid "Read %s %s by %s."
+msgstr "Lecture %s %s par %s."
+
+#: scripts/twin3d.gd
+msgid "Waiting for the reconciliation."
+msgstr "En attente de la réconciliation."
+
+#: scripts/twin3d.gd
+msgid "Cancelled."
+msgstr "Annulée."
+
+#: scripts/twin3d.gd
+msgid "%s: a field reading (the clipboard at the bottom)"
+msgstr "%s: une lecture de terrain (le porte-bloc en bas)"
+
+#: scripts/twin3d.gd
+msgid "%s: the verdict (the clipboard at the bottom)"
+msgstr "%s: le verdict (le porte-bloc en bas)"
+
+#: scripts/twin3d.gd
+msgid "Follow the path on the ground to %s."
+msgstr "Suivez le chemin au sol jusqu'à %s."
+
+#: scripts/twin3d.gd
+msgid "%.0f m from you"
+msgstr "à %.0f m de vous"
+
+#: scripts/twin3d.gd
+msgid "You are there: read the gauge."
+msgstr "Vous y êtes: lisez l'instrument."
+
+#: scripts/twin3d.gd
+msgid "%s back"
+msgstr "il y a %s"
+
+#: scripts/twin3d.gd
+msgid "forecast %s ahead"
+msgstr "prévision à %s"
+
+#: scripts/twin3d.gd
+msgid "Drag back to see the plant as the twin recorded it, ahead to see the forecast (%s)."
+msgstr "Faites glisser vers l'arrière pour voir l'installation telle que le jumeau l'a enregistrée, vers l'avant pour voir la prévision (%s)."
+
+#: scripts/twin3d.gd
+msgid "Drag back to see the plant as the twin recorded it, ahead to see the forecast."
+msgstr "Faites glisser vers l'arrière pour voir l'installation telle que le jumeau l'a enregistrée, vers l'avant pour voir la prévision."
+
+#: scripts/twin3d.gd
+msgid "Viewing %s (history): the plant and the model as the twin recorded them. Now goes back to the live twin."
+msgstr "Affichage de %s (historique): l'installation et le modèle tels que le jumeau les a enregistrés. Maintenant revient au jumeau en direct."
+
+#: scripts/twin3d.gd
+msgid "%s  history"
+msgstr "%s  historique"
+
+#: scripts/twin3d.gd
+msgid "Forecast for %s, in purple over the plant: %s."
+msgstr "Prévision pour %s, en violet sur l'installation: %s."
+
+#: scripts/twin3d.gd
+msgid "%s  forecast"
+msgstr "%s  prévision"
+
+#: scripts/twin3d.gd
+msgid "What-if at %s, in purple over the plant: %s."
+msgstr "What-if à %s, en violet sur l'installation: %s."
+
+#: scripts/twin3d.gd
+msgid "What-if %s"
+msgstr "What-if %s"
+
+#: scripts/twin3d.gd
+msgid "The latest optimum, in purple over the plant: %s."
+msgstr "Le dernier optimum, en violet sur l'installation: %s."
+
+#: scripts/twin3d.gd
+msgid "the values stay where they are"
+msgstr "les valeurs restent où elles sont"
+
+#: scripts/twin3d.gd
+msgid "1 value moves"
+msgstr "1 valeur change"
+
+#: scripts/twin3d.gd
+msgid "%d values move"
+msgstr "%d valeurs changent"
+
+#: scripts/twin3d.gd
+msgid "Work orders (%d)"
+msgstr "Ordres de travail (%d)"
+
+#: scripts/twin3d.gd
+msgid "Maintenance notes from the twin: each tracked parameter's health in the historian and when it reaches %.0f %% of nominal."
+msgstr "Notes de maintenance du jumeau: l'état de chaque paramètre suivi dans l'historien et le moment où il atteint %.0f %% du nominal."
+
+#: scripts/twin3d.gd
+msgid "Work order  %s"
+msgstr "Ordre de travail  %s"
+
+#: scripts/twin3d.gd
+msgid "%s at %.0f %% of nominal, falling %.1f %% a day"
+msgstr "%s à %.0f %% du nominal, en baisse de %.1f %% par jour"
+
+#: scripts/twin3d.gd
+msgid "%s at %.0f %% of nominal, rising %.1f %% a day"
+msgstr "%s à %.0f %% du nominal, en hausse de %.1f %% par jour"
+
+#: scripts/twin3d.gd
+msgid "%s at %.0f %% of nominal"
+msgstr "%s à %.0f %% du nominal"
+
+#: scripts/twin3d.gd
+msgid "Past the limit of %.0f %%: clean or repair it"
+msgstr "Limite de %.0f %% dépassée: nettoyez ou réparez"
+
+#: scripts/twin3d.gd
+msgid "Reaches %.0f %% about %s (%s)"
+msgstr "Atteint %.0f %% vers %s (%s)"
+
+#: scripts/twin3d.gd
+msgid "%s alarm on %s: %s %s since %s"
+msgstr "Alarme %s sur %s: %s %s depuis %s"
+
+#: scripts/twin3d.gd
+msgid "Type the reading as a number."
+msgstr "Saisissez la lecture sous forme de nombre."
+
+#: scripts/twin3d.gd
+msgid "Show me"
+msgstr "Montrer"
+
+#: scripts/twin3d.gd
+msgid "Glides the view to the point to read."
+msgstr "Fait glisser la vue jusqu'au point à lire."
+
+#: scripts/twin3d.gd
+msgid "I'm going"
+msgstr "J'y vais"
+
+#: scripts/twin3d.gd
+msgid "Tells the twin that you take the round."
+msgstr "Indique au jumeau que vous prenez la ronde."
+
+#: scripts/twin3d.gd
+msgid "Drops the round."
+msgstr "Abandonne la ronde."
+
+#: scripts/twin3d.gd
+msgid "Sends the reading to the twin: the next reconciliation uses it."
+msgstr "Envoie la lecture au jumeau: la prochaine réconciliation l'utilise."
+
+#: scripts/twin3d.gd
+msgid "Now"
+msgstr "Actuel"
+
+#: scripts/twin3d.gd
+msgid "Back to the live twin."
+msgstr "Retour au jumeau en direct."
+
+#: scripts/twin3d.gd
+msgid "What-if"
+msgstr "What-if"
+
+#: scripts/twin3d.gd
+msgid "Lays the latest what-if over the plant: where it ends, in purple."
+msgstr "Superpose le dernier what-if à l'installation: là où il aboutit, en violet."
+
+#: scripts/twin3d.gd
+msgid "Optimum"
+msgstr "Optimum"
+
+#: scripts/twin3d.gd
+msgid "Lays the latest optimum over the plant, in purple."
+msgstr "Superpose le dernier optimum à l'installation, en violet."
+
+#: scripts/twin3d.gd
+msgid "The maintenance notes of the twin: when each piece of equipment reaches its cleaning limit."
+msgstr "Les notes de maintenance du jumeau: le moment où chaque équipement atteint sa limite de nettoyage."
+
+#: scripts/twin3d.gd
+msgid "Fold the details of the twin"
+msgstr "Replier les détails du jumeau"
+
+#: scripts/twin3d.gd
+msgid "The state of the twin, the latest reconciliation and the latest optimum"
+msgstr "L'état du jumeau, la dernière réconciliation et le dernier optimum"
+
+#: scripts/twin3d.gd
+msgid "reading"
+msgstr "lecture"
+
+#: scripts/twin3d.gd
+msgid "Time"
+msgstr "Temps"
+
+#: scripts/twin3d.gd
+msgid "Follow HH/LL alarms"
+msgstr "Suivre les alarmes HH/LL"
+
+#: scripts/twin3d.gd
+msgid "When a very high or very low alarm comes in, the view goes to the instrument and the banner flashes."
+msgstr "Lorsqu'une alarme très haute ou très basse arrive, la vue se place sur l'instrument et le bandeau clignote."
+
+#: scripts/twin3d.gd
+msgid "Maintenance notes"
+msgstr "Notes de maintenance"
+
+#: scripts/twin3d.gd
+msgid "Shows the equipment."
+msgstr "Affiche les équipements."
+
+#: scripts/view_cube.gd
+msgid "Click a face for the plan or an elevation, a top corner for an isometric view, an edge for the view between two faces; drag to orbit."
+msgstr "Cliquez sur une face pour la vue en plan ou une élévation, sur un coin supérieur pour une vue isométrique, sur une arête pour la vue entre deux faces; faites glisser pour orbiter."
+
+#: scripts/view_cube.gd
+msgid "TOP"
+msgstr "DESSUS"
+
+#: scripts/view_cube.gd
+msgid "BOTTOM"
+msgstr "DESSOUS"
+
+#: scripts/view_cube.gd
+msgid "FRONT"
+msgstr "AVANT"
+
+#: scripts/view_cube.gd
+msgid "BACK"
+msgstr "ARRIÈRE"
+
+#: scripts/view_cube.gd
+msgid "RIGHT"
+msgstr "DROITE"
+
+#: scripts/view_cube.gd
+msgid "LEFT"
+msgstr "GAUCHE"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Pressure changers"
+msgstr "Modificateurs de pression"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Exchangers"
+msgstr "Échangeurs"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Separators"
+msgstr "Séparateurs"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Mixers and splitters"
+msgstr "Mélangeurs et diviseurs"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Columns"
+msgstr "Colonnes"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Reactors"
+msgstr "Réacteurs"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Lines"
+msgstr "Lignes"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Logical blocks"
+msgstr "Blocs logiques"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Solids"
+msgstr "Solides"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Clean energy"
+msgstr "Énergie propre"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Refining"
+msgstr "Raffinage"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Biochemical"
+msgstr "Biochimie"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Premium"
+msgstr "Premium"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "User models"
+msgstr "Modèles utilisateur"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Other"
+msgstr "Autres"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Earthworks"
+msgstr "Terrassement"
+
+#: scripts/main.gd
+msgid "offline"
+msgstr "hors ligne"
+
+#: scripts/main.gd
+msgid "connecting"
+msgstr "connexion"
+
+#: scripts/main.gd
+msgid "failed"
+msgstr "échec"
+
+#: scripts/main.gd
+msgid "closed"
+msgstr "fermée"
+
+#: scripts/layout_editor.gd
+msgid "Width"
+msgstr "Largeur"

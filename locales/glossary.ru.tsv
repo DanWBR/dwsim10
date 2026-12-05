@@ -1,0 +1,89 @@
+# Glossary of the Russian translation of DWSIM.
+# One term per line: the English term, the accepted translations separated by "|", and a note.
+# "DWSIM.L10n check --verbose" lists the translations that use another word for these terms. The Russian translations are stems, because the check finds them inside the inflected words.
+# The first translation was made with a language model; reviewers are welcome to correct it.
+en	ru	note
+flowsheet	схем
+simulation	моделировани|симуляци
+material stream	материальный поток|материального потока|материальные потоки|материальных потоков|материальным потоком|материальному потоку
+energy stream	энергетический поток|энергетического потока|энергетические потоки|энергетических потоков|энергетическим потоком|энергетическому потоку
+stream	поток
+property package	пакет свойств|пакета свойств|пакеты свойств|пакетов свойств|пакетом свойств|пакету свойств
+flash algorithm	флэш
+flash	флэш	the equilibrium calculation
+unit operation	операци|аппарат
+compound	компонент|веществ
+pseudocompound	псевдокомпонент
+mixer	смесител
+splitter	делител|разделител
+separator vessel	сепаратор
+heater	нагревател|подогревател
+cooler	охладител
+heat exchanger	теплообменник
+pump	насос
+compressor	компрессор
+expander	детандер|расширител
+valve	клапан|вентил
+pipe segment	участок трубопровода|участка трубопровода|участки трубопровода|сегмент труб|сегмента труб
+pipe	труб
+reactor	реактор
+conversion reactor	реактор конверсии|конверсионн
+equilibrium reactor	равновесн
+Gibbs reactor	Гиббс
+CSTR	CSTR	keep the abbreviation
+PFR	PFR	keep the abbreviation
+distillation column	колонн
+absorption column	абсорбц|абсорбер
+condenser	конденсатор
+reboiler	ребойлер|кипятильник
+stage	ступен|тарел
+tray	тарел
+reflux ratio	флегмов
+recycle	рецикл	the logical block
+adjust	подбор|настройк|регулировк	the logical block, not the verb
+specification	спецификаци|задани
+spreadsheet	таблиц
+sensitivity analysis	анализ чувствительности|анализа чувствительности|анализе чувствительности|анализом чувствительности
+optimization	оптимизаци
+data regression	регресси
+binary interaction parameter	бинарного взаимодействия
+activity coefficient	коэффициент активности|коэффициента активности|коэффициенты активности|коэффициентов активности
+fugacity	фугитивност|летучест
+enthalpy	энтальпи
+entropy	энтропи
+heat capacity	теплоёмкост|теплоемкост
+vapor pressure	давление пара|давления пара|давлению пара|давлением пара|давление насыщенных паров|давления насыщенных паров
+bubble point	точка кипения|точки кипения|точку кипения|начала кипения
+dew point	точка росы|точки росы|точку росы
+phase envelope	фазов
+critical point	критическ
+mass flow	массов
+molar flow	мольн|молярн
+volumetric flow	объёмн|объемн
+mass fraction	массов
+mole fraction	мольн|молярн
+vapor fraction	доля пара|доли пара|долю пара|доля паровой фазы|доли паровой фазы|паров
+heat duty	тепловая нагрузка|тепловой нагрузки|тепловую нагрузку|тепловых нагрузок|тепловой нагрузкой
+duty	нагрузк|мощност
+pressure drop	перепад давлени|перепада давлени|потери давлени|потеря давлени|потерь давлени
+outlet	выход
+inlet	вход
+feed	питани|сырь
+product	продукт
+overall	общ|суммарн|полн
+liquid	жидк
+vapor	пар
+solid	тверд|твёрд
+aqueous	водн
+convergence	сходимост
+tolerance	допуск|погрешност|точност
+iteration	итераци
+solver	решател
+dynamic mode	динамическ
+steady state	стационарн|установивш
+controller	регулятор|контроллер
+set point	уставк
+integrator	интегратор
+unit system	систем единиц|система единиц|системы единиц|систему единиц|системой единиц
+report	отчёт|отчет
+property	свойств

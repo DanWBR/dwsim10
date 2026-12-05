@@ -156,8 +156,9 @@ and `templates/*.pot` to `locales/templates/`, where the pseudo-language reads t
 
 ### Machine translations
 
-The first catalogs of Spanish (`es`), German (`de`) and Simplified Chinese (`zh-CN`) were written
-by a language model with the glossary of each language, and they carry the header
+The first catalogs of Spanish (`es`), German (`de`), Simplified Chinese (`zh-CN`), Russian (`ru`),
+French (`fr`) and Indonesian (`id`) were written by a language model with the glossary of each
+language, and they carry the header
 `X-Translation-Review: machine`. While a catalog of a language has that header, the language lists
 of DWSIM show the language with the notice "machine translation" (`L10n.IsMachineTranslation`).
 Their entries aren't fuzzy, so DWSIM uses them. The Traditional Chinese (Taiwan) catalogs
@@ -173,7 +174,7 @@ goes away.
 Corrections and new languages are welcome as pull requests on GitHub:
 
 1. Fork the repository and run `extract` and `merge` (`merge --language <code>` for a new
-   language, with the code of .NET: `fr`, `it`, `ja`, `zh-CN`).
+   language, with the code of .NET: `it`, `ja`, `ko`, `tr`).
 2. Translate or correct `locales/<language>/*.po` as above. For a new language, start
    `glossary.<language>.tsv` from another glossary. When you have reviewed every entry of a machine
    translation, change its header to `X-Translation-Review: reviewed`.

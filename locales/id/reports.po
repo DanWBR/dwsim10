@@ -1,0 +1,994 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: DWSIM reports\n"
+"Language: id\n"
+"X-Translation-Review: machine\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: engine/DWSIM.Reports/Definition/ReportEditor.cs
+msgid "Report"
+msgstr "Laporan"
+
+#: engine/DWSIM.Reports/Definition/ReportEditor.cs
+msgid "PDF document (*.pdf)|*.pdf|Word document (*.docx)|*.docx|Excel workbook (*.xlsx)|*.xlsx|Web page (*.html)|*.html|Comma separated values (*.csv)|*.csv|Plain text (*.txt)|*.txt"
+msgstr "Dokumen PDF (*.pdf)|*.pdf|Dokumen Word (*.docx)|*.docx|Buku kerja Excel (*.xlsx)|*.xlsx|Halaman web (*.html)|*.html|Nilai yang dipisahkan koma (*.csv)|*.csv|Teks biasa (*.txt)|*.txt"
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+#, csharp-format
+msgid "The system of units '{0}' was not found, so the report uses the one of the simulation."
+msgstr "Sistem satuan '{0}' tidak ditemukan, sehingga laporan menggunakan sistem satuan simulasi."
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+#, csharp-format
+msgid "The section '{0}' is not available in this installation."
+msgstr "Bagian '{0}' tidak tersedia pada instalasi ini."
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+#, csharp-format
+msgid "The report format '{0}' is not supported. Use .pdf, .docx, .xlsx, .html, .csv or .txt."
+msgstr "Format laporan '{0}' tidak didukung. Gunakan .pdf, .docx, .xlsx, .html, .csv, atau .txt."
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+msgid "Simulation Report"
+msgstr "Laporan Simulasi"
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+#, csharp-format
+msgid "Rev. {0}"
+msgstr "Rev. {0}"
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+msgid "{title}, page {page} of {pages}"
+msgstr "{title}, halaman {page} dari {pages}"
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+msgid "Contents"
+msgstr "Daftar Isi"
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+msgid "Company"
+msgstr "Perusahaan"
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+msgid "Project"
+msgstr "Proyek"
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+msgid "Document"
+msgstr "Dokumen"
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+msgid "Revision"
+msgstr "Revisi"
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Author"
+msgstr "Penulis"
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+msgid "Date"
+msgstr "Tanggal"
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+msgid "Simulation file"
+msgstr "Berkas simulasi"
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+#, csharp-format
+msgid "This section could not be built: {0}"
+msgstr "Bagian ini tidak dapat disusun: {0}"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+msgid "Fixed, 0 decimals"
+msgstr "Tetap, 0 desimal"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+msgid "Fixed, 1 decimal"
+msgstr "Tetap, 1 desimal"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+msgid "Fixed, 2 decimals"
+msgstr "Tetap, 2 desimal"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+msgid "Fixed, 3 decimals"
+msgstr "Tetap, 3 desimal"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+msgid "Fixed, 4 decimals"
+msgstr "Tetap, 4 desimal"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+msgid "Fixed, 6 decimals"
+msgstr "Tetap, 6 desimal"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+msgid "Fixed, 8 decimals"
+msgstr "Tetap, 8 desimal"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+msgid "4 significant digits"
+msgstr "4 angka penting"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+msgid "6 significant digits"
+msgstr "6 angka penting"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+msgid "8 significant digits"
+msgstr "8 angka penting"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+msgid "Up to 4 decimals"
+msgstr "Hingga 4 desimal"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+msgid "Up to 6 decimals"
+msgstr "Hingga 6 desimal"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+msgid "Scientific, 2 decimals"
+msgstr "Ilmiah, 2 desimal"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+msgid "Scientific, 4 decimals"
+msgstr "Ilmiah, 4 desimal"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+#, csharp-format
+msgid "Same as the simulation ({0}): {1}"
+msgstr "Sama dengan simulasi ({0}): {1}"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+#, csharp-format
+msgid "Custom ({0}): {1}"
+msgstr "Kustom ({0}): {1}"
+
+#: engine/DWSIM.Reports/Definition/ReportTemplates.cs
+msgid "Complete Report"
+msgstr "Laporan Lengkap"
+
+#: engine/DWSIM.Reports/Definition/ReportTemplates.cs
+msgid "Every section that applies to the simulation."
+msgstr "Semua bagian yang berlaku untuk simulasi."
+
+#: engine/DWSIM.Reports/Definition/ReportTemplates.cs
+msgid "Stream Summary"
+msgstr "Ringkasan Aliran"
+
+#: engine/DWSIM.Reports/Definition/ReportTemplates.cs
+msgid "The flowsheet diagram and the stream table."
+msgstr "Gambar diagram alir dan tabel aliran."
+
+#: engine/DWSIM.Reports/Definition/ReportTemplates.cs
+msgid "Heat and Material Balance"
+msgstr "Neraca Massa dan Energi"
+
+#: engine/DWSIM.Reports/Definition/ReportTemplates.cs
+msgid "The diagram, the simulation basis, the stream table and the mass and energy balance."
+msgstr "Gambar diagram alir, basis simulasi, tabel aliran, serta neraca massa dan energi."
+
+#: engine/DWSIM.Reports/Definition/ReportTemplates.cs
+msgid "Equipment Report"
+msgstr "Laporan Peralatan"
+
+#: engine/DWSIM.Reports/Definition/ReportTemplates.cs
+msgid "The diagram, every property of each unit operation, its profiles and its utilities."
+msgstr "Gambar diagram alir, semua properti setiap operasi unit, profilnya, dan utilitasnya."
+
+#: engine/DWSIM.Reports/Definition/ReportTemplates.cs
+msgid "Troubleshooting"
+msgstr "Pemecahan Masalah"
+
+#: engine/DWSIM.Reports/Definition/ReportTemplates.cs
+msgid "The diagnostics and the mass and energy balance, without a cover."
+msgstr "Diagnostik serta neraca massa dan energi, tanpa sampul."
+
+#: engine/DWSIM.Reports/Definition/ReportTemplates.cs
+msgid "A template that you saved."
+msgstr "Templat yang Anda simpan."
+
+#: engine/DWSIM.Reports/Definition/ReportTemplates.cs
+msgid "The template needs a name."
+msgstr "Templat memerlukan nama."
+
+#: engine/DWSIM.Reports/Model/Chart.cs engine/DWSIM.Reports/Sections/AnalysisSections.cs engine/DWSIM.Reports/Sections/DiagnosticsSection.cs engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Item"
+msgstr "Item"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+#, csharp-format
+msgid "The case '{0}' was not found in the flowsheet."
+msgstr "Kasus '{0}' tidak ditemukan di diagram alir."
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Charts of the dependent variables"
+msgstr "Grafik variabel terikat"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Table of the points"
+msgstr "Tabel titik"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Chart of the objective function"
+msgstr "Grafik fungsi objektif"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+#, csharp-format
+msgid "Spreadsheet cell {0}"
+msgstr "Sel spreadsheet {0}"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "The flowsheet does not have sensitivity analysis cases."
+msgstr "Diagram alir tidak memiliki kasus analisis sensitivitas."
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Case"
+msgstr "Kasus"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Variable"
+msgstr "Variabel"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Object and property"
+msgstr "Objek dan properti"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs engine/DWSIM.Reports/Sections/SectionTools.cs engine/DWSIM.Reports/Sections/StreamTableSection.cs engine/DWSIM.Reports/Sections/UtilitiesSection.cs
+msgid "Unit"
+msgstr "Satuan"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Points"
+msgstr "Titik"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Expression"
+msgstr "Ekspresi"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "This case does not have results. They are saved with the simulation once the case is run."
+msgstr "Kasus ini belum memiliki hasil. Hasil disimpan bersama simulasi setelah kasus dijalankan."
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Independent"
+msgstr "Bebas"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Objective"
+msgstr "Tujuan"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Constraint"
+msgstr "Kendala"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Auxiliary"
+msgstr "Bantu"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "The flowsheet does not have optimization cases."
+msgstr "Diagram alir tidak memiliki kasus optimasi."
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs engine/DWSIM.Reports/Sections/DiagnosticsSection.cs engine/DWSIM.Reports/Sections/DynamicsSection.cs engine/DWSIM.Reports/Sections/SimulationBasisSection.cs engine/DWSIM.Reports/Sections/UtilitiesSection.cs
+msgid "Value"
+msgstr "Nilai"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Goal"
+msgstr "Sasaran"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Maximize"
+msgstr "Maksimalkan"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Minimize"
+msgstr "Minimalkan"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Method"
+msgstr "Metode"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Maximum iterations"
+msgstr "Iterasi maksimum"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Tolerance"
+msgstr "Toleransi"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Iterations of the last run"
+msgstr "Iterasi pada eksekusi terakhir"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Objective function at the end"
+msgstr "Fungsi objektif di akhir"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Name"
+msgstr "Nama"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Role"
+msgstr "Peran"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Lower limit"
+msgstr "Batas bawah"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Upper limit"
+msgstr "Batas atas"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Initial value"
+msgstr "Nilai awal"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Current value"
+msgstr "Nilai saat ini"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Objective function"
+msgstr "Fungsi objektif"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Iteration"
+msgstr "Iterasi"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Sensitivity Analysis"
+msgstr "Analisis Sensitivitas"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "The sensitivity analysis cases with the points of their last run, as tables and charts."
+msgstr "Kasus analisis sensitivitas beserta titik-titik dari eksekusi terakhirnya, dalam bentuk tabel dan grafik."
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Optimization"
+msgstr "Optimasi"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "The optimization cases with their variables and the objective function along the last run."
+msgstr "Kasus optimasi beserta variabelnya dan fungsi objektif selama eksekusi terakhir."
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Highlight a mass difference above (%)"
+msgstr "Sorot selisih massa di atas (%)"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Balance around each unit operation"
+msgstr "Neraca di sekitar setiap operasi unit"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Chart of the feeds and the products"
+msgstr "Grafik umpan dan produk"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Overall Balance"
+msgstr "Neraca Keseluruhan"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "The flowsheet does not have feed or product streams."
+msgstr "Diagram alir tidak memiliki aliran umpan atau produk."
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Stream"
+msgstr "Aliran"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+#, csharp-format
+msgid "Mass flow ({0})"
+msgstr "Laju alir massa ({0})"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+#, csharp-format
+msgid "Molar flow ({0})"
+msgstr "Laju alir molar ({0})"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+#, csharp-format
+msgid "Enthalpy flow ({0})"
+msgstr "Aliran entalpi ({0})"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+#, csharp-format
+msgid "Heat of formation ({0})"
+msgstr "Kalor pembentukan ({0})"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Total"
+msgstr "Total"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Feeds"
+msgstr "Umpan"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Products"
+msgstr "Produk"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs engine/DWSIM.Reports/Sections/StreamTableSection.cs
+msgid "Energy stream"
+msgstr "Aliran energi"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+#, csharp-format
+msgid "Power ({0})"
+msgstr "Daya ({0})"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Supplied to the flowsheet"
+msgstr "Dipasok ke diagram alir"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Removed from the flowsheet"
+msgstr "Dikeluarkan dari diagram alir"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "In"
+msgstr "Masuk"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Out"
+msgstr "Keluar"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Difference"
+msgstr "Selisih"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Difference (%)"
+msgstr "Selisih (%)"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+#, csharp-format
+msgid "Mass ({0})"
+msgstr "Massa ({0})"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+#, csharp-format
+msgid "Energy ({0})"
+msgstr "Energi ({0})"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "The energy total is the enthalpy flow of the streams plus their heat of formation, so that it stays closed when there are reactions, plus the energy streams."
+msgstr "Total energi adalah aliran entalpi dari aliran-aliran ditambah kalor pembentukannya, agar neraca tetap tertutup saat ada reaksi, ditambah aliran energi."
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+#, csharp-format
+msgid "The mass that enters the flowsheet and the mass that leaves it differ by more than {0} %."
+msgstr "Massa yang masuk ke diagram alir dan massa yang keluar darinya berbeda lebih dari {0} %."
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Feeds and products"
+msgstr "Umpan dan produk"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs engine/DWSIM.Reports/Sections/DiagnosticsSection.cs engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Object"
+msgstr "Objek"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs engine/DWSIM.Reports/Sections/DiagnosticsSection.cs engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Type"
+msgstr "Tipe"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+#, csharp-format
+msgid "Mass in ({0})"
+msgstr "Massa masuk ({0})"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+#, csharp-format
+msgid "Mass out ({0})"
+msgstr "Massa keluar ({0})"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+#, csharp-format
+msgid "Energy difference ({0})"
+msgstr "Selisih energi ({0})"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Balance by Unit Operation"
+msgstr "Neraca per Operasi Unit"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "The energy difference of an object is what leaves it minus what enters it, with the heat of formation of the streams and the energy streams connected to it."
+msgstr "Selisih energi suatu objek adalah yang keluar darinya dikurangi yang masuk, termasuk kalor pembentukan aliran dan aliran energi yang terhubung dengannya."
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+#, csharp-format
+msgid "The mass balance differs by more than {0} % around: {1}."
+msgstr "Neraca massa berbeda lebih dari {0} % di sekitar: {1}."
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Mass and Energy Balance"
+msgstr "Neraca Massa dan Energi"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "The feeds, the products and the energy streams of the flowsheet with their totals, and the balance around each unit operation."
+msgstr "Umpan, produk, dan aliran energi diagram alir beserta totalnya, serta neraca di sekitar setiap operasi unit."
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Findings to list"
+msgstr "Temuan yang dicantumkan"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Explain each kind of finding"
+msgstr "Jelaskan setiap jenis temuan"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+#, csharp-format
+msgid "The flowsheet check failed: {0}"
+msgstr "Pemeriksaan diagram alir gagal: {0}"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Blocker"
+msgstr "Pemblokir"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Warning"
+msgstr "Peringatan"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Info"
+msgstr "Info"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Objects"
+msgstr "Objek"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Calculated"
+msgstr "Terhitung"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Not calculated"
+msgstr "Belum dihitung"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "With errors"
+msgstr "Dengan kesalahan"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Inactive"
+msgstr "Tidak aktif"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "State of the Solution"
+msgstr "Status Solusi"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "State"
+msgstr "Status"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Message"
+msgstr "Pesan"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Error"
+msgstr "Kesalahan"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Every active object is calculated."
+msgstr "Semua objek aktif telah dihitung."
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Flowsheet Check"
+msgstr "Pemeriksaan Diagram Alir"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "The flowsheet check did not find anything to report."
+msgstr "Pemeriksaan diagram alir tidak menemukan apa pun untuk dilaporkan."
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Severity"
+msgstr "Keparahan"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Finding"
+msgstr "Temuan"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Suggested fix"
+msgstr "Perbaikan yang disarankan"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Flowsheet"
+msgstr "Diagram Alir"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "What it means"
+msgstr "Artinya"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Why it matters"
+msgstr "Mengapa ini penting"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Explanations"
+msgstr "Penjelasan"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Diagnostics"
+msgstr "Diagnostik"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "The state of the solution and the findings of the flowsheet check, with the suggested fixes."
+msgstr "Status solusi dan temuan pemeriksaan diagram alir, beserta perbaikan yang disarankan."
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Charts of the monitored variables"
+msgstr "Grafik variabel yang dipantau"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Tables of the events"
+msgstr "Tabel peristiwa"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Table of the monitored variables along the run"
+msgstr "Tabel variabel yang dipantau selama eksekusi"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Most rows of that table"
+msgstr "Jumlah baris maksimum tabel tersebut"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "The flowsheet does not have a dynamic simulation."
+msgstr "Diagram alir tidak memiliki simulasi dinamis."
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Schedule"
+msgstr "Jadwal"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Integrator"
+msgstr "Integrator"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Event set"
+msgstr "Kumpulan peristiwa"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Initial state"
+msgstr "Kondisi awal"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Current"
+msgstr "Arus"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Schedules"
+msgstr "Jadwal"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Step"
+msgstr "Langkah"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Duration"
+msgstr "Durasi"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Real time"
+msgstr "Waktu nyata"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Monitored variables"
+msgstr "Variabel yang dipantau"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs engine/DWSIM.Reports/Sections/SectionTools.cs
+msgid "Yes"
+msgstr "Ya"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs engine/DWSIM.Reports/Sections/SectionTools.cs
+msgid "No"
+msgstr "Tidak"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Integrators"
+msgstr "Integrator"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Time"
+msgstr "Waktu"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Event"
+msgstr "Peristiwa"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs engine/DWSIM.Reports/Sections/EquipmentSection.cs engine/DWSIM.Reports/Sections/StreamTableSection.cs engine/DWSIM.Reports/Sections/UtilitiesSection.cs
+msgid "Property"
+msgstr "Properti"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Enabled"
+msgstr "Aktif"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+#, csharp-format
+msgid "Events: {0}"
+msgstr "Peristiwa: {0}"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+#, csharp-format
+msgid "Monitored Variables: {0}"
+msgstr "Variabel yang Dipantau: {0}"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+#, csharp-format
+msgid "Time ({0})"
+msgstr "Waktu ({0})"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "The monitored variables do not have a history. It exists after a dynamic run in this session, because it is not saved with the simulation."
+msgstr "Variabel yang dipantau tidak memiliki riwayat. Riwayat tersedia setelah eksekusi dinamis dalam sesi ini, karena riwayat tidak disimpan bersama simulasi."
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Dynamic Simulation"
+msgstr "Simulasi Dinamis"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "The schedules, the integrators and the events of the dynamic mode, and the monitored variables along the last run."
+msgstr "Jadwal, integrator, dan peristiwa mode dinamis, serta variabel yang dipantau selama eksekusi terakhir."
+
+#: engine/DWSIM.Reports/Sections/EquipmentSection.cs
+msgid "Every property of each object"
+msgstr "Semua properti setiap objek"
+
+#: engine/DWSIM.Reports/Sections/EquipmentSection.cs
+msgid "Properties of the dynamic mode"
+msgstr "Properti mode dinamis"
+
+#: engine/DWSIM.Reports/Sections/EquipmentSection.cs
+msgid "The flowsheet does not have unit operations."
+msgstr "Diagram alir tidak memiliki operasi unit."
+
+#: engine/DWSIM.Reports/Sections/EquipmentSection.cs
+msgid "Equipment Summary"
+msgstr "Ringkasan Peralatan"
+
+#: engine/DWSIM.Reports/Sections/EquipmentSection.cs
+msgid "The unit operations by kind, with the objects in columns and their properties in rows."
+msgstr "Operasi unit menurut jenis, dengan objek dalam kolom dan propertinya dalam baris."
+
+#: engine/DWSIM.Reports/Sections/FlowsheetDiagramSection.cs
+msgid "Turn 90 degrees to the left"
+msgstr "Putar 90 derajat ke kiri"
+
+#: engine/DWSIM.Reports/Sections/FlowsheetDiagramSection.cs
+msgid "Caption"
+msgstr "Keterangan"
+
+#: engine/DWSIM.Reports/Sections/FlowsheetDiagramSection.cs
+msgid "The flowsheet does not have a drawing surface."
+msgstr "Diagram alir tidak memiliki area gambar."
+
+#: engine/DWSIM.Reports/Sections/FlowsheetDiagramSection.cs
+msgid "The flowsheet does not have objects."
+msgstr "Diagram alir tidak memiliki objek."
+
+#: engine/DWSIM.Reports/Sections/FlowsheetDiagramSection.cs
+msgid "Process Flow Diagram"
+msgstr "Diagram Alir Proses"
+
+#: engine/DWSIM.Reports/Sections/FlowsheetDiagramSection.cs
+msgid "The picture of the whole flowsheet, fitted to the page and turned 90 degrees to the left when it becomes larger that way."
+msgstr "Gambar seluruh diagram alir, disesuaikan dengan halaman dan diputar 90 derajat ke kiri jika dengan cara itu gambar menjadi lebih besar."
+
+#: engine/DWSIM.Reports/Sections/ProfilesSection.cs
+msgid "Table of the points under each chart"
+msgstr "Tabel titik di bawah setiap grafik"
+
+#: engine/DWSIM.Reports/Sections/ProfilesSection.cs
+msgid "Chart size"
+msgstr "Ukuran grafik"
+
+#: engine/DWSIM.Reports/Sections/ProfilesSection.cs
+#, csharp-format
+msgid "Series {0}"
+msgstr "Seri {0}"
+
+#: engine/DWSIM.Reports/Sections/ProfilesSection.cs
+msgid "Time (s)"
+msgstr "Waktu (s)"
+
+#: engine/DWSIM.Reports/Sections/ProfilesSection.cs
+msgid "The flowsheet does not have objects with profiles or curves."
+msgstr "Diagram alir tidak memiliki objek dengan profil atau kurva."
+
+#: engine/DWSIM.Reports/Sections/ProfilesSection.cs
+msgid "The objects do not have results to draw yet. Their profiles appear once the flowsheet is solved."
+msgstr "Objek belum memiliki hasil untuk digambar. Profilnya akan muncul setelah diagram alir diselesaikan."
+
+#: engine/DWSIM.Reports/Sections/ProfilesSection.cs
+msgid "Profiles and Curves"
+msgstr "Profil dan Kurva"
+
+#: engine/DWSIM.Reports/Sections/ProfilesSection.cs
+msgid "The charts of the objects: column stages, pipe and reactor profiles, pump and compressor curves."
+msgstr "Grafik objek: tahap kolom, profil pipa dan reaktor, kurva pompa dan kompresor."
+
+#: engine/DWSIM.Reports/Sections/SectionTools.cs
+#, csharp-format
+msgid "The object '{0}' was not found in the flowsheet."
+msgstr "Objek '{0}' tidak ditemukan di diagram alir."
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Simulation"
+msgstr "Simulasi"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Comments"
+msgstr "Komentar"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "File"
+msgstr "Berkas"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "System of units"
+msgstr "Sistem satuan"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Material streams"
+msgstr "Aliran material"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Energy streams"
+msgstr "Aliran energi"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Unit operations and other objects"
+msgstr "Operasi unit dan objek lainnya"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Compound"
+msgstr "Senyawa"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Formula"
+msgstr "Rumus"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "CAS number"
+msgstr "Nomor CAS"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+#, csharp-format
+msgid "Molar weight ({0})"
+msgstr "Massa molar ({0})"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+#, csharp-format
+msgid "Normal boiling point ({0})"
+msgstr "Titik didih normal ({0})"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+#, csharp-format
+msgid "Critical temperature ({0})"
+msgstr "Suhu kritis ({0})"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+#, csharp-format
+msgid "Critical pressure ({0})"
+msgstr "Tekanan kritis ({0})"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Acentric factor"
+msgstr "Faktor asentrik"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Compounds"
+msgstr "Komponen"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Tag"
+msgstr "Tag"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Model"
+msgstr "Model"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "All"
+msgstr "Semua"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Property Packages"
+msgstr "Paket Properti"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Reaction"
+msgstr "Reaksi"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Phase"
+msgstr "Fasa"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Base compound"
+msgstr "Senyawa dasar"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Equation"
+msgstr "Persamaan"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Reactions"
+msgstr "Reaksi"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Reaction set"
+msgstr "Set reaksi"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Reaction Sets"
+msgstr "Set Reaksi"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Simulation Basis"
+msgstr "Basis Simulasi"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "The identification of the simulation, its compounds, property packages and reactions."
+msgstr "Identifikasi simulasi beserta senyawa, paket properti, dan reaksinya."
+
+#: engine/DWSIM.Reports/Sections/StreamTableSection.cs
+#, csharp-format
+msgid "{0}, per compound"
+msgstr "{0}, per senyawa"
+
+#: engine/DWSIM.Reports/Sections/StreamTableSection.cs
+msgid "Table of the energy streams"
+msgstr "Tabel aliran energi"
+
+#: engine/DWSIM.Reports/Sections/StreamTableSection.cs
+msgid "Width of a stream column (points)"
+msgstr "Lebar kolom aliran (poin)"
+
+#: engine/DWSIM.Reports/Sections/StreamTableSection.cs
+msgid "Energy Streams"
+msgstr "Aliran Energi"
+
+#: engine/DWSIM.Reports/Sections/StreamTableSection.cs
+msgid "The flowsheet does not have material streams."
+msgstr "Diagram alir tidak memiliki aliran material."
+
+#: engine/DWSIM.Reports/Sections/StreamTableSection.cs
+msgid "Stream Table"
+msgstr "Tabel Aliran"
+
+#: engine/DWSIM.Reports/Sections/StreamTableSection.cs
+msgid "The material streams in columns, with their properties grouped by phase and their compositions, and the energy streams."
+msgstr "Aliran material dalam kolom, dengan properti yang dikelompokkan per fasa dan komposisinya, serta aliran energi."
+
+#: engine/DWSIM.Reports/Sections/UtilitiesSection.cs
+msgid "Tables of the results that are lists of numbers"
+msgstr "Tabel hasil yang berupa daftar angka"
+
+#: engine/DWSIM.Reports/Sections/UtilitiesSection.cs
+msgid "Calculate the utilities before the report"
+msgstr "Hitung utilitas sebelum laporan"
+
+#: engine/DWSIM.Reports/Sections/UtilitiesSection.cs
+#, csharp-format
+msgid "The utility '{0}' of {1} failed to calculate: {2}"
+msgstr "Utilitas '{0}' pada {1} gagal dihitung: {2}"
+
+#: engine/DWSIM.Reports/Sections/UtilitiesSection.cs
+msgid "The flowsheet does not have utilities attached to its objects."
+msgstr "Diagram alir tidak memiliki utilitas yang terpasang pada objeknya."
+
+#: engine/DWSIM.Reports/Sections/UtilitiesSection.cs
+msgid "Utilities"
+msgstr "Utilitas"
+
+#: engine/DWSIM.Reports/Sections/UtilitiesSection.cs
+msgid "The utilities attached to the objects, with their settings and results."
+msgstr "Utilitas yang terpasang pada objek, beserta pengaturan dan hasilnya."

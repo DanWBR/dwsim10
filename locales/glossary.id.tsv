@@ -1,0 +1,89 @@
+# Glossary of the Indonesian translation of DWSIM.
+# One term per line: the English term, the accepted translations separated by "|", and a note.
+# "DWSIM.L10n check --verbose" lists the translations that use another word for these terms.
+# The first translation was made with a language model; reviewers are welcome to correct it.
+en	id	note
+flowsheet	diagram alir|flowsheet
+simulation	simulasi
+material stream	aliran material
+energy stream	aliran energi
+stream	aliran
+property package	paket properti
+flash algorithm	algoritma flash
+flash	flash	the equilibrium calculation
+unit operation	operasi unit|unit operasi
+compound	senyawa|komponen
+pseudocompound	pseudokomponen|pseudo-komponen
+mixer	mixer|pencampur
+splitter	splitter|pembagi aliran
+separator vessel	separator|bejana pemisah
+heater	pemanas|heater
+cooler	pendingin|cooler
+heat exchanger	penukar panas|penukar kalor
+pump	pompa
+compressor	kompresor
+expander	ekspander|expander
+valve	katup|valve
+pipe segment	segmen pipa
+pipe	pipa
+reactor	reaktor
+conversion reactor	reaktor konversi
+equilibrium reactor	reaktor kesetimbangan
+Gibbs reactor	reaktor Gibbs
+CSTR	CSTR	keep the abbreviation
+PFR	PFR	keep the abbreviation
+distillation column	kolom distilasi
+absorption column	kolom absorpsi
+condenser	kondensor
+reboiler	reboiler
+stage	tahap|stage
+tray	tray|pelat
+reflux ratio	rasio refluks
+recycle	recycle|daur ulang	the logical block
+adjust	adjust|penyesuaian	the logical block, not the verb
+specification	spesifikasi
+spreadsheet	spreadsheet|lembar kerja
+sensitivity analysis	analisis sensitivitas
+optimization	optimasi|optimisasi
+data regression	regresi data
+binary interaction parameter	parameter interaksi biner
+activity coefficient	koefisien aktivitas
+fugacity	fugasitas
+enthalpy	entalpi
+entropy	entropi
+heat capacity	kapasitas panas|kapasitas kalor
+vapor pressure	tekanan uap
+bubble point	titik gelembung
+dew point	titik embun
+phase envelope	selubung fasa|envelope fasa|diagram fasa
+critical point	titik kritis
+mass flow	laju alir massa|laju massa
+molar flow	laju alir molar|laju molar
+volumetric flow	laju alir volumetrik|laju volumetrik
+mass fraction	fraksi massa
+mole fraction	fraksi mol
+vapor fraction	fraksi uap
+heat duty	beban panas|beban kalor
+duty	beban|duty
+pressure drop	penurunan tekanan|pressure drop
+outlet	keluaran|outlet|keluar
+inlet	masukan|inlet|masuk
+feed	umpan
+product	produk
+overall	keseluruhan|total
+liquid	cair
+vapor	uap
+solid	padat
+aqueous	berair|fasa air|aqueous
+convergence	konvergensi
+tolerance	toleransi
+iteration	iterasi
+solver	solver|pemecah
+dynamic mode	mode dinamis|mode dinamik
+steady state	keadaan tunak|steady state
+controller	pengendali|kontroler
+set point	set point|titik setel
+integrator	integrator
+unit system	sistem satuan
+report	laporan
+property	properti|sifat

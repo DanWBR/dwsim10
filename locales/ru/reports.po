@@ -1,0 +1,994 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: DWSIM reports\n"
+"Language: ru\n"
+"X-Translation-Review: machine\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: engine/DWSIM.Reports/Definition/ReportEditor.cs
+msgid "Report"
+msgstr "Отчет"
+
+#: engine/DWSIM.Reports/Definition/ReportEditor.cs
+msgid "PDF document (*.pdf)|*.pdf|Word document (*.docx)|*.docx|Excel workbook (*.xlsx)|*.xlsx|Web page (*.html)|*.html|Comma separated values (*.csv)|*.csv|Plain text (*.txt)|*.txt"
+msgstr "Документ PDF (*.pdf)|*.pdf|Документ Word (*.docx)|*.docx|Книга Excel (*.xlsx)|*.xlsx|Веб-страница (*.html)|*.html|Значения, разделенные запятыми (*.csv)|*.csv|Обычный текст (*.txt)|*.txt"
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+#, csharp-format
+msgid "The system of units '{0}' was not found, so the report uses the one of the simulation."
+msgstr "Система единиц '{0}' не найдена, поэтому в отчете используется система единиц моделирования."
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+#, csharp-format
+msgid "The section '{0}' is not available in this installation."
+msgstr "Раздел '{0}' недоступен в этой установке."
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+#, csharp-format
+msgid "The report format '{0}' is not supported. Use .pdf, .docx, .xlsx, .html, .csv or .txt."
+msgstr "Формат отчета '{0}' не поддерживается. Используйте .pdf, .docx, .xlsx, .html, .csv или .txt."
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+msgid "Simulation Report"
+msgstr "Отчет о моделировании"
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+#, csharp-format
+msgid "Rev. {0}"
+msgstr "Rev. {0}"
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+msgid "{title}, page {page} of {pages}"
+msgstr "{title}, страница {page} из {pages}"
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+msgid "Contents"
+msgstr "Содержание"
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+msgid "Company"
+msgstr "Компания"
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+msgid "Project"
+msgstr "Проект"
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+msgid "Document"
+msgstr "Документ"
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+msgid "Revision"
+msgstr "Редакция"
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Author"
+msgstr "Автор"
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+msgid "Date"
+msgstr "Дата"
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+msgid "Simulation file"
+msgstr "Файл моделирования"
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+#, csharp-format
+msgid "This section could not be built: {0}"
+msgstr "Не удалось построить этот раздел: {0}"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+msgid "Fixed, 0 decimals"
+msgstr "Фиксированный, 0 знаков после запятой"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+msgid "Fixed, 1 decimal"
+msgstr "Фиксированный, 1 знак после запятой"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+msgid "Fixed, 2 decimals"
+msgstr "Фиксированный, 2 знака после запятой"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+msgid "Fixed, 3 decimals"
+msgstr "Фиксированный, 3 знака после запятой"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+msgid "Fixed, 4 decimals"
+msgstr "Фиксированный, 4 знака после запятой"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+msgid "Fixed, 6 decimals"
+msgstr "Фиксированный, 6 знаков после запятой"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+msgid "Fixed, 8 decimals"
+msgstr "Фиксированный, 8 знаков после запятой"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+msgid "4 significant digits"
+msgstr "4 значащие цифры"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+msgid "6 significant digits"
+msgstr "6 значащих цифр"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+msgid "8 significant digits"
+msgstr "8 значащих цифр"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+msgid "Up to 4 decimals"
+msgstr "До 4 знаков после запятой"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+msgid "Up to 6 decimals"
+msgstr "До 6 знаков после запятой"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+msgid "Scientific, 2 decimals"
+msgstr "Экспоненциальный, 2 знака после запятой"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+msgid "Scientific, 4 decimals"
+msgstr "Экспоненциальный, 4 знака после запятой"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+#, csharp-format
+msgid "Same as the simulation ({0}): {1}"
+msgstr "Как в моделировании ({0}): {1}"
+
+#: engine/DWSIM.Reports/Definition/ReportNumberFormats.cs
+#, csharp-format
+msgid "Custom ({0}): {1}"
+msgstr "Пользовательский ({0}): {1}"
+
+#: engine/DWSIM.Reports/Definition/ReportTemplates.cs
+msgid "Complete Report"
+msgstr "Полный отчет"
+
+#: engine/DWSIM.Reports/Definition/ReportTemplates.cs
+msgid "Every section that applies to the simulation."
+msgstr "Все разделы, применимые к моделированию."
+
+#: engine/DWSIM.Reports/Definition/ReportTemplates.cs
+msgid "Stream Summary"
+msgstr "Сводка по потокам"
+
+#: engine/DWSIM.Reports/Definition/ReportTemplates.cs
+msgid "The flowsheet diagram and the stream table."
+msgstr "Изображение схемы и таблица потоков."
+
+#: engine/DWSIM.Reports/Definition/ReportTemplates.cs
+msgid "Heat and Material Balance"
+msgstr "Тепловой и материальный баланс"
+
+#: engine/DWSIM.Reports/Definition/ReportTemplates.cs
+msgid "The diagram, the simulation basis, the stream table and the mass and energy balance."
+msgstr "Изображение схемы, основа моделирования, таблица потоков и материальный и энергетический баланс."
+
+#: engine/DWSIM.Reports/Definition/ReportTemplates.cs
+msgid "Equipment Report"
+msgstr "Отчет по оборудованию"
+
+#: engine/DWSIM.Reports/Definition/ReportTemplates.cs
+msgid "The diagram, every property of each unit operation, its profiles and its utilities."
+msgstr "Изображение схемы, все свойства каждой операции, ее профили и потребление энергоносителей."
+
+#: engine/DWSIM.Reports/Definition/ReportTemplates.cs
+msgid "Troubleshooting"
+msgstr "Диагностика неполадок"
+
+#: engine/DWSIM.Reports/Definition/ReportTemplates.cs
+msgid "The diagnostics and the mass and energy balance, without a cover."
+msgstr "Диагностика и материальный и энергетический баланс без титульного листа."
+
+#: engine/DWSIM.Reports/Definition/ReportTemplates.cs
+msgid "A template that you saved."
+msgstr "Сохраненный вами шаблон."
+
+#: engine/DWSIM.Reports/Definition/ReportTemplates.cs
+msgid "The template needs a name."
+msgstr "У шаблона должно быть имя."
+
+#: engine/DWSIM.Reports/Model/Chart.cs engine/DWSIM.Reports/Sections/AnalysisSections.cs engine/DWSIM.Reports/Sections/DiagnosticsSection.cs engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Item"
+msgstr "Элемент"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+#, csharp-format
+msgid "The case '{0}' was not found in the flowsheet."
+msgstr "Вариант '{0}' не найден в схеме."
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Charts of the dependent variables"
+msgstr "Графики зависимых переменных"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Table of the points"
+msgstr "Таблица точек"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Chart of the objective function"
+msgstr "График целевой функции"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+#, csharp-format
+msgid "Spreadsheet cell {0}"
+msgstr "Ячейка таблицы {0}"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "The flowsheet does not have sensitivity analysis cases."
+msgstr "В схеме нет вариантов анализа чувствительности."
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Case"
+msgstr "Вариант"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Variable"
+msgstr "Переменная"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Object and property"
+msgstr "Объект и свойство"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs engine/DWSIM.Reports/Sections/SectionTools.cs engine/DWSIM.Reports/Sections/StreamTableSection.cs engine/DWSIM.Reports/Sections/UtilitiesSection.cs
+msgid "Unit"
+msgstr "Единица измерения"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Points"
+msgstr "Точки"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Expression"
+msgstr "Выражение"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "This case does not have results. They are saved with the simulation once the case is run."
+msgstr "У этого варианта нет результатов. Они сохраняются вместе с моделированием после запуска варианта."
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Independent"
+msgstr "Независимая"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Objective"
+msgstr "Цель"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Constraint"
+msgstr "Ограничение"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Auxiliary"
+msgstr "Вспомогательная"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "The flowsheet does not have optimization cases."
+msgstr "В схеме нет вариантов оптимизации."
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs engine/DWSIM.Reports/Sections/DiagnosticsSection.cs engine/DWSIM.Reports/Sections/DynamicsSection.cs engine/DWSIM.Reports/Sections/SimulationBasisSection.cs engine/DWSIM.Reports/Sections/UtilitiesSection.cs
+msgid "Value"
+msgstr "Значение"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Goal"
+msgstr "Цель"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Maximize"
+msgstr "Максимизировать"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Minimize"
+msgstr "Минимизировать"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Method"
+msgstr "Метод"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Maximum iterations"
+msgstr "Максимум итераций"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Tolerance"
+msgstr "Допуск"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Iterations of the last run"
+msgstr "Итерации последнего запуска"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Objective function at the end"
+msgstr "Целевая функция в конце"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Name"
+msgstr "Имя"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Role"
+msgstr "Роль"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Lower limit"
+msgstr "Нижний предел"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Upper limit"
+msgstr "Верхний предел"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Initial value"
+msgstr "Начальное значение"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Current value"
+msgstr "Текущее значение"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Objective function"
+msgstr "Целевая функция"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Iteration"
+msgstr "Итерация"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Sensitivity Analysis"
+msgstr "Анализ чувствительности"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "The sensitivity analysis cases with the points of their last run, as tables and charts."
+msgstr "Варианты анализа чувствительности с точками последнего запуска в виде таблиц и графиков."
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "Optimization"
+msgstr "Оптимизация"
+
+#: engine/DWSIM.Reports/Sections/AnalysisSections.cs
+msgid "The optimization cases with their variables and the objective function along the last run."
+msgstr "Варианты оптимизации с их переменными и целевой функцией по ходу последнего запуска."
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Highlight a mass difference above (%)"
+msgstr "Выделять расхождение по массе более (%)"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Balance around each unit operation"
+msgstr "Баланс по каждой операции"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Chart of the feeds and the products"
+msgstr "График питания и продуктов"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Overall Balance"
+msgstr "Общий баланс"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "The flowsheet does not have feed or product streams."
+msgstr "В схеме нет потоков питания или продуктов."
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Stream"
+msgstr "Поток"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+#, csharp-format
+msgid "Mass flow ({0})"
+msgstr "Массовый расход ({0})"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+#, csharp-format
+msgid "Molar flow ({0})"
+msgstr "Мольный расход ({0})"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+#, csharp-format
+msgid "Enthalpy flow ({0})"
+msgstr "Поток энтальпии ({0})"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+#, csharp-format
+msgid "Heat of formation ({0})"
+msgstr "Теплота образования ({0})"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Total"
+msgstr "Полный"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Feeds"
+msgstr "Сырье"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Products"
+msgstr "Продукты"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs engine/DWSIM.Reports/Sections/StreamTableSection.cs
+msgid "Energy stream"
+msgstr "Энергетический поток"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+#, csharp-format
+msgid "Power ({0})"
+msgstr "Мощность ({0})"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Supplied to the flowsheet"
+msgstr "Подведено к схеме"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Removed from the flowsheet"
+msgstr "Отведено от схемы"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "In"
+msgstr "Вход"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Out"
+msgstr "Выход"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Difference"
+msgstr "Разность"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Difference (%)"
+msgstr "Разность (%)"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+#, csharp-format
+msgid "Mass ({0})"
+msgstr "Масса ({0})"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+#, csharp-format
+msgid "Energy ({0})"
+msgstr "Энергия ({0})"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "The energy total is the enthalpy flow of the streams plus their heat of formation, so that it stays closed when there are reactions, plus the energy streams."
+msgstr "Суммарная энергия равна потоку энтальпии потоков плюс их теплота образования, чтобы баланс сходился при наличии реакций, плюс энергетические потоки."
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+#, csharp-format
+msgid "The mass that enters the flowsheet and the mass that leaves it differ by more than {0} %."
+msgstr "Масса, поступающая в схему, и масса, выходящая из нее, различаются более чем на {0} %."
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Feeds and products"
+msgstr "Питание и продукты"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs engine/DWSIM.Reports/Sections/DiagnosticsSection.cs engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Object"
+msgstr "Объект"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs engine/DWSIM.Reports/Sections/DiagnosticsSection.cs engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Type"
+msgstr "Тип"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+#, csharp-format
+msgid "Mass in ({0})"
+msgstr "Масса на входе ({0})"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+#, csharp-format
+msgid "Mass out ({0})"
+msgstr "Масса на выходе ({0})"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+#, csharp-format
+msgid "Energy difference ({0})"
+msgstr "Разность энергии ({0})"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Balance by Unit Operation"
+msgstr "Баланс по операциям"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "The energy difference of an object is what leaves it minus what enters it, with the heat of formation of the streams and the energy streams connected to it."
+msgstr "Разность энергии объекта — это то, что выходит из него, минус то, что в него входит, с учетом теплоты образования потоков и подключенных к нему энергетических потоков."
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+#, csharp-format
+msgid "The mass balance differs by more than {0} % around: {1}."
+msgstr "Материальный баланс расходится более чем на {0} % для: {1}."
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "Mass and Energy Balance"
+msgstr "Материальный и энергетический баланс"
+
+#: engine/DWSIM.Reports/Sections/BalanceSection.cs
+msgid "The feeds, the products and the energy streams of the flowsheet with their totals, and the balance around each unit operation."
+msgstr "Потоки питания, продукты и энергетические потоки схемы с их суммами, а также баланс по каждой операции."
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Findings to list"
+msgstr "Выводимые замечания"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Explain each kind of finding"
+msgstr "Пояснять каждый тип замечаний"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+#, csharp-format
+msgid "The flowsheet check failed: {0}"
+msgstr "Проверка схемы завершилась ошибкой: {0}"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Blocker"
+msgstr "Блокирующее"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Warning"
+msgstr "Предупреждение"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Info"
+msgstr "Информация"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Objects"
+msgstr "Объекты"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Calculated"
+msgstr "Рассчитано"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Not calculated"
+msgstr "Не рассчитано"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "With errors"
+msgstr "С ошибками"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Inactive"
+msgstr "Неактивно"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "State of the Solution"
+msgstr "Состояние решения"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "State"
+msgstr "Состояние"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Message"
+msgstr "Сообщение"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Error"
+msgstr "Ошибка"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Every active object is calculated."
+msgstr "Все активные объекты рассчитаны."
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Flowsheet Check"
+msgstr "Проверка схемы"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "The flowsheet check did not find anything to report."
+msgstr "Проверка схемы не обнаружила ничего, о чем следует сообщить."
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Severity"
+msgstr "Тяжесть"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Finding"
+msgstr "Замечание"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Suggested fix"
+msgstr "Предлагаемое исправление"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Flowsheet"
+msgstr "Схема"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "What it means"
+msgstr "Что это означает"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Why it matters"
+msgstr "Почему это важно"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Explanations"
+msgstr "Пояснения"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "Diagnostics"
+msgstr "Диагностика"
+
+#: engine/DWSIM.Reports/Sections/DiagnosticsSection.cs
+msgid "The state of the solution and the findings of the flowsheet check, with the suggested fixes."
+msgstr "Состояние решения и замечания проверки схемы с предлагаемыми исправлениями."
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Charts of the monitored variables"
+msgstr "Графики отслеживаемых переменных"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Tables of the events"
+msgstr "Таблицы событий"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Table of the monitored variables along the run"
+msgstr "Таблица отслеживаемых переменных по ходу запуска"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Most rows of that table"
+msgstr "Максимум строк этой таблицы"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "The flowsheet does not have a dynamic simulation."
+msgstr "В схеме нет динамического моделирования."
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Schedule"
+msgstr "Расписание"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Integrator"
+msgstr "Интегратор"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Event set"
+msgstr "Набор событий"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Initial state"
+msgstr "Начальное состояние"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Current"
+msgstr "Ток"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Schedules"
+msgstr "Расписания"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Step"
+msgstr "Шаг"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Duration"
+msgstr "Длительность"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Real time"
+msgstr "Реальное время"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Monitored variables"
+msgstr "Отслеживаемые переменные"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs engine/DWSIM.Reports/Sections/SectionTools.cs
+msgid "Yes"
+msgstr "Да"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs engine/DWSIM.Reports/Sections/SectionTools.cs
+msgid "No"
+msgstr "Нет"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Integrators"
+msgstr "Интеграторы"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Time"
+msgstr "Время"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Event"
+msgstr "Событие"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs engine/DWSIM.Reports/Sections/EquipmentSection.cs engine/DWSIM.Reports/Sections/StreamTableSection.cs engine/DWSIM.Reports/Sections/UtilitiesSection.cs
+msgid "Property"
+msgstr "Свойство"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Enabled"
+msgstr "Включено"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+#, csharp-format
+msgid "Events: {0}"
+msgstr "События: {0}"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+#, csharp-format
+msgid "Monitored Variables: {0}"
+msgstr "Отслеживаемые переменные: {0}"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+#, csharp-format
+msgid "Time ({0})"
+msgstr "Время ({0})"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "The monitored variables do not have a history. It exists after a dynamic run in this session, because it is not saved with the simulation."
+msgstr "У отслеживаемых переменных нет истории. История появляется после динамического запуска в текущем сеансе, поскольку она не сохраняется вместе с моделированием."
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "Dynamic Simulation"
+msgstr "Динамическое моделирование"
+
+#: engine/DWSIM.Reports/Sections/DynamicsSection.cs
+msgid "The schedules, the integrators and the events of the dynamic mode, and the monitored variables along the last run."
+msgstr "Расписания, интеграторы и события динамического режима, а также отслеживаемые переменные по ходу последнего запуска."
+
+#: engine/DWSIM.Reports/Sections/EquipmentSection.cs
+msgid "Every property of each object"
+msgstr "Все свойства каждого объекта"
+
+#: engine/DWSIM.Reports/Sections/EquipmentSection.cs
+msgid "Properties of the dynamic mode"
+msgstr "Свойства динамического режима"
+
+#: engine/DWSIM.Reports/Sections/EquipmentSection.cs
+msgid "The flowsheet does not have unit operations."
+msgstr "В схеме нет операций."
+
+#: engine/DWSIM.Reports/Sections/EquipmentSection.cs
+msgid "Equipment Summary"
+msgstr "Сводка по оборудованию"
+
+#: engine/DWSIM.Reports/Sections/EquipmentSection.cs
+msgid "The unit operations by kind, with the objects in columns and their properties in rows."
+msgstr "Операции по типам: объекты в столбцах, их свойства в строках."
+
+#: engine/DWSIM.Reports/Sections/FlowsheetDiagramSection.cs
+msgid "Turn 90 degrees to the left"
+msgstr "Повернуть на 90 градусов влево"
+
+#: engine/DWSIM.Reports/Sections/FlowsheetDiagramSection.cs
+msgid "Caption"
+msgstr "Подпись"
+
+#: engine/DWSIM.Reports/Sections/FlowsheetDiagramSection.cs
+msgid "The flowsheet does not have a drawing surface."
+msgstr "У схемы нет области рисования."
+
+#: engine/DWSIM.Reports/Sections/FlowsheetDiagramSection.cs
+msgid "The flowsheet does not have objects."
+msgstr "В схеме нет объектов."
+
+#: engine/DWSIM.Reports/Sections/FlowsheetDiagramSection.cs
+msgid "Process Flow Diagram"
+msgstr "Технологическая схема процесса"
+
+#: engine/DWSIM.Reports/Sections/FlowsheetDiagramSection.cs
+msgid "The picture of the whole flowsheet, fitted to the page and turned 90 degrees to the left when it becomes larger that way."
+msgstr "Изображение всей схемы, вписанное в страницу и повернутое на 90 градусов влево, если так оно получается крупнее."
+
+#: engine/DWSIM.Reports/Sections/ProfilesSection.cs
+msgid "Table of the points under each chart"
+msgstr "Таблица точек под каждым графиком"
+
+#: engine/DWSIM.Reports/Sections/ProfilesSection.cs
+msgid "Chart size"
+msgstr "Размер графика"
+
+#: engine/DWSIM.Reports/Sections/ProfilesSection.cs
+#, csharp-format
+msgid "Series {0}"
+msgstr "Серия {0}"
+
+#: engine/DWSIM.Reports/Sections/ProfilesSection.cs
+msgid "Time (s)"
+msgstr "Время (s)"
+
+#: engine/DWSIM.Reports/Sections/ProfilesSection.cs
+msgid "The flowsheet does not have objects with profiles or curves."
+msgstr "В схеме нет объектов с профилями или кривыми."
+
+#: engine/DWSIM.Reports/Sections/ProfilesSection.cs
+msgid "The objects do not have results to draw yet. Their profiles appear once the flowsheet is solved."
+msgstr "У объектов пока нет результатов для построения. Их профили появятся после расчета схемы."
+
+#: engine/DWSIM.Reports/Sections/ProfilesSection.cs
+msgid "Profiles and Curves"
+msgstr "Профили и кривые"
+
+#: engine/DWSIM.Reports/Sections/ProfilesSection.cs
+msgid "The charts of the objects: column stages, pipe and reactor profiles, pump and compressor curves."
+msgstr "Графики объектов: ступени колонн, профили труб и реакторов, характеристики насосов и компрессоров."
+
+#: engine/DWSIM.Reports/Sections/SectionTools.cs
+#, csharp-format
+msgid "The object '{0}' was not found in the flowsheet."
+msgstr "Объект '{0}' не найден в схеме."
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Simulation"
+msgstr "Моделирование"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Comments"
+msgstr "Комментарии"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "File"
+msgstr "Файл"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "System of units"
+msgstr "Система единиц"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Material streams"
+msgstr "Материальные потоки"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Energy streams"
+msgstr "Энергетические потоки"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Unit operations and other objects"
+msgstr "Аппараты и другие объекты"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Compound"
+msgstr "Компонент"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Formula"
+msgstr "Формула"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "CAS number"
+msgstr "Номер CAS"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+#, csharp-format
+msgid "Molar weight ({0})"
+msgstr "Молярная масса ({0})"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+#, csharp-format
+msgid "Normal boiling point ({0})"
+msgstr "Нормальная температура кипения ({0})"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+#, csharp-format
+msgid "Critical temperature ({0})"
+msgstr "Критическая температура ({0})"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+#, csharp-format
+msgid "Critical pressure ({0})"
+msgstr "Критическое давление ({0})"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Acentric factor"
+msgstr "Ацентрический фактор"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Compounds"
+msgstr "Компоненты"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Tag"
+msgstr "Тег"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Model"
+msgstr "Модель"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "All"
+msgstr "Все"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Property Packages"
+msgstr "Пакеты свойств"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Reaction"
+msgstr "Реакция"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Phase"
+msgstr "Фаза"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Base compound"
+msgstr "Базовый компонент"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Equation"
+msgstr "Уравнение"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Reactions"
+msgstr "Реакции"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Reaction set"
+msgstr "Набор реакций"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Reaction Sets"
+msgstr "Наборы реакций"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "Simulation Basis"
+msgstr "Основа моделирования"
+
+#: engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
+msgid "The identification of the simulation, its compounds, property packages and reactions."
+msgstr "Идентификация моделирования, его компоненты, пакеты свойств и реакции."
+
+#: engine/DWSIM.Reports/Sections/StreamTableSection.cs
+#, csharp-format
+msgid "{0}, per compound"
+msgstr "{0}, по компонентам"
+
+#: engine/DWSIM.Reports/Sections/StreamTableSection.cs
+msgid "Table of the energy streams"
+msgstr "Таблица энергетических потоков"
+
+#: engine/DWSIM.Reports/Sections/StreamTableSection.cs
+msgid "Width of a stream column (points)"
+msgstr "Ширина столбца потока (пункты)"
+
+#: engine/DWSIM.Reports/Sections/StreamTableSection.cs
+msgid "Energy Streams"
+msgstr "Энергетические потоки"
+
+#: engine/DWSIM.Reports/Sections/StreamTableSection.cs
+msgid "The flowsheet does not have material streams."
+msgstr "В схеме нет материальных потоков."
+
+#: engine/DWSIM.Reports/Sections/StreamTableSection.cs
+msgid "Stream Table"
+msgstr "Таблица потоков"
+
+#: engine/DWSIM.Reports/Sections/StreamTableSection.cs
+msgid "The material streams in columns, with their properties grouped by phase and their compositions, and the energy streams."
+msgstr "Материальные потоки по столбцам, с их свойствами, сгруппированными по фазам, и составами, а также энергетические потоки."
+
+#: engine/DWSIM.Reports/Sections/UtilitiesSection.cs
+msgid "Tables of the results that are lists of numbers"
+msgstr "Таблицы результатов, представляющих собой списки чисел"
+
+#: engine/DWSIM.Reports/Sections/UtilitiesSection.cs
+msgid "Calculate the utilities before the report"
+msgstr "Рассчитать утилиты перед отчетом"
+
+#: engine/DWSIM.Reports/Sections/UtilitiesSection.cs
+#, csharp-format
+msgid "The utility '{0}' of {1} failed to calculate: {2}"
+msgstr "Не удалось рассчитать утилиту '{0}' объекта {1}: {2}"
+
+#: engine/DWSIM.Reports/Sections/UtilitiesSection.cs
+msgid "The flowsheet does not have utilities attached to its objects."
+msgstr "В схеме нет утилит, присоединенных к ее объектам."
+
+#: engine/DWSIM.Reports/Sections/UtilitiesSection.cs
+msgid "Utilities"
+msgstr "Утилиты"
+
+#: engine/DWSIM.Reports/Sections/UtilitiesSection.cs
+msgid "The utilities attached to the objects, with their settings and results."
+msgstr "Утилиты, присоединенные к объектам, с их параметрами и результатами."

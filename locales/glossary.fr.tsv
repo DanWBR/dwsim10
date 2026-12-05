@@ -1,0 +1,89 @@
+# Glossary of the French translation of DWSIM.
+# One term per line: the English term, the accepted translations separated by "|", and a note.
+# "DWSIM.L10n check --verbose" lists the translations that use another word for these terms.
+# The first translation was made with a language model; reviewers are welcome to correct it.
+en	fr	note
+flowsheet	schéma de procédé|schémas de procédé
+simulation	simulation
+material stream	courant de matière|courants de matière
+energy stream	courant d'énergie|courants d'énergie
+stream	courant|flux
+property package	paquet de propriétés|paquets de propriétés
+flash algorithm	algorithme de flash|algorithmes de flash
+flash	flash	the equilibrium calculation
+unit operation	opération unitaire|opérations unitaires
+compound	composé|constituant
+pseudocompound	pseudo-composé|pseudo-constituant
+mixer	mélangeur
+splitter	diviseur
+separator vessel	séparateur|ballon séparateur
+heater	réchauffeur
+cooler	refroidisseur
+heat exchanger	échangeur de chaleur|échangeurs de chaleur
+pump	pompe
+compressor	compresseur
+expander	détendeur|turbine de détente
+valve	vanne
+pipe segment	segment de conduite|segments de conduite
+pipe	conduite|tuyauterie|tube
+reactor	réacteur
+conversion reactor	réacteur de conversion
+equilibrium reactor	réacteur d'équilibre
+Gibbs reactor	réacteur de Gibbs
+CSTR	CSTR	keep the abbreviation
+PFR	PFR	keep the abbreviation
+distillation column	colonne de distillation|colonnes de distillation
+absorption column	colonne d'absorption|colonnes d'absorption
+condenser	condenseur
+reboiler	rebouilleur
+stage	étage|plateau
+tray	plateau|plateaux
+reflux ratio	taux de reflux
+recycle	recyclage|recycle	the logical block
+adjust	ajustement	the logical block, not the verb
+specification	spécification
+spreadsheet	tableur|feuille de calcul|feuilles de calcul
+sensitivity analysis	analyse de sensibilité
+optimization	optimisation
+data regression	régression de données|régression des données
+binary interaction parameter	paramètre d'interaction binaire|paramètres d'interaction binaire
+activity coefficient	coefficient d'activité|coefficients d'activité
+fugacity	fugacité
+enthalpy	enthalpie
+entropy	entropie
+heat capacity	capacité calorifique|capacités calorifiques
+vapor pressure	pression de vapeur
+bubble point	point de bulle|points de bulle
+dew point	point de rosée|points de rosée
+phase envelope	enveloppe de phases|enveloppe des phases
+critical point	point critique
+mass flow	débit massique|débits massiques
+molar flow	débit molaire|débits molaires
+volumetric flow	débit volumique|débits volumiques
+mass fraction	fraction massique|fractions massiques
+mole fraction	fraction molaire|fractions molaires
+vapor fraction	fraction vapeur|fraction de vapeur|fractions de vapeur
+heat duty	puissance thermique|charge thermique
+duty	puissance|charge thermique
+pressure drop	perte de charge|pertes de charge|chute de pression
+outlet	sortie
+inlet	entrée
+feed	alimentation
+product	produit
+overall	global|total
+liquid	liquide
+vapor	vapeur
+solid	solide
+aqueous	aqueux|aqueuse
+convergence	convergence
+tolerance	tolérance
+iteration	itération
+solver	solveur
+dynamic mode	mode dynamique
+steady state	régime permanent|état stationnaire
+controller	régulateur|contrôleur
+set point	consigne
+integrator	intégrateur
+unit system	système d'unités|systèmes d'unités
+report	rapport
+property	propriété
