@@ -72,6 +72,7 @@ the project's `HintPath`.
 
 ## Plus components
 
-`License.CheckLicense(yourKey)` unlocks every Plus surface (refining,
-electrolyte, fired heater, LCA, TEA, ThermoPack, Reaktoro). See
-[Patron Activation](patron-activation.md).
+`License.CheckLicense(yourKey)` (the same as `License.ActivateWithKey`) unlocks
+every Plus surface (refining, electrolyte, fired heater, LCA, TEA, ThermoPack,
+Reaktoro). The Plus components ship with DWSIM's Patreon edition, not with
+this repository.

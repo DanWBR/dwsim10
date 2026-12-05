@@ -1,6 +1,9 @@
 # 12 — Equilibrium Reactor (Water-Gas Shift)
 
-WGS reaction at 600 K, isothermal, with a `ln(Keq)` expression.
+WGS reaction at 600 K, isothermal, with a `ln(Keq)` expression. The
+Equilibrium reactor has two outlets, vapour on port 0 and liquid on port 1,
+and both must be connected even when, as here, no liquid forms; its energy
+stream goes on port 1.
 
 === "Python"
 
@@ -33,14 +36,16 @@ WGS reaction at 600 K, isothermal, with a `ln(Keq)` expression.
             .SetCompoundMolarFlow("Water",           5.0))
 
     out  = fs.AddMaterialStream("shifted")
+    liq  = fs.AddMaterialStream("condensate")
     heat = fs.AddEnergyStream("Q")
 
     rxn = (fs.AddEquilibriumReactor("R-WGS")
              .Isothermal()
              .WithReactionSet("WGSset")
              .ConnectFeed(feed)
-             .ConnectProduct(out)
-             .ConnectEnergyFeed(heat))
+             .ConnectProduct(out, 0)
+             .ConnectProduct(liq, 1)
+             .ConnectEnergyFeed(heat, 1))
 
     fs.AutoLayout(); fs.Solve()
     print(f"H2 mole frac = {out.OverallMoleFraction('Hydrogen'):.4f}")
@@ -72,13 +77,16 @@ WGS reaction at 600 K, isothermal, with a `ln(Keq)` expression.
         .SetCompoundMolarFlow("Water",           5.0);
 
     var prod = fs.AddMaterialStream("shifted");
+    var liq  = fs.AddMaterialStream("condensate");
     var q    = fs.AddEnergyStream("Q");
 
     var rxn = fs.AddEquilibriumReactor("R-WGS")
         .Isothermal()
         .WithReactionSet("WGSset")
-        .ConnectFeed(feed).ConnectProduct(prod)
-        .ConnectEnergyFeed(q);
+        .ConnectFeed(feed)
+        .ConnectProduct(prod, 0)
+        .ConnectProduct(liq, 1)
+        .ConnectEnergyFeed(q, 1);
 
     fs.AutoLayout();
     fs.Solve();
@@ -99,7 +107,6 @@ WGS reaction at 600 K, isothermal, with a `ln(Keq)` expression.
     Dim s As New Dictionary(Of String, Double) From {
         {"Carbon monoxide", -1}, {"Water", -1},
         {"Carbon dioxide",   1}, {"Hydrogen", 1}}
-
     Dim wgs = fs.DefineEquilibriumReaction("WGS", s,
         "Carbon monoxide", "Vapor", "Activity", "", "4577.8/T - 4.33", 0.0)
     fs.ReactionSet("WGSset").Add(wgs)
@@ -110,14 +117,19 @@ WGS reaction at 600 K, isothermal, with a `ln(Keq)` expression.
         .SetCompoundMolarFlow("Water",           5.0)
 
     Dim prod = fs.AddMaterialStream("shifted")
+    Dim liq  = fs.AddMaterialStream("condensate")
     Dim q    = fs.AddEnergyStream("Q")
 
     Dim rxn = fs.AddEquilibriumReactor("R-WGS") _
         .Isothermal() _
         .WithReactionSet("WGSset") _
-        .ConnectFeed(feed).ConnectProduct(prod) _
-        .ConnectEnergyFeed(q)
+        .ConnectFeed(feed) _
+        .ConnectProduct(prod, 0) _
+        .ConnectProduct(liq, 1) _
+        .ConnectEnergyFeed(q, 1)
 
     fs.AutoLayout()
     fs.Solve()
+    Console.WriteLine($"H2 = {prod.OverallMoleFraction("Hydrogen"):F4}")
+    Console.WriteLine($"Q  = {rxn.HeatDutyKW:F2} kW")
     ```

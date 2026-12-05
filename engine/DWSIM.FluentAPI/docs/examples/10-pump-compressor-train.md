@@ -1,6 +1,9 @@
 # 10 — Pump + Compressor Train
 
-Liquid pump → vaporizer → gas compressor.
+Liquid pump → vaporizer → gas compressor. The LNG is fed at 110 K, below
+methane's normal boiling point (111.7 K), so the pump receives a liquid; at
+120 K and 1 bar the feed would be a gas and the pump would refuse it. The
+compressor's power is the `DeltaQ` of the object it builds (kW).
 
 === "Python"
 
@@ -12,7 +15,7 @@ Liquid pump → vaporizer → gas compressor.
           .WithPropertyPackage(PropertyPackages.PengRobinson))
 
     feed = (fs.AddMaterialStream("LNG")
-            .At(Q.Kelvin(120), Q.Bar(1)).WithMassFlow(Q.KgPerSecond(5)))
+            .At(Q.Kelvin(110), Q.Bar(1)).WithMassFlow(Q.KgPerSecond(5)))
     pumped = fs.AddMaterialStream("pumped")
     vap    = fs.AddMaterialStream("vapor")
     out    = fs.AddMaterialStream("HP-gas")
@@ -28,12 +31,12 @@ Liquid pump → vaporizer → gas compressor.
 
     comp = (fs.AddCompressor("C-1")
               .WithOutletPressure(Q.Bar(80))
-              .WithEfficiencyPercent(78)
+              .WithAdiabaticEfficiencyPercent(78)
               .ConnectFeed(vap).ConnectProduct(out))
 
     fs.AutoLayout(); fs.Solve()
     print(f"Pump power = {pump.PowerKW:.2f} kW")
-    print(f"Comp power = {comp.PowerKW:.2f} kW")
+    print(f"Comp power = {comp.Object.DeltaQ:.2f} kW")
     ```
 
 === "C#"
@@ -45,7 +48,7 @@ Liquid pump → vaporizer → gas compressor.
         .WithCompound("Methane")
         .WithPropertyPackage(PropertyPackages.PengRobinson);
 
-    var feed = fs.AddMaterialStream("LNG").At(120.Kelvin(), 1.Bar()).WithMassFlow(5.KgPerSecond());
+    var feed = fs.AddMaterialStream("LNG").At(110.Kelvin(), 1.Bar()).WithMassFlow(5.KgPerSecond());
     var pumped = fs.AddMaterialStream("pumped");
     var vap    = fs.AddMaterialStream("vapor");
     var hp     = fs.AddMaterialStream("HP-gas");
@@ -59,13 +62,13 @@ Liquid pump → vaporizer → gas compressor.
       .ConnectFeed(pumped).ConnectProduct(vap);
 
     var comp = fs.AddCompressor("C-1")
-        .WithOutletPressure(80.Bar()).WithEfficiencyPercent(78)
+        .WithOutletPressure(80.Bar()).WithAdiabaticEfficiencyPercent(78)
         .ConnectFeed(vap).ConnectProduct(hp);
 
     fs.AutoLayout();
     fs.Solve();
     System.Console.WriteLine($"Pump power = {pump.PowerKW:F2} kW");
-    System.Console.WriteLine($"Comp power = {comp.PowerKW:F2} kW");
+    System.Console.WriteLine($"Comp power = {comp.Object.DeltaQ:F2} kW");
     ```
 
 === "VB.NET"
@@ -77,7 +80,7 @@ Liquid pump → vaporizer → gas compressor.
         .WithCompound("Methane") _
         .WithPropertyPackage(PropertyPackages.PengRobinson)
 
-    Dim feed = fs.AddMaterialStream("LNG").At(120.0.Kelvin(), 1.0.Bar()).WithMassFlow(5.0.KgPerSecond())
+    Dim feed = fs.AddMaterialStream("LNG").At(110.0.Kelvin(), 1.0.Bar()).WithMassFlow(5.0.KgPerSecond())
     Dim pumped = fs.AddMaterialStream("pumped")
     Dim vap    = fs.AddMaterialStream("vapor")
     Dim hp     = fs.AddMaterialStream("HP-gas")
@@ -91,9 +94,11 @@ Liquid pump → vaporizer → gas compressor.
       .ConnectFeed(pumped).ConnectProduct(vap)
 
     Dim comp = fs.AddCompressor("C-1") _
-        .WithOutletPressure(80.0.Bar()).WithEfficiencyPercent(78) _
+        .WithOutletPressure(80.0.Bar()).WithAdiabaticEfficiencyPercent(78) _
         .ConnectFeed(vap).ConnectProduct(hp)
 
     fs.AutoLayout()
     fs.Solve()
+    Console.WriteLine($"Pump power = {pump.PowerKW:F2} kW")
+    Console.WriteLine($"Comp power = {comp.Object.DeltaQ:F2} kW")
     ```
