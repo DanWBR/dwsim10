@@ -5,6 +5,9 @@ English, and the English text is the key of each entry, so that a translator see
 translate and the code doesn't need a name for every text. The catalogs of the DWSIM 3D window
 are here too (the `viewer3d` domain), so that the same merge, check and glossary cover them.
 
+If you write code for DWSIM or for an extension, the short list of rules for the texts is in the
+section "Texts and translations" of `CONTRIBUTING.md`, at the root of the repository.
+
 ## Layout
 
 ```
